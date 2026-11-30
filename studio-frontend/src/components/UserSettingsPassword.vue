@@ -16,7 +16,7 @@ import { mapActions } from "vuex"
 
 import EMPTY_FIELD from "@/const/emptyField"
 
-import { apiAdminUpdateUser } from "@/api/admin.js"
+import { apiAdminUpdateUser } from "@/api/studio-api/admin.js"
 import { testPassword } from "@/tools/fields/testPassword.js"
 import { testPasswordConfirm } from "@/tools/fields/testPasswordConfirm.js"
 

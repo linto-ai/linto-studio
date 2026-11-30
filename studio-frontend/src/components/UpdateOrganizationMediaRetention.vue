@@ -39,7 +39,7 @@ import {
 import { durationToMediaRetention } from "@/tools/durationToMediaRetention"
 import { mediaRetentionToDuration } from "@/tools/mediaRetentionToDuration"
 
-import { apiUpdateOrganisation } from "@/api/organisation.js"
+import { apiUpdateOrganisation } from "@/api/studio-api/organisation.js"
 
 import SettingsSection from "@/components/molecules/SettingsSection.vue"
 import FormCheckbox from "@/components/molecules/FormCheckbox.vue"

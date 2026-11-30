@@ -32,7 +32,7 @@ import { formsMixin } from "@/mixins/forms.js"
 
 import EMPTY_FIELD from "@/const/emptyField"
 
-import { apiAdminUpdateUser } from "@/api/admin.js"
+import { apiAdminUpdateUser } from "@/api/studio-api/admin.js"
 
 import { testName } from "@/tools/fields/testName"
 import { testEmail } from "@/tools/fields/testEmail"
