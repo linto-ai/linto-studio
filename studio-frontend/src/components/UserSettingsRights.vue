@@ -1,56 +1,45 @@
 <template>
-  <section>
-    <form @submit="updateRoles">
-      <h2 class="small-margin-bottom">
-        {{ $t("user_settings.role_section.title") }}
-      </h2>
-
-      <div class="flex col gap-small">
-        <FormCheckbox
-          :disabled="!dataLoaded"
-          :field="organization_initiator_field"
-          v-model="organization_initiator_field.value" />
-        <FormCheckbox
-          :disabled="!dataLoaded"
-          :field="session_operator_field"
-          v-model="session_operator_field.value" />
-        <FormCheckbox
-          :disabled="!dataLoaded"
-          :field="system_administrator_field"
-          v-model="system_administrator_field.value" />
-        <FormCheckbox
-          :disabled="!dataLoaded"
-          :field="super_administrator_field"
-          v-model="super_administrator_field.value" />
-      </div>
-
-      <Button
-        type="submit"
-        variant="secondary"
-        class="medium-margin-top"
-        :label="$t('user_settings.role_section.submit_button')" />
-    </form>
-    <div class="flex col gap-small medium-margin-top">
+  <SettingsSection
+    tag="form"
+    :title="$t('user_settings.role_section.title')"
+    :dirty="isDirty"
+    :saving="saving"
+    @submit="updateRoles"
+    @reset="resetFields">
+    <div class="flex col gap-small">
       <FormCheckbox
-        switchDisplay
-        :disabled="!dataLoaded"
-        :field="suspend_field"
-        v-model="suspend_field.value" />
+        :field="organization_initiator_field"
+        v-model="organization_initiator_field.value" />
+      <FormCheckbox
+        :field="session_operator_field"
+        v-model="session_operator_field.value" />
+      <FormCheckbox
+        :field="system_administrator_field"
+        v-model="system_administrator_field.value" />
+      <FormCheckbox
+        :field="super_administrator_field"
+        v-model="super_administrator_field.value" />
     </div>
-  </section>
+  </SettingsSection>
 </template>
 <script>
-import { Fragment } from "vue-fragment"
 import { bus } from "@/main.js"
 import { apiAdminUpdateUser } from "@/api/studio-api/admin.js"
 
-import Checkbox from "@/components/atoms/Checkbox.vue"
-import FormCheckbox from "@/components/molecules/FormCheckbox.vue"
+import EMPTY_FIELD from "@/const/emptyField"
 
-import { platformRoleMixin } from "@/mixins/platformRole.js"
+import {
+  roleIsOrganizationInitiator,
+  roleIsSessionOperator,
+  roleIsSystemAdministrator,
+  roleIsSuperAdministrator,
+  computeRoleValue,
+} from "@/tools/rights/platformRoles.js"
+
+import FormCheckbox from "@/components/molecules/FormCheckbox.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
 export default {
-  mixins: [platformRoleMixin],
   props: {
     userInfo: {
       type: Object,
@@ -59,59 +48,77 @@ export default {
   },
   data() {
     return {
-      dataLoaded: false,
+      fields: [
+        "organization_initiator_field",
+        "session_operator_field",
+        "system_administrator_field",
+        "super_administrator_field",
+      ],
+      saving: false,
+      // Roles as saved, that the boxes start from. Kept here: the admin route
+      // does not refresh userInfo once saved.
+      savedRoles: this.computeSavedRoles(this.userInfo.role),
       organization_initiator_field: {
+        ...EMPTY_FIELD,
         label: this.$t("platform_role.organization_initiator"),
-        value: false,
-        error: null,
         disabled: false,
       },
       session_operator_field: {
+        ...EMPTY_FIELD,
         label: this.$t("platform_role.session_operator"),
-        value: false,
-        error: null,
         disabled: false,
       },
       system_administrator_field: {
+        ...EMPTY_FIELD,
         label: this.$t("platform_role.system_administrator"),
-        value: false,
-        error: null,
         disabled: false,
       },
       super_administrator_field: {
+        ...EMPTY_FIELD,
         label: this.$t("platform_role.super_administrator"),
-        value: false,
-        error: null,
-        disabled: false,
-      },
-      suspend_field: {
-        label: this.$t("platform_role.suspend"),
-        value: false,
-        error: null,
         disabled: false,
       },
     }
   },
-  mounted() {
-    this.organization_initiator_field.value = this.roleIsOrganizationInitiator(
-      this.userInfo.role,
-    )
-    this.session_operator_field.value = this.roleIsSessionOperator(
-      this.userInfo.role,
-    )
-    this.system_administrator_field.value = this.roleIsSystemAdministrator(
-      this.userInfo.role,
-    )
-    this.super_administrator_field.value = this.roleIsSuperAdministrator(
-      this.userInfo.role,
-    )
-    this.suspend_field.value = this.userInfo.suspend
-    this.dataLoaded = true
+  created() {
+    this.resetFields()
+  },
+  computed: {
+    isDirty() {
+      return this.fields.some(
+        (name) => this[name].value !== this.savedRoles[name],
+      )
+    },
+  },
+  watch: {
+    // A super administrator holds every other role
+    "super_administrator_field.value"(isSuperAdministrator) {
+      for (const name of [
+        "system_administrator_field",
+        "session_operator_field",
+        "organization_initiator_field",
+      ]) {
+        if (isSuperAdministrator) this[name].value = true
+        this[name].disabled = isSuperAdministrator
+      }
+    },
   },
   methods: {
-    async updateRoles(e) {
-      e.preventDefault()
-      const role_value = this.computeRoleValue({
+    computeSavedRoles(role) {
+      return {
+        organization_initiator_field: roleIsOrganizationInitiator(role),
+        session_operator_field: roleIsSessionOperator(role),
+        system_administrator_field: roleIsSystemAdministrator(role),
+        super_administrator_field: roleIsSuperAdministrator(role),
+      }
+    },
+    resetFields() {
+      for (const name of this.fields) {
+        this[name].value = this.savedRoles[name]
+      }
+    },
+    async updateRoles() {
+      const role = computeRoleValue({
         USER: true,
         ORGANIZATION_INITIATOR: this.organization_initiator_field.value,
         SESSION_OPERATOR: this.session_operator_field.value,
@@ -119,11 +126,12 @@ export default {
         SUPER_ADMINISTRATOR: this.super_administrator_field.value,
       })
 
-      let req = await apiAdminUpdateUser(this.userInfo._id, {
-        role: role_value,
-      })
+      this.saving = true
+      const req = await apiAdminUpdateUser(this.userInfo._id, { role })
+      this.saving = false
 
       if (req.status === "success") {
+        this.savedRoles = this.computeSavedRoles(role)
         bus.$emit("app_notif", {
           status: "success",
           message: this.$t("user_settings.role_section.notif_success"),
@@ -134,45 +142,8 @@ export default {
           message: this.$t("user_settings.role_section.notif_error"),
         })
       }
-
-      return false
     },
   },
-  watch: {
-    "super_administrator_field.value"() {
-      if (this.super_administrator_field.value) {
-        this.system_administrator_field.value = true
-        this.system_administrator_field.disabled = true
-        this.session_operator_field.value = true
-        this.session_operator_field.disabled = true
-        this.organization_initiator_field.value = true
-        this.organization_initiator_field.disabled = true
-      } else {
-        this.system_administrator_field.disabled = false
-        this.session_operator_field.disabled = false
-        this.organization_initiator_field.disabled = false
-      }
-    },
-    async "suspend_field.value"(value) {
-      this.suspend_field.disabled = true
-      let req = await apiAdminUpdateUser(this.userInfo._id, {
-        suspend: value,
-      })
-
-      if (req.status === "success") {
-        bus.$emit("app_notif", {
-          status: "success",
-          message: this.$t("user_settings.role_section.notif_success"),
-        })
-      } else {
-        bus.$emit("app_notif", {
-          status: "error",
-          message: this.$t("user_settings.role_section.notif_error"),
-        })
-      }
-      this.suspend_field.disabled = false
-    },
-  },
-  components: { Fragment, Checkbox, FormCheckbox },
+  components: { FormCheckbox, SettingsSection },
 }
 </script>

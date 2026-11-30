@@ -1,42 +1,43 @@
 <template>
-  <section class="flex col gap-small justify-start align-top">
-    <h2>{{ $t("organisation.organization_permissions.title") }}</h2>
-    <FormCheckbox
-      :field="fieldUploadPermission"
-      v-model="fieldUploadPermission.value"></FormCheckbox>
+  <SettingsSection
+    :tag="sectionTag"
+    :title="$t('organisation.organization_permissions.title')"
+    :dirty="isDirty"
+    :saving="saving"
+    @submit="updateOrganization"
+    @reset="resetFields">
+    <div class="flex col gap-small">
+      <FormCheckbox
+        :field="fieldUploadPermission"
+        v-model="fieldUploadPermission.value" />
 
-    <FormCheckbox
-      :field="fieldSummaryPermission"
-      v-model="fieldSummaryPermission.value"></FormCheckbox>
+      <FormCheckbox
+        :field="fieldSummaryPermission"
+        v-model="fieldSummaryPermission.value" />
 
-    <FormCheckbox
-      :field="fieldMicrophonePermission"
-      v-model="fieldMicrophonePermission.value"></FormCheckbox>
+      <FormCheckbox
+        :field="fieldMicrophonePermission"
+        v-model="fieldMicrophonePermission.value" />
 
-    <FormCheckbox
-      :field="fieldBotPermission"
-      v-model="fieldBotPermission.value"></FormCheckbox>
+      <FormCheckbox
+        :field="fieldBotPermission"
+        v-model="fieldBotPermission.value" />
 
-    <FormCheckbox
-      :field="fieldSessionPermission"
-      v-model="fieldSessionPermission.value"></FormCheckbox>
+      <FormCheckbox
+        :field="fieldSessionPermission"
+        v-model="fieldSessionPermission.value" />
 
-    <FormCheckbox
-      v-if="speakerIdentificationEnabled"
-      :field="fieldSpeakerIdentificationPermission"
-      v-model="fieldSpeakerIdentificationPermission.value"></FormCheckbox>
-
-    <div>
-      <Button
-        v-if="isAdmin || isSystemAdministrator"
-        variant="primary"
-        @click="updateOrganization"
-        icon="check"
-        :label="$t('organisation.organization_permissions.update_button')" />
+      <FormCheckbox
+        v-if="speakerIdentificationEnabled"
+        :field="fieldSpeakerIdentificationPermission"
+        v-model="fieldSpeakerIdentificationPermission.value" />
     </div>
-  </section>
+  </SettingsSection>
 </template>
 <script>
+import { mapGetters } from "vuex"
+import { bus } from "@/main.js"
+
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { platformRoleMixin } from "@/mixins/platformRole.js"
@@ -45,8 +46,8 @@ import EMPTY_FIELD from "@/const/emptyField"
 
 import { apiAdminUpdateOrganisation } from "@/api/studio-api/organisation.js"
 
-import FormRadio from "@/components/molecules/FormRadio.vue"
 import FormCheckbox from "@/components/molecules/FormCheckbox.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
 export default {
   mixins: [organizationPermissionsMixin, orgaRoleMixin, platformRoleMixin],
@@ -58,89 +59,131 @@ export default {
   },
   data() {
     return {
+      // Field name -> key of savedValues and of computePermissionsNumber
+      fields: {
+        fieldUploadPermission: "upload",
+        fieldSummaryPermission: "summary",
+        fieldMicrophonePermission: "microphone",
+        fieldBotPermission: "bot",
+        fieldSessionPermission: "session",
+        fieldSpeakerIdentificationPermission: "speakerIdentification",
+      },
+      saving: false,
       fieldUploadPermission: {
         ...EMPTY_FIELD,
-        value: this.hasUploadPermission(this.currentOrganization.permissions),
         label: this.$t(
           "organisation.organization_permissions.upload_permission",
         ),
       },
       fieldSummaryPermission: {
         ...EMPTY_FIELD,
-        value: this.hasSummaryPermission(this.currentOrganization.permissions),
         label: this.$t(
           "organisation.organization_permissions.summary_permission",
         ),
       },
       fieldMicrophonePermission: {
         ...EMPTY_FIELD,
-        value: this.hasMicrophonePermission(
-          this.currentOrganization.permissions,
-        ),
         label: this.$t(
           "organisation.organization_permissions.microphone_permission",
         ),
       },
       fieldBotPermission: {
         ...EMPTY_FIELD,
-        value: this.hasBotPermission(this.currentOrganization.permissions),
         label: this.$t("organisation.organization_permissions.bot_permission"),
       },
       fieldSessionPermission: {
         ...EMPTY_FIELD,
-        value: this.hasSessionPermission(this.currentOrganization.permissions),
         label: this.$t(
           "organisation.organization_permissions.session_permission",
         ),
       },
       fieldSpeakerIdentificationPermission: {
         ...EMPTY_FIELD,
-        value: this.hasSpeakerIdentificationPermission(
-          this.currentOrganization.permissions,
-        ),
         label: this.$t(
           "organisation.organization_permissions.speaker_identification_permission",
         ),
       },
-      organizationId: this.currentOrganization._id,
     }
   },
+  created() {
+    this.resetFields()
+  },
   computed: {
+    ...mapGetters("organizations", {
+      currentOrganizationScopeId: "getCurrentOrganizationScope",
+    }),
     speakerIdentificationEnabled() {
       return this.$store.getters["apiStatus/hasSpeakerIdentification"]
     },
-  },
-  mounted() {},
-  methods: {
-    async updateOrganization(event) {
-      event.preventDefault()
-      let payload = {
-        permissions: this.computePermissionsNumber({
-          upload: this.fieldUploadPermission.value,
-          summary: this.fieldSummaryPermission.value,
-          microphone: this.fieldMicrophonePermission.value,
-          bot: this.fieldBotPermission.value,
-          session: this.fieldSessionPermission.value,
-          speakerIdentification:
-            this.fieldSpeakerIdentificationPermission.value,
-        }),
+    // Without the right to save, a plain section without Save and Cancel
+    sectionTag() {
+      if (this.isAdmin || this.isAtLeastSystemAdministrator) return "form"
+      return "section"
+    },
+    // Permissions of the organization as saved, that the boxes start from
+    savedValues() {
+      const permissions = this.currentOrganization.permissions
+      return {
+        upload: this.hasUploadPermission(permissions),
+        summary: this.hasSummaryPermission(permissions),
+        microphone: this.hasMicrophonePermission(permissions),
+        bot: this.hasBotPermission(permissions),
+        session: this.hasSessionPermission(permissions),
+        speakerIdentification:
+          this.hasSpeakerIdentificationPermission(permissions),
       }
-
-      let req = await apiAdminUpdateOrganisation(this.organizationId, payload, {
-        timeout: 3000,
-        redirect: false,
-      })
-
-      if (req.status === "success") {
-        //await this.dispatchOrganization()
-      }
-
-      return false
+    },
+    // The speaker identification box counts even when hidden: its value is
+    // sent with the others
+    isDirty() {
+      return Object.entries(this.fields).some(
+        ([name, key]) => this[name].value !== this.savedValues[key],
+      )
     },
   },
-  components: {
-    FormRadio,
-    FormCheckbox,
+  watch: {
+    // Once saved, or changed from elsewhere. The organization is also
+    // refreshed by the other sections: watching the permissions number only
+    // resets the boxes being checked when the permissions did change.
+    "currentOrganization.permissions"() {
+      this.resetFields()
+    },
   },
+  methods: {
+    resetFields() {
+      for (const [name, key] of Object.entries(this.fields)) {
+        this[name].value = this.savedValues[key]
+      }
+    },
+    computeFieldValues() {
+      const values = {}
+      for (const [name, key] of Object.entries(this.fields)) {
+        values[key] = this[name].value
+      }
+      return values
+    },
+    async updateOrganization() {
+      const payload = {
+        permissions: this.computePermissionsNumber(this.computeFieldValues()),
+      }
+
+      this.saving = true
+      const req = await apiAdminUpdateOrganisation(
+        this.currentOrganization._id,
+        payload,
+        { timeout: 3000, redirect: false },
+      )
+      this.saving = false
+
+      if (req.status === "success") this.dispatchOrganization()
+    },
+    // The saved permissions come back through the refreshed organization
+    dispatchOrganization() {
+      bus.$emit("user_orga_update")
+      if (this.currentOrganization._id === this.currentOrganizationScopeId)
+        this.$store.dispatch("organizations/refreshCurrentOrganization")
+    },
+  },
+  components: { FormCheckbox, SettingsSection },
 }
 </script>

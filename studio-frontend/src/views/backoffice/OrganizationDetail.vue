@@ -20,48 +20,37 @@
           :label="$t('organisation.sessions_kpi_link')" />
       </div>
     </template>
-    <div class="flex gap-large">
-      <div class="flex1">
-        <div>
-          <UpdateOrganizationForm :currentOrganization="organization" />
-          <UpdateOrganizationMediaRetention
-            :currentOrganization="organization" />
-          <UpdateOrganizationMatchingUsers
-            :currentOrganization="organization" />
-          <UpdateOrganizationPermissions :currentOrganization="organization" />
-          <UpdateOrganizationSecurityLevel
-            v-if="enableSecurityLevel"
-            :currentOrganization="organization" />
-        </div>
-
-        <UpdateOrganizationUsers
-          :currentOrganization="organization"
-          :userInfo="userInfo" />
-
-        <UpdateOrganizationTranscriberProfiles
-          :organizationId="organizationId" />
-        <IsCloud>
-          <section>
-            <BackofficeOrgBilling :organizationId="organizationId" />
-          </section>
-        </IsCloud>
-        <section>
-          <ApiTokenSettings :organizationId="organizationId" />
-        </section>
-        <section>
-          <h2 class="medium-margin-bottom">Danger zone</h2>
+    <SettingsPage v-if="organization">
+      <UpdateOrganizationForm :currentOrganization="organization" />
+      <UpdateOrganizationMediaRetention :currentOrganization="organization" />
+      <UpdateOrganizationMatchingUsers :currentOrganization="organization" />
+      <UpdateOrganizationPermissions :currentOrganization="organization" />
+      <UpdateOrganizationSecurityLevel
+        v-if="enableSecurityLevel"
+        :currentOrganization="organization" />
+      <UpdateOrganizationUsers
+        :currentOrganization="organization"
+        :userInfo="userInfo" />
+      <UpdateOrganizationTranscriberProfiles :organizationId="organizationId" />
+      <IsCloud>
+        <BackofficeOrgBilling :organizationId="organizationId" />
+      </IsCloud>
+      <ApiTokenSettings :organizationId="organizationId" />
+      <SettingsSection
+        variant="danger"
+        :title="$t('organisation.danger_zone')"
+        :subtitle="$t('organisation.danger_zone_subtitle')">
+        <template #footer>
           <Button
             @click="openDeleteModal"
-            variant="primary"
+            variant="secondary"
+            intent="destructive"
+            size="sm"
             icon="trash"
-            :label="$t('organisation.delete_organization')"
-            intent="destructive" />
-        </section>
-      </div>
-      <!-- <div style="width: 450px">
-        <OrganizationStats :organizationId="organizationId" />
-      </div> -->
-    </div>
+            :label="$t('organisation.delete_organization')" />
+        </template>
+      </SettingsSection>
+    </SettingsPage>
     <ModalDeleteOrganization
       v-if="displayDeleteModal"
       :currentOrganization="organization"
@@ -91,6 +80,8 @@ import ApiTokenSettings from "@/components/ApiTokenSettings.vue"
 import Button from "@/components/atoms/Button.vue"
 import IsCloud from "@/components/atoms/IsCloud.vue"
 import BackofficeOrgBilling from "@/components-cloud/BackofficeOrgBilling.vue"
+import SettingsPage from "@/components/molecules/SettingsPage.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
 export default {
   mixins: [platformRoleMixin, impersonationMixin],
@@ -155,6 +146,8 @@ export default {
     Button,
     IsCloud,
     BackofficeOrgBilling,
+    SettingsPage,
+    SettingsSection,
   },
 }
 </script>

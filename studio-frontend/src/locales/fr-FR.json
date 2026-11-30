@@ -1676,13 +1676,11 @@
       "session_permission": "Créer des sessions",
       "microphone_permission": "Créer des sessions microphone",
       "bot_permission": "Créer des sessions bot",
-      "speaker_identification_permission": "Identification des locuteurs",
-      "update_button": "Mettre à jour les permissions"
+      "speaker_identification_permission": "Identification des locuteurs"
     },
     "organization_security_level": {
       "title": "Niveau de sécurité",
-      "label": "Niveau de sécurité minimum de l'organisation",
-      "update_button": "Mettre à jour le niveau de sécurité"
+      "label": "Niveau de sécurité minimum de l'organisation"
     },
     "matching_users": {
       "title": "Ajout automatique d'utilisateurs",
@@ -1690,7 +1688,6 @@
         "label": "Adresse e-mail d'appartenance à l'organisation",
         "required_error": "Veuillez renseigner une adresse e-mail avant d'inviter les utilisateurs"
       },
-      "update_button": "Mettre à jour les critères d'appartenance",
       "apply_button": "Inviter les utilisateurs correspondant aux critères"
     },
     "sso": {
@@ -1759,7 +1756,8 @@
     "organization_stats": {
       "medias": "Médias",
       "title": "Statistiques de l'organisation"
-    }
+    },
+    "remove_user_error_message": "Une erreur est survenue lors du retrait de l'utilisateur"
   },
   "organization_role": {
     "member": "Membre",
@@ -2381,7 +2379,6 @@
         "title": "Organisation",
         "update_label": "Pour un changement de rôle"
       },
-      "submit_button": "Mettre à jour les notifications",
       "title": "Notifications par e-mail"
     },
     "notif_success": "Les informations ont été mises à jour",
@@ -2400,21 +2397,24 @@
     },
     "profile_avatar": {
       "profile_image_button": "Choisir une image",
-      "update_picture_button": "Mettre à jour",
       "notif_unsupported_type": "Format d'image non pris en charge, utilisez une image png, jpg ou webp"
     },
     "role_section": {
       "title": "Rôle d'administration",
-      "submit_button": "Enregistrer les rôles",
       "notif_success": "Les rôles ont été mis à jour",
       "notif_error": "Une erreur est survenue lors de la mise à jour des rôles"
     },
     "send_verification_link": "Renvoyer le lien de validation",
     "title": "Paramètres utilisateur",
-    "update_password_button": "Mettre à jour le mot de passe",
-    "update_personal_information_button": "Mettre à jour les informations personnelles",
     "update_pswd_notif": "Vous avez récemment effectué une demande de réinitialisation de mot de passe. Veuillez mettre à jour votre mot de passe.",
-    "update_pswd_notif_dismiss_btn": "Ne plus afficher"
+    "update_pswd_notif_dismiss_btn": "Ne plus afficher",
+    "suspension_section": {
+      "title": "Désactivation du compte",
+      "subtitle": "Un compte désactivé ne peut plus se connecter.",
+      "notif_suspended": "Le compte a été désactivé",
+      "notif_reactivated": "Le compte a été réactivé",
+      "notif_error": "Une erreur est survenue lors de la mise à jour du compte"
+    }
   },
   "user_creation": {
     "title": "Nouvel utilisateur",
@@ -2440,7 +2440,8 @@
       "name": "Nom",
       "userNumber": "Nombre d'utilisateurs"
     },
-    "edit_button_label": "Modifier"
+    "edit_button_label": "Modifier",
+    "personal_label": "Espace personnel"
   },
   "platform_role": {
     "organization_initiator": "Initiateur d'organisation",

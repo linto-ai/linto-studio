@@ -2,7 +2,6 @@
   <BareModal
     v-model="isOpen"
     :aria-label="$t('transcription_create.title')"
-    :overlay-close="!isSending"
     :cancel-on-escape="!isSending">
     <!-- A scoped slot only renders once open: the flow is downloaded then, and
          destroyed on close, so each opening starts afresh. -->
