@@ -88,7 +88,7 @@ describe("LLM Gateway V2 Integration", () => {
 
       // Implementation includes timeout option for reliability
       expect(mockAxios.get).toHaveBeenCalledWith(
-        "http://localhost:8010/api/v1/services?page=1&page_size=100&scope=linto",
+        "http://localhost:8010/api/v1/services?page=1&page_size=100",
         expect.objectContaining({ timeout: expect.any(Number) }),
       )
       expect(services).toHaveLength(1)
@@ -189,7 +189,7 @@ describe("LLM Gateway V2 Integration", () => {
       await listLlmServices("org-123")
 
       expect(mockAxios.get).toHaveBeenCalledWith(
-        "http://localhost:8010/api/v1/services?page=1&page_size=100&scope=linto&organization_id=org-123",
+        "http://localhost:8010/api/v1/services?page=1&page_size=100&organization_id=org-123",
         expect.objectContaining({ timeout: expect.any(Number) }),
       )
     })
@@ -206,7 +206,24 @@ describe("LLM Gateway V2 Integration", () => {
       await listLlmServices()
 
       expect(mockAxios.get).toHaveBeenCalledWith(
-        "http://localhost:8010/api/v1/services?page=1&page_size=100&scope=linto",
+        "http://localhost:8010/api/v1/services?page=1&page_size=100",
+        expect.objectContaining({ timeout: expect.any(Number) }),
+      )
+    })
+
+    it("should add the scope param when provided", async () => {
+      mockAxios.get.mockResolvedValue({
+        items: [],
+        total: 0,
+        page: 1,
+        page_size: 100,
+        pages: 0,
+      })
+
+      await listLlmServices("org-123", null, null, "linto")
+
+      expect(mockAxios.get).toHaveBeenCalledWith(
+        "http://localhost:8010/api/v1/services?page=1&page_size=100&scope=linto&organization_id=org-123",
         expect.objectContaining({ timeout: expect.any(Number) }),
       )
     })
@@ -223,7 +240,7 @@ describe("LLM Gateway V2 Integration", () => {
       await listLlmServices("org/with spaces&special")
 
       expect(mockAxios.get).toHaveBeenCalledWith(
-        "http://localhost:8010/api/v1/services?page=1&page_size=100&scope=linto&organization_id=org%2Fwith%20spaces%26special",
+        "http://localhost:8010/api/v1/services?page=1&page_size=100&organization_id=org%2Fwith%20spaces%26special",
         expect.objectContaining({ timeout: expect.any(Number) }),
       )
     })

@@ -33,6 +33,7 @@ _2026_11_26_
   - `VUE_APP_CONVO_API` must be an absolute URL ending in `/api`, the other API addresses are derived from it
   - `MOBILE_SSO_REDIRECT_URIS` to allow SSO login from the mobile apps
   - `LLM_CATCHUP_SERVICE` to select the LLM Gateway service of the session catch-up
+  - `LLM_GATEWAY_SCOPE` is removed: the usage scope of the listed LLM services is the `scope` query param of the request, services of every scope are listed without it
 - Infrastructure
   - Upgrade to MongoDB 9.0
   - Database migration `1.9.0` (`DB_MIGRATION_TARGET`)

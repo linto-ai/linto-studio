@@ -67,7 +67,7 @@ export async function getLLMService(organizationId, securityLevel) {
   const req = await sendRequest(
     `${BASE_API}/services/${organizationId}/llm`,
     { method: "get" },
-    { securityLevel },
+    { securityLevel, scope: "linto" },
     null,
   )
 

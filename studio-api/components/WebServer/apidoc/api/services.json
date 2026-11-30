@@ -69,6 +69,15 @@
         },
         {
           "$ref": "#/components/parameters/SecurityLevel"
+        },
+        {
+          "name": "scope",
+          "in": "query",
+          "required": false,
+          "description": "Usage scope of the services to list (linto for LinTO Studio). Without it, services of every scope are listed",
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "responses": {
