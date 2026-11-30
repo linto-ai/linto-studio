@@ -34,7 +34,9 @@ async function updateOrganization(req, res, next) {
     organization = organization[0]
 
     if (req.body.token) organization.token = req.body.token
-    if (req.body.description) organization.description = req.body.description
+    // An emptied description is saved too
+    if (req.body.description !== undefined)
+      organization.description = req.body.description
     if (req.body.name) organization.name = req.body.name
     if (req.body.mediaRetention !== undefined) {
       organization.mediaRetention = parseMediaRetention(req.body.mediaRetention)

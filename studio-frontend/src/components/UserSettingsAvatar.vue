@@ -1,33 +1,36 @@
 <template>
-  <section class="user-settings-avatar">
-    <div class="flex gap-medium">
+  <SettingsSection
+    tag="form"
+    :title="$t('user_settings.picture_label')"
+    :dirty="picture.valid"
+    :saving="saving"
+    @submit="updateProfilPicture"
+    @reset="resetPicture">
+    <div class="flex align-center gap-medium">
       <UserAvatar :user="displayedUser" :size="100" />
       <input
         type="file"
         class="hidden"
-        id="file"
+        :id="fileInputId"
         ref="file"
         accept="image/png, image/jpeg, image/webp"
         v-on:change="handleFileUpload()" />
       <Button
-        html-for="file"
+        :html-for="fileInputId"
         variant="secondary"
         size="sm"
         :label="$t('user_settings.profile_avatar.profile_image_button')" />
-      <Button
-        variant="primary"
-        size="sm"
-        :label="$t('user_settings.profile_avatar.update_picture_button')"
-        @click="updateProfilPicture"
-        :disabled="!picture.valid">
-      </Button>
     </div>
-  </section>
+  </SettingsSection>
 </template>
 <script>
 import { bus } from "@/main.js"
-import UserAvatar from "@/components/atoms/UserAvatar.vue"
 import { mapActions } from "vuex"
+
+import UserAvatar from "@/components/atoms/UserAvatar.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
+
+const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp"]
 
 export default {
   props: {
@@ -38,6 +41,8 @@ export default {
   },
   data() {
     return {
+      fileInputId: `user-avatar-file-${this._uid}`,
+      saving: false,
       picture: {
         value: "",
         error: null,
@@ -46,19 +51,25 @@ export default {
       },
     }
   },
-  mounted() {},
+  computed: {
+    // The picked file (a blob: URL) shows in place of the saved picture
+    // until it is uploaded.
+    displayedUser() {
+      if (!this.picture.preview) return this.userInfo
+      return { ...this.userInfo, img: this.picture.preview }
+    },
+  },
   methods: {
     ...mapActions("user", ["updateUserImage"]),
     handleFileUpload() {
       this.picture.value = this.$refs.file.files[0]
-      const acceptedTypes = ["image/png", "image/jpeg", "image/webp"]
       if (
         typeof this.picture.value !== "undefined" &&
         this.picture.value !== null &&
         !!this.picture.value.type
       ) {
         const type = this.picture.value.type
-        if (acceptedTypes.indexOf(type) >= 0) {
+        if (ACCEPTED_TYPES.indexOf(type) >= 0) {
           this.picture.valid = true
           this.picture.error = null
           // add a preview of the image
@@ -79,49 +90,40 @@ export default {
         this.picture.value = ""
       }
     },
-    async updateProfilPicture() {
-      try {
-        if (this.picture.valid) {
-          let file = this.picture.value
-          let req = await this.updateUserImage(file)
-          if (req.status === "success") {
-            this.picture = {
-              value: "",
-              error: null,
-              valid: false,
-            }
-            bus.$emit("app_notif", {
-              status: "success",
-              message: this.$t("user_settings.notif_success"),
-            })
-          } else {
-            let message = this.$t("user_settings.notif_error")
-            if (req.error?.response?.status === 415) {
-              message = this.$t(
-                "user_settings.profile_avatar.notif_unsupported_type",
-              )
-            }
-            bus.$emit("app_notif", {
-              status: "error",
-              message,
-            })
-          }
-        }
-      } catch (error) {
-        console.error(error)
-      }
+    // Back to the saved picture; the same file can then be picked again
+    resetPicture() {
+      this.picture = { value: "", error: null, valid: false, preview: null }
+      this.$refs.file.value = ""
     },
-  },
-  computed: {
-    // The picked file (a blob: URL) shows in place of the saved picture
-    // until it is uploaded.
-    displayedUser() {
-      if (!this.picture.preview) return this.userInfo
-      return { ...this.userInfo, img: this.picture.preview }
+    async updateProfilPicture() {
+      if (!this.picture.valid) return
+
+      this.saving = true
+      const req = await this.updateUserImage(this.picture.value)
+      this.saving = false
+      if (req.status === "success") {
+        this.resetPicture()
+        bus.$emit("app_notif", {
+          status: "success",
+          message: this.$t("user_notifications.profile_picture_updated"),
+        })
+      } else {
+        let message = this.$t("user_settings.notif_error")
+        if (req.error?.response?.status === 415) {
+          message = this.$t(
+            "user_settings.profile_avatar.notif_unsupported_type",
+          )
+        }
+        bus.$emit("app_notif", {
+          status: "error",
+          message,
+        })
+      }
     },
   },
   components: {
     UserAvatar,
+    SettingsSection,
   },
 }
 </script>

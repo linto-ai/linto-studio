@@ -24,6 +24,8 @@
       <div class="flex1">
         <div>
           <UpdateOrganizationForm :currentOrganization="organization" />
+          <UpdateOrganizationMediaRetention
+            :currentOrganization="organization" />
           <UpdateOrganizationMatchingUsers
             :currentOrganization="organization" />
           <UpdateOrganizationPermissions :currentOrganization="organization" />
@@ -48,9 +50,6 @@
         </section>
         <section>
           <h2 class="medium-margin-bottom">Danger zone</h2>
-          <UpdateOrganizationMediaRetention
-            class="medium-margin-bottom"
-            :currentOrganization="organization" />
           <Button
             @click="openDeleteModal"
             variant="primary"

@@ -171,6 +171,14 @@
         "used_minutes": "used | used",
         "used_credits": "credit used | credits used",
         "resets_on_inline": "resets on {date}"
+      },
+      "plan": {
+        "title": "Plan",
+        "title_with_name": "{name} plan",
+        "renews_on": "Renews on {date}",
+        "free_included": "{transcription} of transcription and {credits} AI credits included, renewed on {date}",
+        "title_comp": "Complimentary plan",
+        "comp_included": "Unlimited transcription and AI credits"
       }
     },
     "unlimited": "Unlimited",
@@ -1080,7 +1088,10 @@
     "d": "Day | Days",
     "h": "Hour | Hours",
     "m": "Minute | Minutes",
-    "y": "Year | Years"
+    "w": "Week | Weeks",
+    "M": "Month | Months",
+    "y": "Year | Years",
+    "unit_label": "Unit of the duration"
   },
   "error": {
     "server_error": {
@@ -1610,6 +1621,7 @@
       "title": "Create organisation"
     },
     "danger_zone": "Danger zone",
+    "danger_zone_subtitle": "Permanently deletes the organisation, its members and all its media.",
     "delete_error_message": "An error occurred while deleting the organisation",
     "delete_modal": {
       "action": "Delete",
@@ -1621,20 +1633,21 @@
     "sessions_kpi_link": "Session statistics",
     "description_description": "The description of your organisation",
     "description_label": "Description",
-    "general_settings": "General settings",
+    "description_optional_label": "Description (optional)",
+    "general": {
+      "title": "General",
+      "subtitle": "Name of the organisation, seen by its members."
+    },
     "media_retention": {
-      "label": "Automatic deletion of new media after",
-      "placeholder": "Never",
-      "unit_label": "Unit of the duration",
-      "unit_hour": "Hour | Hours",
-      "unit_day": "Day | Days",
-      "unit_week": "Week | Weeks",
-      "unit_month": "Month | Months",
-      "unit_year": "Year | Years",
-      "hint": "How long after its creation a media is deleted. If the field is empty, media are never deleted.",
-      "value_error": "Enter a whole number from 1 to {max}, or leave empty"
+      "title": "Media retention",
+      "subtitle": "Applies to new media. The media already created keep their deletion date.",
+      "enabled_label": "Delete automatically",
+      "duration_label": "Delete after",
+      "deletion_date": "Counted from the creation: a media created today will be deleted on {date}.",
+      "value_error": "Enter a whole number from 1 to {max}"
     },
     "personal_space_name": "My space: {name}",
+    "personal_space_name_hint": "The name of your personal space cannot be changed.",
     "kpi": {
       "error": "An error occurred while retrieving the data",
       "session_avg_watch_time": "Average time spent on the transcription",
@@ -1734,7 +1747,6 @@
       "title": "Transcriber profiles",
       "no_profiles": "No transcriber profiles link to this organisation"
     },
-    "update_button": "Update organisation",
     "user": {
       "leave_button": "Leave organisation",
       "remove_button": "remove",
@@ -2359,6 +2371,7 @@
   "user_settings": {
     "change_password_label": "Change password",
     "email_label": "Email",
+    "email_verified": "Verified address",
     "firstname_label": "Firstname",
     "invite_account_notif": "Please fill in the form and create a password in order to complete the creation of your account",
     "lastname_label": "Lastname",
@@ -2696,5 +2709,8 @@
   "horizontal_scroller": {
     "previous": "Scroll left",
     "next": "Scroll right"
+  },
+  "settings_section": {
+    "save_button": "Save"
   }
 }

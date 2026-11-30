@@ -845,11 +845,6 @@
       "count": 1
     }
   },
-  "src/components/molecules/DurationInput.vue": {
-    "vue/require-v-for-key": {
-      "count": 1
-    }
-  },
   "src/components/molecules/EmojiPicker.vue": {
     "no-unused-vars": {
       "count": 1

@@ -66,14 +66,6 @@ const actions = {
         ...this.state.user.userInfos,
         img: localImageUrl,
       })
-      commit(
-        "system/addNotification",
-        {
-          message: i18n.t("user_notifications.profile_picture_updated"),
-          type: "success",
-        },
-        { root: true },
-      )
     }
     return req
   },

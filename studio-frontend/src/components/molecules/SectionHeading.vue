@@ -1,8 +1,12 @@
 <template>
   <component :is="tag" class="section-heading">
-    <component :is="level" class="section-heading__title">{{
-      title
-    }}</component>
+    <component
+      :is="level"
+      :id="titleId"
+      class="section-heading__title"
+      :class="`section-heading__title--${variant}`"
+      >{{ title }}</component
+    >
     <span v-if="subtitle || $slots.subtitle" class="section-heading__subtitle">
       <slot name="subtitle">{{ subtitle }}</slot>
     </span>
@@ -34,6 +38,13 @@ export default {
       default: "h3",
       validator: (value) => ["h2", "h3", "h4"].includes(value),
     },
+    // Lets the enclosing section or form be labelled by the title
+    titleId: { type: String, default: null },
+    variant: {
+      type: String,
+      default: "default",
+      validator: (value) => ["default", "danger"].includes(value),
+    },
   },
 }
 </script>
@@ -54,8 +65,14 @@ export default {
     // the grid
     width: auto;
     margin: 0;
-    font-size: var(--text-md);
-    font-weight: 600;
+    // Large and light, so that it does not read as a field label
+    font-size: var(--text-2xl);
+    font-weight: 400;
+    padding: 0;
+
+    &--danger {
+      color: var(--danger-color);
+    }
   }
 
   &__subtitle {

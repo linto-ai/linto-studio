@@ -25,7 +25,7 @@
       class="flex row align-center"
       v-if="field.label"
       :title="p_disabled ? p_disabledReason : ''">
-      <label class="form-label" :for="id" :disabled="p_disabled">
+      <label class="form-label field-label" :for="id" :disabled="p_disabled">
         {{ field.label }}
       </label>
       <slot name="content-after-label"></slot>

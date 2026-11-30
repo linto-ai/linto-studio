@@ -171,6 +171,14 @@
         "used_minutes": "utilisée | utilisées",
         "used_credits": "crédit utilisé | crédits utilisés",
         "resets_on_inline": "remise à zéro le {date}"
+      },
+      "plan": {
+        "title": "Offre",
+        "title_with_name": "Offre {name}",
+        "renews_on": "Renouvelée le {date}",
+        "free_included": "{transcription} de transcription et {credits} crédits IA offerts, renouvelés le {date}",
+        "title_comp": "Offre offerte",
+        "comp_included": "Transcription et crédits IA illimités"
       }
     },
     "unlimited": "Illimité",
@@ -1597,6 +1605,7 @@
     "add_member_description": "Recherchez par prénom ou nom les membres de vos organisations et les personnes qui ont partagé un média avec vous, ou n'importe qui par son adresse e-mail complète",
     "add_member_label": "Ajouter un utilisateur",
     "danger_zone": "Zone de danger",
+    "danger_zone_subtitle": "Supprime définitivement l'organisation, ses membres et tous ses médias.",
     "create": {
       "error_already_exists": "Une organisation avec ce nom existe déjà",
       "error_message": "Une erreur est survenue lors de la création de l'organisation",
@@ -1615,20 +1624,21 @@
     "sessions_kpi_link": "Statistiques des sessions",
     "description_description": "Description de l'organisation",
     "description_label": "Description",
-    "general_settings": "Réglages",
+    "description_optional_label": "Description (facultatif)",
+    "general": {
+      "title": "Général",
+      "subtitle": "Nom de l'organisation, visible par ses membres."
+    },
     "media_retention": {
-      "label": "Suppression automatique des nouveaux médias après",
-      "placeholder": "Jamais",
-      "unit_label": "Unité de la durée",
-      "unit_hour": "Heure | Heures",
-      "unit_day": "Jour | Jours",
-      "unit_week": "Semaine | Semaines",
-      "unit_month": "Mois | Mois",
-      "unit_year": "Année | Années",
-      "hint": "Durée après laquelle un média créé est supprimé. Si le champ est vide, les médias ne seront jamais supprimés.",
-      "value_error": "Saisissez un nombre entier entre 1 et {max}, ou laissez vide"
+      "title": "Conservation des médias",
+      "subtitle": "S'applique aux nouveaux médias. Les médias déjà créés gardent leur date de suppression.",
+      "enabled_label": "Supprimer automatiquement",
+      "duration_label": "Supprimer après",
+      "deletion_date": "Comptée à partir de la création : un média créé aujourd'hui sera supprimé le {date}.",
+      "value_error": "Saisissez un nombre entier entre 1 et {max}"
     },
     "personal_space_name": "Mon espace : {name}",
+    "personal_space_name_hint": "Le nom de votre espace personnel ne peut pas être modifié.",
     "kpi": {
       "error": "Une erreur est survenue lors de la récupération des données",
       "session_avg_watch_time": "Temps moyen passé sur la transcription",
@@ -1724,7 +1734,6 @@
       "title": "Profils de transcription",
       "no_profiles": "Aucun profil de transcription lié à cette organisation"
     },
-    "update_button": "Mettre à jour",
     "user": {
       "leave_button": "Quitter l'organisation",
       "remove_button": "Supprimer",
@@ -2353,6 +2362,7 @@
   "user_settings": {
     "change_password_label": "Modifier le mot de passe",
     "email_label": "Adresse e-mail",
+    "email_verified": "Adresse vérifiée",
     "firstname_label": "Prénom",
     "invite_account_notif": "Veuillez remplir les champs suivants et créer un mot de passe afin de compléter la création de votre compte.",
     "lastname_label": "Nom",
@@ -2519,7 +2529,10 @@
     "d": "Jour | Jours",
     "h": "Heure | Heures",
     "m": "Minute | Minutes",
-    "y": "Année | Années"
+    "w": "Semaine | Semaines",
+    "M": "Mois | Mois",
+    "y": "Année | Années",
+    "unit_label": "Unité de la durée"
   },
   "chat": {
     "errors": {
@@ -2696,5 +2709,8 @@
   "horizontal_scroller": {
     "previous": "Faire défiler vers la gauche",
     "next": "Faire défiler vers la droite"
+  },
+  "settings_section": {
+    "save_button": "Enregistrer"
   }
 }

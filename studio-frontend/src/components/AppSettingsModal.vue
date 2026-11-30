@@ -141,14 +141,17 @@
       <div
         v-if="selectedTab === 'account-information'"
         class="app-settings__section">
-        <!-- <pre>{{ user }}</pre> -->
-        <UserSettingsAvatar :userInfo="user" v-if="isAuthenticated" />
-        <UserSettingsPersonal :userInfo="user" v-if="isAuthenticated" />
-        <UserSettingsVisibility :userInfo="user" v-if="isAuthenticated" />
-        <UserSettingsPassword :userInfo="user" v-if="isAuthenticated" />
+        <SettingsPage v-if="isAuthenticated">
+          <UserSettingsAvatar :userInfo="user" />
+          <UserSettingsPersonal :userInfo="user" />
+          <UserSettingsVisibility :userInfo="user" />
+          <UserSettingsPassword :userInfo="user" />
+        </SettingsPage>
       </div>
       <div v-if="selectedTab === 'notifications'" class="app-settings__section">
-        <UserSettingsNotifications :userInfo="user" v-if="isAuthenticated" />
+        <SettingsPage v-if="isAuthenticated">
+          <UserSettingsNotifications :userInfo="user" />
+        </SettingsPage>
       </div>
       <div
         v-if="selectedTab === 'speakerRecognition'"
@@ -166,11 +169,17 @@
         <div
           v-if="selectedTab === 'organization-information'"
           class="app-settings__section">
-          <UpdateOrganizationForm :currentOrganization="currentOrganization" />
-          <!-- <DevSubscribeButtons :currentOrganization="currentOrganization" /> -->
-          <UpdateOrganizationDeletion
-            v-if="isAdmin"
-            :currentOrganization="currentOrganization" />
+          <SettingsPage>
+            <UpdateOrganizationForm
+              :currentOrganization="currentOrganization" />
+            <UpdateOrganizationMediaRetention
+              v-if="isAdmin"
+              :currentOrganization="currentOrganization" />
+            <!-- <DevSubscribeButtons :currentOrganization="currentOrganization" /> -->
+            <UpdateOrganizationDeletion
+              v-if="isAdmin"
+              :currentOrganization="currentOrganization" />
+          </SettingsPage>
         </div>
         <div v-if="selectedTab === 'members'" class="app-settings__section">
           <UpdateOrganizationUsers
@@ -233,6 +242,7 @@ import UserSettingsAvatar from "@/components/UserSettingsAvatar.vue"
 import UserSettingsPreferences from "@/components/UserSettingsPreferences.vue"
 import TagManagement from "@/components/TagManagement.vue"
 import UpdateOrganizationForm from "@/components/UpdateOrganizationForm.vue"
+import UpdateOrganizationMediaRetention from "@/components/UpdateOrganizationMediaRetention.vue"
 import DevSubscribeButtons from "@/components-cloud/DevSubscribeButtons.vue"
 import UpdateOrganizationUsers from "@/components/UpdateOrganizationUsers.vue"
 import UpdateOrganizationDeletion from "@/components/UpdateOrganizationDeletion.vue"
@@ -240,6 +250,7 @@ import UpdateOrganizationSso from "@/components/UpdateOrganizationSso.vue"
 import UpdateOrganizationSessionNotice from "@/components/UpdateOrganizationSessionNotice.vue"
 import HasEntitlement from "@/components-cloud/HasEntitlement.vue"
 import Modal from "@/components/molecules/Modal.vue"
+import SettingsPage from "@/components/molecules/SettingsPage.vue"
 import ApiTokenSettings from "@/components/ApiTokenSettings.vue"
 import SpeakerIdentificationSettings from "@/components/SpeakerIdentificationSettings.vue"
 import UserSettingsVoiceOptIn from "@/components/UserSettingsVoiceOptIn.vue"
@@ -257,6 +268,8 @@ export default {
     UserSettingsPreferences,
     TagManagement,
     UpdateOrganizationForm,
+    UpdateOrganizationMediaRetention,
+    SettingsPage,
     DevSubscribeButtons,
     UpdateOrganizationUsers,
     UpdateOrganizationDeletion,
