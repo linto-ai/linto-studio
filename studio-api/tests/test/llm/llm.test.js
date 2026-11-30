@@ -211,7 +211,7 @@ describe("LLM Gateway V2 Integration", () => {
       )
     })
 
-    it("should add the scope param only when provided", async () => {
+    it("should add the scope param when provided", async () => {
       mockAxios.get.mockResolvedValue({
         items: [],
         total: 0,

@@ -76,9 +76,8 @@ async function getTranscriptionServiceByEndpoint(endpoint) {
  *   Flavors are filtered by model.security_level, services with no remaining flavors are removed
  * @param {string} [userId] - Optional user ID; also returns services whose allowed
  *   user list includes this user (in addition to global + org services)
- * @param {string} [scope] - Optional usage scope ("linto" for LinTO Studio); the
- *   gateway also serves other client products (LinTO Meet, Twake). If not
- *   provided, services of every scope are returned
+ * @param {string} [scope] - Optional usage scope ("linto" for LinTO Studio)
+ *   If not provided, services of every scope are returned
  */
 async function listLlmServices(
   organizationId = null,
