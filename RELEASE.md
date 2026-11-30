@@ -59,7 +59,7 @@ _2026_09_18_
 - Transcription editor (transcript-ui SDK 0.9.23)
   - Readable on phones: AI services fold into a "More" menu, toolbars wrap, no sideways scroll, side-by-side view off
   - Chat: native discussion picker on phones; AI documents: compact up-to-date / outdated status in the toolbar
-- LLM services are listed for the `linto` usage scope only (`LLM_GATEWAY_SCOPE`, default `linto`)
+- LLM services are listed for the `linto` usage scope only (`scope` query param of the listing route, sent by the frontend)
 - Requires LLM Gateway 2.6.0 (template owner and icon)
 - Hotfix (2026_09_21)
   - Live sessions: option to hide the text being transcribed; on phones the header button toggles it, a typing bubble shows that someone is speaking
