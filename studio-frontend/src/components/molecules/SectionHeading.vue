@@ -57,7 +57,7 @@ export default {
     margin: 0;
     padding: 0;
     // Large and light, so that it does not read as a field label
-    font-size: var(--text-2xl);
+    font-size: var(--text-xl);
     font-weight: 400;
 
     &--danger {

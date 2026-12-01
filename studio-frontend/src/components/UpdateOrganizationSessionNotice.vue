@@ -1,27 +1,20 @@
 <template>
-  <div>
+  <!-- Not a form while the stored text is not loaded: saving an empty field
+       would erase it. -->
+  <SettingsSection
+    :tag="isEditable ? 'form' : 'section'"
+    :title="$t('organisation.session_notice.title')"
+    :subtitle="$t('organisation.session_notice.description')"
+    :dirty="isDirty"
+    :saving="saving"
+    @submit="saveSessionNotice"
+    @reset="resetField">
     <Loading v-if="loading" block />
-    <!-- Not editable when the stored text could not be read: saving an empty
-         field would erase it. -->
     <p v-else-if="loadFailed">
       {{ $t("organisation.session_notice.load_error") }}
     </p>
-    <form v-else @submit="saveSessionNotice">
-      <section>
-        <h2>{{ $t("organisation.session_notice.title") }}</h2>
-        <p>{{ $t("organisation.session_notice.description") }}</p>
-
-        <FormInput :field="content" v-model="content.value" textarea />
-
-        <Button
-          type="submit"
-          variant="primary"
-          size="md"
-          :loading="saving"
-          :label="$t('organisation.session_notice.save_button')" />
-      </section>
-    </form>
-  </div>
+    <FormInput v-else :field="content" v-model="content.value" textarea />
+  </SettingsSection>
 </template>
 
 <script>
@@ -34,6 +27,7 @@ import {
 } from "@/api/studio-api/organisation.js"
 
 import FormInput from "@/components/molecules/FormInput.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 // Loading is registered globally by the atoms plugin (components/atoms/index.js).
 
 export default {
@@ -48,6 +42,8 @@ export default {
       loading: true,
       loadFailed: false,
       saving: false,
+      // Text as stored, that the field starts from
+      savedContent: "",
       content: {
         ...EMPTY_FIELD,
         label: this.$t("organisation.session_notice.content_label"),
@@ -58,6 +54,12 @@ export default {
     organizationId() {
       return this.currentOrganization._id
     },
+    isEditable() {
+      return !this.loading && !this.loadFailed
+    },
+    isDirty() {
+      return this.content.value !== this.savedContent
+    },
   },
   async mounted() {
     await this.fetchSessionNotice()
@@ -66,7 +68,8 @@ export default {
     async fetchSessionNotice() {
       const req = await apiGetOrganisationSessionNotice(this.organizationId)
       if (req.status === "success") {
-        this.content.value = req.data.content ?? ""
+        this.savedContent = req.data.content ?? ""
+        this.resetField()
       } else {
         this.loadFailed = true
         bus.$emit("app_notif", {
@@ -78,8 +81,10 @@ export default {
       }
       this.loading = false
     },
-    async saveSessionNotice(event) {
-      event.preventDefault()
+    resetField() {
+      this.content.value = this.savedContent
+    },
+    async saveSessionNotice() {
       this.saving = true
       const req = await apiUpdateOrganisationSessionNotice(
         this.organizationId,
@@ -90,10 +95,13 @@ export default {
           message: this.$t("organisation.session_notice.save_success"),
         },
       )
-      if (req.status === "success") this.content.value = req.data.content ?? ""
+      if (req.status === "success") {
+        this.savedContent = req.data.content ?? ""
+        this.resetField()
+      }
       this.saving = false
     },
   },
-  components: { FormInput },
+  components: { FormInput, SettingsSection },
 }
 </script>

@@ -182,9 +182,11 @@
           </SettingsPage>
         </div>
         <div v-if="selectedTab === 'members'" class="app-settings__section">
-          <UpdateOrganizationUsers
-            :currentOrganization="currentOrganization"
-            :userInfo="user" />
+          <SettingsPage>
+            <UpdateOrganizationUsers
+              :currentOrganization="currentOrganization"
+              :userInfo="user" />
+          </SettingsPage>
         </div>
         <div
           v-if="selectedTab === 'speakerIdentification'"
@@ -203,8 +205,10 @@
         <div
           v-if="selectedTab === 'sessionNotice' && canManageSessionNotice"
           class="app-settings__section">
-          <UpdateOrganizationSessionNotice
-            :currentOrganization="currentOrganization" />
+          <SettingsPage>
+            <UpdateOrganizationSessionNotice
+              :currentOrganization="currentOrganization" />
+          </SettingsPage>
         </div>
       </template>
       <!-- Outside the impersonation block: the tab can be requested from the
@@ -221,7 +225,9 @@
         </div>
       </is-cloud>
       <div v-if="selectedTab === 'apiTokens'" class="app-settings__section">
-        <ApiTokenSettings v-if="isAdmin" :organizationId="organizationId" />
+        <SettingsPage v-if="isAdmin">
+          <ApiTokenSettings :organizationId="organizationId" />
+        </SettingsPage>
       </div>
     </div>
   </Modal>

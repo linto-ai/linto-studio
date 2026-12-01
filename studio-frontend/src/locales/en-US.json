@@ -1710,12 +1710,13 @@
       "scope_label": "Scopes (comma separated)",
       "email_domains_label": "Email domains (comma separated)",
       "callback_url_label": "Redirect URL to register on your identity provider",
-      "advanced_title": "Advanced endpoints (optional, override the automatic discovery)",
+      "advanced_title": "Advanced endpoints",
+      "advanced_hint": "Optional, they override the automatic discovery.",
       "authorization_url_label": "Authorization URL",
       "token_url_label": "Token URL",
       "user_info_url_label": "Userinfo URL",
-      "save_button": "Save SSO",
       "delete_button": "Remove SSO",
+      "delete_subtitle": "Members of the organisation will no longer be able to sign in through this SSO.",
       "delete_modal": {
         "title": "Remove the SSO configuration",
         "content": "Members of the organisation will no longer be able to sign in through this SSO. Confirm the removal?"
@@ -1736,7 +1737,6 @@
       "title": "Session disclaimer",
       "description": "This text is shown to every viewer of the organization's live sessions, behind the \"Disclaimer\" button. Markdown is supported. An empty text hides the button.",
       "content_label": "Disclaimer text (Markdown)",
-      "save_button": "Save the disclaimer",
       "save_success": "The session disclaimer has been saved",
       "load_error": "The session disclaimer could not be loaded"
     },

@@ -1701,12 +1701,13 @@
       "scope_label": "Scopes (séparés par des virgules)",
       "email_domains_label": "Domaines e-mail rattachés (séparés par des virgules)",
       "callback_url_label": "URL de redirection à déclarer chez votre fournisseur d'identité",
-      "advanced_title": "Points de terminaison avancés (optionnels, remplacent la découverte automatique)",
+      "advanced_title": "Points de terminaison avancés",
+      "advanced_hint": "Optionnels, ils remplacent la découverte automatique.",
       "authorization_url_label": "URL d'autorisation",
       "token_url_label": "URL du jeton (token)",
       "user_info_url_label": "URL des informations utilisateur (userinfo)",
-      "save_button": "Enregistrer le SSO",
       "delete_button": "Supprimer le SSO",
+      "delete_subtitle": "Les utilisateurs de l'organisation ne pourront plus se connecter par ce SSO.",
       "delete_modal": {
         "title": "Supprimer la configuration SSO",
         "content": "Les utilisateurs de l'organisation ne pourront plus se connecter par ce SSO. Confirmer la suppression ?"
@@ -1723,7 +1724,6 @@
       "title": "Informations des sessions",
       "description": "Ce texte est affiché à tous les spectateurs des sessions en direct de l'organisation, derrière le bouton « Informations ». Le Markdown est pris en charge. Un texte vide masque le bouton.",
       "content_label": "Texte d'information (Markdown)",
-      "save_button": "Enregistrer les informations",
       "save_success": "Le texte d'information des sessions a été enregistré",
       "load_error": "Impossible de charger les informations des sessions"
     },
