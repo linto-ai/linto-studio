@@ -1,26 +1,25 @@
 <template>
-  <form @submit="updateOrganization">
-    <section>
-      <h2>{{ $t("organisation.matching_users.title") }}</h2>
+  <SettingsSection
+    tag="form"
+    :title="$t('organisation.matching_users.title')"
+    :dirty="isDirty"
+    :saving="saving || applying"
+    @submit="updateOrganization"
+    @reset="resetFields">
+    <FormInput :field="matchingMail" v-model="matchingMail.value" />
 
-      <FormInput :field="matchingMail" v-model="matchingMail.value" />
-
-      <div class="flex gap-small wrap">
-        <Button
-          type="submit"
-          variant="primary"
-          icon="check"
-          :label="$t('organisation.matching_users.update_button')" />
-
-        <Button
-          @click="applyMatch"
-          type="button"
-          variant="secondary"
-          icon="plus"
-          :label="$t('organisation.matching_users.apply_button')" />
-      </div>
-    </section>
-  </form>
+    <template #footer>
+      <Button
+        @click="applyMatch"
+        type="button"
+        variant="secondary"
+        size="md"
+        icon="plus"
+        :loading="applying"
+        :disabled="saving"
+        :label="$t('organisation.matching_users.apply_button')" />
+    </template>
+  </SettingsSection>
 </template>
 <script>
 import { bus } from "@/main.js"
@@ -37,6 +36,7 @@ import {
 } from "@/api/studio-api/organisation.js"
 
 import FormInput from "@/components/molecules/FormInput.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
 export default {
   mixins: [formsMixin, orgaRoleMixin, platformRoleMixin],
@@ -49,48 +49,63 @@ export default {
   data() {
     return {
       fields: ["matchingMail"],
+      saving: false,
+      applying: false,
       matchingMail: {
         ...EMPTY_FIELD,
-        value: this.currentOrganization.matchingMail ?? "",
         label: this.$t("organisation.matching_users.matching_mail.label"),
         testField: testMatchingEmail,
       },
-      organizationId: this.currentOrganization._id,
     }
   },
-  mounted() {},
+  created() {
+    this.resetFields()
+  },
+  computed: {
+    // Value of the organization as saved, that the field starts from
+    savedMatchingMail() {
+      return this.currentOrganization.matchingMail ?? ""
+    },
+    isDirty() {
+      return this.matchingMail.value !== this.savedMatchingMail
+    },
+  },
+  watch: {
+    // Once saved, or changed from elsewhere. The organization is also
+    // refreshed by the other sections: the field being typed is only reset
+    // when its saved value did change (a computed only triggers then).
+    savedMatchingMail() {
+      this.resetFields()
+    },
+  },
   methods: {
-    async updateOrganization(event) {
-      event.preventDefault()
-      if (await this.updateOrganizationRequest()) {
-        await this.dispatchOrganization()
-      }
-      return false // send false to not trigger page reload
+    resetFields() {
+      this.matchingMail.value = this.savedMatchingMail
+      this.matchingMail.error = null
+    },
+    async updateOrganization() {
+      this.saving = true
+      const success = await this.updateOrganizationRequest()
+      this.saving = false
+      if (success) this.dispatchOrganization()
     },
     async updateOrganizationRequest() {
-      if (this.testFields()) {
-        let payload = {
-          matchingMail: this.matchingMail.value.trim(),
-        }
+      if (!this.testFields()) return false
 
-        let req = await apiAdminUpdateOrganisation(
-          this.organizationId,
-          payload,
-          {
-            timeout: 3000,
-            redirect: false,
-          },
-        )
-
-        if (req.status === "success") {
-          return true //send true because request success
-        }
+      const payload = {
+        matchingMail: this.matchingMail.value.trim(),
       }
-      return false // send false because request failed
+      const req = await apiAdminUpdateOrganisation(
+        this.currentOrganization._id,
+        payload,
+        {
+          timeout: 3000,
+          redirect: false,
+        },
+      )
+      return req.status === "success"
     },
-    async applyMatch(event) {
-      event.preventDefault()
-
+    async applyMatch() {
       if (this.matchingMail.value.trim().length === 0) {
         this.matchingMail.valid = false
         this.matchingMail.error = this.$t(
@@ -99,22 +114,25 @@ export default {
         return
       }
 
+      this.applying = true
       if (await this.updateOrganizationRequest()) {
-        let req = await apiInviteUsersMachingEmail(this.organizationId, {
+        await apiInviteUsersMachingEmail(this.currentOrganization._id, {
           timeout: 3000,
           redirect: false,
         })
-        if (req.status === "success") {
-          await this.dispatchOrganization()
-        }
+        // The criteria are saved even when the invitation fails: refresh so
+        // that the form is no longer seen as modified
+        this.dispatchOrganization()
       }
+      this.applying = false
     },
-    async dispatchOrganization() {
+    dispatchOrganization() {
       bus.$emit("user_orga_update")
     },
   },
   components: {
     FormInput,
+    SettingsSection,
   },
 }
 </script>

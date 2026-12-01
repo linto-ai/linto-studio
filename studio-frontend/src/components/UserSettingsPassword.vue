@@ -1,48 +1,27 @@
 <template>
-  <form @submit="update">
-    <section>
-      <h2>
-        {{ $t("user_settings.change_password_label") }}
-      </h2>
-
-      <div class="form-field flex col">
-        <label class="form-label" for="password">
-          {{ $t("user_settings.new_password_label") }}
-        </label>
-        <input type="password" v-model="newPassword.value" id="password" />
-        <span class="error-field" v-if="newPassword.error !== null">
-          {{ newPassword.error }}
-        </span>
-      </div>
-      <div class="form-field flex col">
-        <label class="form-label" for="newPasswordConfirm">
-          {{ $t("user_settings.new_password_confirmation_label") }}
-        </label>
-        <input
-          type="password"
-          v-model="newPasswordConfirm.value"
-          id="newPasswordConfirm" />
-        <span class="error-field" v-if="newPasswordConfirm.error !== null">
-          {{ newPasswordConfirm.error }}
-        </span>
-      </div>
-      <div class="flex row">
-        <Button
-          type="submit"
-          variant="primary"
-          size="md"
-          :label="$t('user_settings.update_password_button')" />
-      </div>
-    </section>
-  </form>
+  <SettingsSection
+    tag="form"
+    :title="$t('user_settings.change_password_label')"
+    :dirty="isDirty"
+    :saving="saving"
+    @submit="update"
+    @reset="resetFields">
+    <FormInput :field="newPassword" v-model="newPassword.value" />
+    <FormInput :field="newPasswordConfirm" v-model="newPasswordConfirm.value" />
+  </SettingsSection>
 </template>
 <script>
-import { Fragment } from "vue-fragment"
 import { bus } from "@/main.js"
 import { mapActions } from "vuex"
 
+import EMPTY_FIELD from "@/const/emptyField"
+
 import { apiAdminUpdateUser } from "@/api/studio-api/admin.js"
 import { testPassword } from "@/tools/fields/testPassword.js"
+import { testPasswordConfirm } from "@/tools/fields/testPasswordConfirm.js"
+
+import FormInput from "@/components/molecules/FormInput.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
 export default {
   props: {
@@ -57,56 +36,50 @@ export default {
   },
   data() {
     return {
+      saving: false,
       newPassword: {
-        value: "",
-        error: null,
-        valid: false,
+        ...EMPTY_FIELD,
+        type: "password",
+        autocomplete: "new-password",
+        label: this.$t("user_settings.new_password_label"),
       },
       newPasswordConfirm: {
-        value: "",
-        error: null,
-        valid: false,
+        ...EMPTY_FIELD,
+        type: "password",
+        autocomplete: "new-password",
+        label: this.$t("user_settings.new_password_confirmation_label"),
       },
     }
   },
-  mounted() {},
+  computed: {
+    isDirty() {
+      return !!this.newPassword.value || !!this.newPasswordConfirm.value
+    },
+  },
   methods: {
     ...mapActions("user", ["updateUser"]),
-    async update(event) {
-      event?.preventDefault()
-      testPassword(this.newPassword, (key) => this.$t(key))
-      this.$options.filters.testPasswordConfirm(
-        this.newPasswordConfirm,
-        this.newPassword,
-        (key) => this.$t(key),
-      )
-      if (this.newPassword.valid && this.newPasswordConfirm.valid) {
-        await this.updatePassword()
+    resetFields() {
+      for (const field of [this.newPassword, this.newPasswordConfirm]) {
+        field.value = ""
+        field.error = null
+        field.valid = false
       }
-      return false
     },
+    async update() {
+      const t = (key) => this.$t(key)
+      testPassword(this.newPassword, t)
+      testPasswordConfirm(this.newPasswordConfirm, this.newPassword, t)
+      if (!this.newPassword.valid || !this.newPasswordConfirm.valid) return
 
-    async updatePassword() {
-      let req = null
+      const payload = { password: this.newPassword.value }
+      this.saving = true
+      const req = this.isAdminPage
+        ? await apiAdminUpdateUser(this.userInfo._id, payload)
+        : await this.updateUser(payload)
+      this.saving = false
 
-      if (!this.isAdminPage) {
-        req = await this.updateUser({ password: this.newPassword.value })
-      } else {
-        req = await apiAdminUpdateUser(this.userInfo._id, {
-          password: this.newPassword.value,
-        })
-      }
       if (req.status === "success") {
-        this.newPassword = {
-          value: "",
-          error: null,
-          valid: false,
-        }
-        this.newPasswordConfirm = {
-          value: "",
-          error: null,
-          valid: false,
-        }
+        this.resetFields()
         bus.$emit("app_notif", {
           status: "success",
           message: this.$t("user_settings.notif_success"),
@@ -119,11 +92,6 @@ export default {
       }
     },
   },
-  computed: {
-    notificationShouldUpdatePassword() {
-      return this.userInfo?.accountNotifications?.updatePassword ?? false
-    },
-  },
-  components: { Fragment },
+  components: { FormInput, SettingsSection },
 }
 </script>

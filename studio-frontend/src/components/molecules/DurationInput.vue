@@ -1,9 +1,15 @@
 <template>
-  <FormInput :field="countUnit" v-model="countUnit.value">
+  <FormInput :field="countUnit" :hint="hint" v-model="countUnit.value">
+    <template v-if="$scopedSlots.hint" #hint>
+      <slot name="hint" />
+    </template>
     <template #content-after-input>
-      <select v-model="unit.value" class="duration-input__step-selector">
-        <option v-for="step of steps" :value="step">
-          {{ $tc(`duration_input.${step}`, countUnit.value) }}
+      <select
+        v-model="unit.value"
+        class="duration-input__step-selector"
+        :aria-label="$t('duration_input.unit_label')">
+        <option v-for="step of steps" :key="step" :value="step">
+          {{ $tc(`duration_input.${step}`, pluralCount) }}
         </option>
       </select>
     </template>
@@ -15,6 +21,7 @@ import FormInput from "@/components/molecules/FormInput.vue"
 
 export default {
   props: {
+    // A count followed by a unit, e.g. "30d"
     value: {
       type: String,
       required: true,
@@ -22,6 +29,11 @@ export default {
     field: {
       type: Object,
       required: true,
+    },
+    // Help under the field, see FormInput; also as a hint slot
+    hint: {
+      type: String,
+      default: null,
     },
     steps: {
       type: Array,
@@ -39,6 +51,7 @@ export default {
         value: 1,
         customParams: {
           min: 1,
+          ...this.field.customParams,
         },
       },
       unit: {
@@ -47,8 +60,17 @@ export default {
       },
     }
   },
-  mounted() {},
-  methods: {},
+  computed: {
+    // Plural while no count is typed
+    pluralCount() {
+      return Number(this.countUnit.value) || 2
+    },
+  },
+  methods: {
+    emitDuration() {
+      this.$emit("input", this.countUnit.value + this.unit.value)
+    },
+  },
   components: {
     FormInput,
   },
@@ -62,13 +84,18 @@ export default {
       },
       immediate: true,
     },
+    // The parent validates its own field: its error is shown on the count
+    "field.error": {
+      handler(error) {
+        this.countUnit.error = error
+      },
+      immediate: true,
+    },
     "countUnit.value"() {
-      const duration = this.countUnit.value + this.unit.value
-      this.$emit("input", duration)
+      this.emitDuration()
     },
     "unit.value"() {
-      const duration = this.countUnit.value + this.unit.value
-      this.$emit("input", duration)
+      this.emitDuration()
     },
   },
 }
