@@ -1,11 +1,20 @@
 # 1.9.0
 
-_2026_11_26_
+_2026_12_01_
 
 - SaaS mode
   - Optional plans, usage quotas and AI credits per organization
-  - Prepaid live minute packs with Stripe checkout
-  - Billing view in the backoffice
+  - Prepaid live minute packs with Stripe checkout, also offered during a live session and a microphone recording when credit runs low
+  - Banner on sessions when credit is low
+  - Business plan seats: members are invited with a role, seat roles are disabled when the plan is full
+  - An organization whose Business plan ended is locked, its admins can reactivate the plan
+  - Billing view in the backoffice, organizations filtered by plan
+- Organization SSO
+  - Organizations configure their own OIDC provider in their settings
+  - Accounts without organization are attached by email domain at SSO login
+  - The personal organization is created at first login
+- Accounts
+  - Users can delete their own account
 - Native mobile apps
   - Android and iOS apps built on the mobile pages
   - Background recording
@@ -15,6 +24,12 @@ _2026_11_26_
   - Partial conversations: append audio parts to a conversation until it is complete
   - Conversations deleted once fetched, for one-shot transcriptions
   - New upload dialog
+  - Uploads with a generic content type are accepted, the audio probe decides
+- Transcription editor
+  - Transcription page rebuilt on the transcript-ui controllers
+  - Placeholder speaker names are localized ("Speaker 1"), never stored
+  - AI summaries follow the selected channel and translation
+  - Session channels audio is played on the transcription page
 - Media retention
   - Retention period per organization: each new media gets an expiration date
   - Expiration date editable or removable per media
@@ -30,16 +45,22 @@ _2026_11_26_
   - Rate limit on login and magic link routes
   - Scope session and bot routes to the organization
 - SDK
-  - Add partial conversations to the Python SDK
+  - Python SDK 1.5.0: partial conversations, publication routes as served by studio-api
   - Add the live meeting flow to the JavaScript SDK
 - Configuration
   - `CORS_API_WHITELIST` alone sets the allowed origins, `CORS_ENABLED` is ignored
-  - `VUE_APP_CONVO_API` must be an absolute URL ending in `/api`, the other API addresses are derived from it
+  - `VUE_APP_CONVO_API` must be an absolute URL ending in `/api`, the other API addresses are derived from it: `VUE_APP_HOST`, `VUE_APP_PUBLIC_MEDIA`, `VUE_APP_CONVO_AUTH`, `VUE_APP_SESSION_WS` and `VUE_APP_SESSION_WS_PATH` are removed
+  - The front reads the enabled features from the new public `GET /features` route: `VUE_APP_MODE`, `VUE_APP_ENABLE_SESSION` and `VUE_APP_ENABLE_SPEAKER_IDENTIFICATION` are removed; deploy studio-api before studio-frontend
+  - `VUE_APP_SHOW_PARTIALS` to show or hide the in-progress text of live sessions by default
+  - `VUE_APP_SAAS_LIVE_PRODUCT_URL`, SaaS deployments: page opened by the locked Sessions entry
+  - `ORGANIZATION_SSO_ENABLED`, `ORGANIZATION_SSO_CALLBACK_URI` and `ORGANIZATION_SSO_CA_FILE` for the organization SSO
   - `MOBILE_SSO_REDIRECT_URIS` to allow SSO login from the mobile apps
-  - `LLM_CATCHUP_SERVICE` to select the LLM Gateway service of the session catch-up
+  - `LLM_CATCHUP_SERVICE` and `LLM_CATCHUP_MAX_CHARS` for the session catch-up
+  - `SPEAKER_ID_MIN_SAMPLE_DURATION`, `SPEAKER_ID_MAX_SAMPLE_SIZE_MB` and `SPEAKER_ID_MIN_SAMPLE_SIMILARITY` for the voice samples
   - `LLM_GATEWAY_SCOPE` is removed: the usage scope of the listed LLM services is the `scope` query param of the request, services of every scope are listed without it
 - Infrastructure
   - Upgrade to MongoDB 9.0
+  - Docker images on Node 26.13 alpine
   - Database migration `1.9.0` (`DB_MIGRATION_TARGET`)
   - Remove the studio-websocket service, real-time events are served by studio-api
   - New studio-tasks service, run as a Kubernetes CronJob, deletes the expired media through studio-api
@@ -47,6 +68,8 @@ _2026_11_26_
   - Fix words and punctuation lost on transcription import
   - Fix audio files left behind after a conversation is deleted
   - Fix owners not seeing their own media when the members right is none
+  - Fix speakers of another channel shown after switching channel
+  - Fix modal body collapsing on iOS
 
 # 1.8.8
 

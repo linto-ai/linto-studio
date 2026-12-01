@@ -124,7 +124,6 @@ import {
   apiGetAllOrganizations,
   apiCountOrganizations,
 } from "@/api/studio-api/admin.js"
-import { getEnv } from "@/tools/getEnv"
 import { getPlanDisplayName } from "@/tools/backoffice/getPlanDisplayName.js"
 import { computePlanDate } from "@/tools/backoffice/computePlanDate.js"
 import { ORGANIZATION_TABS } from "@/const/organizationPlan.js"
@@ -136,8 +135,6 @@ import ModalCreateOrganization from "@/components/ModalCreateOrganization.vue"
 import ModalDeleteMultipleOrganizations from "@/components/ModalDeleteMultipleOrganizations.vue"
 import Tabs from "@/components/molecules/Tabs.vue"
 
-const IS_MODE_CLOUD = getEnv("VUE_APP_MODE") === "cloud"
-
 export default {
   mixins: [platformRoleMixin, impersonationMixin, debounceMixin],
   data() {
@@ -146,7 +143,6 @@ export default {
       modalCreateOrganizationIsVisible: false,
       modalDeleteMultipleOrganizationsIsVisible: false,
       search: "",
-      isCloud: IS_MODE_CLOUD,
       activeTab: "free",
       totalCount: undefined,
       tabCounts: {},
@@ -160,6 +156,7 @@ export default {
   },
   computed: {
     ...mapGetters("billing", ["plans"]),
+    ...mapGetters("apiStatus", { isCloud: "isSaas" }),
     fetchMethodParams() {
       if (!this.isCloud) return { search: this.search }
       return {
