@@ -1,16 +1,9 @@
 <template>
-  <section>
-    <h2>{{ $t("user_settings.delete_account.title") }}</h2>
-    <p class="delete-account__hint">
-      {{ $t("user_settings.delete_account.description") }}
-    </p>
-    <Button
-      :label="$t('user_settings.delete_account.button')"
-      icon="trash"
-      variant="secondary"
-      intent="destructive"
-      size="sm"
-      @click="isModalOpen = true" />
+  <SettingsSection
+    variant="danger"
+    :title="$t('user_settings.delete_account.title')"
+    :subtitle="$t('user_settings.delete_account.description')">
+    <!-- Drawn by the popup manager: leaves the body empty, hence hidden -->
     <Modal
       v-model="isModalOpen"
       :title="$t('user_settings.delete_account.modal_title')"
@@ -21,14 +14,24 @@
       @on-delete="deleteAccount">
       <p>{{ $t("user_settings.delete_account.modal_content") }}</p>
     </Modal>
-  </section>
+    <template #footer>
+      <Button
+        :label="$t('user_settings.delete_account.button')"
+        icon="trash"
+        variant="secondary"
+        intent="destructive"
+        size="sm"
+        @click="isModalOpen = true" />
+    </template>
+  </SettingsSection>
 </template>
 <script>
 import Modal from "@/components/molecules/Modal.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
 export default {
   name: "UserSettingsDeleteAccount",
-  components: { Modal },
+  components: { Modal, SettingsSection },
   data() {
     return { isModalOpen: false }
   },
@@ -47,11 +50,3 @@ export default {
   },
 }
 </script>
-
-<style lang="scss" scoped>
-.delete-account__hint {
-  margin: 0 0 0.5rem;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-</style>
