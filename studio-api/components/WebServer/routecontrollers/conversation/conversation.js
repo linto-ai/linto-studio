@@ -9,18 +9,24 @@ const userUtility = require(
   `${process.cwd()}/components/WebServer/controllers/user/utility`,
 )
 
-const { updateChildConversation } = require(
-  `${process.cwd()}/components/WebServer/controllers/conversation/child`,
-)
 const orgaUtility = require(
   `${process.cwd()}/components/WebServer/controllers/organization/utility`,
 )
 
+const logger = require(`${process.cwd()}/lib/logger/logger`)
 const model = require(`${process.cwd()}/lib/mongodb/models`)
+const PART_STATES = require(`${process.cwd()}/lib/dao/conversation/partStates`)
+const conversationAccess = require(
+  `${process.cwd()}/components/WebServer/middlewares/access/conversation`,
+)
+const { throwIfError } = require(`${process.cwd()}/lib/utility/throwIfError`)
 
 const { fetchJob } = require(
   `${process.cwd()}/components/WebServer/controllers/job/fetchHandler`,
 )
+
+const TYPE = require(`${process.cwd()}/lib/dao/conversation/types`)
+const EXPIRATION = require(`${process.cwd()}/lib/dao/conversation/expiration`)
 
 const { ConversationNotFound, ConversationError } = require(
   `${process.cwd()}/components/WebServer/error/exception/conversation`,
@@ -39,6 +45,8 @@ const PROTECTED_FIELDS = [
   "metadata",
   "jobs",
   "type",
+  "expiresAt",
+  "deleteOnFetch",
 ]
 
 function stripProtectedFields(body) {
@@ -49,14 +57,45 @@ function stripProtectedFields(body) {
   )
 }
 
+// null removes the date: the media is never deleted. A child has no date of
+// its own, it is deleted with its parent.
+function parseExpiration(input, conversation) {
+  if (TYPE.isChild(conversation.type?.mode)) {
+    throw new ConversationError("expiresAt is set on the parent conversation")
+  }
+  if (input === null) return null
+
+  const date = EXPIRATION.parseDate(input)
+  if (!date) {
+    throw new ConversationError("expiresAt expects a date to come, or null")
+  }
+  return date
+}
+
+// Kept while it is transcribed: only the fetch of its final state deletes it
+function isLastFetch(conversation) {
+  return (
+    conversation.deleteOnFetch === true &&
+    PART_STATES.isSettled(conversation.jobs?.transcription?.state)
+  )
+}
+
+async function deleteFetched(conversation) {
+  try {
+    await orgaUtility.deleteConversationCascade(conversation)
+  } catch (err) {
+    logger.error(
+      `Conversation ${conversation._id} could not be deleted after its fetch: ${err && err.message}`,
+    )
+  }
+}
+
 async function deleteConversation(req, res, next) {
   try {
     const conversation = await model.conversations.getById(
       req.params.conversationId,
     )
     if (conversation.length !== 1) throw new ConversationNotFound()
-
-    await updateChildConversation(conversation[0], "DELETE")
 
     await orgaUtility.deleteConversationCascade(conversation[0])
 
@@ -79,9 +118,22 @@ async function updateConversation(req, res, next) {
       ...stripProtectedFields(req.body),
       _id: req.params.conversationId,
     }
+    let expiresAt
+    if (req.body.expiresAt !== undefined) {
+      expiresAt = parseExpiration(req.body.expiresAt, conversation[0])
+    }
 
     const result = await model.conversations.update(conv)
     if (result.matchedCount === 0) throw new ConversationError()
+
+    if (expiresAt !== undefined) {
+      throwIfError(
+        await model.conversations.updateExpiration(
+          req.params.conversationId,
+          expiresAt,
+        ),
+      )
+    }
 
     res.status(200).send({
       message: "Conversation updated",
@@ -106,7 +158,9 @@ async function getConversation(req, res, next) {
     )
       await fetchJob(req.params.conversationId, conversation[0].jobs)
 
-    if (req?.query?.key && typeof req.query.key === "string") {
+    const hasKeyFilter =
+      Boolean(req?.query?.key) && typeof req.query.key === "string"
+    if (hasKeyFilter) {
       const projectionValue =
         req.query.projection && /^\d+$/.test(req.query.projection)
           ? parseInt(req.query.projection, 10)
@@ -114,11 +168,9 @@ async function getConversation(req, res, next) {
       let filter = ["name", "owner", "organization", "sharedWithUsers", "jobs"]
 
       let projection = {}
-      req.query.key.split(",").map((key) => {
-        if (!projection.hasOwnProperty(key)) {
-          projection[key] = projectionValue
-        }
-      })
+      for (const key of req.query.key.split(",")) {
+        projection[key] = projectionValue
+      }
 
       filter.forEach((field) => {
         if (projectionValue === 1) projection[field] = 1
@@ -129,10 +181,14 @@ async function getConversation(req, res, next) {
         req.params.conversationId,
         projection,
       )
-    } else
+    } else {
       conversation = await model.conversations.getById(
         req.params.conversationId,
       )
+    }
+    // Deleted by a concurrent fetch since the first read
+    if (conversation.length !== 1) throw new ConversationNotFound()
+
     const data = await conversationUtility.getUserRightFromConversation(
       req.payload.data.userId,
       conversation[0],
@@ -149,6 +205,11 @@ async function getConversation(req, res, next) {
       conversation[0] = await conversationUtility.generateAudioDuration(
         conversation[0],
       )
+    }
+
+    // A key filter only reads it. Deleted once the answer is written out
+    if (!hasKeyFilter && isLastFetch(conversation[0])) {
+      res.once("finish", () => deleteFetched(conversation[0]))
     }
 
     res.status(200).send({
@@ -189,24 +250,26 @@ async function getUsersByConversation(req, res, next) {
 
 async function getUsersByConversationList(req, res, next) {
   try {
-    let result = []
-    const conversationsIds = req.body.conversations.split(",")
-    for (const conversationId of conversationsIds) {
-      const conversation = await model.conversations.getById(conversationId)
+    const batch = await conversationAccess.loadBatch(
+      req.body.conversations.split(","),
+      { sharedWithUsers: 1, organization: 1 },
+    )
+    const items = batch.map(({ conv, organization }) => {
+      if (!conv) throw new ConversationNotFound()
+      if (!organization) throw new OrganizationNotFound()
+      return { conversation: conv, organization }
+    })
 
-      let organization = await model.organizations.getById(
-        conversation[0].organization.organizationId,
-      )
-      if (organization.length !== 1) throw new OrganizationNotFound()
-
-      const userId = req.payload.data.userId
-      const conversationUsers = await userUtility.getUsersListByConversation(
-        userId,
-        conversation[0],
-        organization[0],
-      )
-      result.push({ conversationId, member: { ...conversationUsers } })
-    }
+    const members = throwIfError(
+      await userUtility.getUsersListByConversations(
+        req.payload.data.userId,
+        items,
+      ),
+    )
+    const result = batch.map(({ convId }, index) => ({
+      conversationId: convId,
+      member: members[index],
+    }))
     res.status(200).send(result)
   } catch (err) {
     next(err)
@@ -249,6 +312,8 @@ async function duplicateConversation(req, res, next) {
     delete copy._id
     delete copy.created
     delete copy.last_update
+    // The copy is a regular media
+    delete copy.deleteOnFetch
 
     copy.name = source.name + " (copy)"
     copy.owner = req.payload.data.userId

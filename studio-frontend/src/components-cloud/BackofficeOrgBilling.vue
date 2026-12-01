@@ -1,7 +1,5 @@
 <template>
-  <section class="bo-billing">
-    <h2 class="bo-billing__h2">{{ $t("billing.backoffice.title") }}</h2>
-
+  <SettingsSection class="bo-billing" :title="$t('billing.backoffice.title')">
     <NotificationBanner
       v-if="loadFailed"
       variant="error"
@@ -202,7 +200,7 @@
         }}</Button>
       </div>
     </div>
-  </section>
+  </SettingsSection>
 </template>
 
 <script>
@@ -213,12 +211,13 @@ import {
   apiAdminSetOrgMode,
   apiAdminGrantCredits,
   apiAdminRefundLot,
-} from "@/api/cloud"
+} from "@/api/studio-api/cloud"
 import { formatDateOrDash } from "@/tools/date/formatDate"
 import { formatMinutesDuration } from "@/tools/formatMinutesDuration"
 import { buildOrgModePayload } from "@/tools/backoffice/buildOrgModePayload"
 import Alert from "@/components/atoms/Alert.vue"
 import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
 const MODES = ["normal", "comp", "managed"]
 
@@ -230,7 +229,7 @@ const METER_LABEL = {
 
 export default {
   name: "BackofficeOrgBilling",
-  components: { Alert, NotificationBanner },
+  components: { Alert, NotificationBanner, SettingsSection },
   props: {
     organizationId: { type: String, required: true },
   },
@@ -400,17 +399,12 @@ export default {
 
 <style lang="scss" scoped>
 .bo-billing {
-  &__h2 {
-    margin-bottom: 0.75em;
-  }
   &__banner {
-    margin-bottom: 1em;
   }
   &__grid {
     border: 1px solid var(--neutral-30);
     border-radius: 8px;
     padding: 0.5em 1em;
-    margin-bottom: 1em;
   }
   &__row {
     display: flex;
@@ -446,7 +440,6 @@ export default {
     border: 1px solid var(--neutral-30);
     border-radius: 8px;
     padding: 0.75em 1em;
-    margin-bottom: 1em;
     display: flex;
     flex-direction: column;
     gap: 0.6em;

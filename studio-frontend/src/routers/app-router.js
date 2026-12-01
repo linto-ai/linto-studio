@@ -1,15 +1,9 @@
 import Vue from "vue"
 import Router from "vue-router"
 
-import { getEnv } from "@/tools/getEnv.js"
 import store from "@/store/index.js"
-import { getCookie } from "@/tools/auth/getCookie"
-import { setCookie } from "@/tools/auth/setCookie"
-import { apiLoginUserMagicLink } from "@/api/user"
-import { apiGetUserRightFromConversation } from "@/api/conversation"
+import { apiGetUserRightFromConversation } from "@/api/studio-api/conversation"
 import PUBLIC_ROUTES from "../const/publicRoutes"
-import { logout } from "../tools/auth/logout"
-import { resetCookie } from "../tools/auth/resetCookie"
 import { customDebug } from "@/tools/customDebug.js"
 import { generateId } from "@/tools/generateId.js"
 import { isAtLeastSystemAdministrator } from "@/tools/rights/platformRoles.js"
@@ -18,6 +12,9 @@ import { TRANSCRIPTION_CREATE_QUERY_PARAM } from "@/const/transcriptionCreate.js
 import { computeTranscriptionCreateRequest } from "@/tools/transcriptionCreate/computeTranscriptionCreateRequest.js"
 import { computeCheckoutReturn } from "@/tools/billing/computeCheckoutReturn.js"
 import i18n from "@/i18n"
+import { isUnreachableResult } from "@/tools/request/isUnreachableResult.js"
+import { API_UNREACHABLE_ROUTE } from "@/const/apiUnreachableRoute.js"
+import { buildApiUnreachableRoute } from "@/tools/buildApiUnreachableRoute.js"
 
 const defaultComponents = {}
 
@@ -65,23 +62,31 @@ function handleGenericScope(to) {
   }
 }
 
+// Retrying from the "API unreachable" page while the API is still down
+// redirects to that very page: vue-router drops it as a duplicate and
+// afterEach never stops the loader, so the navigation is canceled instead
+// (as the other redirects of the guard do).
+function redirectToApiUnreachable(to, from, next) {
+  const target = buildApiUnreachableRoute(to)
+  if (router.resolve(target).route.fullPath === from.fullPath) {
+    store.dispatch("system/setIsLoading", false)
+    return next(false)
+  }
+  return next(target)
+}
+
 // Helper functions for router guards
 const authGuards = {
   isAuthenticated: () => {
-    return getCookie("authToken") !== null
+    return store.getters["auth/isLoggedIn"]
   },
 
   async handleMagicLinkAuth(to, next) {
     const conversationId = to?.query?.conversationId
     const magicId = to?.params?.magicId
 
-    const login = await apiLoginUserMagicLink(magicId)
+    const login = await store.dispatch("auth/loginWithMagicLink", magicId)
     if (login.status === "success") {
-      setCookie("userId", login.data.user_id, 7)
-      setCookie("authToken", login.data.auth_token, 7)
-      setCookie("refreshToken", login.data.refresh_token, 14)
-      setCookie("cm_orga_scope", "")
-
       let redirect = conversationId
         ? { path: "/interface/conversations/" + conversationId }
         : { name: "inbox" }
@@ -92,17 +97,30 @@ const authGuards = {
     }
   },
 
+  // The user, or null once the navigation is redirected: to login when the
+  // session is refused, to the "API unreachable" page when nothing answered
+  // (no reason to sign the user out).
   async checkUserAuth(next, to, from) {
     const reqUser = await store.dispatch("user/fetchUser")
-    if (reqUser.status === "error") {
-      logout()
-      return next({
-        name: "login",
-        query: { next: from.query.next || to.fullPath },
-      })
+    switch (true) {
+      case reqUser?.status === "success":
+        return reqUser
+      case isUnreachableResult(reqUser):
+        store.dispatch("apiStatus/markUnreachable", reqUser)
+        redirectToApiUnreachable(to, from, next)
+        return null
+      default: {
+        await store.dispatch("auth/logout")
+        // Full page load: the websocket opened with the refused token at boot
+        // (App.vue) must not live on into the login page.
+        const login = router.resolve({
+          name: "login",
+          query: { next: from.query.next || to.fullPath },
+        })
+        window.location.href = login.href
+        return null
+      }
     }
-
-    return reqUser
   },
 
   async handleOrganizationScope(to, next) {
@@ -407,6 +425,21 @@ let router = new Router({
       },
     },
     // PUBLIC ROUTES
+    {
+      path: "/interface/api-unreachable",
+      name: API_UNREACHABLE_ROUTE,
+      components: {
+        default: () => import("../views/ApiUnreachable.vue"),
+        ...componentsWithoutHeader,
+      },
+      meta: {
+        public: true,
+        responsive: true,
+        breadcrumb: {
+          showInBreadcrumb: false,
+        },
+      },
+    },
     {
       path: "/interface/404",
       name: "not_found",
@@ -844,7 +877,6 @@ router.beforeEach(async (to, from, next) => {
   store.dispatch("system/setIsLoading", true)
   const randomId = generateId()
   const routerDebug = customDebug("vue:debug:router:" + randomId)
-  const enableSession = getEnv("VUE_APP_ENABLE_SESSION") === "true"
 
   document.nextRoute = to
   document.prevRoute = from
@@ -869,11 +901,6 @@ router.beforeEach(async (to, from, next) => {
       return next()
     }
 
-    // Redirect to 404 if sessions are disabled but trying to access session page
-    if (!enableSession && to.meta?.sessionPage) {
-      return next({ name: "not_found" })
-    }
-
     // Redirect to 404
     if (to.name === "not_found_redirect") {
       return next({ name: "not_found" })
@@ -882,6 +909,24 @@ router.beforeEach(async (to, from, next) => {
     // if 404, minimal router logic to avoid any loop crash
     if (to.name === "not_found") {
       return next()
+    }
+
+    // The API answers first, login included: otherwise each page fails on
+    // its own requests, or waits for them (an address out of reach never
+    // answers).
+    if (to.name === API_UNREACHABLE_ROUTE) {
+      return next()
+    }
+    if (!(await store.dispatch("apiStatus/check"))) {
+      return redirectToApiUnreachable(to, from, next)
+    }
+
+    // The deployment features are known from here on (GET /features).
+    const enableSession = store.getters["apiStatus/hasSession"]
+
+    // Redirect to 404 if sessions are disabled but trying to access session page
+    if (!enableSession && to.meta?.sessionPage) {
+      return next({ name: "not_found" })
     }
 
     // Handle magic link authentication
@@ -950,7 +995,10 @@ router.beforeEach(async (to, from, next) => {
 
     // Fetch user data
     routerDebug("Fetching user data")
-    await authGuards.checkUserAuth(next, to, from)
+    const reqUser = await authGuards.checkUserAuth(next, to, from)
+    if (!reqUser) {
+      return
+    }
     routerDebug("User fetched")
 
     // Fetch organizations
@@ -961,7 +1009,7 @@ router.beforeEach(async (to, from, next) => {
     // OnboardingWizard and the billing pages never show their own spinner
     // for it — it rides the same global loader as organizations/tags.
     if (
-      getEnv("VUE_APP_MODE") === "cloud" &&
+      store.getters["apiStatus/isSaas"] &&
       store.getters["billing/plans"].length === 0
     ) {
       await store.dispatch("billing/fetchPlans")
@@ -982,7 +1030,7 @@ router.beforeEach(async (to, from, next) => {
 
       // Redirect to login if user is not admin else go to backoffice
       if (platformRole <= 1) {
-        resetCookie()
+        await store.dispatch("auth/logout")
         const next_url = from.query.next || to.fullPath
         window.location.href = `/login?error=no_organization&next=${encodeURIComponent(next_url)}`
         return

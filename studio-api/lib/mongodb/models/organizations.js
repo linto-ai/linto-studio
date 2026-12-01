@@ -283,6 +283,18 @@ class OrganizationModel extends MongoModel {
     }
   }
 
+  async getByIds(ids, projection = undefined) {
+    try {
+      const query = {
+        _id: { $in: this.getObjectIds(ids) },
+      }
+      return await this.mongoRequest(query, projection)
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
   async getByIdAndUser(orgaId, userId, options = {}) {
     try {
       const { bypass = false } = options
@@ -464,6 +476,16 @@ class OrganizationModel extends MongoModel {
     )
     if (rows.length === 0) return null
     return rows[0].sessionNotice ?? ""
+  }
+
+  // null when the organization keeps its media, or does not exist.
+  // Re-throws on DB error.
+  async getMediaRetention(id) {
+    const rows = await this.mongoRequest(
+      { _id: this.getObjectId(id) },
+      { projection: { _id: 0, mediaRetention: 1 } },
+    )
+    return rows[0]?.mediaRetention ?? null
   }
 
   // matchedCount 0 when the organization does not exist. Re-throws on DB error.

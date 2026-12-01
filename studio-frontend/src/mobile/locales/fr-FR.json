@@ -30,7 +30,9 @@
     "language": "Langue",
     "install": "Installer l'application",
     "full_version": "Version complète de Studio",
-    "logout": "Déconnexion"
+    "logout": "Déconnexion",
+    "delete_account": "Supprimer mon compte",
+    "delete_account_hint": "Dans les paramètres de LinTO Studio"
   },
   "login": {
     "title": "Connectez-vous pour continuer",
@@ -38,7 +40,28 @@
     "password": "Mot de passe",
     "submit": "Se connecter",
     "create_account": "Créer un compte",
-    "error": "E-mail ou mot de passe incorrect"
+    "error": "E-mail ou mot de passe incorrect",
+    "sso_error": "La connexion n'a pas abouti. Réessayez."
+  },
+  "boot": {
+    "connecting": "Connexion à {address}…"
+  },
+  "instance": {
+    "change": "Changer d'instance",
+    "title": "Instance LinTO Studio",
+    "intro": "Réservé aux usages avancés. Sauf indication contraire, restez sur l'instance de production.",
+    "production": "Production",
+    "default": "Par défaut",
+    "recent": "Utilisée récemment",
+    "other": "Autre instance…",
+    "other_hint": "Saisir une adresse",
+    "address": "Adresse de l'instance",
+    "address_placeholder": "https://studio.mon-organisation.fr",
+    "use": "Utiliser cette instance",
+    "invalid_address": "Cette adresse n'est pas valide.",
+    "unreachable": "Instance injoignable ou n'autorisant pas l'app.",
+    "unsent_warning": "{count} enregistrement non envoyé sera supprimé de ce téléphone. | {count} enregistrements non envoyés seront supprimés de ce téléphone.",
+    "delete_and_switch": "Supprimer et changer"
   },
   "not_found": {
     "title": "Cette page n'existe pas",
@@ -74,18 +97,33 @@
     "starting": "Démarrage…",
     "stop": "Arrêter",
     "denied": "Micro refusé. Autorisez-le dans les réglages du navigateur.",
+    "denied_app": "Micro refusé. Autorisez-le dans les réglages du téléphone.",
     "blocked": "Micro indisponible sur cet appareil",
     "pause": "Pause",
     "resume": "Reprendre",
     "paused": "En pause",
     "local_only": "Enregistrement local uniquement. Rien n'est envoyé pendant l'enregistrement.",
-    "keep_screen_on": "Gardez l'écran allumé : le téléphone coupe le micro quand l'écran se verrouille.",
+    "notice": {
+      "stay_in_app": "Quitter ou verrouiller l'écran met l'enregistrement en pause.",
+      "stay_in_app_screen_on": "Quitter ou laisser l'écran se verrouiller met l'enregistrement en pause.",
+      "keeps_recording": "Vous pouvez verrouiller l'écran ou changer d'app : l'enregistrement continue.",
+      "paused_automatically": "En pause : le micro n'est plus disponible. L'enregistrement reprendra dès son retour.",
+      "paused_until_resumed": "En pause : un appel ou une autre application a pris le micro. Touchez Reprendre pour continuer.",
+      "resumed": "Enregistrement repris. Moins d'une minute n'a pas été enregistrée. | Enregistrement repris. {duration} n'a pas été enregistrée. | Enregistrement repris. {duration} n'ont pas été enregistrées."
+    },
     "finished": "Enregistrement terminé",
     "name": "Nom",
     "default_name": "Enregistrement",
     "stopped_summary": "{duration} · {size} · enregistré localement",
+    "gaps_summary": "{count} coupure ({duration} non enregistrées) | {count} coupures ({duration} non enregistrées)",
     "offline_send": "Hors connexion : l'enregistrement partira de lui-même au retour du réseau.",
-    "interrupted": "L'enregistrement a été interrompu (appel, verrouillage ou micro perdu). Ce qui a été capté est conservé.",
+    "interrupted": "L'enregistrement a été interrompu (micro perdu ou app fermée par le téléphone). Ce qui a été capté est conservé.",
+    "notification": {
+      "title": "Enregistrement en cours",
+      "body": "Touchez pour revenir à LinTO Studio.",
+      "channel_name": "Enregistrement",
+      "channel_description": "Indique qu'un enregistrement est en cours."
+    },
     "microphone": "Micro",
     "microphone_default": "Micro par défaut",
     "microphone_choose": "Choisir le micro",
@@ -222,6 +260,7 @@
     "buy_pack_selected": "Acheter {duration} · {price}",
     "buy_failed": "Impossible d'ouvrir le paiement. Réessayez.",
     "ask_admin": "Demandez à un administrateur de l'organisation de recharger le crédit de direct.",
+    "recharge_on_desktop": "Rechargez le crédit de direct depuis LinTO Studio sur ordinateur.",
     "recharge": "Recharger",
     "recharge_title": "Recharger le crédit de direct",
     "no_pack_available": "Aucun pack de direct n'est disponible pour cette organisation."

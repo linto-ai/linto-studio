@@ -1,16 +1,15 @@
-import { getCookie } from "@/tools/auth/getCookie"
-import { logout } from "@/tools/auth/logout"
 import {
   apiGetPersonalUserInfo,
   apiUpdateUserInfo,
   apiUpdateUserImage,
+  apiDeleteSelfUser,
   apiSetDefaultOrganization,
   apiUnsetDefaultOrganization,
-} from "@/api/user"
+} from "@/api/studio-api/user"
 import {
   apiRemoveConversationFromFavorites,
   apiAddConversationToFavorites,
-} from "@/api/conversation"
+} from "@/api/studio-api/conversation"
 import { state as defaultState } from "./state"
 import i18n from "@/i18n"
 
@@ -18,8 +17,8 @@ const actions = {
   resetState({ state }) {
     Object.assign(state, defaultState)
   },
-  async fetchUser({ commit, dispatch }) {
-    const token = getCookie("authToken")
+  async fetchUser({ commit, rootGetters }) {
+    const token = rootGetters["auth/token"]
     const getUserInfos = await apiGetPersonalUserInfo()
 
     if (getUserInfos.status === "success") {
@@ -36,7 +35,7 @@ const actions = {
   async login({ commit }, payload) {},
   async logout({ commit, dispatch }) {
     // the caller handles the reload (see AppSettingsModal)
-    logout({ redirect: false })
+    await dispatch("auth/logout", null, { root: true })
     dispatch("resetState")
     commit(
       "system/addNotification",
@@ -46,6 +45,15 @@ const actions = {
       },
       { root: true },
     )
+  },
+  // The caller handles the reload, as for the logout
+  async deleteAccount({ dispatch }) {
+    const req = await apiDeleteSelfUser()
+    if (req.status === "success") {
+      await dispatch("auth/logout", null, { root: true })
+      dispatch("resetState")
+    }
+    return req
   },
   async register({ commit }, payload) {},
   // Closing OnboardingWizard.vue (any trigger) or leaving for Stripe marks
@@ -68,14 +76,6 @@ const actions = {
         ...this.state.user.userInfos,
         img: localImageUrl,
       })
-      commit(
-        "system/addNotification",
-        {
-          message: i18n.t("user_notifications.profile_picture_updated"),
-          type: "success",
-        },
-        { root: true },
-      )
     }
     return req
   },

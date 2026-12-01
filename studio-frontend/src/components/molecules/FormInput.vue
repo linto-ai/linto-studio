@@ -36,6 +36,7 @@
         :type="type"
         :disabled="disabled"
         :id="id"
+        :aria-describedby="hintId"
         :autocomplete="autocomplete"
         :placeholder="placeholder"
         ref="input"
@@ -58,6 +59,7 @@
           :type="type"
           :disabled="disabled"
           :id="id"
+          :aria-describedby="hintId"
           :autocomplete="autocomplete"
           :placeholder="placeholder"
           ref="input"
@@ -72,6 +74,7 @@
         :class="textareaClasses"
         :disabled="disabled"
         :id="id"
+        :aria-describedby="hintId"
         ref="input"
         v-model="editValue"
         @change="onChange"
@@ -103,6 +106,10 @@
     </div>
 
     <slot name="content-bottom-input"></slot>
+
+    <p v-if="hasHint" :id="hintId" class="form-field__hint field-hint">
+      <slot name="hint">{{ hint }}</slot>
+    </p>
 
     <div class="form-field__info" v-if="this.isInError">
       <span class="form-field__error">{{ field.error }}</span>
@@ -182,6 +189,12 @@ export default {
       type: Boolean,
       default: false,
     },
+    // Help shown under the field and read with it; the hint slot takes
+    // its place for a richer content
+    hint: {
+      type: String,
+      default: null,
+    },
   },
   data() {
     const initialValue = this.modelValue ?? this.value ?? this.field.value ?? ""
@@ -192,6 +205,12 @@ export default {
     }
   },
   computed: {
+    hasHint() {
+      return !!this.hint || !!this.$scopedSlots.hint
+    },
+    hintId() {
+      return this.hasHint ? `${this.id}-hint` : null
+    },
     type() {
       return this.field.type || "text"
     },
@@ -521,6 +540,10 @@ export default {
     align-items: center;
     gap: 0.5rem;
     margin-top: -0.25rem;
+  }
+
+  &__hint {
+    margin: 0;
   }
 
   &__error {

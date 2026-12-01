@@ -1,8 +1,6 @@
 const debug = require("debug")(
   `linto:components:WebServer:routecontrollers:organizations:uploader:transcriptor`,
 )
-const axios = require(`${process.cwd()}/lib/utility/axios`)
-
 const model = require(`${process.cwd()}/lib/mongodb/models`)
 const LogManager = require(`${process.cwd()}/lib/logger/manager`)
 
@@ -18,11 +16,7 @@ const { deleteFile } = require(
   `${process.cwd()}/components/WebServer/controllers/files/store`,
 )
 
-const {
-  prepareFileFormData,
-  prepareRequest,
-  getTranscriptionService,
-} = require(
+const { dispatchUpload, recordUpload } = require(
   `${process.cwd()}/components/WebServer/controllers/conversation/upload`,
 )
 
@@ -47,10 +41,12 @@ const { getTranscriptionServiceByEndpoint } = require(
   `${process.cwd()}/components/WebServer/controllers/services/utility`,
 )
 const { requireParam } = require(`${process.cwd()}/lib/utility/requireParam`)
-const saas = require(`${process.cwd()}/lib/saas`)
 
-const { applySpeakerIdentification } = require(
+const { applySpeakerIdentification, parseCollectionIds } = require(
   `${process.cwd()}/components/WebServer/controllers/speakerIdentification/injection`,
+)
+const { openToAppend } = require(
+  `${process.cwd()}/components/WebServer/controllers/conversation/partial`,
 )
 
 async function transcribeReq(req, res, next) {
@@ -63,7 +59,12 @@ async function transcribeReq(req, res, next) {
       req.body.url || !(req.files && Array.isArray(req.files.file))
     const conversation = await transcribe(isSingleFile, req, res, next)
 
-    if (conversation && this?.app?.components?.IoHandler)
+    // A media deleted on fetch never shows up in the interface
+    if (
+      conversation &&
+      !conversation.deleteOnFetch &&
+      this?.app?.components?.IoHandler
+    )
       this.app.components.IoHandler.emit("new_conversation", conversation)
   } catch (err) {
     next(err)
@@ -106,6 +107,14 @@ async function transcribe(isSingleFile, req, res, next) {
         "Invalid securityLevel value. Allowed values: 0, 1, 2",
       )
     }
+
+    req.body.partial = String(req.body.partial) === "true"
+    if (req.body.partial && (req.body.url || !isSingleFile)) {
+      throw new ConversationMetadataRequire(
+        "A partial conversation requires a single uploaded file",
+      )
+    }
+    req.body.deleteOnFetch = String(req.body.deleteOnFetch) === "true"
 
     const orgExists = await model.organizations.getByIdAndUser(
       req.params.organizationId,
@@ -162,57 +171,30 @@ async function transcribe(isSingleFile, req, res, next) {
       }
     }
 
-    const transcriptionService = getTranscriptionService(
-      req.body.endpoint,
+    const { processingJob, file_data, seconds } = await dispatchUpload({
+      files: req.files,
+      url: req.body.url,
+      endpoint: req.body.endpoint,
+      transcriptionConfig: req.body.transcriptionConfig,
       isSingleFile,
-    )
-    const formData = await prepareFileFormData(req.files, req.body.url)
-    req.body.file_data = formData.file_data
+      headers: speakerIdHeaders,
+      organizationId: req.params.organizationId,
+      userId,
+    })
+    req.body.file_data = file_data
 
     let conversation
-    let processingJob
     try {
-      const options = await prepareRequest(
-        formData.form,
-        req.body.transcriptionConfig,
-        isSingleFile,
-        speakerIdHeaders,
-      )
-
-      // SaaS gate: probe the stored file's duration so the plugin refuses (402)
-      // before the ASR is paid for. No probe and no gate when the plugin is absent.
-      if (saas.enabled()) {
-        let seconds = 0
-        try {
-          const probed = await addAudioDuration(
-            { metadata: {} },
-            formData.file_data,
-          )
-          seconds = probed?.metadata?.audio?.duration || 0
-        } catch (e) {
-          debug(`import duration probe failed: ${e && e.message}`)
-        }
-        await saas.enforce({
-          orgId: req.params.organizationId,
-          capability: "import.minutes",
-          seconds,
-          userId: req.payload?.data?.userId,
-        })
-      }
-
-      processingJob = await axios.postFormData(transcriptionService, options)
       conversation = await createConversation(processingJob, req.body)
     } catch (err) {
-      deleteFile(formData.file_data.storageFilePath)
+      deleteFile(file_data.storageFilePath)
       throw err
     }
 
-    // SaaS metering: the audio ingested. No-op in OSS.
-    await saas.record({
-      orgId: req.params.organizationId,
-      userId: req.payload?.data?.userId,
-      capability: "import.minutes",
-      seconds: conversation?.metadata?.audio?.duration || 0,
+    await recordUpload({
+      organizationId: req.params.organizationId,
+      userId,
+      seconds,
       ref: { conversationId: conversation._id.toString() },
     })
 
@@ -255,6 +237,17 @@ async function createConversation(processing_job, body) {
         body.file_data,
         body.endpoint,
       )
+    }
+
+    if (body.partial) {
+      openToAppend(conversation)
+      // Kept to transcribe the next parts with the same speaker identification
+      conversation.metadata.transcription.speakerIdentificationCollections =
+        parseCollectionIds(body.speakerIdentificationCollections)
+    }
+
+    if (body.deleteOnFetch) {
+      conversation.deleteOnFetch = true
     }
 
     const result = await model.conversations.create(conversation)

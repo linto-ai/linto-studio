@@ -47,11 +47,12 @@ DEFAULT_SEGMENT_WORD_SIZE=
 # LLM Gateway V2 Config
 # HTTP API endpoint (e.g., http://localhost:8010)
 LLM_GATEWAY_SERVICES=
-# Usage scope of the services listed in Studio (services carry a list of
-# scopes on the gateway: linto, meet, twake...). Default: linto
-LLM_GATEWAY_SCOPE=
 # Chat service ID from LLM Gateway (required for chat feature)
 LLM_CHAT_SERVICE_ID=
+# Gateway service used by the live catch-up summary
+LLM_CATCHUP_SERVICE=visio-catchup
+# Characters of transcript the catch-up summarizes, newest kept (~10 min of speech)
+LLM_CATCHUP_MAX_CHARS=12000
 # WebSocket URL is automatically derived from LLM_GATEWAY_SERVICES
 # (http://localhost:8010 -> ws://localhost:8010)
 # V2 WebSocket endpoints:
@@ -62,8 +63,11 @@ LLM_CHAT_SERVICE_ID=
 NLP_SERVICES=<nlp_service_host>
 NLP_METHOD=frequencies,textrank
 
-# Cross domain accessibility
-CORS_ENABLED=false
+# Cross domain accessibility (REST and socket.io): origins allowed to call the
+# API from a browser, comma separated. Empty: none (same origin only). "*": any.
+# A full origin (https://studio.example.org, capacitor://localhost) matches
+# exactly; a bare host (localhost) matches it under any scheme. The native app
+# needs localhost (Android https://localhost, iOS capacitor://localhost).
 CORS_API_WHITELIST=
 
 # Express settings
@@ -184,6 +188,11 @@ ORGANIZATION_SSO_ENABLED=true
 ORGANIZATION_SSO_CALLBACK_URI=
 # PEM file of an extra CA to trust for identity providers (dev, self-signed IdP)
 ORGANIZATION_SSO_CA_FILE=
+
+# SSO login from the mobile apps: comma-separated return addresses (custom
+# scheme or app link) the apps may ask for. Empty, every SSO login ends on the
+# front. Default: the LinTO Studio app.
+MOBILE_SSO_REDIRECT_URIS=ai.linto.studio://login/oidc
 
 OIDC_GOOGLE_ENABLED=false
 GOOGLE_CLIENT_ID=

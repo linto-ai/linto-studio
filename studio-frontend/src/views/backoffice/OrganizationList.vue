@@ -120,7 +120,10 @@ import { mapGetters } from "vuex"
 import { platformRoleMixin } from "@/mixins/platformRole.js"
 import { impersonationMixin } from "@/mixins/impersonation.js"
 import { debounceMixin } from "@/mixins/debounce.js"
-import { apiGetAllOrganizations, apiCountOrganizations } from "@/api/admin.js"
+import {
+  apiGetAllOrganizations,
+  apiCountOrganizations,
+} from "@/api/studio-api/admin.js"
 import { getEnv } from "@/tools/getEnv"
 import { getPlanDisplayName } from "@/tools/backoffice/getPlanDisplayName.js"
 import { computePlanDate } from "@/tools/backoffice/computePlanDate.js"

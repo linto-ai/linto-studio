@@ -1,13 +1,13 @@
 <template>
-  <div>
-    <div class="flex row gap-medium">
-      <h2 class="flex1">{{ $t("api_tokens_settings.title") }}</h2>
+  <SettingsSection :title="$t('api_tokens_settings.title')">
+    <template #actions>
       <Button
         @click="createToken"
         size="sm"
         variant="primary"
+        icon="plus"
         :label="$t('api_tokens_settings.create_token')" />
-    </div>
+    </template>
     <ApiTokenTable
       :tokenList="apiTokens"
       :organizationId="organizationId"
@@ -26,15 +26,16 @@
       v-model="showCreateModal"
       @close="closeCreateModal"
       @handleTokenCreated="handleTokenCreated" />
-  </div>
+  </SettingsSection>
 </template>
 
 <script>
 import { bus } from "@/main.js"
-import { listToken, apiDeleteToken } from "@/api/token.js"
+import { listToken, apiDeleteToken } from "@/api/studio-api/token.js"
 import ApiTokenTable from "./ApiTokenTable.vue"
 import ModalCreateToken from "./ModalCreateToken.vue"
 import Button from "@/components/atoms/Button.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 import { mapGetters } from "vuex"
 
 export default {
@@ -137,6 +138,7 @@ export default {
     ApiTokenTable,
     ModalCreateToken,
     Button,
+    SettingsSection,
   },
 }
 </script>

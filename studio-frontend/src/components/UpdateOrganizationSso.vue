@@ -1,72 +1,59 @@
 <template>
-  <div>
+  <SettingsPage>
     <Loading v-if="loading" block />
     <template v-else>
-      <form @submit="saveSso">
-        <section>
-          <h2>{{ $t("organisation.sso.title") }}</h2>
+      <SettingsSection
+        tag="form"
+        :title="$t('organisation.sso.title')"
+        :dirty="isDirty"
+        :saving="saving"
+        @submit="saveSso"
+        @reset="resetFields">
+        <FormCheckbox
+          :field="enabled"
+          v-model="enabled.value"
+          :disabled="!isConfigured"
+          :disabledReason="$t('organisation.sso.enabled_disabled_reason')"
+          switchDisplay />
 
-          <FormCheckbox
-            :field="enabled"
-            v-model="enabled.value"
-            :disabled="!isConfigured"
-            :disabledReason="$t('organisation.sso.enabled_disabled_reason')"
-            switchDisplay />
+        <FormInput :field="issuerUrl" v-model="issuerUrl.value" />
 
-          <FormInput :field="issuerUrl" v-model="issuerUrl.value" />
+        <FormInput :field="clientId" v-model="clientId.value" />
 
-          <FormInput :field="clientId" v-model="clientId.value" />
+        <FormInput
+          :field="clientSecret"
+          v-model="clientSecret.value"
+          type="password"
+          autocomplete="new-password"
+          :placeholder="clientSecretPlaceholder" />
 
+        <FormInput :field="scope" v-model="scope.value" />
+
+        <FormInput :field="emailDomains" v-model="emailDomains.value" />
+
+        <!-- Read-only, not disabled: it has to be selected and copied -->
+        <FormInput :field="callbackUrl" readonly code />
+
+        <DisclosureBlock
+          v-model="advancedOpen"
+          :summary="$t('organisation.sso.advanced_title')">
+          <p class="field-hint no-margin">
+            {{ $t("organisation.sso.advanced_hint") }}
+          </p>
           <FormInput
-            :field="clientSecret"
-            v-model="clientSecret.value"
-            type="password"
-            autocomplete="new-password"
-            :placeholder="clientSecretPlaceholder" />
+            :field="authorizationUrl"
+            v-model="authorizationUrl.value" />
+          <FormInput :field="tokenUrl" v-model="tokenUrl.value" />
+          <FormInput :field="userInfoUrl" v-model="userInfoUrl.value" />
+        </DisclosureBlock>
+      </SettingsSection>
 
-          <FormInput :field="scope" v-model="scope.value" />
-
-          <FormInput :field="emailDomains" v-model="emailDomains.value" />
-
-          <FormInput :field="callbackUrl" readonly code />
-
-          <fieldset class="small-margin">
-            <legend>{{ $t("organisation.sso.advanced_title") }}</legend>
-            <FormInput
-              :field="authorizationUrl"
-              v-model="authorizationUrl.value" />
-            <FormInput :field="tokenUrl" v-model="tokenUrl.value" />
-            <FormInput :field="userInfoUrl" v-model="userInfoUrl.value" />
-          </fieldset>
-
-          <Button
-            type="submit"
-            variant="primary"
-            size="md"
-            :loading="saving"
-            :label="$t('organisation.sso.save_button')" />
-        </section>
-      </form>
-
-      <section v-if="isConfigured">
-        <h2>{{ $t("organisation.danger_zone") }}</h2>
-        <Alert
-          variant="error"
-          icon="trash"
-          size="xs"
-          :title="$t('organisation.sso.delete_modal.title')"
-          :message="$t('organisation.sso.delete_modal.content')"
-          @confirm="removeSso">
-          <Button
-            variant="secondary"
-            intent="destructive"
-            icon="trash"
-            size="sm"
-            :label="$t('organisation.sso.delete_button')" />
-        </Alert>
-      </section>
+      <UpdateOrganizationSsoDeletion
+        v-if="isConfigured"
+        :organizationId="organizationId"
+        @deleted="applyConfig({ sso: null })" />
     </template>
-  </div>
+  </SettingsPage>
 </template>
 
 <script>
@@ -83,12 +70,14 @@ import { buildSsoPayload } from "@/tools/buildSsoPayload"
 import {
   apiGetOrganisationSso,
   apiUpdateOrganisationSso,
-  apiDeleteOrganisationSso,
-} from "@/api/organisation.js"
+} from "@/api/studio-api/organisation.js"
 
 import FormInput from "@/components/molecules/FormInput.vue"
 import FormCheckbox from "@/components/molecules/FormCheckbox.vue"
-import Alert from "@/components/atoms/Alert.vue"
+import DisclosureBlock from "@/components/molecules/DisclosureBlock.vue"
+import SettingsPage from "@/components/molecules/SettingsPage.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
+import UpdateOrganizationSsoDeletion from "@/components/UpdateOrganizationSsoDeletion.vue"
 // Loading is registered globally by the atoms plugin (components/atoms/index.js).
 
 const DEFAULT_SCOPE = "openid, email, profile"
@@ -102,6 +91,8 @@ const TEXT_FIELDS = [
   "tokenUrl",
   "userInfoUrl",
 ]
+// Override the automatic discovery: folded unless one is filled in
+const ADVANCED_FIELDS = ["authorizationUrl", "tokenUrl", "userInfoUrl"]
 
 export default {
   mixins: [formsMixin],
@@ -117,6 +108,10 @@ export default {
       loading: true,
       saving: false,
       isConfigured: false,
+      advancedOpen: false,
+      // Values of the fields as saved, that Cancel brings back. The secret is
+      // never sent back by the API: empty means "keep the stored one".
+      savedValues: {},
       enabled: {
         ...EMPTY_FIELD,
         value: false,
@@ -181,6 +176,16 @@ export default {
       if (!this.isConfigured) return ""
       return this.$t("organisation.sso.client_secret_kept_placeholder")
     },
+    isDirty() {
+      return Object.entries(this.formValues()).some(
+        ([name, value]) => value !== this.savedValues[name],
+      )
+    },
+  },
+  // Defaults until the configuration is loaded, so that Save and Cancel
+  // compare against something even if loading fails
+  created() {
+    this.applyConfig({ sso: null })
   },
   async mounted() {
     await this.fetchSso()
@@ -192,39 +197,59 @@ export default {
       this.loading = false
       return req.data
     },
+    // Without a configuration (none yet, or just removed) the fields start
+    // from the defaults
     applyConfig({ callbackUrl, sso }) {
       if (callbackUrl) this.callbackUrl.value = callbackUrl
       const config = sso ?? null
       this.isConfigured = config !== null
       this.clientSecret.required = !this.isConfigured
-      this.clientSecret.value = ""
-      if (!config) {
-        this.enabled.value = false
-        return
+      this.savedValues = {
+        enabled: config ? config.enabled !== false : false,
+        issuerUrl: config?.issuerUrl ?? "",
+        clientId: config?.clientId ?? "",
+        clientSecret: "",
+        scope: config ? (config.scope ?? []).join(", ") : DEFAULT_SCOPE,
+        emailDomains: (config?.emailDomains ?? []).join(", "),
+        authorizationUrl: config?.authorizationUrl ?? "",
+        tokenUrl: config?.tokenUrl ?? "",
+        userInfoUrl: config?.userInfoUrl ?? "",
       }
-      this.enabled.value = config.enabled !== false
-      this.issuerUrl.value = config.issuerUrl ?? ""
-      this.clientId.value = config.clientId ?? ""
-      this.scope.value = (config.scope ?? []).join(", ")
-      this.emailDomains.value = (config.emailDomains ?? []).join(", ")
-      this.authorizationUrl.value = config.authorizationUrl ?? ""
-      this.tokenUrl.value = config.tokenUrl ?? ""
-      this.userInfoUrl.value = config.userInfoUrl ?? ""
+      this.resetFields()
+      if (ADVANCED_FIELDS.some((name) => this.savedValues[name])) {
+        this.advancedOpen = true
+      }
     },
-    // A new configuration is saved enabled; the switch only applies afterwards.
+    resetFields() {
+      this.enabled.value = this.savedValues.enabled
+      for (const name of TEXT_FIELDS) {
+        this[name].value = this.savedValues[name]
+        this[name].error = null
+      }
+    },
     formValues() {
-      const values = { enabled: this.isConfigured ? this.enabled.value : true }
+      const values = { enabled: this.enabled.value }
       for (const name of TEXT_FIELDS) values[name] = this[name].value
       return values
     },
-    async saveSso(event) {
-      event.preventDefault()
-      if (!this.testFields()) return false
+    async saveSso() {
+      if (!this.testFields()) {
+        // An error in a folded field would not be seen
+        if (ADVANCED_FIELDS.some((name) => this[name].error)) {
+          this.advancedOpen = true
+        }
+        return
+      }
+
+      // A new configuration is saved enabled; the switch only applies
+      // afterwards.
+      const values = this.formValues()
+      if (!this.isConfigured) values.enabled = true
 
       this.saving = true
       const req = await apiUpdateOrganisationSso(
         this.organizationId,
-        buildSsoPayload(this.formValues()),
+        buildSsoPayload(values),
         {
           timeout: 3000,
           redirect: false,
@@ -233,17 +258,15 @@ export default {
       )
       if (req.status === "success") this.applyConfig(req.data)
       this.saving = false
-      return false
-    },
-    async removeSso() {
-      const req = await apiDeleteOrganisationSso(this.organizationId, {
-        timeout: 3000,
-        redirect: false,
-        message: this.$t("organisation.sso.delete_success"),
-      })
-      if (req.status === "success") this.applyConfig({ sso: null })
     },
   },
-  components: { FormInput, FormCheckbox, Alert },
+  components: {
+    FormInput,
+    FormCheckbox,
+    DisclosureBlock,
+    SettingsPage,
+    SettingsSection,
+    UpdateOrganizationSsoDeletion,
+  },
 }
 </script>

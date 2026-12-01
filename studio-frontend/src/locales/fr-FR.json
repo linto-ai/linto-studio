@@ -171,6 +171,14 @@
         "used_minutes": "utilisée | utilisées",
         "used_credits": "crédit utilisé | crédits utilisés",
         "resets_on_inline": "remise à zéro le {date}"
+      },
+      "plan": {
+        "title": "Offre",
+        "title_with_name": "Offre {name}",
+        "renews_on": "Renouvelée le {date}",
+        "free_included": "{transcription} de transcription et {credits} crédits IA offerts, renouvelés le {date}",
+        "title_comp": "Offre offerte",
+        "comp_included": "Transcription et crédits IA illimités"
       }
     },
     "unlimited": "Illimité",
@@ -500,7 +508,7 @@
     "billing": "Facturation",
     "preferences": "Préférences",
     "notifications": "Notifications",
-    "organization_information": "Informations de l'organisation",
+    "organization_information": "Paramètres de l'organisation",
     "organization_members": "Membres de l'organisation",
     "tags": "Thématiques",
     "title": "Paramètres",
@@ -1119,6 +1127,22 @@
     "contact": "Contact"
   },
   "global_error": {
+    "api_unreachable": {
+      "title": "Impossible de joindre {name}",
+      "text": "Le serveur ne répond pas. Vérifiez votre connexion internet, puis réessayez.",
+      "retry": "Réessayer",
+      "still": "{name} ne répond toujours pas.",
+      "details": "Détails techniques",
+      "api_address": "Adresse de l'API",
+      "failure_label": "Erreur",
+      "failure": {
+        "timeout": "Délai de réponse dépassé",
+        "http": "Réponse HTTP {status}",
+        "network": "Aucune réponse (réseau coupé, adresse injoignable ou requête refusée par le navigateur)",
+        "unexpected": "Réponse inattendue du serveur",
+        "invalid_address": "L'adresse de l'API n'est pas une URL complète : elle doit commencer par http:// ou https://"
+      }
+    },
     "auth_magic_link": "Le lien d'authentification a expiré, veuillez refaire une | demande de lien d'authentification",
     "back_to_home": "Retour à la page d'accueil",
     "page_not_found": "La page à laquelle vous tentez d'accéder n'existe pas ou requiert des droits que vous n'avez pas."
@@ -1171,6 +1195,7 @@
     },
     "email_label": "Adresse e-mail : ",
     "error": "Les identifiants sont incorrects",
+    "too_many_attempts": "Trop de tentatives, réessayez dans quelques minutes",
     "login_button": "Se connecter",
     "password_label": "Mot de passe : ",
     "recover_password": "Mot de passe oublié ?",
@@ -1328,6 +1353,14 @@
       "title_updated": "Titre mis à jour",
       "description": "Description",
       "description_updated": "Description mise à jour",
+      "expiration": {
+        "label": "Suppression automatique à cette date",
+        "never": "Jamais",
+        "hint_none": "Sans date, le média est conservé indéfiniment.",
+        "remove": "Retirer la date de suppression",
+        "updated": "Date de suppression mise à jour",
+        "removed": "Le média ne sera plus supprimé automatiquement"
+      },
       "duration": "Durée",
       "created": "Créé le",
       "tags": "Assignation de thématiques",
@@ -1594,6 +1627,7 @@
     "add_member_description": "Recherchez par prénom ou nom les membres de vos organisations et les personnes qui ont partagé un média avec vous, ou n'importe qui par son adresse e-mail complète",
     "add_member_label": "Ajouter un utilisateur",
     "danger_zone": "Zone de danger",
+    "danger_zone_subtitle": "Supprime définitivement l'organisation, ses membres et tous ses médias.",
     "create": {
       "error_already_exists": "Une organisation avec ce nom existe déjà",
       "error_message": "Une erreur est survenue lors de la création de l'organisation",
@@ -1612,8 +1646,21 @@
     "sessions_kpi_link": "Statistiques des sessions",
     "description_description": "Description de l'organisation",
     "description_label": "Description",
-    "general_settings": "Réglages",
+    "description_optional_label": "Description (facultatif)",
+    "general": {
+      "title": "Général",
+      "subtitle": "Nom de l'organisation, visible par ses membres."
+    },
+    "media_retention": {
+      "title": "Conservation des médias",
+      "subtitle": "S'applique aux nouveaux médias. Les médias déjà créés gardent leur date de suppression.",
+      "enabled_label": "Supprimer automatiquement",
+      "duration_label": "Supprimer après",
+      "deletion_date": "Comptée à partir de la création : un média créé aujourd'hui sera supprimé le {date}.",
+      "value_error": "Saisissez un nombre entier entre 1 et {max}"
+    },
     "personal_space_name": "Mon espace : {name}",
+    "personal_space_name_hint": "Le nom de votre espace personnel ne peut pas être modifié.",
     "kpi": {
       "error": "Une erreur est survenue lors de la récupération des données",
       "session_avg_watch_time": "Temps moyen passé sur la transcription",
@@ -1651,13 +1698,11 @@
       "session_permission": "Créer des sessions",
       "microphone_permission": "Créer des sessions microphone",
       "bot_permission": "Créer des sessions bot",
-      "speaker_identification_permission": "Identification des locuteurs",
-      "update_button": "Mettre à jour les permissions"
+      "speaker_identification_permission": "Identification des locuteurs"
     },
     "organization_security_level": {
       "title": "Niveau de sécurité",
-      "label": "Niveau de sécurité minimum de l'organisation",
-      "update_button": "Mettre à jour le niveau de sécurité"
+      "label": "Niveau de sécurité minimum de l'organisation"
     },
     "matching_users": {
       "title": "Ajout automatique d'utilisateurs",
@@ -1665,7 +1710,6 @@
         "label": "Adresse e-mail d'appartenance à l'organisation",
         "required_error": "Veuillez renseigner une adresse e-mail avant d'inviter les utilisateurs"
       },
-      "update_button": "Mettre à jour les critères d'appartenance",
       "apply_button": "Inviter les utilisateurs correspondant aux critères"
     },
     "sso": {
@@ -1679,12 +1723,13 @@
       "scope_label": "Scopes (séparés par des virgules)",
       "email_domains_label": "Domaines e-mail rattachés (séparés par des virgules)",
       "callback_url_label": "URL de redirection à déclarer chez votre fournisseur d'identité",
-      "advanced_title": "Points de terminaison avancés (optionnels, remplacent la découverte automatique)",
+      "advanced_title": "Points de terminaison avancés",
+      "advanced_hint": "Optionnels, ils remplacent la découverte automatique.",
       "authorization_url_label": "URL d'autorisation",
       "token_url_label": "URL du jeton (token)",
       "user_info_url_label": "URL des informations utilisateur (userinfo)",
-      "save_button": "Enregistrer le SSO",
       "delete_button": "Supprimer le SSO",
+      "delete_subtitle": "Les utilisateurs de l'organisation ne pourront plus se connecter par ce SSO.",
       "delete_modal": {
         "title": "Supprimer la configuration SSO",
         "content": "Les utilisateurs de l'organisation ne pourront plus se connecter par ce SSO. Confirmer la suppression ?"
@@ -1701,7 +1746,6 @@
       "title": "Informations des sessions",
       "description": "Ce texte est affiché à tous les spectateurs des sessions en direct de l'organisation, derrière le bouton « Informations ». Le Markdown est pris en charge. Un texte vide masque le bouton.",
       "content_label": "Texte d'information (Markdown)",
-      "save_button": "Enregistrer les informations",
       "save_success": "Le texte d'information des sessions a été enregistré",
       "load_error": "Impossible de charger les informations des sessions"
     },
@@ -1709,7 +1753,6 @@
       "title": "Profils de transcription",
       "no_profiles": "Aucun profil de transcription lié à cette organisation"
     },
-    "update_button": "Mettre à jour",
     "user": {
       "leave_button": "Quitter l'organisation",
       "remove_button": "Supprimer",
@@ -1735,7 +1778,8 @@
     "organization_stats": {
       "medias": "Médias",
       "title": "Statistiques de l'organisation"
-    }
+    },
+    "remove_user_error_message": "Une erreur est survenue lors du retrait de l'utilisateur"
   },
   "organization_role": {
     "member": "Membre",
@@ -2337,7 +2381,17 @@
   },
   "user_settings": {
     "change_password_label": "Modifier le mot de passe",
+    "delete_account": {
+      "title": "Supprimer mon compte",
+      "description": "Votre compte et vos données personnelles sont supprimés définitivement.",
+      "button": "Supprimer mon compte",
+      "modal_title": "Supprimer votre compte ?",
+      "modal_content": "Cette action est définitive. Les organisations dont vous êtes le seul administrateur sont supprimées avec tous leurs médias, et leur abonnement est résilié. Vous êtes retiré des autres organisations et des médias partagés avec vous.",
+      "modal_action": "Supprimer définitivement",
+      "notif_error": "Le compte n'a pas pu être supprimé"
+    },
     "email_label": "Adresse e-mail",
+    "email_verified": "Adresse vérifiée",
     "firstname_label": "Prénom",
     "invite_account_notif": "Veuillez remplir les champs suivants et créer un mot de passe afin de compléter la création de votre compte.",
     "lastname_label": "Nom",
@@ -2356,7 +2410,6 @@
         "title": "Organisation",
         "update_label": "Pour un changement de rôle"
       },
-      "submit_button": "Mettre à jour les notifications",
       "title": "Notifications par e-mail"
     },
     "notif_success": "Les informations ont été mises à jour",
@@ -2375,21 +2428,24 @@
     },
     "profile_avatar": {
       "profile_image_button": "Choisir une image",
-      "update_picture_button": "Mettre à jour",
       "notif_unsupported_type": "Format d'image non pris en charge, utilisez une image png, jpg ou webp"
     },
     "role_section": {
       "title": "Rôle d'administration",
-      "submit_button": "Enregistrer les rôles",
       "notif_success": "Les rôles ont été mis à jour",
       "notif_error": "Une erreur est survenue lors de la mise à jour des rôles"
     },
     "send_verification_link": "Renvoyer le lien de validation",
     "title": "Paramètres utilisateur",
-    "update_password_button": "Mettre à jour le mot de passe",
-    "update_personal_information_button": "Mettre à jour les informations personnelles",
     "update_pswd_notif": "Vous avez récemment effectué une demande de réinitialisation de mot de passe. Veuillez mettre à jour votre mot de passe.",
-    "update_pswd_notif_dismiss_btn": "Ne plus afficher"
+    "update_pswd_notif_dismiss_btn": "Ne plus afficher",
+    "suspension_section": {
+      "title": "Désactivation du compte",
+      "subtitle": "Un compte désactivé ne peut plus se connecter.",
+      "notif_suspended": "Le compte a été désactivé",
+      "notif_reactivated": "Le compte a été réactivé",
+      "notif_error": "Une erreur est survenue lors de la mise à jour du compte"
+    }
   },
   "user_creation": {
     "title": "Nouvel utilisateur",
@@ -2422,7 +2478,8 @@
       "ends_on": "Jusqu'au {date}",
       "ended_on": "Terminé le {date}"
     },
-    "edit_button_label": "Modifier"
+    "edit_button_label": "Modifier",
+    "personal_label": "Espace personnel"
   },
   "platform_role": {
     "organization_initiator": "Initiateur d'organisation",
@@ -2511,7 +2568,10 @@
     "d": "Jour | Jours",
     "h": "Heure | Heures",
     "m": "Minute | Minutes",
-    "y": "Année | Années"
+    "w": "Semaine | Semaines",
+    "M": "Mois | Mois",
+    "y": "Année | Années",
+    "unit_label": "Unité de la durée"
   },
   "chat": {
     "errors": {
@@ -2688,5 +2748,8 @@
   "horizontal_scroller": {
     "previous": "Faire défiler vers la gauche",
     "next": "Faire défiler vers la droite"
+  },
+  "settings_section": {
+    "save_button": "Enregistrer"
   }
 }

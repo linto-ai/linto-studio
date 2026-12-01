@@ -30,7 +30,9 @@
     "language": "Language",
     "install": "Install the app",
     "full_version": "Full Studio version",
-    "logout": "Log out"
+    "logout": "Log out",
+    "delete_account": "Delete my account",
+    "delete_account_hint": "In the LinTO Studio settings"
   },
   "login": {
     "title": "Sign in to continue",
@@ -38,7 +40,28 @@
     "password": "Password",
     "submit": "Sign in",
     "create_account": "Create an account",
-    "error": "Wrong email or password"
+    "error": "Wrong email or password",
+    "sso_error": "The sign-in did not complete. Try again."
+  },
+  "boot": {
+    "connecting": "Connecting to {address}…"
+  },
+  "instance": {
+    "change": "Change instance",
+    "title": "LinTO Studio instance",
+    "intro": "For advanced use. Unless told otherwise, stay on the production instance.",
+    "production": "Production",
+    "default": "Default",
+    "recent": "Recently used",
+    "other": "Other instance…",
+    "other_hint": "Enter an address",
+    "address": "Instance address",
+    "address_placeholder": "https://studio.my-organization.com",
+    "use": "Use this instance",
+    "invalid_address": "This address is not valid.",
+    "unreachable": "Instance unreachable or not allowing the app.",
+    "unsent_warning": "{count} unsent recording will be deleted from this phone. | {count} unsent recordings will be deleted from this phone.",
+    "delete_and_switch": "Delete and change"
   },
   "not_found": {
     "title": "This page does not exist",
@@ -74,18 +97,33 @@
     "starting": "Starting…",
     "stop": "Stop",
     "denied": "Microphone refused. Allow it in the browser settings.",
+    "denied_app": "Microphone refused. Allow it in the phone settings.",
     "blocked": "Microphone unavailable on this device",
     "pause": "Pause",
     "resume": "Resume",
     "paused": "Paused",
     "local_only": "Local recording only. Nothing is sent while recording.",
-    "keep_screen_on": "Keep the screen on: the phone cuts the microphone when the screen locks.",
+    "notice": {
+      "stay_in_app": "Leaving or locking the screen pauses the recording.",
+      "stay_in_app_screen_on": "Leaving or letting the screen lock pauses the recording.",
+      "keeps_recording": "You can lock the screen or switch apps: the recording goes on.",
+      "paused_automatically": "Paused: the microphone is no longer available. Recording resumes as soon as it is back.",
+      "paused_until_resumed": "Paused: a call or another app took the microphone. Tap Resume to go on.",
+      "resumed": "Recording resumed. Less than a minute was not recorded. | Recording resumed. {duration} was not recorded. | Recording resumed. {duration} were not recorded."
+    },
     "finished": "Recording finished",
     "name": "Name",
     "default_name": "Recording",
     "stopped_summary": "{duration} · {size} · saved on this phone",
+    "gaps_summary": "{count} gap ({duration} not recorded) | {count} gaps ({duration} not recorded)",
     "offline_send": "Offline: the recording will be sent by itself when the network is back.",
-    "interrupted": "The recording was interrupted (call, screen lock or microphone lost). What was captured is kept.",
+    "interrupted": "The recording was interrupted (microphone lost or app closed by the phone). What was captured is kept.",
+    "notification": {
+      "title": "Recording in progress",
+      "body": "Tap to go back to LinTO Studio.",
+      "channel_name": "Recording",
+      "channel_description": "Shows that a recording is in progress."
+    },
     "microphone": "Microphone",
     "microphone_default": "Default microphone",
     "microphone_choose": "Choose the microphone",
@@ -222,6 +260,7 @@
     "buy_pack_selected": "Buy {duration} · {price}",
     "buy_failed": "Could not open the payment page. Try again.",
     "ask_admin": "Ask an administrator of the organization to top up the live credit.",
+    "recharge_on_desktop": "Top up the live credit from LinTO Studio on a computer.",
     "recharge": "Top up",
     "recharge_title": "Top up live credit",
     "no_pack_available": "No live pack is available for this organization."

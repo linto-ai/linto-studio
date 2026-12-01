@@ -35,7 +35,6 @@ import { mapActions, mapGetters } from "vuex"
 import { bus } from "@/main"
 
 import { customDebug } from "@/tools/customDebug.js"
-import isAuthenticated from "@/tools/auth/isAuthenticated.js"
 import getCurrentTheme from "@/tools/getCurrentTheme.js"
 import { getEnv } from "@/tools/getEnv"
 
@@ -82,7 +81,7 @@ export default {
       return this.$route.meta.public
     },
     isAuthenticated: function () {
-      return isAuthenticated()
+      return this.$store.getters["auth/isLoggedIn"]
     },
     // The scope set by the router, without the default organization fallback
     // of getCurrentOrganizationScope: subscribing to it first, while the
@@ -112,18 +111,25 @@ export default {
     }
     window.addEventListener("resize", this._onResize, { passive: true })
     // keep compatibility with old notification system (don't use bus for new notifications)
-    bus.$on("app_notif", (data) => {
+    this._onAppNotif = (data) => {
       this.$store.dispatch("system/addNotification", {
         message: data.message,
         type: data.status,
         timeout: data.timeout ?? 5000,
         closable: !(data.cantBeClosed ?? false),
       })
-    })
+    }
+    bus.$on("app_notif", this._onAppNotif)
 
     if (this.isAuthenticated) {
       this.$apiEventWS.connect()
     }
+  },
+  // Only met on a hot reload in development: the listeners would otherwise
+  // pile up, each notification then showing once more
+  beforeDestroy() {
+    bus.$off("app_notif", this._onAppNotif)
+    window.removeEventListener("resize", this._onResize)
   },
   watch: {
     // One feed of the organization sessions for the whole app, following

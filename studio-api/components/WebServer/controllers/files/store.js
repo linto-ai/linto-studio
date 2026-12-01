@@ -9,6 +9,7 @@ const path = require("path")
 const {
   transformAudio,
   mergeAudio,
+  concatAudio,
   hasAudioStream,
   convertToFlac,
   probeAudioDuration,
@@ -229,6 +230,27 @@ async function storeFile(files, type = STORE_TYPE.AUDIO, name = undefined) {
   }
 }
 
+async function joinAudio(filepaths, filename) {
+  const fileName = uuidv4()
+  const output_audio = `${getStorageFolder()}/${getAudioFolder()}/${fileName}.mp3`
+
+  try {
+    await concatAudio(
+      filepaths.map((filepath) => `${getStorageFolder()}/${filepath}`),
+      output_audio,
+    )
+  } catch (err) {
+    deleteFile(output_audio)
+    throw err
+  }
+
+  return {
+    filePath: `${getAudioFolder()}/${fileName}.mp3`,
+    storageFilePath: output_audio,
+    filename,
+  }
+}
+
 function defaultPicture() {
   return `pictures/default.jpg`
 }
@@ -239,7 +261,7 @@ async function deleteSessionAudioFiles(sessionId) {
   if (!sessionId) return
   const model = require(`${process.cwd()}/lib/mongodb/models`)
   const folder = getAudioSessionFolder()
-  let entries = []
+  let entries
   try {
     entries = await fs.promises.readdir(`${getStorageFolder()}/${folder}`)
   } catch (error) {
@@ -452,6 +474,7 @@ async function storeAndCreateSample(
 
 module.exports = {
   storeFile,
+  joinAudio,
   defaultPicture,
   deleteFile,
   deleteAudioFileIfOrphaned,

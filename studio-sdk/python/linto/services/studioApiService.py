@@ -1,5 +1,6 @@
 
 import aiohttp
+from urllib.parse import quote
 import json
 import logging
 from urllib.parse import quote
@@ -166,6 +167,9 @@ class StudioApiService:
         if kwargs.get("membersRight") is not None:
             form.add_field("membersRight", str(int(kwargs["membersRight"])))
 
+        if kwargs.get("partial"):
+            form.add_field("partial", "true")
+
         # Speaker identification (org-level): forward the requested voiceprint
         # collection ids so studio-api runs identification during diarization.
         # Guarded on diarization being *effectively* enabled — with_upload_config
@@ -180,6 +184,25 @@ class StudioApiService:
                 "speakerIdentificationCollections", json.dumps(list(collections))
             )
 
+        return await self._send_request("POST", url, data=form, token=kwargs["token"])
+
+    @with_token
+    @with_organization_id
+    async def append_audio(self, conversationId, file=None, complete=False, **kwargs):
+        """Append audio to a partial conversation, close it with complete, or both."""
+        if file is None and not complete:
+            raise ValueError("append_audio needs a file, complete, or both")
+
+        org_id = kwargs["organizationId"]
+        url = (
+            f"{self.base_api_url}/organizations/{org_id}"
+            f"/conversations/{conversationId}/append"
+        )
+        form = aiohttp.FormData()
+        if file is not None:
+            form.add_field("file", file)
+        if complete:
+            form.add_field("complete", "true")
         return await self._send_request("POST", url, data=form, token=kwargs["token"])
 
     # --- Speaker identification methods ---
@@ -402,22 +425,34 @@ class StudioApiService:
 
     @with_token
     @with_organization_id
-    async def get_publication_templates(self, **kwargs):
-        """Get available publication templates for the organization."""
+    async def get_publication_templates(self, serviceId=None, **kwargs):
+        """Get the organization's publication templates, optionally those linked to a service."""
         org_id = kwargs["organizationId"]
-        url = f"{self.base_api_url}/publication/templates?organization_id={org_id}"
+        url = f"{self.base_api_url}/publication/organizations/{org_id}/templates"
+        if serviceId:
+            url += f"?service_id={quote(str(serviceId), safe='')}"
         return await self._send_request("GET", url, **kwargs)
 
     @with_token
+    @with_organization_id
     async def get_template_placeholders(self, templateId, **kwargs):
         """Get placeholders for a specific publication template."""
-        url = f"{self.base_api_url}/publication/templates/{templateId}/placeholders"
+        org_id = kwargs["organizationId"]
+        url = (
+            f"{self.base_api_url}/publication/organizations/{org_id}"
+            f"/templates/{templateId}/placeholders"
+        )
         return await self._send_request("GET", url, **kwargs)
 
     @with_token
-    async def export_with_template(self, jobId, format, templateId=None, versionNumber=None, **kwargs):
+    async def export_with_template(
+        self, conversationId, jobId, format, templateId=None, versionNumber=None, **kwargs
+    ):
         """Export a document using a publication template. Returns binary content (PDF/DOCX)."""
-        url = f"{self.base_api_url}/publication/{jobId}/export/{format}"
+        url = (
+            f"{self.base_api_url}/publication/conversations/{conversationId}"
+            f"/jobs/{jobId}/export/{format}"
+        )
         params = []
         if templateId:
             params.append(f"templateId={templateId}")

@@ -6,6 +6,7 @@ const { createAdapter } = require("@socket.io/redis-adapter")
 const { createClient } = require("redis")
 const axios = require(`${process.cwd()}/lib/utility/axios`)
 const LogManager = require(`${process.cwd()}/lib/logger/manager`)
+const { computeCorsOptions } = require(`${process.cwd()}/lib/corsOrigin`)
 
 const model = require(`${process.cwd()}/lib/mongodb/models`)
 const SOCKET_EVENTS = require(`${process.cwd()}/lib/dao/log/socketEvent`)
@@ -133,12 +134,13 @@ class IoHandler extends Component {
     this.memorySessions = {}
     this.memoryMedias = {}
 
+    // Same origins as the REST API (lib/corsOrigin.js); only the HTTP
+    // transport (long-polling) is subject to CORS, not the WebSocket one.
+    const corsOptions = computeCorsOptions(process.env.CORS_API_WHITELIST)
     this.io = socketIO(this.app.components["WebServer"].httpServer, {
-      cors: {
-        origin: process.env.CORS_API_WHITELIST.split(","),
-        methods: ["GET", "POST"],
-        credentials: true,
-      },
+      ...(corsOptions && {
+        cors: { ...corsOptions, methods: ["GET", "POST"], credentials: true },
+      }),
     })
 
     // Register socket.io's engine on WebServer's shared upgrade router; this
@@ -252,7 +254,7 @@ class IoHandler extends Component {
         if (!organizationId) return
 
         // First, try normal authentication
-        const { authorized, userId } = await checkSocketOrganizationAccess(
+        const { authorized } = await checkSocketOrganizationAccess(
           socket,
           organizationId,
         )
@@ -398,7 +400,7 @@ class IoHandler extends Component {
 
   async addSocketInMedia(orgaId, socket) {
     socket.join(orgaId)
-    if (this.medias.hasOwnProperty(orgaId)) {
+    if (Object.hasOwn(this.medias, orgaId)) {
       this.medias[orgaId].add(socket.id)
     } else {
       this.medias[orgaId] = new Set().add(socket.id)
@@ -423,7 +425,7 @@ class IoHandler extends Component {
 
   removeSocketFromMedia(orgaId, socket) {
     socket.leave(orgaId)
-    if (!this.medias.hasOwnProperty(orgaId)) {
+    if (!Object.hasOwn(this.medias, orgaId)) {
       return
     }
 
@@ -439,7 +441,7 @@ class IoHandler extends Component {
 
   async addSocketInOrga(orgaId, socket) {
     socket.join(orgaId)
-    if (this.orgas.hasOwnProperty(orgaId)) {
+    if (Object.hasOwn(this.orgas, orgaId)) {
       this.orgas[orgaId].add(socket.id)
     } else {
       this.orgas[orgaId] = new Set().add(socket.id)
@@ -460,7 +462,7 @@ class IoHandler extends Component {
 
   removeSocketFromOrga(orgaId, socket) {
     socket.leave(orgaId)
-    if (!this.orgas.hasOwnProperty(orgaId)) {
+    if (!Object.hasOwn(this.orgas, orgaId)) {
       return
     }
 
@@ -472,13 +474,12 @@ class IoHandler extends Component {
 
   addSocketInRoom(roomId, socket) {
     socket.join(roomId)
-    if (this.rooms.hasOwnProperty(roomId)) {
+    if (Object.hasOwn(this.rooms, roomId)) {
       this.rooms[roomId].add(socket.id)
-      this.app.components["BrokerClient"].emit("join_room", roomId)
     } else {
       this.rooms[roomId] = new Set().add(socket.id)
-      this.app.components["BrokerClient"].emit("join_room", roomId)
     }
+    this.app.components["BrokerClient"].emit("join_room", roomId)
   }
 
   searchAndRemoveSocketFromRooms(socket) {
@@ -498,7 +499,7 @@ class IoHandler extends Component {
   removeSocketFromRoom(roomId, socket) {
     socket.leave(roomId)
 
-    if (!this.rooms.hasOwnProperty(roomId)) {
+    if (!Object.hasOwn(this.rooms, roomId)) {
       this.app.components["BrokerClient"].emit("leave_room", roomId)
       return
     }

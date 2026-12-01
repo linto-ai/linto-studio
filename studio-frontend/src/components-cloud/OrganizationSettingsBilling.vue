@@ -1,120 +1,115 @@
 <template>
-  <div class="organization-billing flex col gap-medium">
-    <header class="flex align-center gap-small wrap">
-      <h2 class="organization-billing__title">
-        {{ $t("app_settings_modal.billing") }}
-      </h2>
-      <Chip v-if="!loading" :value="planName" :primary="!view.isFree" />
-      <div
-        v-if="!loading && !usageFailed"
-        class="organization-billing__plan-actions flex gap-small wrap">
-        <Button
-          v-if="view.canUpgradeToPremium"
-          variant="primary"
-          size="sm"
-          icon="sparkle"
-          @click="openUpgradeModal()">
-          {{ $t("billing.settings.upgrade_premium") }}
-        </Button>
-        <Button
-          v-if="view.canManageSubscription"
-          variant="secondary"
-          size="sm"
-          icon="arrow-square-out"
-          :loading="pendingRedirect === 'portal'"
-          @click="manageSubscription">
-          {{ $t("billing.settings.manage_subscription") }}
-        </Button>
-      </div>
-    </header>
-
-    <Loading v-if="loading" block />
-    <template v-else>
-      <!-- A cancelled subscription is an alert: it stays on top, where the
-           next invoice it replaces is not -->
-      <p
-        v-if="!upcomingInvoice && subscriptionEndsAt"
-        class="organization-billing__notice flex align-center gap-small">
-        <PhIcon name="calendar-x" />
-        <time :datetime="subscriptionEndsAt">{{
-          $t("billing.settings.upcoming.ends_on", {
-            date: formatFullDate(subscriptionEndsAt, $i18n.locale),
-          })
-        }}</time>
-      </p>
-
-      <!-- A locked org consumes nothing: its balances mean nothing until the
-           plan is back, the way back replaces them -->
-      <div
-        v-if="view.isLocked"
-        class="flex row align-center justify-between gap-small wrap">
-        <p class="organization-billing__locked">
-          {{ $t("billing.team_plan_required") }}
-        </p>
-        <Button
-          variant="primary"
-          size="sm"
-          icon="arrow-counter-clockwise"
-          :loading="pendingRedirect === 'reactivation'"
-          :disabled="pendingRedirect === 'reactivation'"
-          @click="reactivate">
-          {{ $t("billing.locked.reactivate") }}
-        </Button>
-      </div>
-      <section v-else class="organization-billing__section flex col gap-small">
-        <SectionHeading
-          :title="$t('billing.settings.balances.title')"
-          :subtitle="balancesSubtitle" />
-        <div v-if="usageFailed" class="organization-billing__error">
-          <p>{{ $t("billing.settings.usage.load_error") }}</p>
+  <div class="organization-billing">
+    <SettingsPage>
+      <SettingsSection :title="planTitle" :subtitle="planSubtitle">
+        <template v-if="hasPlanActions" #footer>
           <Button
+            v-if="view.canUpgradeToPremium"
+            variant="primary"
+            size="sm"
+            icon="sparkle"
+            @click="openUpgradeModal()">
+            {{ $t("billing.settings.upgrade_premium") }}
+          </Button>
+          <Button
+            v-if="view.canManageSubscription"
             variant="secondary"
             size="sm"
-            icon="arrow-clockwise"
-            @click="loadBilling">
-            {{ $t("billing.settings.retry") }}
+            icon="arrow-square-out"
+            :loading="pendingRedirect === 'portal'"
+            @click="manageSubscription">
+            {{ $t("billing.settings.manage_subscription") }}
           </Button>
-        </div>
-        <template v-else>
-          <div class="organization-billing__balances">
-            <BalanceCard
-              v-for="balance in balances"
-              :key="balance.key"
-              :balance="balance"
-              :title="$t(BALANCE_LOOKS[balance.key].titleKey)"
-              :icon="BALANCE_LOOKS[balance.key].icon"
-              :planName="offerName">
-              <AiCreditCosts
-                v-if="balance.key === 'ai' && balance.costs"
-                :costs="balance.costs" />
-              <LiveBalanceHelp
-                v-else-if="balance.key === 'live' && !balance.isUnlimited"
-                :available="balance.available"
-                :offer="liveOffer"
-                @buy="openPackPurchase('live')" />
-              <PackOfferShortcut
-                v-else-if="
-                  balance.key === 'transcription' &&
-                  !balance.isUnlimited &&
-                  hasTranscriptionShortcut
-                "
-                :offer="transcriptionOffer"
-                @select="openPackPurchase" />
-            </BalanceCard>
-          </div>
-          <router-link
-            v-if="view.isPerSeat"
-            :to="memberConsumptionRoute"
-            class="organization-billing__link">
-            {{ $t("billing.settings.usage.member_consumption_link") }}
-          </router-link>
         </template>
-      </section>
+        <Loading v-if="loading" block />
+        <template v-else>
+          <!-- A cancelled subscription is an alert: it stays with the plan,
+               where the next invoice it replaces is not -->
+          <p
+            v-if="!upcomingInvoice && subscriptionEndsAt"
+            class="organization-billing__notice flex align-center gap-small">
+            <PhIcon name="calendar-x" />
+            <time :datetime="subscriptionEndsAt">{{
+              $t("billing.settings.upcoming.ends_on", {
+                date: formatFullDate(subscriptionEndsAt, $i18n.locale),
+              })
+            }}</time>
+          </p>
 
-      <section
-        v-if="!usageFailed && !view.isUnmetered"
-        class="organization-billing__section flex col gap-small">
-        <SectionHeading
+          <!-- A locked org consumes nothing: its balances mean nothing until
+               the plan is back, the way back replaces them -->
+          <div
+            v-if="view.isLocked"
+            class="flex row align-center justify-between gap-small wrap">
+            <p class="organization-billing__locked">
+              {{ $t("billing.team_plan_required") }}
+            </p>
+            <Button
+              variant="primary"
+              size="sm"
+              icon="arrow-counter-clockwise"
+              :loading="pendingRedirect === 'reactivation'"
+              :disabled="pendingRedirect === 'reactivation'"
+              @click="reactivate">
+              {{ $t("billing.locked.reactivate") }}
+            </Button>
+          </div>
+        </template>
+      </SettingsSection>
+
+      <template v-if="!loading">
+        <SettingsSection
+          v-if="!view.isLocked"
+          :title="$t('billing.settings.balances.title')"
+          :subtitle="balancesSubtitle">
+          <div v-if="usageFailed" class="organization-billing__error">
+            <p>{{ $t("billing.settings.usage.load_error") }}</p>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon="arrow-clockwise"
+              @click="loadBilling">
+              {{ $t("billing.settings.retry") }}
+            </Button>
+          </div>
+          <template v-else>
+            <div class="organization-billing__balances">
+              <BalanceCard
+                v-for="balance in balances"
+                :key="balance.key"
+                :balance="balance"
+                :title="$t(BALANCE_LOOKS[balance.key].titleKey)"
+                :icon="BALANCE_LOOKS[balance.key].icon"
+                :planName="offerName">
+                <AiCreditCosts
+                  v-if="balance.key === 'ai' && balance.costs"
+                  :costs="balance.costs" />
+                <LiveBalanceHelp
+                  v-else-if="balance.key === 'live' && !balance.isUnlimited"
+                  :available="balance.available"
+                  :offer="liveOffer"
+                  @buy="openPackPurchase('live')" />
+                <PackOfferShortcut
+                  v-else-if="
+                    balance.key === 'transcription' &&
+                    !balance.isUnlimited &&
+                    hasTranscriptionShortcut
+                  "
+                  :offer="transcriptionOffer"
+                  @select="openPackPurchase" />
+              </BalanceCard>
+            </div>
+            <router-link
+              v-if="view.isPerSeat"
+              :to="memberConsumptionRoute"
+              class="organization-billing__link">
+              {{ $t("billing.settings.usage.member_consumption_link") }}
+            </router-link>
+          </template>
+        </SettingsSection>
+
+        <SettingsSection
+          v-if="!usageFailed && !view.isUnmetered"
           :title="$t('billing.settings.lots.title')"
           :subtitle="packsSubtitle">
           <template #actions>
@@ -127,49 +122,45 @@
               {{ $t("billing.settings.buy_pack") }}
             </Button>
           </template>
-        </SectionHeading>
-        <p
-          v-if="!view.isLocked && !canBuyPack"
-          class="organization-billing__muted">
-          {{ $t("billing.settings.no_pack_available") }}
-        </p>
-        <HorizontalScroller
-          v-if="packLots.length"
-          tag="ul"
-          class="organization-billing__lot-list"
-          :label="$t('billing.settings.lots.title')">
-          <li v-for="lot in packLots" :key="lot.id">
-            <PackLot :lot="lot" />
-          </li>
-        </HorizontalScroller>
-        <p v-else class="organization-billing__empty">
-          {{ $t("billing.settings.lots.empty") }}
-        </p>
-      </section>
+          <p
+            v-if="!view.isLocked && !canBuyPack"
+            class="organization-billing__muted">
+            {{ $t("billing.settings.no_pack_available") }}
+          </p>
+          <HorizontalScroller
+            v-if="packLots.length"
+            tag="ul"
+            class="organization-billing__lot-list"
+            :label="$t('billing.settings.lots.title')">
+            <li v-for="lot in packLots" :key="lot.id">
+              <PackLot :lot="lot" />
+            </li>
+          </HorizontalScroller>
+          <p v-else class="organization-billing__empty">
+            {{ $t("billing.settings.lots.empty") }}
+          </p>
+        </SettingsSection>
 
-      <div v-if="overviewFailed" class="organization-billing__error">
-        <p>{{ $t("billing.settings.overview_load_error") }}</p>
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="arrow-clockwise"
-          @click="loadBilling">
-          {{ $t("billing.settings.retry") }}
-        </Button>
-      </div>
-      <template v-else>
-        <section
-          v-if="upcomingInvoice"
-          class="organization-billing__section flex col gap-small">
-          <SectionHeading :title="$t('billing.settings.upcoming.title')" />
-          <UpcomingInvoiceSummary :invoice="upcomingInvoice" />
-        </section>
+        <div v-if="overviewFailed" class="organization-billing__error">
+          <p>{{ $t("billing.settings.overview_load_error") }}</p>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="arrow-clockwise"
+            @click="loadBilling">
+            {{ $t("billing.settings.retry") }}
+          </Button>
+        </div>
+        <template v-else>
+          <SettingsSection
+            v-if="upcomingInvoice"
+            :title="$t('billing.settings.upcoming.title')">
+            <UpcomingInvoiceSummary :invoice="upcomingInvoice" />
+          </SettingsSection>
 
-        <section
-          v-if="showPaymentSection"
-          class="organization-billing__section flex col gap-small">
-          <SectionHeading :title="$t('billing.settings.payment.title')" />
-          <div class="flex align-center justify-between gap-medium wrap">
+          <SettingsSection
+            v-if="showPaymentSection"
+            :title="$t('billing.settings.payment.title')">
             <p
               v-if="paymentMethod"
               class="organization-billing__payment-method flex align-center gap-small">
@@ -192,25 +183,26 @@
             <p v-else class="organization-billing__muted">
               {{ $t("billing.settings.payment.none") }}
             </p>
-            <Button
-              variant="secondary"
-              size="sm"
-              :loading="pendingRedirect === 'payment_method'"
-              @click="updatePaymentMethod">
-              {{ $t("billing.settings.payment.update") }}
-            </Button>
-          </div>
-        </section>
+            <template #footer>
+              <Button
+                variant="secondary"
+                size="sm"
+                :loading="pendingRedirect === 'payment_method'"
+                @click="updatePaymentMethod">
+                {{ $t("billing.settings.payment.update") }}
+              </Button>
+            </template>
+          </SettingsSection>
 
-        <section class="organization-billing__section flex col gap-small">
-          <SectionHeading :title="$t('billing.settings.invoices.title')" />
-          <InvoiceTable v-if="invoices.length" :invoices="invoices" />
-          <p v-else class="organization-billing__empty">
-            {{ $t("billing.settings.invoices.empty") }}
-          </p>
-        </section>
+          <SettingsSection :title="$t('billing.settings.invoices.title')">
+            <InvoiceTable v-if="invoices.length" :invoices="invoices" />
+            <p v-else class="organization-billing__empty">
+              {{ $t("billing.settings.invoices.empty") }}
+            </p>
+          </SettingsSection>
+        </template>
       </template>
-    </template>
+    </SettingsPage>
 
     <PackPurchaseModal
       v-model="isPackPurchaseOpen"
@@ -226,7 +218,7 @@ import {
   apiCreatePortalSession,
   apiGetBillingOverview,
   apiGetCredits,
-} from "@/api/cloud"
+} from "@/api/studio-api/cloud"
 import { SETTINGS_QUERY_PARAM } from "@/const/settingsQueryParam"
 import { computeAvailableBalances } from "@/tools/billing/computeAvailableBalances"
 import { computeBillingReturnUrl } from "@/tools/billing/computeBillingReturnUrl"
@@ -234,15 +226,18 @@ import { computeOrganizationBillingView } from "@/tools/billing/computeOrganizat
 import { computePackKindOffers } from "@/tools/billing/pack/computePackKindOffers"
 import { computePackLots } from "@/tools/billing/pack/computePackLots"
 import { computePaymentMethodSummary } from "@/tools/billing/computePaymentMethodSummary"
+import { computePlanIncludedQuotas } from "@/tools/billing/computePlanIncludedQuotas"
 import { formatFullDate } from "@/tools/date/formatFullDate"
 import { formatPackValidity } from "@/tools/billing/pack/formatPackValidity"
 import { leavePageFor } from "@/tools/leavePageFor"
+import { formatMinutesDuration } from "@/tools/formatMinutesDuration"
 import AiCreditCosts from "@/components-cloud/AiCreditCosts.vue"
 import BalanceCard from "@/components-cloud/BalanceCard.vue"
 import InvoiceTable from "@/components-cloud/InvoiceTable.vue"
 import HorizontalScroller from "@/components/molecules/HorizontalScroller.vue"
 import LiveBalanceHelp from "@/components-cloud/LiveBalanceHelp.vue"
-import SectionHeading from "@/components/molecules/SectionHeading.vue"
+import SettingsPage from "@/components/molecules/SettingsPage.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 import PackLot from "@/components-cloud/PackLot.vue"
 import PackOfferShortcut from "@/components-cloud/PackOfferShortcut.vue"
 import PackPurchaseModal from "@/components-cloud/PackPurchaseModal.vue"
@@ -270,7 +265,8 @@ export default {
     InvoiceTable,
     HorizontalScroller,
     LiveBalanceHelp,
-    SectionHeading,
+    SettingsPage,
+    SettingsSection,
     PackLot,
     PackOfferShortcut,
     PackPurchaseModal,
@@ -313,6 +309,55 @@ export default {
         subscription: this.subscription,
         plans: this.plans,
       })
+    },
+    // Without any, the footer of the plan section would stand empty
+    hasPlanActions() {
+      if (this.loading || this.usageFailed) return false
+      return this.view.canUpgradeToPremium || this.view.canManageSubscription
+    },
+    // The plan names its section; an unmetered mode reads badly after
+    // "Plan" and goes below it
+    planTitle() {
+      if (this.view.mode === "comp")
+        return this.$t("billing.settings.plan.title_comp")
+      if (this.loading || this.view.isUnmetered)
+        return this.$t("billing.settings.plan.title")
+      return this.$t("billing.settings.plan.title_with_name", {
+        name: this.planName,
+      })
+    },
+    // A cancelled subscription has its own notice below
+    planSubtitle() {
+      switch (true) {
+        case this.loading:
+          return null
+        case this.view.mode === "comp":
+          return this.$t("billing.settings.plan.comp_included")
+        case this.view.isUnmetered:
+          return this.planName
+        case !this.view.isFree &&
+          !!this.view.renewalAt &&
+          !this.subscriptionEndsAt:
+          return this.$t("billing.settings.plan.renews_on", {
+            date: formatFullDate(this.view.renewalAt, this.$i18n.locale),
+          })
+        case this.view.isFree && !!this.planIncludedQuotas?.resetAt:
+          return this.$t("billing.settings.plan.free_included", {
+            transcription: formatMinutesDuration(
+              this.planIncludedQuotas.minutes,
+            ),
+            credits: this.planIncludedQuotas.credits,
+            date: formatFullDate(
+              this.planIncludedQuotas.resetAt,
+              this.$i18n.locale,
+            ),
+          })
+        default:
+          return null
+      }
+    },
+    planIncludedQuotas() {
+      return computePlanIncludedQuotas(this.balances)
     },
     planName() {
       if (this.view.isUnmetered)
@@ -506,25 +551,9 @@ export default {
 
 <style lang="scss" scoped>
 .organization-billing {
-  &__title {
-    // Global headings span the whole row: keep the plan chip beside it
-    width: auto;
-    margin: 0;
-  }
-
-  // Plan actions sit at the end of the title row
-  &__plan-actions {
-    margin-left: auto;
-  }
-
   // The card sets its own width; the item only passes the row height on
   &__lot-list li {
     display: flex;
-  }
-
-  &__section + &__section {
-    padding-top: var(--medium-gap);
-    border-top: 1px solid var(--neutral-20);
   }
 
   // Cards of a row share their height, their footers aligned at the bottom

@@ -1,6 +1,5 @@
 <template>
-  <section>
-    <h2>{{ $t("user_settings.organizations_section.title") }}</h2>
+  <SettingsSection :title="$t('user_settings.organizations_section.title')">
     <GenericTable
       v-if="!error"
       :columns="columns"
@@ -11,12 +10,20 @@
       idKey="_id"
       @list_sort_by="sortBy">
       <template #header-personal>
-        <ph-icon name="user" />
+        <span role="img" :aria-label="$t('orga_table.personal_label')">
+          <PhIcon name="user" />
+        </span>
       </template>
 
+      <!-- Only the personal space is marked -->
       <template #cell-personal="{ value }">
-        <span v-if="value" class="icon apply" />
-        <span v-else class="icon close" />
+        <span
+          v-if="value"
+          role="img"
+          :aria-label="$t('orga_table.personal_label')"
+          :title="$t('orga_table.personal_label')">
+          <PhIcon name="check" />
+        </span>
       </template>
 
       <template #cell-created="{ value, id }">
@@ -41,16 +48,17 @@
           :label="$t('orga_table.edit_button_label')" />
       </template>
     </GenericTable>
-    <div v-else>
-      <div>{{ error }}</div>
+    <div v-else class="flex col align-start gap-small">
+      <p>{{ error }}</p>
       <Button @click="retry" variant="secondary" :label="$t('common.retry')" />
     </div>
-  </section>
+  </SettingsSection>
 </template>
 <script>
 import { bus } from "@/main.js"
-import { apiGetUserOrganizations } from "@/api/admin.js"
+import { apiGetUserOrganizations } from "@/api/studio-api/admin.js"
 import GenericTable from "@/components/molecules/GenericTable.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 import { sortArray } from "@/tools/sortList.js"
 export default {
   props: {
@@ -137,6 +145,7 @@ export default {
   },
   components: {
     GenericTable,
+    SettingsSection,
   },
 }
 </script>

@@ -41,10 +41,15 @@ async function getLlmServices(req, res, next) {
     const securityLevel = req.query.securityLevel || null
     // Authenticated user, so user-scoped services are also returned
     const userId = req.payload?.data?.userId || null
+    let scope = null
+    if (typeof req.query.scope === "string") {
+      scope = req.query.scope.trim() || null
+    }
     const services = await serviceUtility.listLlmServices(
       organizationId,
       securityLevel,
       userId,
+      scope,
     )
     res.status(200).send(services)
   } catch (err) {

@@ -11,14 +11,17 @@
           :label="$t('impersonation.user_button_label')" />
       </div>
     </template>
-    <UserSettingsRights :userInfo="user" />
-    <UserSettingsPersonal :userInfo="user" isAdminPage />
-    <UserSettingsPassword :userInfo="user" isAdminPage />
-    <UserSettingsOrganization :userInfo="user" isAdminPage />
+    <SettingsPage v-if="user">
+      <UserSettingsPersonal :userInfo="user" isAdminPage />
+      <UserSettingsPassword :userInfo="user" isAdminPage />
+      <UserSettingsRights :userInfo="user" />
+      <UserSettingsOrganization :userInfo="user" />
+      <UserSettingsSuspension :userInfo="user" />
+    </SettingsPage>
   </MainContentBackoffice>
 </template>
 <script>
-import { apiGetPublicUserById } from "@/api/user.js"
+import { apiGetPublicUserById } from "@/api/studio-api/user.js"
 import { platformRoleMixin } from "@/mixins/platformRole.js"
 import { impersonationMixin } from "@/mixins/impersonation.js"
 import { userName } from "@/tools/user/userName.js"
@@ -28,6 +31,8 @@ import UserSettingsPersonal from "@/components/UserSettingsPersonal.vue"
 import UserSettingsPassword from "@/components/UserSettingsPassword.vue"
 import UserSettingsRights from "@/components/UserSettingsRights.vue"
 import UserSettingsOrganization from "@/components/UserSettingsOrganization.vue"
+import UserSettingsSuspension from "@/components/UserSettingsSuspension.vue"
+import SettingsPage from "@/components/molecules/SettingsPage.vue"
 export default {
   mixins: [platformRoleMixin, impersonationMixin],
   props: {},
@@ -67,6 +72,8 @@ export default {
     UserSettingsPassword,
     UserSettingsRights,
     UserSettingsOrganization,
+    UserSettingsSuspension,
+    SettingsPage,
   },
 }
 </script>

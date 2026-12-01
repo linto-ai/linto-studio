@@ -39,14 +39,12 @@
 <script>
 import { mapGetters } from "vuex"
 
-import { getEnv } from "@/tools/getEnv"
 import MenuBrandHeader from "@/components/MenuBrandHeader.vue"
 import MenuOrgSwitcher from "@/components/MenuOrgSwitcher.vue"
 import IsCloud from "@/components/atoms/IsCloud.vue"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
 import { userName } from "@/tools/user/userName.js"
-import { logout } from "@/tools/auth/logout"
 
 import MediaExplorerMenu from "@/components/MediaExplorerMenu.vue"
 import BackofficeSidebar from "@/components/BackofficeSidebar.vue"
@@ -67,8 +65,9 @@ export default {
   },
   mounted() {},
   methods: {
-    logout() {
-      logout()
+    async logout() {
+      await this.$store.dispatch("auth/logout")
+      window.location.href = "/"
     },
     handleOpenOrganization() {
       this.$router.push({
@@ -95,7 +94,7 @@ export default {
       return Object.values(this.organizations)
     },
     sessionEnable() {
-      return getEnv("VUE_APP_ENABLE_SESSION") === "true"
+      return this.$store.getters["apiStatus/hasSession"]
     },
     userName() {
       return userName(this.userInfo)

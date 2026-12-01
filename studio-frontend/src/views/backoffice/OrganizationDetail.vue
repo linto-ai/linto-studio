@@ -20,53 +20,37 @@
           :label="$t('organisation.sessions_kpi_link')" />
       </div>
     </template>
-    <div class="flex gap-large">
-      <div class="flex1">
-        <Tabs v-model="activeTab" :tabs="tabs" />
-
-        <template v-if="activeTab === 'general'">
-          <UpdateOrganizationForm :currentOrganization="organization" />
-          <UpdateOrganizationMatchingUsers
-            :currentOrganization="organization" />
-          <section>
-            <h2 class="medium-margin-bottom">Danger zone</h2>
-            <Button
-              @click="openDeleteModal"
-              variant="primary"
-              icon="trash"
-              :label="$t('organisation.delete_organization')"
-              intent="destructive" />
-          </section>
+    <SettingsPage v-if="organization">
+      <UpdateOrganizationForm :currentOrganization="organization" />
+      <UpdateOrganizationMediaRetention :currentOrganization="organization" />
+      <UpdateOrganizationMatchingUsers :currentOrganization="organization" />
+      <UpdateOrganizationPermissions :currentOrganization="organization" />
+      <UpdateOrganizationSecurityLevel
+        v-if="enableSecurityLevel"
+        :currentOrganization="organization" />
+      <UpdateOrganizationUsers
+        :currentOrganization="organization"
+        :userInfo="userInfo" />
+      <UpdateOrganizationTranscriberProfiles :organizationId="organizationId" />
+      <IsCloud>
+        <BackofficeOrgBilling :organizationId="organizationId" />
+      </IsCloud>
+      <ApiTokenSettings :organizationId="organizationId" />
+      <SettingsSection
+        variant="danger"
+        :title="$t('organisation.danger_zone')"
+        :subtitle="$t('organisation.danger_zone_subtitle')">
+        <template #footer>
+          <Button
+            @click="openDeleteModal"
+            variant="secondary"
+            intent="destructive"
+            size="sm"
+            icon="trash"
+            :label="$t('organisation.delete_organization')" />
         </template>
-
-        <template v-if="activeTab === 'permissions'">
-          <UpdateOrganizationPermissions :currentOrganization="organization" />
-          <UpdateOrganizationSecurityLevel
-            v-if="enableSecurityLevel"
-            :currentOrganization="organization" />
-        </template>
-
-        <UpdateOrganizationUsers
-          v-if="activeTab === 'members'"
-          :currentOrganization="organization"
-          :userInfo="userInfo" />
-
-        <UpdateOrganizationTranscriberProfiles
-          v-if="activeTab === 'profiles'"
-          :organizationId="organizationId" />
-
-        <section v-if="activeTab === 'billing'">
-          <BackofficeOrgBilling :organizationId="organizationId" />
-        </section>
-
-        <section v-if="activeTab === 'api'">
-          <ApiTokenSettings :organizationId="organizationId" />
-        </section>
-      </div>
-      <!-- <div style="width: 450px">
-        <OrganizationStats :organizationId="organizationId" />
-      </div> -->
-    </div>
+      </SettingsSection>
+    </SettingsPage>
     <ModalDeleteOrganization
       v-if="displayDeleteModal"
       :currentOrganization="organization"
@@ -79,13 +63,13 @@
 import { bus } from "@/main.js"
 import { getEnv } from "@/tools/getEnv"
 
-import { apiGetOrganizationById } from "@/api/organisation.js"
+import { apiGetOrganizationById } from "@/api/studio-api/organisation.js"
 import { platformRoleMixin } from "@/mixins/platformRole.js"
 import { impersonationMixin } from "@/mixins/impersonation.js"
-import { routeTabMixin } from "@/mixins/routeTab.js"
 
 import MainContentBackoffice from "@/components/MainContentBackoffice.vue"
 import UpdateOrganizationForm from "@/components/UpdateOrganizationForm.vue"
+import UpdateOrganizationMediaRetention from "@/components/UpdateOrganizationMediaRetention.vue"
 import UpdateOrganizationUsers from "@/components/UpdateOrganizationUsers.vue"
 import ModalDeleteOrganization from "@/components/ModalDeleteOrganization.vue"
 import UpdateOrganizationPermissions from "@/components/UpdateOrganizationPermissions.vue"
@@ -94,11 +78,13 @@ import UpdateOrganizationMatchingUsers from "@/components/UpdateOrganizationMatc
 import UpdateOrganizationTranscriberProfiles from "@/components/UpdateOrganizationTranscriberProfiles.vue"
 import ApiTokenSettings from "@/components/ApiTokenSettings.vue"
 import Button from "@/components/atoms/Button.vue"
-import Tabs from "@/components/molecules/Tabs.vue"
+import IsCloud from "@/components/atoms/IsCloud.vue"
 import BackofficeOrgBilling from "@/components-cloud/BackofficeOrgBilling.vue"
+import SettingsPage from "@/components/molecules/SettingsPage.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
 export default {
-  mixins: [platformRoleMixin, impersonationMixin, routeTabMixin],
+  mixins: [platformRoleMixin, impersonationMixin],
   props: {
     userInfo: {
       type: Object,
@@ -127,22 +113,6 @@ export default {
     enableSecurityLevel() {
       return getEnv("VUE_APP_ENABLE_SECURITY_LEVEL") === "true"
     },
-    tabs() {
-      const tabs = [
-        { name: "general", icon: "gear" },
-        { name: "permissions", icon: "shield-check" },
-        { name: "members", icon: "users" },
-        { name: "profiles", icon: "waves" },
-      ]
-      if (getEnv("VUE_APP_MODE") === "cloud") {
-        tabs.push({ name: "billing", icon: "credit-card" })
-      }
-      tabs.push({ name: "api", icon: "key" })
-      return tabs.map((tab) => ({
-        ...tab,
-        label: this.$t(`backoffice.organisation_detail.tab.${tab.name}`),
-      }))
-    },
   },
   methods: {
     // A reload after an edit replaces the data in place: unmounting the page
@@ -165,6 +135,7 @@ export default {
   components: {
     MainContentBackoffice,
     UpdateOrganizationForm,
+    UpdateOrganizationMediaRetention,
     UpdateOrganizationUsers,
     UpdateOrganizationPermissions,
     UpdateOrganizationSecurityLevel,
@@ -173,8 +144,10 @@ export default {
     ModalDeleteOrganization,
     ApiTokenSettings,
     Button,
-    Tabs,
+    IsCloud,
     BackofficeOrgBilling,
+    SettingsPage,
+    SettingsSection,
   },
 }
 </script>
