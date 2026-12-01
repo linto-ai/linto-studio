@@ -2,7 +2,8 @@
   <article class="balance-card">
     <header class="balance-card__header">
       <Avatar :icon="icon" tag="span" size="md" padded tone="soft" />
-      <h4 class="balance-card__title">{{ title }}</h4>
+      <!-- Cut to one line: the full title shows on hover -->
+      <h4 class="balance-card__title" :title="title">{{ title }}</h4>
     </header>
 
     <p class="balance-card__amount">
@@ -230,9 +231,14 @@ export default {
   &__title {
     // Global headings span the row and carry margins
     width: auto;
+    min-width: 0;
     margin: 0;
     font-size: var(--text-sm);
     font-weight: 600;
+    // One line, so that the amounts of the cards stay aligned
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   &__amount {

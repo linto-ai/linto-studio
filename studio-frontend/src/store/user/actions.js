@@ -2,6 +2,7 @@ import {
   apiGetPersonalUserInfo,
   apiUpdateUserInfo,
   apiUpdateUserImage,
+  apiDeleteSelfUser,
   apiSetDefaultOrganization,
   apiUnsetDefaultOrganization,
 } from "@/api/studio-api/user"
@@ -45,6 +46,15 @@ const actions = {
       { root: true },
     )
   },
+  // The caller handles the reload, as for the logout
+  async deleteAccount({ dispatch }) {
+    const req = await apiDeleteSelfUser()
+    if (req.status === "success") {
+      await dispatch("auth/logout", null, { root: true })
+      dispatch("resetState")
+    }
+    return req
+  },
   async register({ commit }, payload) {},
   // Closing OnboardingWizard.vue (any trigger) or leaving for Stripe marks
   // onboarding done, locally at once and server-side so it survives a reload.
@@ -66,14 +76,6 @@ const actions = {
         ...this.state.user.userInfos,
         img: localImageUrl,
       })
-      commit(
-        "system/addNotification",
-        {
-          message: i18n.t("user_notifications.profile_picture_updated"),
-          type: "success",
-        },
-        { root: true },
-      )
     }
     return req
   },

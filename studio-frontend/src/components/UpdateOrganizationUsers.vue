@@ -1,32 +1,30 @@
 <template>
-  <section class="organization-users">
-    <div class="flex row gap-medium align-center">
-      <h2 class="organization-users__title">
-        {{ $t("organisation.organization_users") }}
-      </h2>
-      <!-- Inviting a member is a team-plan capability in cloud mode. Locked:
-           the button stays visible and opens the upgrade flow, or is greyed
-           out in the backoffice (the plan is the org's, not the viewer's). -->
-      <template v-if="canInvite">
-        <UserInvite
-          v-if="collaborationAllowed"
-          @inviteUser="addToMembers"
-          @removeUser="removeFromMembers"
-          :currentUsers="members"
-          :roleOptions="inviteRoleOptions"
-          :usersPending="usersPending"
-          :includeSelf="isBackofficePage"></UserInvite>
-        <Button
-          v-else
-          :label="$t('invite_user.button')"
-          icon="lock"
-          variant="secondary"
-          size="sm"
-          :title="$t('billing.feature_locked')"
-          :disabled="isBackofficePage"
-          @click="lockedInvite" />
-      </template>
-    </div>
+  <SettingsSection
+    class="organization-users"
+    :title="$t('organisation.organization_users')">
+    <!-- Inviting a member is a team-plan capability in cloud mode. Locked:
+         the button stays visible and opens the upgrade flow, or is greyed
+         out in the backoffice (the plan is the org's, not the viewer's).
+         Conditional slot: no empty actions cell when inviting is not allowed. -->
+    <template v-if="canInvite" #actions>
+      <UserInvite
+        v-if="collaborationAllowed"
+        @inviteUser="addToMembers"
+        @removeUser="removeFromMembers"
+        :currentUsers="members"
+        :roleOptions="inviteRoleOptions"
+        :usersPending="usersPending"
+        :includeSelf="isBackofficePage"></UserInvite>
+      <Button
+        v-else
+        :label="$t('invite_user.button')"
+        icon="lock"
+        variant="secondary"
+        size="sm"
+        :title="$t('billing.feature_locked')"
+        :disabled="isBackofficePage"
+        @click="lockedInvite" />
+    </template>
 
     <IsCloud>
       <!-- Managing seats opens the purchase flow of the viewer's own org. -->
@@ -44,9 +42,12 @@
       :tabs="tabs"
       @input="setActiveTab" />
 
-    <form class="organization-users__search" role="search" @submit.prevent>
+    <form
+      v-if="rows.length > 0 || search"
+      class="organization-users__search"
+      role="search"
+      @submit.prevent>
       <SearchInput
-        v-if="rows.length > 0 || search"
         :value="search"
         :label="$t('seats.search_label')"
         :placeholder="$t('seats.search_placeholder')"
@@ -164,7 +165,7 @@
       :user="userToRemove"
       @on-confirm="closeRemoveFromMembersModal"
       @on-cancel="closeRemoveFromMembersModal" />
-  </section>
+  </SettingsSection>
 </template>
 
 <script>
@@ -210,6 +211,7 @@ import SeatSelectionBar from "@/components/molecules/SeatSelectionBar.vue"
 import Tabs from "@/components/molecules/Tabs.vue"
 import IsCloud from "@/components/atoms/IsCloud.vue"
 import SeatsPanel from "@/components-cloud/SeatsPanel.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
 const SEATS_TAB = "seats"
 const MEMBERS_TAB = "members"
@@ -728,6 +730,7 @@ export default {
     OrgaRoleSelector,
     SeatSelectionBar,
     SeatsPanel,
+    SettingsSection,
     Tabs,
     IsCloud,
   },
@@ -741,14 +744,6 @@ export default {
 .organization-users :deep(td),
 .organization-users :deep(th) {
   min-width: 0;
-}
-
-.organization-users__title {
-  width: auto;
-}
-
-.organization-users__search {
-  margin: 0.75rem 0;
 }
 
 .organization-users__hint {

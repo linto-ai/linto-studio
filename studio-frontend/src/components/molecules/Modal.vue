@@ -1,5 +1,8 @@
 <template>
-  <div>
+  <!-- The dialog itself is drawn by popupManager: without a trigger there is
+       nothing to render here, and an empty div would still take a place
+       (a gap in a flex column) -->
+  <div v-if="hasTrigger">
     <slot
       name="trigger"
       :open="openModal"

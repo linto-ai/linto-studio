@@ -369,11 +369,7 @@ class LoggerContext {
       const context = await this.createContext(req)
       context.activity = activity
 
-      // A sync transcription stores no conversation to read back
-      let conversation = payload.conversation
-      if (!conversation) {
-        conversation = await storeCacheConversation(payload.conversationId)
-      }
+      const conversation = await storeCacheConversation(payload.conversationId)
       context.transcription = {
         conversationId: payload.conversationId,
         name: conversation.name,
@@ -385,6 +381,36 @@ class LoggerContext {
       return context
     } catch (err) {
       return logError(`Error creating log context for ${activity}`, err)
+    }
+  }
+
+  // A media deleted because its retention is over, listed with the activity
+  // of its organization
+  async createRetentionContext(req, conversation) {
+    try {
+      const context = await this.createContext(
+        req,
+        `Media ${conversation._id} deleted: retention over since ${conversation.expiresAt}`,
+      )
+      context.scope = "resource"
+      context.activity = "retention"
+
+      const organizationId = conversation.organization.organizationId
+      await storeCacheOrganization(organizationId)
+      context.organization = {
+        id: organizationId,
+        info: cache.organizations[organizationId],
+      }
+
+      context.retention = {
+        conversationId: conversation._id.toString(),
+        name: conversation.name,
+        expiresAt: conversation.expiresAt,
+      }
+
+      return context
+    } catch (err) {
+      return logError("Error creating log context for retention", err)
     }
   }
 

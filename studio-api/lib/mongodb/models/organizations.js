@@ -224,8 +224,8 @@ class OrganizationModel extends MongoModel {
     }
   }
 
-  // get all organizations
-  async getAll(filter) {
+  // get all organizations. scope.ids / scope.excludeIds restrict the set.
+  async getAll(filter, scope = {}) {
     try {
       let query = {}
       if (filter.name) {
@@ -237,6 +237,12 @@ class OrganizationModel extends MongoModel {
 
       if (filter.hidePersonal === "true") {
         query.personal = false
+      }
+
+      if (scope.ids) {
+        query._id = { $in: scope.ids.map((id) => this.getObjectId(id)) }
+      } else if (scope.excludeIds) {
+        query._id = { $nin: scope.excludeIds.map((id) => this.getObjectId(id)) }
       }
 
       if (!filter) return await this.mongoRequest(query)
@@ -470,6 +476,16 @@ class OrganizationModel extends MongoModel {
     )
     if (rows.length === 0) return null
     return rows[0].sessionNotice ?? ""
+  }
+
+  // null when the organization keeps its media, or does not exist.
+  // Re-throws on DB error.
+  async getMediaRetention(id) {
+    const rows = await this.mongoRequest(
+      { _id: this.getObjectId(id) },
+      { projection: { _id: 0, mediaRetention: 1 } },
+    )
+    return rows[0]?.mediaRetention ?? null
   }
 
   // matchedCount 0 when the organization does not exist. Re-throws on DB error.

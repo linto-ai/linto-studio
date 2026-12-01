@@ -104,6 +104,13 @@
     line-height: 1.2;
   }
 
+  // Shared look for the help text under a field (FormInput hint…).
+  .field-hint {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
   // Small bold sub-heading for a card/panel section (e.g. a template name).
   .card-title {
     font-weight: 600;
