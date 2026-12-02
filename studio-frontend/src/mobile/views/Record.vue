@@ -139,9 +139,6 @@ export default {
     this.$store.dispatch("mobileRecordings/load")
     this.loadServices()
     this.loadFolders()
-    if (this.$store.getters["apiStatus/hasSpeakerIdentification"]) {
-      this.$store.dispatch("organizations/loadVoiceprintCollections")
-    }
     this.refreshCredit()
     this.stopWatchingNetwork = subscribeToNetwork(this.onNetworkChange)
   },
@@ -149,14 +146,25 @@ export default {
     this.stopWatchingNetwork()
   },
   methods: {
+    // With the collections: the choices start on the organization one.
     async loadServices() {
-      this.services = await loadTranscriptionServices()
+      const [services, collections] = await Promise.all([
+        loadTranscriptionServices(),
+        this.loadVoiceCollections(),
+      ])
+      this.services = services
       this.choices = computeTranscriptionChoices(
-        this.services,
+        services,
         readTranscriptionPreferences(this.organizationId),
         this.$i18n.locale,
+        collections,
       )
       this.servicesLoaded = true
+    },
+    loadVoiceCollections() {
+      return this.$store.getters["apiStatus/hasSpeakerIdentification"]
+        ? this.$store.dispatch("organizations/loadVoiceprintCollections")
+        : []
     },
     async loadFolders() {
       try {

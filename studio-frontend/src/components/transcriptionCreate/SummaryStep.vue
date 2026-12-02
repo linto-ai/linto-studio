@@ -146,6 +146,7 @@
           :value="draft.speakers.collectionIds"
           :ariaLabel="$t('transcription_create.summary.speaker_identification')"
           :placeholder="$t('transcription_create.speakers.no_identification')"
+          selectionCountKey="transcription_create.speakers.selected_count"
           :disabled="sending"
           @input="changeSpeakers({ collectionIds: $event })" />
       </SummaryRow>
@@ -224,6 +225,9 @@ import SECURITY_LEVELS_LIST from "@/const/securityLevelsList"
 import { AUTO_LANGUAGE } from "@/const/transcriptionCreate.js"
 import formatLanguage from "@/tools/formatLanguage"
 import { getEnv } from "@/tools/getEnv"
+import resolveDiarizationCollectionName from "@/tools/voiceprint/resolveDiarizationCollectionName.js"
+import { sortCollectionsOrganizationFirst } from "@/tools/voiceprint/sortCollectionsOrganizationFirst.js"
+import { COLLECTION_TYPE } from "@/tools/voiceprint/voiceprintConstants.js"
 import { computeOfferedLanguageCodes } from "@/tools/transcriptionCreate/computeOfferedLanguageCodes.js"
 import { computeTranslationOptions } from "@/tools/transcriptionCreate/computeTranslationOptions.js"
 import { formatLanguageList } from "@/tools/transcriptionCreate/formatLanguageList.js"
@@ -344,10 +348,21 @@ export default {
       const { isAvailable, notice } = this.speakerOptions.separation
       return !isAvailable || this.draft.speakers.isSeparated ? notice : null
     },
+    // The organization collection is auto-managed: its stored name and
+    // description mean nothing to users.
     collectionItems() {
-      return this.catalog.collections.map(({ _id, name }) => ({
-        id: _id,
-        name,
+      const collections = sortCollectionsOrganizationFirst(
+        this.catalog.collections,
+      )
+      return collections.map((collection) => ({
+        id: collection._id,
+        name: resolveDiarizationCollectionName(collection, (key) =>
+          this.$t(key),
+        ),
+        description:
+          collection.type === COLLECTION_TYPE.ORGANIZATION
+            ? this.$t("speaker_diarization.organization_collection_description")
+            : collection.description,
       }))
     },
     rightItems() {

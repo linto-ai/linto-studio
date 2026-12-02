@@ -44,6 +44,20 @@ test("computeTranscriptionChoices() takes the first language when the app one is
   t.is(choices.language, "de-DE")
 })
 
+test("computeTranscriptionChoices() starts on the organization collection", (t) => {
+  const collections = [
+    { _id: "board", type: "custom" },
+    { _id: "org", type: "organization" },
+  ]
+  const choices = computeTranscriptionChoices(
+    services,
+    null,
+    "fr-FR",
+    collections,
+  )
+  t.deepEqual(choices.voiceCollections, ["org"])
+})
+
 test("computeTranscriptionChoices() has no service when none is offered", (t) => {
   const choices = computeTranscriptionChoices([], null, "fr-FR")
   t.is(choices.serviceName, null)

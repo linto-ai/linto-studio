@@ -169,8 +169,46 @@ test("separation falls back to nothing without support", (t) => {
   t.deepEqual(notices, [])
 })
 
-test("identification starts empty", (t) => {
-  t.deepEqual(reconcile({}).draft.speakers.collectionIds, [])
+test("identification starts on the organization collection", (t) => {
+  const { draft, notices } = reconcile({})
+  t.deepEqual(draft.speakers.collectionIds, ["organization"])
+  t.false(draft.speakersChosenByUser)
+  t.deepEqual(notices, [])
+})
+
+test("identification starts empty without an organization collection", (t) => {
+  const { draft } = reconcile(
+    {},
+    { ...catalog, collections: [{ _id: "team", type: "user" }] },
+  )
+  t.deepEqual(draft.speakers.collectionIds, [])
+})
+
+test("identification starts empty when out of reach", (t) => {
+  t.deepEqual(reconcile({ timing: "live" }).draft.speakers.collectionIds, [])
+})
+
+test("identification starts empty without separation", (t) => {
+  const { draft } = reconcile({
+    speakers: { isSeparated: false, count: null, collectionIds: [] },
+    speakersChosenByUser: true,
+  })
+  t.deepEqual(draft.speakers.collectionIds, [])
+})
+
+test("the organization collection unchecked by the user stays unchecked", (t) => {
+  const { draft } = reconcile({
+    speakers: { isSeparated: true, count: null, collectionIds: [] },
+    speakersChosenByUser: true,
+  })
+  t.deepEqual(draft.speakers.collectionIds, [])
+})
+
+test("the organization collection comes with the collections, loaded later", (t) => {
+  const before = reconcile({}, { ...catalog, collections: [] }).draft
+  t.deepEqual(before.speakers.collectionIds, [])
+  const { draft } = reconcileDraft(before, catalog)
+  t.deepEqual(draft.speakers.collectionIds, ["organization"])
 })
 
 test("identification keeps the lists still offered", (t) => {
