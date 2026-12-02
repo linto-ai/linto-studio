@@ -37,6 +37,7 @@ _2026_12_01_
 - Sessions
   - Catch-up summary for participants joining a live session late
   - Organization notice shown to participants before they join
+  - A transcription or a live session that ends without speech gives the reason: error code `NO_SPEECH` (422) on the job and on the session stop, and the recording of such a session is dropped
 - Voice signature
   - Recording guidelines and minimum sample duration
   - Voiceprint check at upload
