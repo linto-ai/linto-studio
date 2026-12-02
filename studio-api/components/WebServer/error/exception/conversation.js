@@ -24,6 +24,14 @@ const ConversationSecurityLevelForbidden = createException(
   403,
   "The selected transcription model does not meet the required confidentiality level",
 )
+// The transcription ended without any word: the audio holds no speech
+const ConversationNoSpeech = createException(
+  "ConversationNoSpeech",
+  "conversation",
+  422,
+  "No speech was detected in the audio",
+  "NO_SPEECH",
+)
 const ConversationNoFileUploaded = createException(
   "ConversationNoFileUploaded",
   "conversation",
@@ -168,6 +176,7 @@ module.exports = {
   ConversationIdRequire,
   ConversationError,
   ConversationSecurityLevelForbidden,
+  ConversationNoSpeech,
   SpeakerIdentificationForbidden,
   ConversationNotFound,
   TurnNotFound,
