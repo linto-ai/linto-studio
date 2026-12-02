@@ -2,20 +2,19 @@ import {
   apiGetOrganizationById,
   apiGetUserOrganizations,
   apiDeleteOrganisation,
-} from "@/api/organisation"
+} from "@/api/studio-api/organisation"
 import {
   apiGetVoiceprintCollections,
   apiCreateVoiceprintCollection,
   apiUpdateVoiceprintCollection,
   apiDeleteVoiceprintCollection,
-} from "@/api/voiceprintCollection"
-import { indexOrganizationsRoles } from "@/tools/indexOrganizationsRoles"
-import { getEnv } from "@/tools/getEnv"
+} from "@/api/studio-api/voiceprintCollection"
+import { indexOrganizationsRoles } from "@/tools/rights/indexOrganizationsRoles"
 import store from "@/store/index.js"
 import createMediaModule from "../modules/mediaModuleFactory"
-import { setCookie } from "@/tools/setCookie"
-import { setImpersonatedOrgId } from "@/tools/setImpersonatedOrgId.js"
-import { clearImpersonatedOrgId } from "@/tools/clearImpersonatedOrgId.js"
+import { setCookie } from "@/tools/auth/setCookie"
+import { setImpersonatedOrgId } from "@/tools/backoffice/setImpersonatedOrgId.js"
+import { clearImpersonatedOrgId } from "@/tools/backoffice/clearImpersonatedOrgId.js"
 
 const actions = {
   async fetchOrganizations({ commit, rootGetters }) {
@@ -30,6 +29,15 @@ const actions = {
     }
     return getOrganizations
   },
+  // The settings modal reads currentOrganization.users: reload it after a
+  // member change so the list survives a tab switch
+  async refreshCurrentOrganization({ commit, state }) {
+    if (!state.currentOrganizationScope) return
+    const organization = await apiGetOrganizationById(
+      state.currentOrganizationScope,
+    )
+    if (organization) commit("setCurrentOrganization", organization)
+  },
   async createOrganization({ commit }, payload) {},
   async updateOrganization({ commit }, id, payload) {},
   async deleteOrganization({ commit }, id) {
@@ -40,7 +48,7 @@ const actions = {
     return req
   },
   async setCurrentOrganizationScope(
-    { commit, dispatch, state },
+    { commit, dispatch, state, rootGetters },
     organizationId,
   ) {
     // This action also runs on same-org navigations (router guard), so guard
@@ -88,7 +96,7 @@ const actions = {
       // to avoid blocking navigation; gated by the feature flag to skip the
       // request entirely when speaker identification is disabled.
       commit("setVoiceprintCollections", [])
-      if (getEnv("VUE_APP_ENABLE_SPEAKER_IDENTIFICATION") === "true") {
+      if (rootGetters["apiStatus/hasSpeakerIdentification"]) {
         dispatch("loadVoiceprintCollections")
       }
     }

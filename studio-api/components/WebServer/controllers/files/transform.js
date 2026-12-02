@@ -3,6 +3,7 @@ const debug = require("debug")(
 )
 
 const { spawn } = require("child_process")
+const path = require("path")
 const ARG_TRANSFORM = ["-vn", "-ar", "16000", "-ac", "1", "-b:a", "96k"]
 /*
 ffmpeg -i in.whatever -vn -ar 16000 -ac 1 -b:a 96k out.mp3
@@ -44,11 +45,105 @@ async function mergeAudio(files, audioPath) {
   await handleStreamProcess(streamProcess)
 }
 
-async function mergeChannel(files, audioPath) {}
+// Files from transformAudio put end to end: streams are copied, not encoded
+// again. With -xerror an unreadable file fails the call instead of being skipped.
+async function concatAudio(files, audioPath) {
+  const streamProcess = spawn(
+    "ffmpeg",
+    [
+      "-y",
+      "-xerror",
+      "-f",
+      "concat",
+      "-safe",
+      "0",
+      "-protocol_whitelist",
+      "file,pipe",
+      "-i",
+      "pipe:0",
+      "-c",
+      "copy",
+      audioPath,
+    ],
+    { detached: true },
+  )
+  streamProcess.stdin.on("error", (error) => {
+    debug(`stdin error: ${error.message}`)
+  })
+  // Without the file protocol, entries are resolved against the pipe
+  streamProcess.stdin.end(
+    files.map((file) => `file 'file:${path.resolve(file)}'`).join("\n"),
+  )
+  await handleStreamProcess(streamProcess)
+}
+
+// True when ffprobe finds at least one audio stream in the file.
+async function hasAudioStream(filePath) {
+  const probe = spawn("ffprobe", [
+    "-v",
+    "error",
+    "-select_streams",
+    "a",
+    "-show_entries",
+    "stream=codec_type",
+    "-of",
+    "csv=p=0",
+    filePath,
+  ])
+  try {
+    const output = await handleStreamProcess(probe)
+    return output.includes("audio")
+  } catch (error) {
+    // A missing ffprobe (spawn error) is a server fault, not an unsupported file.
+    if (error.code) throw error
+    return false
+  }
+}
+
+// Fixed rate so every stored sample has the same format
+const VOICE_SAMPLE_RATE = 48000
+async function convertToFlac(filePath, flacFilePath) {
+  const streamProcess = spawn(
+    "ffmpeg",
+    [
+      "-y",
+      "-i",
+      `${filePath}`,
+      "-vn",
+      "-ar",
+      `${VOICE_SAMPLE_RATE}`,
+      "-c:a",
+      "flac",
+      flacFilePath,
+    ],
+    { detached: true },
+  )
+  await handleStreamProcess(streamProcess)
+}
+
+async function probeAudioDuration(filePath) {
+  const probe = spawn("ffprobe", [
+    "-v",
+    "error",
+    "-show_entries",
+    "format=duration",
+    "-of",
+    "csv=p=0",
+    `${filePath}`,
+  ])
+  let output = ""
+  probe.stdout.on("data", (data) => {
+    output += data
+  })
+  await handleStreamProcess(probe)
+  return parseFloat(output)
+}
 
 async function handleStreamProcess(streamProcess) {
+  let stdout = ""
   await new Promise((resolve, reject) => {
     streamProcess.stdout.on("data", (data) => {
+      stdout += data
       debug(`stdout: ${data}`)
     })
 
@@ -70,10 +165,14 @@ async function handleStreamProcess(streamProcess) {
       }
     })
   })
+  return stdout
 }
 
 module.exports = {
   transformAudio,
   mergeAudio,
-  mergeChannel,
+  concatAudio,
+  hasAudioStream,
+  convertToFlac,
+  probeAudioDuration,
 }

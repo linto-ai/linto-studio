@@ -1,4 +1,343 @@
 {
+  "billing": {
+    "settings": {
+      "free_plan": "Gratuit",
+      "retry": "Réessayer",
+      "upcoming": {
+        "title": "Prochaine facture",
+        "charged_on": "Prélevée le {date}",
+        "amount_due": "Montant prélevé après déduction de votre solde : {amount}",
+        "details": "Détail",
+        "tax": "TVA",
+        "total": "Total TTC",
+        "ends_on": "Abonnement résilié : il prend fin le {date}, aucune autre facture ne sera émise."
+      },
+      "usage": {
+        "load_error": "Impossible de charger la consommation et l'offre de l'organisation.",
+        "member_consumption_link": "Voir la consommation par membre"
+      },
+      "meter": {
+        "import": "Transcription après l'enregistrement",
+        "ai": "Crédits IA",
+        "live": "Transcription en direct"
+      },
+      "buy_pack": "Acheter un pack",
+      "no_pack_available": "Aucun pack n'est proposé avec l'offre de cette organisation.",
+      "upgrade_premium": "Passer en Premium",
+      "manage_subscription": "Gérer l'abonnement",
+      "stripe_error": "Impossible d'ouvrir la page de paiement. Réessayez dans un instant.",
+      "pack_bought": "Paiement reçu : vos heures seront créditées dans quelques instants.",
+      "pack_cancelled": "Achat annulé, aucun montant n'a été débité.",
+      "packs": {
+        "title": "Acheter un pack",
+        "intro": "Paiement unique, sans abonnement.",
+        "intro_with_validity": "Paiement unique, sans abonnement. Pack valable {validity}.",
+        "confirm": "Continuer vers le paiement",
+        "pay": "Payer {price}",
+        "saving": "−{percent} %",
+        "group": {
+          "live": "Transcription en direct",
+          "transcription": "Transcription après l'enregistrement"
+        },
+        "kind": {
+          "live": "Transcription en direct",
+          "transcription": "Transcription après l'enregistrement"
+        },
+        "kind_with_ai": "Après l'enregistrement + IA",
+        "selection": "{kind}, {duration}",
+        "selection_with_ai": "{kind}, {duration} et {credits} crédits IA",
+        "hourly_rate": "{price} de l'heure",
+        "hourly_rate_with_saving": "{price}/h, {saving} économisés",
+        "ai_credits_included": {
+          "title": "{credits} crédits IA inclus dans chaque pack",
+          "text": "Pour résumer vos fichiers et leur poser des questions, sans supplément."
+        },
+        "pitch": {
+          "live": {
+            "headline": "Ne prenez plus de notes en réunion.",
+            "input": {
+              "title": "Micro ou visioconférence",
+              "text": "Relisez ce qui vient d'être dit, sans interrompre."
+            },
+            "speakers": {
+              "title": "Séparation des locuteurs",
+              "text": "Chaque intervention attribuée à son auteur."
+            },
+            "translation": {
+              "title": "Traduction en direct",
+              "text": "Suivez les échanges dans votre langue."
+            },
+            "counting": "Avec la traduction, chaque langue est décomptée : une heure de réunion traduite en anglais utilise 2 heures du pack."
+          },
+          "transcription": {
+            "headline": "Déposez l'enregistrement, relisez le texte.",
+            "media": {
+              "title": "Audio et vidéo",
+              "text": "Interviews, cours, conférences."
+            },
+            "ai": {
+              "title": "L'IA résume pour vous",
+              "text": "Et répond à vos questions sur le contenu."
+            },
+            "subtitles": {
+              "title": "Sous-titres générés",
+              "text": "Prêts à intégrer à vos vidéos."
+            }
+          }
+        }
+      },
+      "overview_load_error": "Impossible de charger le paiement et les factures.",
+      "payment": {
+        "title": "Paiement",
+        "none": "Aucun moyen de paiement enregistré",
+        "expires": "Expire fin {expiry}",
+        "update": "Mettre à jour",
+        "type": {
+          "card": "Carte bancaire",
+          "sepa_debit": "Prélèvement SEPA",
+          "paypal": "PayPal",
+          "link": "Link",
+          "other": "Autre moyen de paiement"
+        }
+      },
+      "invoices": {
+        "title": "Factures",
+        "empty": "Aucune facture pour le moment.",
+        "date": "Date",
+        "number": "Numéro",
+        "amount": "Montant",
+        "status_header": "Statut",
+        "document": "Document",
+        "download_pdf": "PDF",
+        "download_pdf_of": "Télécharger la facture {name} en PDF",
+        "view": "Voir",
+        "view_of": "Voir la facture {name}",
+        "status": {
+          "paid": "Payée",
+          "open": "À régler",
+          "void": "Annulée",
+          "uncollectible": "Impayée"
+        },
+        "pay": "Payer",
+        "pay_of": "Payer la facture {name}"
+      },
+      "admin_only": "Seuls les administrateurs de l'organisation ont accès à la facturation.",
+      "lots": {
+        "title": "Vos packs",
+        "offered": "Offert",
+        "exhausted": "Épuisé",
+        "remaining": "restante | restantes",
+        "consumed": "Consommé",
+        "expires_on": "Expire le",
+        "subtitle": "Heures prépayées, partagées avec toute l'organisation.",
+        "empty": "Vous n'avez pas encore de pack. Un paiement unique, sans abonnement.",
+        "consumed_of": "{consumed} sur {total}",
+        "subtitle_with_validity": "Heures prépayées, valables {validity}, partagées avec toute l'organisation.",
+        "current": "En cours",
+        "ai_credits_used": "{used} crédit IA utilisé sur {total} | {used} crédits IA utilisés sur {total}"
+      },
+      "balances": {
+        "title": "Disponible pour votre organisation",
+        "subtitle": "Votre offre est utilisée en premier, puis vos packs, en commençant par celui qui expire le plus tôt.",
+        "available_minutes": "disponible | disponibles",
+        "available_credits": "crédit disponible | crédits disponibles",
+        "used_of": "{used} sur {total}",
+        "resets_on": "Remise à zéro le {date}",
+        "expires_on": "Expire le {date}",
+        "next_expiry_on": "Prochaine expiration le {date}",
+        "source": {
+          "plan": "Offre {plan}",
+          "packs": "{count} pack | {count} packs",
+          "ai_packs": "Offerts avec le pack Transcription après l'enregistrement | Offerts avec les packs Transcription après l'enregistrement",
+          "offered_minutes": "Minutes offertes",
+          "offered_credits": "Crédits offerts"
+        },
+        "ai": {
+          "chat": "Question à l'assistant",
+          "generation": "Génération d'un résumé",
+          "cost": "{count} crédit | {count} crédits"
+        },
+        "live": {
+          "buy": "Acheter des heures de direct",
+          "from_hourly_price": "À partir de {price} / h",
+          "prepaid": "Le direct fonctionne avec des packs d'heures prépayées."
+        },
+        "shortcut": {
+          "minutes": "+{duration}",
+          "minutes_and_ai": "+{duration} et {credits} crédits IA",
+          "price": "pour {price}",
+          "price_and_validity": "pour {price}, valable {validity}"
+        },
+        "used_minutes": "utilisée | utilisées",
+        "used_credits": "crédit utilisé | crédits utilisés",
+        "resets_on_inline": "remise à zéro le {date}"
+      },
+      "plan": {
+        "title": "Offre",
+        "title_with_name": "Offre {name}",
+        "renews_on": "Renouvelée le {date}",
+        "free_included": "{transcription} de transcription et {credits} crédits IA offerts, renouvelés le {date}",
+        "title_comp": "Offre offerte",
+        "comp_included": "Transcription et crédits IA illimités"
+      }
+    },
+    "unlimited": "Illimité",
+    "quota_limit_this_month": "sur {limit} ce mois",
+    "price_flat": "{price} / mois",
+    "price_per_seat": "{price} / licence / mois",
+    "reset_on": "Réinitialisé le {date}",
+    "upgrade_cta": "Voir les offres",
+    "upgrade_title": "Choisir une offre",
+    "upgrade_pending_payment": "Abonnement créé, paiement à finaliser. Stripe Checkout arrive au prochain jalon.",
+    "cancel": "Annuler",
+    "confirm_upgrade": "Souscrire",
+    "upgrade_done": "Bienvenue dans {plan} !",
+    "limit_reached": "Vous avez atteint la limite de votre offre.",
+    "feature_locked": "Cette fonctionnalité est incluse dans une offre équipe.",
+    "team_plan_required": "L'offre Business de cette organisation a pris fin. Vos membres et vos contenus sont conservés.",
+    "feature_locked_plan": "Cette fonctionnalité est incluse dans l'offre {plan}.",
+    "feature_locked_paid": "Cette fonctionnalité est incluse dans les offres payantes.",
+    "footer": {
+      "usage": "{used} / {total}",
+      "packs": "Packs",
+      "upgrade_cta": "Améliorer"
+    },
+    "mode": {
+      "normal": "SaaS",
+      "comp": "Offert",
+      "managed": "Hébergement managé"
+    },
+    "meter": {
+      "import": "Transcription après l'enregistrement",
+      "ai": "Crédits IA",
+      "api": "Appels API"
+    },
+    "member_usage": {
+      "title": "Usage par membre",
+      "seats": "{n} licences facturées",
+      "member": "Membre",
+      "seat": "Licence",
+      "billable": "Licence facturée (rôle >= uploader)",
+      "empty": "Aucun membre."
+    },
+    "seats_usage": "{used} / {total} licences utilisées",
+    "seats_full": "Toutes les licences sont utilisées. Ajoutez des licences pour donner un rôle contributeur à un membre.",
+    "backoffice": {
+      "title": "Abonnement (SaaS)",
+      "plan": "Offre",
+      "seats": "Licences facturées",
+      "live_balance": "Solde live",
+      "mode": "Mode de l'organisation",
+      "mode_hint": "SaaS : portes et facturation suivent l'offre. Offert : accès complet offert, rien de facturé. Hébergement managé : on héberge ce client, aucune porte hormis un plafond de licences si le contrat en fixe un, usage quand même mesuré.",
+      "seats_max": "Licences max",
+      "seats_max_none": "Sans limite",
+      "seats_max_hint": "Nombre de licences du contrat d'hébergement. Au-delà, l'ajout d'un collaborateur est refusé ; personne n'est retiré si le plafond passe sous l'effectif. Vide : aucune limite.",
+      "credits_title": "Octroyer des minutes de live",
+      "credits_hint": "Ajoute un lot de minutes prépayées (expire dans 12 mois). Le motif est tracé dans le journal d'activité.",
+      "credits_minutes": "Minutes",
+      "credits_reason": "Motif",
+      "credits_grant": "Octroyer",
+      "lot_source": "Source",
+      "lot_minutes": "Octroyé",
+      "lot_remaining": "Restant",
+      "lot_expires": "Expire le",
+      "set_seats": "Forcer les licences",
+      "saved": "Enregistré",
+      "load_error": "Impossible de charger la facturation de cette organisation.",
+      "seats_unchanged": "Les sièges n'ont pas été modifiés ({reason}).",
+      "status": "Statut",
+      "renews": "Renouvellement",
+      "cancel_scheduled": "résiliation programmée",
+      "lot_refund": "Rembourser",
+      "refund_confirm_title": "Rembourser ce lot ?",
+      "refund_confirm_body": "Le paiement est remboursé chez Stripe et les {minutes} correspondantes sont retirées du solde de l'organisation. Action irréversible.",
+      "refund_done": "Remboursement demandé chez Stripe.",
+      "refund_failed": "Le remboursement n'a pas abouti ({reason})."
+    },
+    "refusal": {
+      "live_credit": "Crédit « Microphone et visioconférence » insuffisant pour démarrer.",
+      "import_exhausted": "Plus de minutes de transcription.",
+      "import_too_long": "Ce fichier dépasse le temps de transcription restant ({remaining}).",
+      "import_file_too_long": "« {name} » dépasse le temps de transcription restant ({remaining}).",
+      "import_reset": "Le quota sera remis à zéro le {date}.",
+      "email_not_verified": "Vérifiez votre adresse e-mail pour utiliser cette fonctionnalité.",
+      "not_available": "Cette fonctionnalité n'est pas incluse dans l'offre de cette organisation.",
+      "contact_admin": "Contactez un administrateur de l'organisation.",
+      "unknown": "Impossible de vérifier l'offre de cette organisation pour le moment. Réessayez dans un instant."
+    },
+    "locked": {
+      "status": "Offre Business expirée",
+      "reactivate": "Réactiver l'offre",
+      "contact_admin": "Contactez un administrateur pour la réactiver.",
+      "reactivation_unavailable": "Impossible d'ouvrir la réactivation. Réessayez dans un instant."
+    }
+  },
+  "seats": {
+    "tabs": {
+      "seats": "Collaborateurs",
+      "members": "Membres"
+    },
+    "search_label": "Rechercher un membre",
+    "search_placeholder": "Rechercher un nom ou un e-mail",
+    "member_hint": "Membre · lecture seule, sans licence",
+    "empty_members": "Tous les membres de cette organisation sont collaborateurs.",
+    "empty_seats": "Aucun collaborateur pour le moment.",
+    "empty_search": "Aucun membre ne correspond à cette recherche.",
+    "row": {
+      "give_seat": "Attribuer une licence"
+    },
+    "panel": {
+      "used": "licences utilisées",
+      "manage": "Gérer les licences",
+      "helper": "une licence par collaborateur, les membres sont gratuits"
+    },
+    "bar": {
+      "region_label": "Membres sélectionnés",
+      "selected": "{count} sélectionné | {count} sélectionnés",
+      "caption_capacity": "{needed} sur {available} licences libres",
+      "clear": "Effacer",
+      "grant": "Attribuer des licences"
+    },
+    "grant": {
+      "title": "Attribuer une licence à 1 utilisateur | Attribuer des licences à {count} utilisateurs",
+      "role_label": "Rôle de {name}",
+      "drop": "Retirer du lot",
+      "done": "Licence attribuée",
+      "not_attempted": "Non tentée",
+      "running": "{done} sur {total} traités",
+      "apply": "Attribuer 1 licence | Attribuer {count} licences",
+      "apply_no_seat": "Mettre à jour 1 rôle | Mettre à jour {count} rôles",
+      "retry_failed": "Réessayer 1 échec | Réessayer {count} échecs",
+      "close": "Fermer",
+      "error_seats_full": "Plus aucune licence disponible sur l'offre : les membres restants n'ont pas été traités.",
+      "success_notification": "1 licence attribuée | {count} licences attribuées",
+      "extra_helper": "{count} licence supplémentaire sera ajoutée à votre abonnement · environ {price} facturés aujourd'hui, au prorata | {count} licences supplémentaires seront ajoutées à votre abonnement · environ {price} facturés aujourd'hui, au prorata",
+      "extra_helper_unknown_price": "{count} licence supplémentaire sera ajoutée à votre abonnement, facturée au prorata | {count} licences supplémentaires seront ajoutées à votre abonnement, facturées au prorata",
+      "cannot_buy": "Toutes les licences sont utilisées, et votre rôle ne permet pas d'en ajouter. Demandez à un administrateur de l'organisation.",
+      "apply_and_pay": "Attribuer et payer",
+      "purchase_failed": "L'ajout de licences n'a pas abouti : aucune licence n'a été attribuée."
+    },
+    "notification": {
+      "role_updated": "Rôle mis à jour."
+    },
+    "manage": {
+      "title": "Gérer les licences",
+      "stepper_label": "Nombre de licences",
+      "decrement": "Retirer une licence",
+      "increment": "Ajouter une licence",
+      "floor_hint": "Minimum {count} — retirez d'abord des collaborateurs pour descendre plus bas.",
+      "increase_notice": "{count} licence ajoutée · environ {price} facturés aujourd'hui, au prorata | {count} licences ajoutées · environ {price} facturés aujourd'hui, au prorata",
+      "increase_notice_unknown_price": "{count} licence ajoutée, facturée au prorata | {count} licences ajoutées, facturées au prorata",
+      "decrease_notice": "{count} licence retirée · un avoir sera appliqué sur votre prochaine facture | {count} licences retirées · un avoir sera appliqué sur votre prochaine facture",
+      "estimate_note": "Montant estimé : le prorata exact est calculé au moment du prélèvement.",
+      "unchanged": "Aucun changement",
+      "cannot_manage": "Votre rôle ne permet pas de modifier les licences. Demandez à un administrateur de l'organisation.",
+      "failed": "La modification n'a pas abouti.",
+      "success": "Votre offre compte maintenant {count} licence. | Votre offre compte maintenant {count} licences.",
+      "apply": "Valider",
+      "apply_and_pay": "Valider et payer"
+    }
+  },
   "apply": "Appliquer",
   "cancel": "Annuler",
   "actions": "Actions",
@@ -21,7 +360,34 @@
       "sessions": "Détail des sessions",
       "ressources": "Ressources",
       "tokens": "Accès aux clés d'API",
-      "backoffice": "Administration"
+      "backoffice": "Administration",
+      "billing": "Facturation"
+    },
+    "saas": {
+      "event_label": "Événement",
+      "details_label": "Détails",
+      "seats_unit": "licences",
+      "prorated": "proratisé",
+      "rows_anonymized": "lignes anonymisées",
+      "actions": {
+        "subscription_created": "Souscription créée",
+        "subscription_updated": "Abonnement modifié",
+        "plan_changed": "Changement de plan",
+        "subscription_canceled": "Résiliation programmée",
+        "subscription_ended": "Abonnement terminé",
+        "payment_succeeded": "Paiement réussi",
+        "payment_failed": "Échec de paiement",
+        "seats_changed": "Licences modifiées",
+        "mode_changed": "Mode de l'organisation modifié",
+        "credits_granted": "Minutes de live octroyées",
+        "credits_purchased": "Minutes de live achetées",
+        "quota_exceeded": "Quota dépassé",
+        "feature_denied": "Fonctionnalité bloquée",
+        "credit_exhausted": "Solde live épuisé",
+        "subscription_suspended": "Abonnement suspendu",
+        "user_purged": "Données utilisateur anonymisées"
+      },
+      "minutes_unit": "min"
     }
   },
   "session_list": {
@@ -42,6 +408,11 @@
       "user": "Utilisateur"
     },
     "remove_session_button": "Supprimer la session | Supprimer {count} sessions"
+  },
+  "modal_delete_transcriber_profiles": {
+    "title": "Supprimer le profil | Supprimer {count} profils",
+    "content": "Êtes-vous sûr de vouloir supprimer ce profil ? | Êtes-vous sûr de vouloir supprimer ces {count} profils ?",
+    "action_btn": "Supprimer | Supprimer {count}"
   },
   "modal_delete_sessions": {
     "title": "Supprimer la session | Supprimer {count} sessions",
@@ -137,7 +508,7 @@
     "billing": "Facturation",
     "preferences": "Préférences",
     "notifications": "Notifications",
-    "organization_information": "Informations de l'organisation",
+    "organization_information": "Paramètres de l'organisation",
     "organization_members": "Membres de l'organisation",
     "tags": "Thématiques",
     "title": "Paramètres",
@@ -145,10 +516,22 @@
     "email_not_verified": "Votre adresse e-mail n'est pas vérifiée. Veuillez la vérifier pour accéder à l'ensemble des fonctionnalités.",
     "pending_email": "Une confirmation a été envoyée à {email}. Cette adresse remplacera l'actuelle une fois validée.",
     "speaker_identification": "Identification des locuteurs",
+    "sso": "Connexion SSO",
     "session_notice": "Informations des sessions",
     "speaker_recognition": "Ma signature vocale"
   },
   "backoffice": {
+    "organisation_detail": {
+      "tab": {
+        "general": "Général",
+        "permissions": "Permissions",
+        "members": "Membres",
+        "profiles": "Profils",
+        "billing": "Facturation",
+        "api": "API"
+      }
+    },
+    "search": "Rechercher",
     "navigation": {
       "activities": "Journal d'activité",
       "home": "Accueil",
@@ -201,10 +584,16 @@
     "organisation_list": {
       "title": "Organisations",
       "add_organisation_button": "Ajouter une organisation",
-      "personal_organizations_shown": "Organisations personnelles affichées",
-      "personal_organizations_hidden": "Organisations personnelles cachées",
       "personal_organization": "Organisation personnelle",
       "group_organization": "Organisation de groupe",
+      "tab": {
+        "free": "Free",
+        "premium": "Premium",
+        "business": "Business",
+        "expired": "Abonnement expiré",
+        "comp": "Offert",
+        "managed": "Managé"
+      },
       "remove_organisation_button": "Supprimer l'organisation | Supprimer les {count} organisations"
     },
     "token_list": {
@@ -291,7 +680,6 @@
   "breadcrumb": {
     "activities": "Journal d'activité",
     "backoffice": "Administration",
-    "createConversation": "Importer un média",
     "createOrganization": "Créer une organisation",
     "createSession": "Créer une session",
     "explore": "Médias",
@@ -331,7 +719,7 @@
       "sending": "En cours..."
     },
     "conversation_creation_error_multiple_unknown": "Une erreur est survenue lors de l'envoi de {total} fichiers audio. {count} fichier(s) transféré(s). Veuillez réessayer ultérieurement.",
-    "conversation_creation_loading_multiple": "Envoi du fichier {count} sur {total}. Cette opération peut prendre plusieurs minutes.",
+    "conversation_creation_partially_sent": "{count} fichier sur {total} a déjà été envoyé. | {count} fichiers sur {total} ont déjà été envoyés.",
     "folder_selection_title": "Dossier",
     "folder_selection_label": "Importer dans le dossier",
     "rights_info_tooltip": "Si le dossier sélectionné est privé, le média héritera automatiquement des permissions du dossier.",
@@ -361,6 +749,7 @@
       "json": "Télécharger en JSON",
       "pdf": "Télécharger en PDF",
       "srt": "Télécharger en SRT",
+      "subtitles_title": "Télécharger les sous-titres",
       "title": "Télécharger le verbatim",
       "txt": "Télécharger en TXT",
       "vtt": "Télécharger en VTT",
@@ -522,9 +911,108 @@
     "transcription_service_list_empty": "Aucun service de transcription disponible",
     "transcription_service_title": "Sélection de l'IA de transcription",
     "turn_cant_merge": "Le nombre de caractères est trop élevé pour fusionner les tours de parole",
-    "turn_sync_error_title": "Le tour de parole n'est pas synchronisé correctement",
-    "websocket_error_content": "La mise à jour du document a échoué. Veuillez enregistrer vos modifications et actualiser la page.",
-    "websocket_error_title": "Erreur de synchronisation"
+    "turn_sync_error_title": "Le tour de parole n'est pas synchronisé correctement"
+  },
+  "transcription_create": {
+    "title": "Nouvelle transcription",
+    "loading": "Chargement des moteurs de transcription...",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "back": "Retour",
+    "next": "Suivant",
+    "file": {
+      "name": "Nom du fichier",
+      "rename": "Renommer {name}",
+      "play": "Écouter {name}",
+      "pause": "Mettre en pause {name}",
+      "delete": "Supprimer {name}"
+    },
+    "source": {
+      "question": "Que voulez-vous transcrire ?",
+      "file": "Fichier",
+      "microphone": "Microphone",
+      "visio": "Visioconférence",
+      "session": "Session",
+      "session_next_step": "La création se fera à l'étape suivante.",
+      "session_create": "Créer une session"
+    },
+    "timing": {
+      "label": "Transcrire",
+      "live": "En direct",
+      "offline": "Après l'enregistrement",
+      "both": "Les deux",
+      "live_summary": "en direct",
+      "offline_summary": "après l'enregistrement",
+      "both_summary": "en direct puis après l'enregistrement"
+    },
+    "summary": {
+      "files": "Fichiers à transcrire",
+      "files_total_partial": "au moins {duration}",
+      "sending": "Envoi du fichier {index} sur {total}",
+      "sending_file": "Envoi de {name}",
+      "language": "Langue",
+      "translation": "Traduction en direct",
+      "live_engine": "Moteur en direct",
+      "offline_engine": "Moteur après l'enregistrement",
+      "engine": "Moteur",
+      "speaker_separation": "Séparation des locuteurs",
+      "speaker_count": "Nombre de locuteurs",
+      "speaker_identification": "Identification des locuteurs",
+      "sharing": "Partage",
+      "folder": "Dossier",
+      "visio_subtitles": "Sous-titres dans la visio",
+      "no_subtitles": "Pas de sous-titres",
+      "none": "Aucune",
+      "no_engine": "Aucun moteur compatible"
+    },
+    "language": {
+      "detection": "Détection automatique",
+      "selected_count": "Aucune langue sélectionnée | 1 langue sélectionnée | {count} langues sélectionnées",
+      "search": "Rechercher...",
+      "group_suggested": "Suggestions",
+      "group_all": "Toutes les langues"
+    },
+    "credit": {
+      "file_over_credit": "Ce fichier dure {duration}, il reste {remaining} de transcription.",
+      "files_over_credit": "Ces {count} fichiers durent {duration}, il reste {remaining} de transcription.",
+      "files_over_credit_partial": "Ces {count} fichiers durent au moins {duration}, il reste {remaining} de transcription.",
+      "post_recording_exhausted": "Plus de minutes de transcription après l'enregistrement : seule la transcription en direct est disponible.",
+      "live_exhausted": "Plus de minutes de transcription en direct : seule la transcription après l'enregistrement est disponible.",
+      "both_exhausted": "Plus de minutes de transcription, ni en direct ni après l'enregistrement.",
+      "live_unavailable": "Seule la transcription après l'enregistrement est disponible dans votre organisation."
+    },
+    "warnings": {
+      "live_detects_only": "En direct, détecte seulement : {languages}",
+      "offline_detects_any": "Après l'enregistrement, la langue est détectée automatiquement, sans se limiter à ce choix."
+    },
+    "notices": {
+      "languages_changed": "Langue remplacée, aucun moteur disponible pour : {languages}",
+      "translations_removed": "Traduction retirée, indisponible avec ces langues : {languages}",
+      "profile_changed": "Le moteur en direct choisi n'est plus compatible : un autre a été sélectionné.",
+      "service_changed": "Le moteur choisi n'est plus compatible : un autre a été sélectionné.",
+      "speakers_changed": "Le choix pour les locuteurs n'est plus disponible : il a été remplacé."
+    },
+    "engine": {
+      "languages": "Langues : {languages}"
+    },
+    "speakers": {
+      "enabled": "Activée",
+      "disabled": "Désactivée",
+      "count_auto": "Auto",
+      "count_fixed": "Fixe",
+      "no_identification": "Aucune identification",
+      "notices": {
+        "after_recording_only": "Seulement après l'enregistrement.",
+        "during_recording_only": "Seulement pendant l'enregistrement.",
+        "named_after_recording": "En direct, les locuteurs sont distingués ; ils seront nommés après l'enregistrement.",
+        "engine_unsupported": "Non disponible avec ce moteur."
+      }
+    },
+    "submit": {
+      "file": "Lancer la transcription | Lancer {count} transcriptions",
+      "microphone": "Commencer l'enregistrement",
+      "visio": "Rejoindre la visioconférence"
+    }
   },
   "conversation_creation": {
     "tabs": {
@@ -596,19 +1084,16 @@
     }
   },
   "createaccount": {
-    "create_account_button": "Créer mon compte",
+    "discoverability_notice": "Vous pouvez rendre votre profil privé à tout moment dans vos paramètres.",
     "email_label": "Adresse e-mail",
     "email_verification_text": "Un e-mail de validation vient de vous être envoyé. Cliquez sur le lien de vérification pour commencer à utiliser LinTO Studio.",
     "email_verification_title": "Votre compte LinTO Studio a été créé avec succès.",
     "first_name_label": "Prénom",
     "image_label": "Image (.png, .jpg) : ",
     "last_name_label": "Nom",
-    "organization_description": "Réalisez et partagez vos transcriptions, et invitez vos collaborateurs au sein d'un espace commun grâce aux organisations.",
-    "organization_name_label": "Nommez votre première organisation, vous pourrez en créer d'autres par la suite",
-    "organization_title": "Bienvenue sur LinTO Studio",
     "password_confirmation_label": "Confirmation du mot de passe",
     "password_label": "Mot de passe",
-    "personal_button": "Suivant",
+    "personal_button": "Créer mon compte",
     "personal_title": "Créez votre compte",
     "picture_selected": "Une image sélectionnée",
     "picture_upload_label": "Téléverser une image",
@@ -642,6 +1127,22 @@
     "contact": "Contact"
   },
   "global_error": {
+    "api_unreachable": {
+      "title": "Impossible de joindre {name}",
+      "text": "Le serveur ne répond pas. Vérifiez votre connexion internet, puis réessayez.",
+      "retry": "Réessayer",
+      "still": "{name} ne répond toujours pas.",
+      "details": "Détails techniques",
+      "api_address": "Adresse de l'API",
+      "failure_label": "Erreur",
+      "failure": {
+        "timeout": "Délai de réponse dépassé",
+        "http": "Réponse HTTP {status}",
+        "network": "Aucune réponse (réseau coupé, adresse injoignable ou requête refusée par le navigateur)",
+        "unexpected": "Réponse inattendue du serveur",
+        "invalid_address": "L'adresse de l'API n'est pas une URL complète : elle doit commencer par http:// ou https://"
+      }
+    },
     "auth_magic_link": "Le lien d'authentification a expiré, veuillez refaire une | demande de lien d'authentification",
     "back_to_home": "Retour à la page d'accueil",
     "page_not_found": "La page à laquelle vous tentez d'accéder n'existe pas ou requiert des droits que vous n'avez pas."
@@ -663,6 +1164,7 @@
     "inscription_disabled": "Les inscriptions et les invitations sont désactivées sur la plateforme",
     "invite": "Inviter",
     "pending": "En cours",
+    "role_no_seat": "{role} (aucune licence disponible)",
     "search_label": "Rechercher un utilisateur"
   },
   "lang": {
@@ -679,8 +1181,21 @@
     "not_registered": "Pas encore inscrit ? ",
     "create_account_button": "Créer un compte",
     "or_continue_with": "Ou continuer avec",
+    "organization_sso": {
+      "button_title": "Se connecter avec le SSO de mon organisation",
+      "email_label": "Adresse e-mail professionnelle",
+      "submit": "Continuer avec le SSO de mon organisation",
+      "errors": {
+        "no_sso": "Aucun SSO n'est configuré pour ce domaine e-mail",
+        "email_not_allowed": "Cette adresse e-mail n'est pas rattachée à l'organisation du SSO",
+        "missing_email": "Le fournisseur d'identité n'a pas transmis d'adresse e-mail",
+        "session_expired": "La session de connexion a expiré, veuillez réessayer",
+        "idp_error": "La connexion au fournisseur d'identité a échoué"
+      }
+    },
     "email_label": "Adresse e-mail : ",
     "error": "Les identifiants sont incorrects",
+    "too_many_attempts": "Trop de tentatives, réessayez dans quelques minutes",
     "login_button": "Se connecter",
     "password_label": "Mot de passe : ",
     "recover_password": "Mot de passe oublié ?",
@@ -724,7 +1239,7 @@
   "folders": {
     "uncategorized": "Médias",
     "select_this_folder": "Choisir « {name} »",
-    "create": "Créer un dossier",
+    "create": "Nouveau dossier",
     "create_placeholder": "Nom du dossier...",
     "name_required": "Le nom du dossier est requis",
     "create_subfolder": "Créer un sous-dossier",
@@ -742,6 +1257,7 @@
     "folder": "Dossier",
     "move_to_folder": "Déplacer vers un dossier",
     "manage_access": "Gérer l'accès",
+    "visibility_label": "Visibilité",
     "visibility_public": "Public",
     "visibility_private": "Privé",
     "visibility_update_success": "Accès du dossier mis à jour",
@@ -798,6 +1314,10 @@
     "favorite": "Favoris",
     "no_media": "Aucun média",
     "no_media_found": "Aucun média trouvé",
+    "no_media_found_processing": "Aucun média trouvé ici, mais un média est en cours de transcription. | Aucun média trouvé ici, mais {count} médias sont en cours de transcription.",
+    "processing_link": "Voir les médias en traitement",
+    "all_processed": "Tous les médias ont été traités.",
+    "back_to_medias": "Retour aux médias",
     "error_fetching": "Erreur lors de la récupération des médias",
     "error_deleting": "Erreur lors de la suppression des médias",
     "source": {
@@ -833,6 +1353,14 @@
       "title_updated": "Titre mis à jour",
       "description": "Description",
       "description_updated": "Description mise à jour",
+      "expiration": {
+        "label": "Suppression automatique à cette date",
+        "never": "Jamais",
+        "hint_none": "Sans date, le média est conservé indéfiniment.",
+        "remove": "Retirer la date de suppression",
+        "updated": "Date de suppression mise à jour",
+        "removed": "Le média ne sera plus supprimé automatiquement"
+      },
       "duration": "Durée",
       "created": "Créé le",
       "tags": "Assignation de thématiques",
@@ -969,7 +1497,9 @@
       "avatar_title": "Avatar utilisateur",
       "logout": "Déconnexion",
       "title": "Menu utilisateur"
-    }
+    },
+    "open_sidebar": "Ouvrir le menu",
+    "toggle_sidebar": "Replier le menu"
   },
   "no_orga": {
     "can_create": {
@@ -990,10 +1520,114 @@
     "no_access_action": "Veuillez contacter l'administrateur de votre organisation afin d'obtenir les droits d'accès.",
     "back_to_login": "Retour à la page de connexion"
   },
+  "onboarding": {
+    "welcome_title": "Bienvenue sur LinTO Studio",
+    "kicker": "Bienvenue sur LinTO Studio",
+    "billing_period": {
+      "label": "Période de facturation",
+      "monthly": "Mensuel",
+      "annual": "Annuel"
+    },
+    "most_popular": "Le plus populaire",
+    "price_note_free": "Sans carte bancaire",
+    "price_note_billed_yearly": "Facturé {price} par an ({freeMonths} mois offerts)",
+    "price_note_annual_hint": "ou {price} par an ({freeMonths} mois offerts)",
+    "price_note_seats_minimum": "à partir de {seats} licences",
+    "price_suffix_monthly": "/ mois",
+    "price_suffix_per_seat": "/ licence / mois",
+    "price_suffix_annual": "/ mois, facturé annuellement",
+    "price_suffix_per_seat_annual": "/ licence / mois, facturé annuellement",
+    "fair_use_note": "* Voir CGV",
+    "plans": {
+      "free": {
+        "tagline": "Pour découvrir, ou pour un usage occasionnel."
+      },
+      "premium": {
+        "tagline": "Indépendants, professions libérales, journalistes, chercheurs, petites associations."
+      },
+      "business": {
+        "tagline": "Équipes et organisations : cabinets, collectivités, entreprises, fédérations."
+      }
+    },
+    "features": {
+      "transcription_hours": "{hours} h de transcription par mois",
+      "transcription_hours_per_seat": "{hours} h de transcription par mois et par licence",
+      "transcription_unlimited": "Transcription illimitée* par mois",
+      "transcription_unlimited_per_seat": "Transcription illimitée* par licence",
+      "usage_all_unlimited": "Transcription, résumés et chat illimités* par mois",
+      "usage_all_unlimited_per_seat": "Transcription, résumés et chat illimités* par licence",
+      "ai_and_chat_unlimited": "Résumés et chat illimités*",
+      "ai_and_chat_unlimited_per_seat": "Résumés et chat illimités* par licence",
+      "ai_credits_count": "{credits} crédits IA par mois (un résumé = {generation} crédits, un message de chat = {chat})",
+      "api_calls_unlimited": "Appels API illimités*",
+      "api_calls_count": "{count} appels API par mois",
+      "live_welcome": "{minutes} minutes-langue de live offertes, une seule fois",
+      "live_packs": "Bots de réunion et micro en direct, avec des minutes prépayées",
+      "editor_suite": "Locuteurs reconnus, éditeur collaboratif, exports et modèles de documents",
+      "invitations": "Invitations de membres, lecteurs gratuits",
+      "multi_orga": "Organisations multiples"
+    },
+    "payment_note": "Paiement à l'étape suivante. Résiliable à tout moment.",
+    "continue": "Continuer avec {plan}",
+    "organization": {
+      "steps_label": "Étapes de l'abonnement",
+      "step_plan": "Formule",
+      "step_organization": "Organisation",
+      "step_payment": "Paiement",
+      "title": "Créez votre organisation",
+      "description": "Seules les licences collaborateur sont facturées. Les membres en lecture seule sont gratuits et illimités.",
+      "name_label": "Nom de l'organisation",
+      "name_placeholder": "ex. Direction de la communication",
+      "collaborators_title": "Licences collaborateur",
+      "collaborators_description": "Pour importer des médias et transcrire en direct · min. {min}",
+      "collaborators_admin": "Une licence vous revient en tant qu'administrateur.",
+      "seat_price_monthly": "{price} / mois chacun",
+      "seat_price_yearly": "{price} / an chacun",
+      "remove_seat": "Retirer une licence",
+      "add_seat": "Ajouter une licence",
+      "members_title": "Membres",
+      "members_description": "Consultent, recherchent et exportent les transcriptions",
+      "members_unlimited": "Illimité",
+      "members_free": "Gratuit",
+      "total_monthly": "Total mensuel",
+      "total_yearly": "Total annuel",
+      "total_monthly_detail": "{seats} × {price} · prélevé chaque mois, résiliable à tout moment",
+      "total_yearly_detail": "{seats} × {price} · prélevé chaque année, résiliable à tout moment",
+      "seats_note": "Rien n'est figé : ajoutez ou retirez des licences à tout moment depuis les réglages, la facturation s'ajuste au prorata.",
+      "back": "Formules",
+      "submit": "Passer au paiement"
+    },
+    "payment": {
+      "waiting_title": "Paiement reçu",
+      "waiting_organization": "Création de votre organisation en cours…",
+      "waiting_plan": "Activation de votre abonnement en cours…",
+      "ready_title": "C'est prêt",
+      "ready_organization": "Votre organisation « {name} » est prête. Invitez vos membres depuis ses réglages.",
+      "ready_plan": "Votre abonnement est actif.",
+      "timeout": "L'activation prend plus de temps que prévu. Elle apparaîtra d'ici quelques minutes, vous pouvez fermer cette fenêtre.",
+      "open_organization": "Ouvrir l'organisation",
+      "close": "Fermer"
+    },
+    "checkout": {
+      "canceled": "Paiement annulé, rien n'a été facturé.",
+      "errors": {
+        "default": "Impossible de lancer le paiement. Réessayez dans un instant.",
+        "already_subscribed": "Cette organisation a déjà un abonnement payant.",
+        "plan_requires_personal_organization": "Cette organisation ne peut pas passer en Premium : ce n'est pas une organisation personnelle. Premium est une offre individuelle, choisissez Business pour une équipe.",
+        "organization_creation_not_supported": "La création d'organisation n'est pas disponible pour le moment.",
+        "plan_not_synced_to_stripe": "Cette offre n'est pas encore disponible au paiement."
+      }
+    },
+    "reactivation": {
+      "title": "Réactiver l'offre {plan}",
+      "description": "Les membres de « {name} » et leurs rôles sont conservés. Choisissez la formule et le nombre de licences collaborateur."
+    }
+  },
   "organisation": {
-    "add_member_description": "Recherchez des utilisateurs par prénom, nom ou adresse électronique",
+    "add_member_description": "Recherchez par prénom ou nom les membres de vos organisations et les personnes qui ont partagé un média avec vous, ou n'importe qui par son adresse e-mail complète",
     "add_member_label": "Ajouter un utilisateur",
     "danger_zone": "Zone de danger",
+    "danger_zone_subtitle": "Supprime définitivement l'organisation, ses membres et tous ses médias.",
     "create": {
       "error_already_exists": "Une organisation avec ce nom existe déjà",
       "error_message": "Une erreur est survenue lors de la création de l'organisation",
@@ -1012,7 +1646,21 @@
     "sessions_kpi_link": "Statistiques des sessions",
     "description_description": "Description de l'organisation",
     "description_label": "Description",
-    "general_settings": "Réglages",
+    "description_optional_label": "Description (facultatif)",
+    "general": {
+      "title": "Général",
+      "subtitle": "Nom de l'organisation, visible par ses membres."
+    },
+    "media_retention": {
+      "title": "Conservation des médias",
+      "subtitle": "S'applique aux nouveaux médias. Les médias déjà créés gardent leur date de suppression.",
+      "enabled_label": "Supprimer automatiquement",
+      "duration_label": "Supprimer après",
+      "deletion_date": "Comptée à partir de la création : un média créé aujourd'hui sera supprimé le {date}.",
+      "value_error": "Saisissez un nombre entier entre 1 et {max}"
+    },
+    "personal_space_name": "Mon espace : {name}",
+    "personal_space_name_hint": "Le nom de votre espace personnel ne peut pas être modifié.",
     "kpi": {
       "error": "Une erreur est survenue lors de la récupération des données",
       "session_avg_watch_time": "Temps moyen passé sur la transcription",
@@ -1050,13 +1698,11 @@
       "session_permission": "Créer des sessions",
       "microphone_permission": "Créer des sessions microphone",
       "bot_permission": "Créer des sessions bot",
-      "speaker_identification_permission": "Identification des locuteurs",
-      "update_button": "Mettre à jour les permissions"
+      "speaker_identification_permission": "Identification des locuteurs"
     },
     "organization_security_level": {
       "title": "Niveau de sécurité",
-      "label": "Niveau de sécurité minimum de l'organisation",
-      "update_button": "Mettre à jour le niveau de sécurité"
+      "label": "Niveau de sécurité minimum de l'organisation"
     },
     "matching_users": {
       "title": "Ajout automatique d'utilisateurs",
@@ -1064,14 +1710,42 @@
         "label": "Adresse e-mail d'appartenance à l'organisation",
         "required_error": "Veuillez renseigner une adresse e-mail avant d'inviter les utilisateurs"
       },
-      "update_button": "Mettre à jour les critères d'appartenance",
       "apply_button": "Inviter les utilisateurs correspondant aux critères"
+    },
+    "sso": {
+      "title": "Connexion SSO de l'organisation",
+      "enabled_label": "Activer le SSO",
+      "enabled_disabled_reason": "Le SSO est activé à l'enregistrement de la configuration",
+      "issuer_url_label": "URL de l'émetteur (issuer)",
+      "client_id_label": "Identifiant client (client ID)",
+      "client_secret_label": "Secret client",
+      "client_secret_kept_placeholder": "Laisser vide pour conserver le secret enregistré",
+      "scope_label": "Scopes (séparés par des virgules)",
+      "email_domains_label": "Domaines e-mail rattachés (séparés par des virgules)",
+      "callback_url_label": "URL de redirection à déclarer chez votre fournisseur d'identité",
+      "advanced_title": "Points de terminaison avancés",
+      "advanced_hint": "Optionnels, ils remplacent la découverte automatique.",
+      "authorization_url_label": "URL d'autorisation",
+      "token_url_label": "URL du jeton (token)",
+      "user_info_url_label": "URL des informations utilisateur (userinfo)",
+      "delete_button": "Supprimer le SSO",
+      "delete_subtitle": "Les utilisateurs de l'organisation ne pourront plus se connecter par ce SSO.",
+      "delete_modal": {
+        "title": "Supprimer la configuration SSO",
+        "content": "Les utilisateurs de l'organisation ne pourront plus se connecter par ce SSO. Confirmer la suppression ?"
+      },
+      "save_success": "La configuration SSO a été enregistrée",
+      "delete_success": "La configuration SSO a été supprimée",
+      "errors": {
+        "invalid_https_url": "Veuillez saisir une URL https valide",
+        "invalid_domain": "\"{domain}\" n'est pas un domaine e-mail valide",
+        "scope_openid": "Les scopes doivent contenir openid"
+      }
     },
     "session_notice": {
       "title": "Informations des sessions",
       "description": "Ce texte est affiché à tous les spectateurs des sessions en direct de l'organisation, derrière le bouton « Informations ». Le Markdown est pris en charge. Un texte vide masque le bouton.",
       "content_label": "Texte d'information (Markdown)",
-      "save_button": "Enregistrer les informations",
       "save_success": "Le texte d'information des sessions a été enregistré",
       "load_error": "Impossible de charger les informations des sessions"
     },
@@ -1079,7 +1753,6 @@
       "title": "Profils de transcription",
       "no_profiles": "Aucun profil de transcription lié à cette organisation"
     },
-    "update_button": "Mettre à jour",
     "user": {
       "leave_button": "Quitter l'organisation",
       "remove_button": "Supprimer",
@@ -1105,7 +1778,8 @@
     "organization_stats": {
       "medias": "Médias",
       "title": "Statistiques de l'organisation"
-    }
+    },
+    "remove_user_error_message": "Une erreur est survenue lors du retrait de l'utilisateur"
   },
   "organization_role": {
     "member": "Membre",
@@ -1305,6 +1979,10 @@
     "loading": "Chargement..."
   },
   "session": {
+    "live_credit_banner": {
+      "low": "Crédit bientôt épuisé : le direct s'arrêtera dans {duration}.",
+      "exhausted": "Crédit live épuisé : le direct va s'arrêter automatiquement dans quelques minutes."
+    },
     "sessions_status": {
       "pending": "La session est en attente de recevoir un flux audio",
       "active": "La session est active. Un ou des audio(s) sont transcrits",
@@ -1570,8 +2248,11 @@
       "live_options_title": "Options de la transcription",
       "offline_transcription_label": "Transcription après l'enregistrement",
       "only_offline_available": "Seule la transcription après l'enregistrement est disponible dans votre organisation",
+      "only_offline_live_credit_exhausted": "Aucun crédit de transcription en direct disponible : seule la transcription après l'enregistrement est disponible.",
       "keep_audio_disabled_because_offline": "L'audio doit être conservé pour permettre la transcription après l'enregistrement",
-      "live_or_offline_should_be_selected": "Au moins une option de transcription doit être sélectionnée"
+      "live_or_offline_should_be_selected": "Au moins une option de transcription doit être sélectionnée",
+      "start_error": "Impossible de démarrer la session. Réessayez dans un instant.",
+      "live_pack_ask_admin": "Un administrateur de l'organisation peut acheter un pack."
     },
     "setup_microphone": {
       "waiting_permission_title": "En attente des permissions pour accéder au microphone",
@@ -1596,15 +2277,14 @@
     "setup_visio": {
       "type_label": "Type de visioconférence",
       "link_label": "URL de la visioconférence",
-      "display_transcription_in_visio_label": "Afficher les sous-titres dans la visioconférence",
       "join_meeting": "Rejoindre la visioconférence",
-      "bot_lang_label": "Langue d'affichage dans la visioconférence",
       "helper": {
         "jitsi": "Le bot rejoint automatiquement, aucune action requise.",
         "bigbluebutton": "Le bot rejoint comme invité ; un modérateur doit l'admettre si la salle exige une approbation.",
         "teams": "La réunion doit être publique ; le bot arrive dans le hall d'attente et doit être admis manuellement par un participant.",
         "visio": "Le bot se connecte comme participant standard ; vérifiez que l'accès invité est autorisé sans approbation."
-      }
+      },
+      "bot_error": "Impossible de connecter le bot à la visioconférence. Vérifiez le lien et réessayez."
     },
     "live": {
       "default_name": "Enregistrement sans titre",
@@ -1685,6 +2365,7 @@
     "badge_default": "Défaut",
     "reset_to_default": "Réinitialiser au droit par défaut",
     "no_search_results": "Aucun utilisateur trouvé",
+    "search_min_length": "Saisissez au moins 3 caractères",
     "column_user": "Utilisateur",
     "column_status": "Statut",
     "column_right": "Droit",
@@ -1700,7 +2381,17 @@
   },
   "user_settings": {
     "change_password_label": "Modifier le mot de passe",
+    "delete_account": {
+      "title": "Supprimer mon compte",
+      "description": "Votre compte et vos données personnelles sont supprimés définitivement.",
+      "button": "Supprimer mon compte",
+      "modal_title": "Supprimer votre compte ?",
+      "modal_content": "Cette action est définitive. Les organisations dont vous êtes le seul administrateur sont supprimées avec tous leurs médias, et leur abonnement est résilié. Vous êtes retiré des autres organisations et des médias partagés avec vous.",
+      "modal_action": "Supprimer définitivement",
+      "notif_error": "Le compte n'a pas pu être supprimé"
+    },
     "email_label": "Adresse e-mail",
+    "email_verified": "Adresse vérifiée",
     "firstname_label": "Prénom",
     "invite_account_notif": "Veuillez remplir les champs suivants et créer un mot de passe afin de compléter la création de votre compte.",
     "lastname_label": "Nom",
@@ -1719,7 +2410,6 @@
         "title": "Organisation",
         "update_label": "Pour un changement de rôle"
       },
-      "submit_button": "Mettre à jour les notifications",
       "title": "Notifications par e-mail"
     },
     "notif_success": "Les informations ont été mises à jour",
@@ -1731,26 +2421,31 @@
     "personal_information": "Informations personnelles",
     "picture_label": "Image de profil",
     "profil_visibility": {
+      "description": "Un profil privé n'apparaît dans les recherches que pour les membres de vos organisations, les personnes avec qui vous avez partagé un média et toute personne saisissant votre adresse e-mail exacte.",
+      "discoverability": "Votre nom et votre photo peuvent être trouvés par tous les utilisateurs. Votre adresse e-mail n'est jamais affichée, sauf à une personne qui la saisit en entier.",
       "label_private": "Profil privé",
       "title": "Visibilité du profil"
     },
     "profile_avatar": {
       "profile_image_button": "Choisir une image",
-      "update_picture_button": "Mettre à jour",
       "notif_unsupported_type": "Format d'image non pris en charge, utilisez une image png, jpg ou webp"
     },
     "role_section": {
       "title": "Rôle d'administration",
-      "submit_button": "Enregistrer les rôles",
       "notif_success": "Les rôles ont été mis à jour",
       "notif_error": "Une erreur est survenue lors de la mise à jour des rôles"
     },
     "send_verification_link": "Renvoyer le lien de validation",
     "title": "Paramètres utilisateur",
-    "update_password_button": "Mettre à jour le mot de passe",
-    "update_personal_information_button": "Mettre à jour les informations personnelles",
     "update_pswd_notif": "Vous avez récemment effectué une demande de réinitialisation de mot de passe. Veuillez mettre à jour votre mot de passe.",
-    "update_pswd_notif_dismiss_btn": "Ne plus afficher"
+    "update_pswd_notif_dismiss_btn": "Ne plus afficher",
+    "suspension_section": {
+      "title": "Désactivation du compte",
+      "subtitle": "Un compte désactivé ne peut plus se connecter.",
+      "notif_suspended": "Le compte a été désactivé",
+      "notif_reactivated": "Le compte a été réactivé",
+      "notif_error": "Une erreur est survenue lors de la mise à jour du compte"
+    }
   },
   "user_creation": {
     "title": "Nouvel utilisateur",
@@ -1774,9 +2469,17 @@
     "header": {
       "creation_date": "Date de création",
       "name": "Nom",
-      "userNumber": "Nombre d'utilisateurs"
+      "userNumber": "Nombre d'utilisateurs",
+      "plan": "Plan"
     },
-    "edit_button_label": "Modifier"
+    "plan": {
+      "manual": "Sur devis",
+      "renews_on": "Renouvellement le {date}",
+      "ends_on": "Jusqu'au {date}",
+      "ended_on": "Terminé le {date}"
+    },
+    "edit_button_label": "Modifier",
+    "personal_label": "Espace personnel"
   },
   "platform_role": {
     "organization_initiator": "Initiateur d'organisation",
@@ -1804,6 +2507,7 @@
     "connection_lost": "Audio interrompu",
     "mic_lost": "Micro perdu",
     "mic_interrupted": "Micro interrompu",
+    "other_tab": "Enregistré dans un autre onglet",
     "restored_toast": "Micro rétabli",
     "action_retry": "Réessayer",
     "action_reconfigure": "Reconfigurer le micro",
@@ -1819,7 +2523,8 @@
       "reconnecting": "Connexion perdue, reprise automatique en cours. L'audio émis pendant la coupure n'est pas transmis.",
       "connection_lost": "Impossible de rétablir la connexion. L'enregistrement est arrêté.",
       "mic_lost": "Le microphone ne répond plus (débranché ou permission retirée).",
-      "mic_interrupted": "Le système a suspendu le micro, reprise automatique dès qu'il est rendu."
+      "mic_interrupted": "Le système a suspendu le micro, reprise automatique dès qu'il est rendu.",
+      "other_tab": "Un autre onglet enregistre déjà cette session. Pour enregistrer ici, fermez-le puis actualisez cette page."
     }
   },
   "websocket": {
@@ -1846,21 +2551,45 @@
     "search_placeholder": "Rechercher un utilisateur",
     "select_user": "Sélectionner un utilisateur"
   },
+  "user_info_inline": {
+    "no_name": "Nom non renseigné"
+  },
   "popover_list": {
+    "remove_item": "Retirer {name}",
     "search": "Rechercher",
     "search_placeholder": "Rechercher...",
     "no_results": "Aucun résultat",
-    "select_all": "Tout sélectionner"
+    "select_all": "Tout sélectionner",
+    "selected_count": "Aucun élément sélectionné | 1 élément sélectionné | {count} éléments sélectionnés",
+    "clear_selection": "Tout décocher"
   },
   "duration_input": {
     "s": "Seconde | Secondes",
     "d": "Jour | Jours",
     "h": "Heure | Heures",
     "m": "Minute | Minutes",
-    "y": "Année | Années"
+    "w": "Semaine | Semaines",
+    "M": "Mois | Mois",
+    "y": "Année | Années",
+    "unit_label": "Unité de la durée"
   },
   "chat": {
-    "error": "Une erreur est survenue"
+    "errors": {
+      "reply_failed_title": "La réponse n'a pas pu être générée",
+      "reply_failed": "Une erreur est survenue lors de la communication avec l'assistant. Réessayez dans un instant.",
+      "refused_title": "L'assistant n'est pas disponible",
+      "quota_exceeded_admin": "Votre plan actuel ne permet plus d'envoyer de messages à l'assistant ce mois-ci. Passez à un plan supérieur pour continuer.",
+      "quota_exceeded_member": "Votre plan actuel ne permet plus d'envoyer de messages à l'assistant ce mois-ci. Contactez un administrateur de l'organisation pour passer à un plan supérieur.",
+      "unsent_title": "Le message n'a pas pu être envoyé",
+      "create_discussion": "La discussion n'a pas pu être créée. Réessayez dans un instant.",
+      "load_discussions": "Impossible de charger les discussions.",
+      "load_messages": "Impossible de charger cette discussion.",
+      "rename_discussion": "Impossible de renommer la discussion.",
+      "delete_discussion": "Impossible de supprimer la discussion.",
+      "actions": {
+        "upgrade": "Passer au plan supérieur"
+      }
+    }
   },
   "speaker_diarization": {
     "title": "Identification des locuteurs",
@@ -1933,8 +2662,9 @@
     "upload_save": "Enregistrer",
     "upload_success": "1 échantillon vocal téléversé avec succès | {count} échantillons vocaux téléversés avec succès",
     "upload_error": "Une erreur est survenue lors du téléversement des échantillons vocaux",
-    "upload_error_count": "1 fichier n'a pas pu être envoyé : {message} | {count} fichiers n'ont pas pu être envoyés : {message}",
-    "upload_error_unsupported_format": "format de fichier non supporté",
+    "upload_error_unsupported_format": "Format de fichier non supporté",
+    "upload_error_mismatch": "Cette signature vocale est trop différente de vos échantillons précédents (bruit de fond, distance au micro, ou autre personne). L'enregistrement n'a pas été conservé. Recommencez dans un endroit calme, en parlant près du micro, dans les mêmes conditions que vos premiers échantillons.",
+    "upload_error_service_unavailable": "Le service d'identification des locuteurs est indisponible, réessayez plus tard",
     "drop_or_browse": "Glissez-déposez des fichiers audio ici, ou parcourez",
     "signature_deleted_success": "Échantillon vocal supprimé avec succès",
     "signature_deleted_error": "Une erreur est survenue lors de la suppression de l'échantillon vocal",
@@ -1997,12 +2727,29 @@
     "stop_recording": "Arrêter",
     "re_record": "Réenregistrer",
     "microphone_error": "Impossible d'accéder au microphone. Vérifiez les permissions de votre navigateur.",
+    "guidelines_title": "Pour une signature fiable",
+    "guidelines_items": [
+      "Utilisez le micro et l'environnement de vos réunions habituelles, pas un autre appareil.",
+      "Tous vos échantillons doivent venir du même micro : ne mélangez pas les sources.",
+      "Parlez en continu, d'une voix naturelle, jusqu'à la durée attendue.",
+      "Installez-vous dans un endroit calme, sans musique ni autres voix."
+    ],
+    "duration_target": "Durée attendue : entre {min} et {max} secondes.",
+    "recording_max_reached": "Durée maximale de {max} secondes atteinte, l'enregistrement s'est arrêté.",
+    "sample_too_short": "Échantillon trop court ({duration} s) : il faut au moins {min} secondes de parole.",
     "prompt_texts": [
-      "Le soleil se couche doucement derrière les montagnes, illuminant le ciel de nuances orangées et violettes. Les oiseaux chantent leurs dernières mélodies avant la tombée de la nuit paisible.",
-      "Dans cette forêt ancienne, les arbres centenaires se dressent fièrement vers le ciel. Le vent murmure à travers leurs branches, créant une symphonie naturelle qui apaise les esprits.",
-      "La mer s'étend à perte de vue, ses vagues rythmées viennent caresser le sable doré. Au loin, un voilier blanc glisse silencieusement sur les flots, porté par la brise marine.",
-      "Les rues de la vieille ville racontent des histoires d'un autre temps. Chaque pierre, chaque façade porte la mémoire des générations passées qui ont façonné ce lieu unique.",
-      "Ce matin, la rosée perle sur les pétales des fleurs du jardin. Le parfum délicat des roses se mêle à celui du café fraîchement préparé, annonçant une belle journée."
+      "Le soleil se couche doucement derrière les montagnes, illuminant le ciel de nuances orangées et violettes. Les oiseaux chantent leurs dernières mélodies avant la tombée de la nuit. Dans la vallée, les lumières du village s'allument une à une, tandis que l'air frais du soir porte l'odeur des feux de bois. Sur le chemin qui longe la rivière, quelques promeneurs rentrent sans se presser, profitant des derniers instants de cette belle journée d'automne.",
+      "Dans cette forêt ancienne, les arbres centenaires se dressent fièrement vers le ciel. Le vent murmure à travers leurs branches, créant une symphonie naturelle qui apaise les esprits. Un sentier de terre serpente entre les fougères et les racines, et l'on devine au loin le bruit d'un ruisseau. Les rayons du soleil traversent le feuillage par endroits et dessinent sur le sol des taches de lumière qui bougent lentement au rythme de la brise.",
+      "La mer s'étend à perte de vue, ses vagues rythmées viennent caresser le sable doré. Au loin, un voilier blanc glisse silencieusement sur les flots, porté par la brise marine. Sur la plage, des enfants construisent un château avec des seaux colorés, pendant que leurs parents lisent à l'ombre d'un parasol. Les mouettes tournent au-dessus du port, attendant le retour des bateaux de pêche qui rentreront avant la fin de l'après-midi.",
+      "Les rues de la vieille ville racontent des histoires d'un autre temps. Chaque pierre, chaque façade porte la mémoire des générations passées qui ont façonné ce lieu unique. Sur la place centrale, la fontaine coule depuis des siècles, et les terrasses des cafés se remplissent dès les premiers rayons de soleil. Le marché du samedi attire les habitants des villages voisins, venus acheter du pain, des fromages et des légumes cultivés dans la région.",
+      "Ce matin, la rosée perle sur les pétales des fleurs du jardin. Le parfum délicat des roses se mêle à celui du café fraîchement préparé, annonçant une belle journée. Dans la cuisine, la radio diffuse une chanson ancienne que tout le monde connaît par cœur. Par la fenêtre ouverte, on entend le facteur saluer les voisins et le chat du quartier miauler pour réclamer sa part de petit-déjeuner, comme chaque jour depuis des années."
     ]
+  },
+  "horizontal_scroller": {
+    "previous": "Faire défiler vers la gauche",
+    "next": "Faire défiler vers la droite"
+  },
+  "settings_section": {
+    "save_button": "Enregistrer"
   }
 }

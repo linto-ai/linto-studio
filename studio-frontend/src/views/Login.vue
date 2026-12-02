@@ -70,11 +70,24 @@
         </div>
         <div class="flex justify-center oidc-form__buttons">
           <OidcLoginButton
-            v-for="oidcInfo of oidcList"
+            v-for="oidcInfo of oidcButtons"
             :key="oidcInfo.name"
             :path="oidcInfo.path"
             :name="oidcInfo.name"></OidcLoginButton>
+          <button
+            v-if="hasOrganizationSso"
+            type="button"
+            class="sso-btn organization"
+            :title="$t('login.organization_sso.button_title')"
+            :aria-label="$t('login.organization_sso.button_title')"
+            :aria-expanded="showOrganizationSso"
+            @click="showOrganizationSso = !showOrganizationSso">
+            <ph-icon name="plus" size="lg" />
+          </button>
         </div>
+        <OrganizationSsoForm
+          v-if="showOrganizationSso"
+          :path="organizationSsoProvider.path" />
       </div>
     </template>
   </MainContentPublic>
@@ -96,15 +109,17 @@ import { getEnv } from "@/tools/getEnv"
 
 import LocalSwitcher from "@/components/LocalSwitcher.vue"
 import {
-  apiLoginUser,
   apiResendVerificationEmail,
   getLoginMethods,
-} from "@/api/user"
+} from "@/api/studio-api/user"
 import MainContentPublic from "@/components/MainContentPublic.vue"
 import { testEmail } from "@/tools/fields/testEmail"
 import { testFieldEmpty } from "@/tools/fields/testEmpty"
 import FormInput from "@/components/molecules/FormInput.vue"
 import OidcLoginButton from "@/components/OidcLoginButton.vue"
+import OrganizationSsoForm from "@/components/OrganizationSsoForm.vue"
+
+const ORGANIZATION_SSO = "organization"
 
 export default {
   data() {
@@ -127,11 +142,12 @@ export default {
       emailNotVerified: false,
       resendingVerification: false,
       loginMethodsIndexedByPath: {},
-      BASE_AUTH: getEnv("VUE_APP_CONVO_AUTH"),
+      showOrganizationSso: false,
     }
   },
   mounted() {
     this.fetchLoginMethods()
+    this.notifyOrganizationSsoError()
   },
   computed: {
     formValid() {
@@ -172,6 +188,15 @@ export default {
     oidcList() {
       return this.loginMethodsIndexedByPath?.oidc
     },
+    oidcButtons() {
+      return (this.oidcList ?? []).filter((p) => p.name !== ORGANIZATION_SSO)
+    },
+    organizationSsoProvider() {
+      return (this.oidcList ?? []).find((p) => p.name === ORGANIZATION_SSO)
+    },
+    hasOrganizationSso() {
+      return this.organizationSsoProvider !== undefined
+    },
   },
   methods: {
     async handleForm(event) {
@@ -182,13 +207,11 @@ export default {
         this.testPasswordEmpty()
 
         if (this.formValid) {
-          let login = await apiLoginUser(this.email.value, this.password.value)
+          let login = await this.$store.dispatch("auth/loginWithPassword", {
+            email: this.email.value,
+            password: this.password.value,
+          })
           if (login.status === "success") {
-            this.setCookie("userId", login.data.user_id, 7)
-            this.setCookie("authToken", login.data.auth_token, 7)
-            this.setCookie("refreshToken", login.data.refresh_token, 14)
-            this.setCookie("cm_orga_scope", "")
-
             if (this.$route?.query?.next) {
               window.location.href = this.$route?.query?.next
             } else {
@@ -206,8 +229,11 @@ export default {
         if (getEnv("VUE_APP_DEBUG") === "*") {
           console.error(error)
         }
+        const tooManyAttempts = error?.error?.response?.status === 429
         this.$store.dispatch("system/addNotification", {
-          message: this.$t("login.error"),
+          message: this.$t(
+            tooManyAttempts ? "login.too_many_attempts" : "login.error",
+          ),
           type: "error",
         })
       }
@@ -218,9 +244,6 @@ export default {
     },
     testPasswordEmpty() {
       return testFieldEmpty(this.password, (key) => this.$t(key))
-    },
-    setCookie(name, value, exdays) {
-      return this.$options.filters.setCookie(name, value, exdays)
     },
     async handleResendVerification() {
       this.resendingVerification = true
@@ -239,6 +262,18 @@ export default {
         this.resendingVerification = false
       }
     },
+    notifyOrganizationSsoError() {
+      if (this.$route?.query?.error !== "organization_sso") return
+      const reason = this.$route.query.reason
+      const key = `login.organization_sso.errors.${reason}`
+      this.$store.dispatch("system/addNotification", {
+        message: this.$te(key)
+          ? this.$t(key)
+          : this.$t("login.organization_sso.errors.idp_error"),
+        type: "error",
+      })
+      this.showOrganizationSso = true
+    },
     async fetchLoginMethods() {
       const loginList = await getLoginMethods()
       const indexedByPath = { local: [], oidc: [] }
@@ -252,7 +287,13 @@ export default {
       this.loginMethodsIndexedByPath = indexedByPath
     },
   },
-  components: { LocalSwitcher, MainContentPublic, FormInput, OidcLoginButton },
+  components: {
+    LocalSwitcher,
+    MainContentPublic,
+    FormInput,
+    OidcLoginButton,
+    OrganizationSsoForm,
+  },
 }
 </script>
 

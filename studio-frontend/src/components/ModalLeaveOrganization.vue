@@ -2,10 +2,12 @@
   <Modal
     v-model="_value"
     @on-cancel="($event) => this.$emit('on-cancel')"
-    @on-confirm="deleteOrganization"
+    @on-delete="deleteOrganization"
     :title="$t('organisation.leave_modal.title')"
-    :actionBtnLabel="$t('organisation.leave_modal.action')"
-    :custom-class-button="{ red: true }"
+    :withActionApply="false"
+    withActionDelete
+    :textActionDelete="$t('organisation.leave_modal.action')"
+    iconActionDelete="sign-out"
     size="sm">
     <p>
       {{
@@ -20,7 +22,7 @@
 import { Fragment } from "vue-fragment"
 
 import { bus } from "@/main.js"
-import { apiLeaveOrganisation } from "@/api/organisation.js"
+import { apiLeaveOrganisation } from "@/api/studio-api/organisation.js"
 
 import Modal from "@/components/molecules/Modal.vue"
 export default {

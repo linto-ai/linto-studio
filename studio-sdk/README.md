@@ -166,6 +166,26 @@ handle.on("error", callback)
 | name              | no       | String                          | Name of the media in LinTO Studio                                                        | "imported file ${date}" |
 | membersRight      | no       | Int                             | Default permission bitmask for organization members on the resulting conversation (1 = read) | None                |
 
+#### Appending audio to a conversation (Python)
+
+When the audio arrives in pieces (a meeting being recorded), upload the first piece with `partial=True`: the conversation stays open. `append` sends the next pieces, transcribed with the same settings and joined in the order their requests arrive; `complete` closes the conversation (pass `complete=True` to `append` to close it with its last piece). Once closed, the conversation is done when every piece is transcribed: `poll_media` waits for it.
+
+```python
+# Python
+conversation_id = await linTO.upload(first_piece, language="fr", partial=True)
+await linTO.append(conversation_id, next_piece)
+await linTO.complete(conversation_id)  # or append(conversation_id, last_piece, complete=True)
+
+handle = await linTO.poll_media(conversation_id)
+```
+
+| Parameter       | required | value  | description                                                                  | default value                     |
+| --------------- | -------- | ------ | ---------------------------------------------------------------------------- | --------------------------------- |
+| partial         | no       | Bool   | `upload` only: keep the conversation open to `append`                         | False                             |
+| file            | no       | bytes  | `append` only: the next piece of audio, required unless `complete` is True    |                                   |
+| complete        | no       | Bool   | `append` only: close the conversation                                         | False                             |
+| organization_id | no       | String | `append` and `complete`: the conversation's organization                      | the account's first organization |
+
 #### listServices
 
 List ASR (speech-to-text) services available to the current account. Each service exposes a `service_name` field that can be referenced elsewhere.
@@ -514,7 +534,7 @@ await linTO.share_conversation(conversation_id, email, **options)
 
 #### searchUsers
 
-Search users by email or display name. Mostly useful as a building block for higher-level helpers like `setConversationOwner`.
+Search users by email or display name (3 characters minimum). Public profiles match by name for everyone; a private profile matches by name only for the members of a common organization and the people it shared a conversation with; the exact email address finds anyone, private or not. Results carry no `email`, except the user whose address is exactly the search string. Mostly useful as a building block for higher-level helpers like `setConversationOwner`.
 
 ```javascript
 // Javascript
@@ -528,21 +548,21 @@ users = await linTO.search_users(search)
 
 #### updateConversation
 
-Patch arbitrary conversation fields (e.g. `owner`, `sharedWithUsers`, `tags`). Mostly useful as a building block — prefer the specialized helpers when one exists.
+Patch arbitrary conversation fields (e.g. `name`, `tags`). Access fields (`owner`, `sharedWithUsers`, `organization`) are ignored; use the dedicated helpers.
 
 ```javascript
 // Javascript
-await linTO.updateConversation(conversationId, { owner: userId, tags: [tagId] })
+await linTO.updateConversation(conversationId, { name: "Renamed", tags: [tagId] })
 ```
 
 ```python
 # Python
-await linTO.update_conversation(conversation_id, {"owner": user_id, "tags": [tag_id]})
+await linTO.update_conversation(conversation_id, {"name": "Renamed", "tags": [tag_id]})
 ```
 
 #### setConversationOwner
 
-Transfer conversation ownership to the user matching `email`. Resolves the user via `searchUsers`, then sets `owner` and clears `sharedWithUsers`. Returns the resolved user id, or `null` if the email cannot be matched.
+Transfer conversation ownership to the user matching `email`. Resolves the user via `searchUsers`, then changes the owner through the conversation's organization: the caller needs the maintainer role there and the new owner must be a member. Existing shares are kept. Returns the resolved user id, or `null` if the email cannot be matched.
 
 ```javascript
 // Javascript

@@ -148,6 +148,12 @@ class LogManager {
     if (ctx) model.activityLog.create(ctx)
   }
 
+  static async logRetentionEvent(req, conversation) {
+    const ctx = await context.createRetentionContext(req, conversation)
+    logger.log(ctx)
+    model.activityLog.create(ctx)
+  }
+
   static async logSystemEvent(message, payload = {}) {
     const ctx = await context.createSystemContext(message, payload)
     if (ctx) logger.log(ctx)
@@ -157,6 +163,20 @@ class LogManager {
     const ctx = await context.createChannelContext(session, channel, action)
     logger.log(ctx)
     if (ctx) model.activityLog.create(ctx)
+  }
+
+  // Billing / SaaS product-life event emitted by the linto-saas plugin. Persisted
+  // into the activity log (activity:"saas") for the backoffice "Facturation" tab.
+  // FAIL-SOFT: a logging failure must never propagate back into billing logic.
+  static async logSaasEvent(event) {
+    try {
+      const ctx = await context.createSaasContext(event)
+      if (!ctx) return
+      logger.log(ctx)
+      await model.activityLog.create(ctx)
+    } catch (err) {
+      debug("logSaasEvent failed: %s", err && err.message)
+    }
   }
 }
 

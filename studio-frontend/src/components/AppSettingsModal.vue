@@ -18,10 +18,12 @@
     <div class="app-settings flex1">
       <aside>
         <div class="flex1">
-          <h4>{{ $t("app_settings_modal.account_title") }}</h4>
+          <h4 class="section-caption">
+            {{ $t("app_settings_modal.account_title") }}
+          </h4>
           <!-- <div class="app-settings__user-info flex align-center gap-small">
           <div class="flex flex1 align-center gap-small">
-            <UserProfilePicture :hover="false" :user="user" />
+            <UserAvatar :user="user" />
             <span class="user-account-selector__name">{{ userName }}</span>
           </div>
         </div> -->
@@ -54,7 +56,7 @@
             </li> -->
           </ul>
           <template v-if="!isImpersonatingCurrentOrganization">
-            <h4>{{ orgaName }}</h4>
+            <h4 class="section-caption">{{ orgaName }}</h4>
 
             <ul>
               <li
@@ -74,14 +76,16 @@
                   }}</span>
                 </a>
               </li>
-              <!-- <is-cloud>
-              <li :class="{ active: selectedTab === 'billing' }">
-                <a href="#" @click="selectTab('billing')">
-                  <ph-icon name="credit-card" weight="bold"></ph-icon>
-                  <span>{{ $t("app_settings_modal.billing") }}</span>
-                </a>
-              </li>
-            </is-cloud> -->
+              <is-cloud>
+                <li
+                  v-if="canSeeBilling"
+                  :class="{ active: selectedTab === 'billing' }">
+                  <a href="#" @click="selectTab('billing')">
+                    <ph-icon name="credit-card" weight="bold"></ph-icon>
+                    <span>{{ $t("app_settings_modal.billing") }}</span>
+                  </a>
+                </li>
+              </is-cloud>
               <li :class="{ active: selectedTab === 'tags' }">
                 <a href="#" @click="selectTab('tags')">
                   <ph-icon name="tag" weight="bold"></ph-icon>
@@ -114,6 +118,12 @@
                   <span>{{ $t("app_settings_modal.api_tokens") }}</span>
                 </a>
               </li>
+              <li :class="{ active: selectedTab === 'sso' }" v-if="isAdmin">
+                <a href="#" @click="selectTab('sso')">
+                  <ph-icon name="shield-check" weight="bold"></ph-icon>
+                  <span>{{ $t("app_settings_modal.sso") }}</span>
+                </a>
+              </li>
             </ul>
           </template>
         </div>
@@ -131,14 +141,18 @@
       <div
         v-if="selectedTab === 'account-information'"
         class="app-settings__section">
-        <!-- <pre>{{ user }}</pre> -->
-        <UserSettingsAvatar :userInfo="user" v-if="isAuthenticated" />
-        <UserSettingsPersonal :userInfo="user" v-if="isAuthenticated" />
-        <UserSettingsVisibility :userInfo="user" v-if="isAuthenticated" />
-        <UserSettingsPassword :userInfo="user" v-if="isAuthenticated" />
+        <SettingsPage v-if="isAuthenticated">
+          <UserSettingsAvatar :userInfo="user" />
+          <UserSettingsPersonal :userInfo="user" />
+          <UserSettingsVisibility :userInfo="user" />
+          <UserSettingsPassword :userInfo="user" />
+          <UserSettingsDeleteAccount />
+        </SettingsPage>
       </div>
       <div v-if="selectedTab === 'notifications'" class="app-settings__section">
-        <UserSettingsNotifications :userInfo="user" v-if="isAuthenticated" />
+        <SettingsPage v-if="isAuthenticated">
+          <UserSettingsNotifications :userInfo="user" />
+        </SettingsPage>
       </div>
       <div
         v-if="selectedTab === 'speakerRecognition'"
@@ -156,15 +170,24 @@
         <div
           v-if="selectedTab === 'organization-information'"
           class="app-settings__section">
-          <UpdateOrganizationForm :currentOrganization="currentOrganization" />
-          <UpdateOrganizationDeletion
-            v-if="isAdmin"
-            :currentOrganization="currentOrganization" />
+          <SettingsPage>
+            <UpdateOrganizationForm
+              :currentOrganization="currentOrganization" />
+            <UpdateOrganizationMediaRetention
+              v-if="isAdmin"
+              :currentOrganization="currentOrganization" />
+            <!-- <DevSubscribeButtons :currentOrganization="currentOrganization" /> -->
+            <UpdateOrganizationDeletion
+              v-if="isAdmin"
+              :currentOrganization="currentOrganization" />
+          </SettingsPage>
         </div>
         <div v-if="selectedTab === 'members'" class="app-settings__section">
-          <UpdateOrganizationUsers
-            :currentOrganization="currentOrganization"
-            :userInfo="user" />
+          <SettingsPage>
+            <UpdateOrganizationUsers
+              :currentOrganization="currentOrganization"
+              :userInfo="user" />
+          </SettingsPage>
         </div>
         <div
           v-if="selectedTab === 'speakerIdentification'"
@@ -174,68 +197,99 @@
             @quit="leaveSpeakerIdentification" />
         </div>
         <div
+          v-if="selectedTab === 'sso' && isAdmin"
+          class="app-settings__section flex col">
+          <HasEntitlement capability="sso.custom" lockedPlaceholder>
+            <UpdateOrganizationSso :currentOrganization="currentOrganization" />
+          </HasEntitlement>
+        </div>
+        <div
           v-if="selectedTab === 'sessionNotice' && canManageSessionNotice"
           class="app-settings__section">
-          <UpdateOrganizationSessionNotice
-            :currentOrganization="currentOrganization" />
+          <SettingsPage>
+            <UpdateOrganizationSessionNotice
+              :currentOrganization="currentOrganization" />
+          </SettingsPage>
         </div>
       </template>
+      <!-- Outside the impersonation block: the tab can be requested from the
+           usage footer or a ?settings=billing link by someone who cannot see
+           it, who gets an explanation instead of an empty pane. -->
+      <is-cloud>
+        <div v-if="selectedTab === 'billing'" class="app-settings__section">
+          <OrganizationSettingsBilling
+            v-if="canSeeBilling"
+            :currentOrganization="currentOrganization" />
+          <p v-else class="app-settings__notice">
+            {{ $t("billing.settings.admin_only") }}
+          </p>
+        </div>
+      </is-cloud>
       <div v-if="selectedTab === 'apiTokens'" class="app-settings__section">
-        <ApiTokenSettings v-if="isAdmin" :organizationId="organizationId" />
+        <SettingsPage v-if="isAdmin">
+          <ApiTokenSettings :organizationId="organizationId" />
+        </SettingsPage>
       </div>
-      <div
-        v-if="selectedTab === 'billing'"
-        class="app-settings__section"
-        :class="{ active: selectedTab === 'billing' }"></div>
     </div>
   </Modal>
 </template>
 
 <script>
 import { mapGetters } from "vuex"
-import { apiSendVerificationLink } from "@/api/user.js"
-import { getEnv } from "@/tools/getEnv"
+import { apiSendVerificationLink } from "@/api/studio-api/user.js"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { platformRoleMixin } from "@/mixins/platformRole.js"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
 
-import UserProfilePicture from "@/components/atoms/UserProfilePicture.vue"
 import UserSettingsPersonal from "@/components/UserSettingsPersonal.vue"
 import UserSettingsPassword from "@/components/UserSettingsPassword.vue"
 import UserSettingsNotifications from "@/components/UserSettingsNotifications.vue"
 import UserSettingsVisibility from "@/components/UserSettingsVisibility.vue"
+import UserSettingsDeleteAccount from "@/components/UserSettingsDeleteAccount.vue"
 import UserSettingsAvatar from "@/components/UserSettingsAvatar.vue"
 import UserSettingsPreferences from "@/components/UserSettingsPreferences.vue"
 import TagManagement from "@/components/TagManagement.vue"
 import UpdateOrganizationForm from "@/components/UpdateOrganizationForm.vue"
+import UpdateOrganizationMediaRetention from "@/components/UpdateOrganizationMediaRetention.vue"
+import DevSubscribeButtons from "@/components-cloud/DevSubscribeButtons.vue"
 import UpdateOrganizationUsers from "@/components/UpdateOrganizationUsers.vue"
 import UpdateOrganizationDeletion from "@/components/UpdateOrganizationDeletion.vue"
+import UpdateOrganizationSso from "@/components/UpdateOrganizationSso.vue"
 import UpdateOrganizationSessionNotice from "@/components/UpdateOrganizationSessionNotice.vue"
+import HasEntitlement from "@/components-cloud/HasEntitlement.vue"
 import Modal from "@/components/molecules/Modal.vue"
+import SettingsPage from "@/components/molecules/SettingsPage.vue"
 import ApiTokenSettings from "@/components/ApiTokenSettings.vue"
 import SpeakerIdentificationSettings from "@/components/SpeakerIdentificationSettings.vue"
 import UserSettingsVoiceOptIn from "@/components/UserSettingsVoiceOptIn.vue"
+import OrganizationSettingsBilling from "@/components-cloud/OrganizationSettingsBilling.vue"
 
 export default {
   name: "AppSettingsModal",
   mixins: [orgaRoleMixin, platformRoleMixin, organizationPermissionsMixin],
   components: {
-    UserProfilePicture,
     UserSettingsPersonal,
     UserSettingsPassword,
     UserSettingsNotifications,
     UserSettingsVisibility,
+    UserSettingsDeleteAccount,
     UserSettingsAvatar,
     UserSettingsPreferences,
     TagManagement,
     UpdateOrganizationForm,
+    UpdateOrganizationMediaRetention,
+    SettingsPage,
+    DevSubscribeButtons,
     UpdateOrganizationUsers,
     UpdateOrganizationDeletion,
+    UpdateOrganizationSso,
     UpdateOrganizationSessionNotice,
+    HasEntitlement,
     Modal,
     ApiTokenSettings,
     SpeakerIdentificationSettings,
     UserSettingsVoiceOptIn,
+    OrganizationSettingsBilling,
   },
   data() {
     return {
@@ -262,21 +316,28 @@ export default {
     ...mapGetters("organizations", {
       currentOrganization: "getCurrentOrganization",
       organizationId: "getCurrentOrganizationScope",
+      orgaName: "getCurrentOrganizationDisplayName",
     }),
     ...mapGetters("system", ["isMobile"]),
     ...mapGetters("organizations", ["isImpersonatingCurrentOrganization"]),
+    ...mapGetters("apiStatus", ["hasSession", "hasSpeakerIdentification"]),
+    // Billing is the org's Stripe account: its admins only, and not while
+    // impersonating (the whole org block is hidden then).
+    canSeeBilling() {
+      return this.isAdmin && !this.isImpersonatingCurrentOrganization
+    },
     // Same rule as the API: a maintainer or an admin of an organization with
     // the session permission. Not gated by the SaaS plan: a compliance text,
     // not a feature.
     canManageSessionNotice() {
       return (
         (this.isAdmin || this.isMaintainer) &&
-        getEnv("VUE_APP_ENABLE_SESSION") === "true" &&
+        this.hasSession &&
         this.hasSessionPermission(this.organizationPermissions)
       )
     },
     speakerIdentificationEnabled() {
-      return getEnv("VUE_APP_ENABLE_SPEAKER_IDENTIFICATION") === "true"
+      return this.hasSpeakerIdentification
     },
     isModalOpen: {
       get() {
@@ -285,6 +346,9 @@ export default {
       set(value) {
         this.$store.dispatch("settings/setModalOpen", value)
       },
+    },
+    requestedTab() {
+      return this.$store.state.settings.requestedTab
     },
     userName() {
       return this.user.firstname + " " + this.user.lastname
@@ -295,8 +359,21 @@ export default {
       }
       return "xl"
     },
-    orgaName() {
-      return this.currentOrganization?.name
+  },
+  watch: {
+    // Reacts whether the modal was closed or already open, so a shortcut
+    // like the billing one still lands on the right tab either way.
+    // Immediate: on a full page load (e.g. back from Stripe with
+    // ?settings=billing) the router requests the tab before this component
+    // is created.
+    requestedTab: {
+      handler(tab) {
+        if (!tab) return
+        this.selectTab(tab)
+        // Consume it so a later plain "open settings" doesn't land here again.
+        this.$store.dispatch("settings/setRequestedTab", null)
+      },
+      immediate: true,
     },
   },
   methods: {
@@ -317,8 +394,8 @@ export default {
     closeModal() {
       this.$store.dispatch("settings/setModalOpen", false)
     },
-    logout() {
-      this.$store.dispatch("user/logout")
+    async logout() {
+      await this.$store.dispatch("user/logout")
       this.closeModal()
       document.location.reload()
     },
@@ -360,9 +437,8 @@ export default {
     border-radius: 10px;
     //height: 100%;
 
+    // Typographic identity comes from .section-caption — only layout here.
     h4 {
-      font-size: 14px;
-      color: var(--text-secondary);
       margin-bottom: 0.25rem;
     }
 
@@ -403,6 +479,11 @@ export default {
         }
       }
     }
+  }
+
+  &__notice {
+    margin: 0;
+    color: var(--text-secondary);
   }
 
   &__section {

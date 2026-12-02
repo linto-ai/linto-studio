@@ -20,45 +20,37 @@
           :label="$t('organisation.sessions_kpi_link')" />
       </div>
     </template>
-    <div class="flex gap-large">
-      <div class="flex1">
-        <div>
-          <UpdateOrganizationForm :currentOrganization="organization" />
-          <UpdateOrganizationMatchingUsers
-            :currentOrganization="organization" />
-          <UpdateOrganizationPermissions :currentOrganization="organization" />
-          <UpdateOrganizationSecurityLevel
-            v-if="enableSecurityLevel"
-            :currentOrganization="organization" />
-        </div>
-
-        <UpdateOrganizationUsers
-          :currentOrganization="organization"
-          :userInfo="userInfo" />
-
-        <UpdateOrganizationTranscriberProfiles
-          :organizationId="organizationId" />
-        <section>
-          <ApiTokenSettings :organizationId="organizationId" />
-        </section>
-        <section>
-          <h2 class="medium-margin-bottom">Danger zone</h2>
+    <SettingsPage v-if="organization">
+      <UpdateOrganizationForm :currentOrganization="organization" />
+      <UpdateOrganizationMediaRetention :currentOrganization="organization" />
+      <UpdateOrganizationMatchingUsers :currentOrganization="organization" />
+      <UpdateOrganizationPermissions :currentOrganization="organization" />
+      <UpdateOrganizationSecurityLevel
+        v-if="enableSecurityLevel"
+        :currentOrganization="organization" />
+      <UpdateOrganizationUsers
+        :currentOrganization="organization"
+        :userInfo="userInfo" />
+      <UpdateOrganizationTranscriberProfiles :organizationId="organizationId" />
+      <IsCloud>
+        <BackofficeOrgBilling :organizationId="organizationId" />
+      </IsCloud>
+      <ApiTokenSettings :organizationId="organizationId" />
+      <SettingsSection
+        variant="danger"
+        :title="$t('organisation.danger_zone')"
+        :subtitle="$t('organisation.danger_zone_subtitle')">
+        <template #footer>
           <Button
             @click="openDeleteModal"
-            variant="primary"
+            variant="secondary"
+            intent="destructive"
+            size="sm"
             icon="trash"
-            :label="$t('organisation.delete_organization')"
-            intent="destructive" />
-          <!-- <button @click="openDeleteModal" class="btn tertiary outline">
-        <ph-icon name="trash"></ph-icon>
-        <span class="label">{{ $t("organisation.delete_organization") }}</span>
-      </button> -->
-        </section>
-      </div>
-      <!-- <div style="width: 450px">
-        <OrganizationStats :organizationId="organizationId" />
-      </div> -->
-    </div>
+            :label="$t('organisation.delete_organization')" />
+        </template>
+      </SettingsSection>
+    </SettingsPage>
     <ModalDeleteOrganization
       v-if="displayDeleteModal"
       :currentOrganization="organization"
@@ -71,12 +63,13 @@
 import { bus } from "@/main.js"
 import { getEnv } from "@/tools/getEnv"
 
-import { apiGetOrganizationById } from "@/api/organisation.js"
+import { apiGetOrganizationById } from "@/api/studio-api/organisation.js"
 import { platformRoleMixin } from "@/mixins/platformRole.js"
 import { impersonationMixin } from "@/mixins/impersonation.js"
 
 import MainContentBackoffice from "@/components/MainContentBackoffice.vue"
 import UpdateOrganizationForm from "@/components/UpdateOrganizationForm.vue"
+import UpdateOrganizationMediaRetention from "@/components/UpdateOrganizationMediaRetention.vue"
 import UpdateOrganizationUsers from "@/components/UpdateOrganizationUsers.vue"
 import ModalDeleteOrganization from "@/components/ModalDeleteOrganization.vue"
 import UpdateOrganizationPermissions from "@/components/UpdateOrganizationPermissions.vue"
@@ -85,6 +78,10 @@ import UpdateOrganizationMatchingUsers from "@/components/UpdateOrganizationMatc
 import UpdateOrganizationTranscriberProfiles from "@/components/UpdateOrganizationTranscriberProfiles.vue"
 import ApiTokenSettings from "@/components/ApiTokenSettings.vue"
 import Button from "@/components/atoms/Button.vue"
+import IsCloud from "@/components/atoms/IsCloud.vue"
+import BackofficeOrgBilling from "@/components-cloud/BackofficeOrgBilling.vue"
+import SettingsPage from "@/components/molecules/SettingsPage.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
 export default {
   mixins: [platformRoleMixin, impersonationMixin],
@@ -118,8 +115,10 @@ export default {
     },
   },
   methods: {
+    // A reload after an edit replaces the data in place: unmounting the page
+    // would reset every block and send the scroll back to the top.
     async fetchOrganization() {
-      this.loading = true
+      this.loading = this.organization === null
       this.organization = await apiGetOrganizationById(this.organizationId)
       this.loading = false
     },
@@ -136,6 +135,7 @@ export default {
   components: {
     MainContentBackoffice,
     UpdateOrganizationForm,
+    UpdateOrganizationMediaRetention,
     UpdateOrganizationUsers,
     UpdateOrganizationPermissions,
     UpdateOrganizationSecurityLevel,
@@ -144,6 +144,10 @@ export default {
     ModalDeleteOrganization,
     ApiTokenSettings,
     Button,
+    IsCloud,
+    BackofficeOrgBilling,
+    SettingsPage,
+    SettingsSection,
   },
 }
 </script>

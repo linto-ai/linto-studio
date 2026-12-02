@@ -1,7 +1,9 @@
 const debug = require("debug")(
   `linto:components:WebServer:routecontrollers:organizations:uploader:offline`,
 )
+const path = require("path")
 const axios = require(`${process.cwd()}/lib/utility/axios`)
+const logger = require(`${process.cwd()}/lib/logger/logger`)
 const { storeFile, STORE_TYPE } = require(
   `${process.cwd()}/components/WebServer/controllers/files/store`,
 )
@@ -20,9 +22,14 @@ const { addFileMetadataToConversation } = require(
 const { applySpeakerIdentification } = require(
   `${process.cwd()}/components/WebServer/controllers/speakerIdentification/injection`,
 )
+const { ConversationError } = require(
+  `${process.cwd()}/components/WebServer/error/exception/conversation`,
+)
 
 const fs = require("fs")
+const PART_STATES = require(`${process.cwd()}/lib/dao/conversation/partStates`)
 const model = require(`${process.cwd()}/lib/mongodb/models`)
+const saas = require(`${process.cwd()}/lib/saas`)
 
 async function offline(conversation, isConversation = true) {
   try {
@@ -51,9 +58,9 @@ async function offline(conversation, isConversation = true) {
     const audio = conversation.metadata.audio
     if (audio.mimetype === "audio/wav" || audio.filename.endsWith(".wav")) {
       let file_data = await storeFile(
-        conversation.metadata.audio,
+        audio,
         STORE_TYPE.AUDIO_SESSION,
-        conversation.type.from_session_id,
+        path.parse(audio.filename).name,
       )
       conversation = await addFileMetadataToConversation(
         conversation,
@@ -103,6 +110,19 @@ async function injectSpeakerIdentification(conversation) {
   }
 }
 
+// Otherwise a failed dispatch leaves the job in "waiting" with nothing shown
+async function markJobError(conversationId, message) {
+  try {
+    await model.conversations.update({
+      _id: conversationId,
+      "jobs.transcription.state": "error",
+      "jobs.transcription.job_logs": message,
+    })
+  } catch (err) {
+    debug("Could not mark job of %s in error: %s", conversationId, err.message)
+  }
+}
+
 async function sessionReq(conversationId) {
   try {
     let conversation = await validateConversation(conversationId)
@@ -118,16 +138,48 @@ async function sessionReq(conversationId) {
       await new Promise((resolve) => setTimeout(resolve, delay))
       attempts++
     }
-    if (attempts === maxAttempts) return
-    offline(conversation, false)
+    if (attempts === maxAttempts) {
+      logger.error(
+        `sessionReq: audio ${filePath} of conversation ${conversationId} never showed up, offline transcription skipped`,
+      )
+      await markJobError(conversationId, "Session audio file not found")
+      return
+    }
+    // Read before offline(): the model update it runs strips the conversation's _id.
+    const orgId = conversation.organization?.organizationId?.toString()
+    const userId = conversation.owner?.toString()
+    const sessionId = conversation.type?.from_session_id
+    const processed = await offline(conversation, false)
+
+    // SaaS metering: the session's converted audio is ingested like an upload.
+    // No-op in OSS.
+    await saas.record({
+      orgId,
+      userId,
+      capability: "import.minutes",
+      seconds: processed?.metadata?.audio?.duration || 0,
+      ref: { conversationId: String(conversationId), sessionId },
+    })
   } catch (err) {
-    debug(err)
+    logger.error(
+      `sessionReq: offline transcription of conversation ${conversationId} failed: ${err?.stack || err}`,
+    )
+    const detail = err.response?.data?.message || err.message
+    await markJobError(
+      conversationId,
+      `Transcription not dispatched: ${detail}`,
+    )
   }
 }
 
 async function offlineReq(req, res, next) {
   try {
     const conversation = await validateConversation(req.params.conversationId)
+    // Until it is closed, its parts are still being transcribed and joined
+    const job = conversation.jobs?.transcription
+    if (job?.parts && !PART_STATES.isSettled(job.state)) {
+      throw new ConversationError("Conversation is still being appended")
+    }
     offline(conversation, true)
 
     res
@@ -156,4 +208,5 @@ async function cleanConversation(conversation, processing_job) {
 module.exports = {
   offlineReq,
   sessionReq,
+  injectSpeakerIdentification,
 }

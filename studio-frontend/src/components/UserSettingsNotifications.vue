@@ -1,58 +1,49 @@
 <template>
-  <form @submit="updateNotifications" class="user-settings-notifications">
-    <section>
-      <h2>{{ $t("user_settings.notifications.title") }}</h2>
-      <fieldset class="small-margin">
-        <legend>
+  <SettingsSection
+    tag="form"
+    :title="$t('user_settings.notifications.title')"
+    :dirty="isDirty"
+    :saving="saving"
+    @submit="updateNotifications"
+    @reset="resetFields">
+    <div class="user-settings-notifications__groups flex col">
+      <fieldset class="user-settings-notifications__group flex col gap-small">
+        <legend class="user-settings-notifications__legend h3">
           {{ $t("user_settings.notifications.conversations.title") }}
         </legend>
         <FormCheckbox
           :field="fieldConvShareAdd"
-          v-model="fieldConvShareAdd.value"></FormCheckbox>
+          v-model="fieldConvShareAdd.value" />
         <FormCheckbox
           :field="fieldConvShareDel"
-          v-model="fieldConvShareDel.value"></FormCheckbox>
+          v-model="fieldConvShareDel.value" />
         <FormCheckbox
           :field="fieldConvShareUpdate"
-          v-model="fieldConvShareUpdate.value"></FormCheckbox>
+          v-model="fieldConvShareUpdate.value" />
       </fieldset>
 
-      <fieldset class="small-margin">
-        <legend>
+      <fieldset class="user-settings-notifications__group flex col gap-small">
+        <legend class="user-settings-notifications__legend h3">
           {{ $t("user_settings.notifications.organizations.title") }}
         </legend>
-        <FormCheckbox
-          :field="fieldOrgaAdd"
-          v-model="fieldOrgaAdd.value"></FormCheckbox>
-        <FormCheckbox
-          :field="fieldOrgaDel"
-          v-model="fieldOrgaDel.value"></FormCheckbox>
+        <FormCheckbox :field="fieldOrgaAdd" v-model="fieldOrgaAdd.value" />
+        <FormCheckbox :field="fieldOrgaDel" v-model="fieldOrgaDel.value" />
         <FormCheckbox
           :field="fieldOrgaUpdate"
-          v-model="fieldOrgaUpdate.value"></FormCheckbox>
+          v-model="fieldOrgaUpdate.value" />
       </fieldset>
-
-      <Button
-        type="submit"
-        variant="primary"
-        size="sm"
-        :label="$t('user_settings.notifications.submit_button')" />
-      <!-- <button type="submit" class="btn small-margin primary">
-        <ph-icon name="check" size="md" class="icon" />
-        <span class="label">{{
-          $t("user_settings.notifications.submit_button")
-        }}</span>
-      </button> -->
-    </section>
-  </form>
+    </div>
+  </SettingsSection>
 </template>
 <script>
-import { Fragment } from "vue-fragment"
 import { mapActions } from "vuex"
 import { bus } from "@/main.js"
-import { apiUpdateUserInfo } from "@/api/user"
+
+import EMPTY_FIELD from "@/const/emptyField"
 
 import FormCheckbox from "@/components/molecules/FormCheckbox.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
+
 export default {
   props: {
     userInfo: {
@@ -62,61 +53,88 @@ export default {
   },
   data() {
     return {
+      fields: [
+        "fieldConvShareAdd",
+        "fieldConvShareDel",
+        "fieldConvShareUpdate",
+        "fieldOrgaAdd",
+        "fieldOrgaDel",
+        "fieldOrgaUpdate",
+      ],
+      saving: false,
+      // Values as saved, that the checkboxes start from
+      savedValues: this.computeSavedValues(),
       fieldConvShareAdd: {
-        value:
-          this.userInfo?.emailNotifications?.conversations?.share?.update ||
-          false,
-        error: null,
-        valid: false,
+        ...EMPTY_FIELD,
         label: this.$t("user_settings.notifications.conversations.add_label"),
       },
       fieldConvShareDel: {
-        value:
-          this.userInfo?.emailNotifications?.conversations?.share?.delete ||
-          false,
-        error: null,
-        valid: false,
+        ...EMPTY_FIELD,
         label: this.$t("user_settings.notifications.conversations.del_label"),
       },
       fieldConvShareUpdate: {
-        value:
-          this.userInfo?.emailNotifications?.conversations?.share?.update ||
-          false,
-        error: null,
-        valid: false,
+        ...EMPTY_FIELD,
         label: this.$t(
           "user_settings.notifications.conversations.update_label",
         ),
       },
       fieldOrgaAdd: {
-        value: this.userInfo?.emailNotifications?.organizations?.add || false,
-        error: null,
-        valid: false,
+        ...EMPTY_FIELD,
         label: this.$t("user_settings.notifications.organizations.add_label"),
       },
       fieldOrgaDel: {
-        value:
-          this.userInfo?.emailNotifications?.organizations?.delete || false,
-        error: null,
-        valid: false,
+        ...EMPTY_FIELD,
         label: this.$t("user_settings.notifications.organizations.del_label"),
       },
       fieldOrgaUpdate: {
-        value:
-          this.userInfo?.emailNotifications?.organizations?.update || false,
-        error: null,
-        valid: false,
+        ...EMPTY_FIELD,
         label: this.$t(
           "user_settings.notifications.organizations.update_label",
         ),
       },
     }
   },
-  mounted() {},
+  created() {
+    this.resetFields()
+  },
+  computed: {
+    isDirty() {
+      return this.fields.some(
+        (name) => this[name].value !== this.savedValues[name],
+      )
+    },
+  },
+  watch: {
+    // Refreshed once saved, and by the other settings: the boxes being
+    // changed are only reset when these values did change.
+    userInfo() {
+      const values = this.computeSavedValues()
+      if (this.fields.every((name) => values[name] === this.savedValues[name]))
+        return
+      this.savedValues = values
+      this.resetFields()
+    },
+  },
   methods: {
     ...mapActions("user", ["updateUser"]),
-    async updateNotifications(event) {
-      event?.preventDefault()
+    computeSavedValues() {
+      const notifications = this.userInfo?.emailNotifications
+      return {
+        fieldConvShareAdd: notifications?.conversations?.share?.add ?? false,
+        fieldConvShareDel: notifications?.conversations?.share?.delete ?? false,
+        fieldConvShareUpdate:
+          notifications?.conversations?.share?.update ?? false,
+        fieldOrgaAdd: notifications?.organizations?.add ?? false,
+        fieldOrgaDel: notifications?.organizations?.delete ?? false,
+        fieldOrgaUpdate: notifications?.organizations?.update ?? false,
+      }
+    },
+    resetFields() {
+      for (const name of this.fields) {
+        this[name].value = this.savedValues[name]
+      }
+    },
+    async updateNotifications() {
       const payload = {
         emailNotifications: {
           conversations: {
@@ -133,12 +151,11 @@ export default {
           },
         },
       }
-      let req = null
-      if (!this.isAdminPage) {
-        req = await this.updateUser(payload)
-      } else {
-        req = await apiAdminUpdateUser(this.userInfo._id, payload)
-      }
+
+      this.saving = true
+      const req = await this.updateUser(payload)
+      this.saving = false
+
       if (req.status === "success") {
         bus.$emit("app_notif", {
           status: "success",
@@ -150,20 +167,25 @@ export default {
           message: this.$t("user_settings.notif_error"),
         })
       }
-
-      return false
     },
   },
-  components: { Fragment, FormCheckbox },
+  components: { FormCheckbox, SettingsSection },
 }
 </script>
 
 <style lang="scss" scoped>
-.user-settings-notifications {
-  fieldset {
-    border: 1px solid #e0e0e0;
-    margin-left: 0;
-    margin-right: 0;
-  }
+// Groups stand as far apart as the blocks of a section
+.user-settings-notifications__groups {
+  gap: calc(var(--medium-gap) * 1.5);
+}
+
+.user-settings-notifications__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.user-settings-notifications__legend {
+  margin-bottom: var(--small-gap);
 }
 </style>

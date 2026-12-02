@@ -1,17 +1,22 @@
 <template>
-  <section>
-    <h2>{{ $t("user_settings.profil_visibility.title") }}</h2>
+  <SettingsSection :title="$t('user_settings.profil_visibility.title')">
+    <template #subtitle>
+      <span>{{ $t("user_settings.profil_visibility.discoverability") }}</span>
+      <span>{{ $t("user_settings.profil_visibility.description") }}</span>
+    </template>
+    <!-- Saved on each switch, without Save button -->
     <FormCheckbox
       :field="profilePrivate"
       @input="updateVisibility"
       switchDisplay />
-  </section>
+  </SettingsSection>
 </template>
 <script>
 import { bus } from "@/main.js"
-import { apiUpdateUserInfo, apiSendVerificationLink } from "@/api/user.js"
-import FormCheckbox from "@/components/molecules/FormCheckbox.vue"
 import { mapActions } from "vuex"
+
+import FormCheckbox from "@/components/molecules/FormCheckbox.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
 export default {
   props: {
@@ -30,17 +35,10 @@ export default {
       },
     }
   },
-  mounted() {},
   methods: {
     ...mapActions("user", ["updateUser"]),
     async updateVisibility(value) {
-      let req = null
-
-      if (!this.isAdminPage) {
-        req = await this.updateUser({ private: value })
-      } else {
-        req = await apiAdminUpdateUser(this.userInfo._id, { private: value })
-      }
+      const req = await this.updateUser({ private: value })
       if (req.status === "success") {
         bus.$emit("app_notif", {
           status: "success",
@@ -56,6 +54,7 @@ export default {
   },
   components: {
     FormCheckbox,
+    SettingsSection,
   },
 }
 </script>

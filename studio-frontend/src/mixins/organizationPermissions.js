@@ -59,8 +59,11 @@ export const organizationPermissionsMixin = {
     canSummaryInCurrentOrganization() {
       return this.hasSummaryPermission(this.organizationPermissions)
     },
+    // SaaS: also gated by the live.sessions entitlement (plans catalog).
     canSessionInCurrentOrganization() {
-      return this.hasSessionPermission(this.organizationPermissions)
+      if (!this.hasSessionPermission(this.organizationPermissions)) return false
+      if (!this.$store.getters["apiStatus/isSaas"]) return true
+      return this.$store.getters["billing/can"]("live.sessions")
     },
     canMicrophoneInCurrentOrganization() {
       return this.hasMicrophonePermission(this.organizationPermissions)
@@ -68,7 +71,9 @@ export const organizationPermissionsMixin = {
     canBotInCurrentOrganization() {
       return this.hasBotPermission(this.organizationPermissions)
     },
+    // SaaS: a team organization that lost its plan transcribes nothing
     canStartConversationInCurrentOrganization() {
+      if (this.$store.getters["billing/locked"]) return false
       return (
         this.canUploadInCurrentOrganization ||
         this.canSessionInCurrentOrganization ||

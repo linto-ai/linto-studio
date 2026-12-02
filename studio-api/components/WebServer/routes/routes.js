@@ -1,11 +1,18 @@
 const debug = require("debug")("linto:components:WebServer:routes:routes")
 const PROVIDER = require(`${process.cwd()}/lib/dao/oidc/provider`)
+const { isSessionApiConfigured, isSpeakerIdentificationEnabled } = require(
+  `${process.cwd()}/lib/features`,
+)
 
 module.exports = (webServer) => {
   let api_routes = {
     "/": require("./root")(webServer),
     "/healthcheck": require("./api/healthcheck/healthcheck")(webServer),
-    "/auth": [...require("./auth/index.js")(webServer)],
+    "/features": require("./api/healthcheck/features")(webServer),
+    "/auth": [
+      ...require("./auth/index.js")(webServer),
+      ...require("./auth/oidc_mobile.js")(webServer),
+    ],
     "/api/users/self/favorites": require("./api/users/favorites.js")(webServer),
     "/api/users/self/default-organization":
       require("./api/users/defaultOrganization.js")(webServer),
@@ -37,6 +44,7 @@ module.exports = (webServer) => {
       ...require("./api/administration/activity")(webServer),
       ...require("./api/administration/users")(webServer),
       ...require("./api/administration/organizations")(webServer),
+      ...require("./api/administration/conversations")(webServer),
       ...require("./api/administration/tokens")(webServer),
     ],
     "/api/chat": [
@@ -54,7 +62,7 @@ module.exports = (webServer) => {
     "/api/publication": require("./api/publication/publication")(webServer),
   }
 
-  if (process.env.ENABLE_SPEAKER_IDENTIFICATION === "true") {
+  if (isSpeakerIdentificationEnabled()) {
     api_routes["/api/users/self/voice"] =
       require("./api/users/userVoiceOptIn")(webServer)
     api_routes["/api/organizations/:organizationId/voiceprint-collections"] =
@@ -79,13 +87,15 @@ module.exports = (webServer) => {
   }
 
   let proxy_routes = []
-  if (process.env.SESSION_API_ENDPOINT !== "") {
+  if (isSessionApiConfigured()) {
     proxy_routes.push(require("./proxy/sessions/session.js")(webServer))
     proxy_routes.push(require("./proxy/sessions/sessionAdmin.js")(webServer))
 
     /* Alias are api only on the studio side */
     api_routes["/api/organizations/:organizationId/sessions"] =
       require("./api/sessions/data.js")(webServer)
+    api_routes["/api/organizations/:organizationId/sessions/:id/catchup"] =
+      require("./api/sessions/catchup.js")(webServer)
     api_routes["/api/administration"] = [
       ...api_routes["/api/administration"],
       ...require("./api/administration/sessions")(webServer),

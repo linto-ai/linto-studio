@@ -21,6 +21,14 @@ class MongoModel {
     return new MongoDriver.constructor.mongoDb.ObjectId()
   }
 
+  // A malformed id is left out, so it ends up as an unknown document
+  getObjectIds(ids) {
+    const { ObjectId } = MongoDriver.constructor.mongoDb
+    return ids
+      .filter((id) => ObjectId.isValid(id))
+      .map((id) => this.getObjectId(id))
+  }
+
   // Request function for Mongodb. Makes a request on the collection, filtered by the query.
   async mongoRequest(query, options = {}) {
     try {
@@ -55,7 +63,12 @@ class MongoModel {
     }
   }
 
-  async mongoAggregatePaginate(query, projection, paginate = {}) {
+  async mongoAggregatePaginate(
+    query,
+    projection,
+    paginate = {},
+    computedFields,
+  ) {
     const size = parseInt(paginate.size) || 100
     const page = parseInt(paginate.page) || 0
     const sortField = paginate.sortField || "_id"
@@ -68,6 +81,13 @@ class MongoModel {
         { $skip: size * page },
         { $limit: size },
       ]
+
+      // A field absent from the documents is computed before $sort
+      if (computedFields?.[sortField]) {
+        paginatedResultPipeline.unshift({
+          $addFields: { [sortField]: computedFields[sortField] },
+        })
+      }
 
       if (!projection.skipProjection) {
         paginatedResultPipeline.push({ $project: projection })

@@ -21,7 +21,7 @@
               icon="upload"
               variant="primary"
               size="sm"
-              :label="$t('conversation.export.title')" />
+              :label="$t('conversation.export.subtitles_title')" />
           </template>
         </PopoverList>
       </div>
@@ -44,13 +44,13 @@
 <script>
 import { bus } from "../main"
 
-import { apiGetFileFromConversationSubtitle } from "@/api/conversation.js"
+import { apiGetFileFromConversationSubtitle } from "@/api/studio-api/conversation.js"
 import {
   apiUpdateScreen,
   apiAddScreen,
   apiDeleteScreen,
-} from "@/api/subtitle.js"
-import { computeScreenWords } from "@/tools/computeScreenWords.js"
+} from "@/api/studio-api/subtitle.js"
+import { computeScreenWords } from "@/tools/transcription/computeScreenWords.js"
 
 import { subtitleMixin } from "@/mixins/subtitle.js"
 

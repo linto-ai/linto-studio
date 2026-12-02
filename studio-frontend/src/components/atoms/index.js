@@ -1,8 +1,8 @@
 import Avatar from "./Avatar.vue"
+import AppName from "./AppName.vue"
 import PhIcon from "./PhIcon.vue"
 import TimeDuration from "./TimeDuration.vue"
 import SwitchInput from "./SwitchInput.vue"
-import UserProfilePicture from "./UserProfilePicture.vue"
 import Checkbox from "./Checkbox.vue"
 import Chip from "./Chip.vue"
 import ContextMenu from "./ContextMenu.vue"
@@ -33,13 +33,14 @@ import FilterChip from "./FilterChip.vue"
 import InputItem from "./InputItem.vue"
 import CopyButton from "./CopyButton.vue"
 import FavoriteStar from "./FavoriteStar.vue"
+import SearchInput from "./SearchInput.vue"
 
 const components = [
   Avatar,
+  AppName,
   PhIcon,
   TimeDuration,
   SwitchInput,
-  UserProfilePicture,
   Checkbox,
   Chip,
   ContextMenu,
@@ -70,6 +71,7 @@ const components = [
   InputItem,
   CopyButton,
   FavoriteStar,
+  SearchInput,
 ]
 
 const validateComponents = (c) =>

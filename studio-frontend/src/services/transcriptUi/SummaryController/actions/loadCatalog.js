@@ -1,5 +1,5 @@
-import { getLLMService } from "@/api/service.js"
-import { filterLLMServicesBySecurityLevel } from "@/tools/filterBySecurityLevel.js"
+import { getLLMService } from "@/api/studio-api/service.js"
+import { filterLLMServicesBySecurityLevel } from "@/tools/rights/filterBySecurityLevel.js"
 import { buildReportCatalogEntry } from "@/tools/llm/buildReportCatalogEntry.js"
 
 // The services offered to the organization at the conversation's security

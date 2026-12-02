@@ -1,18 +1,20 @@
 import Vue from "vue"
 import Router from "vue-router"
 
-import { getEnv } from "@/tools/getEnv.js"
 import store from "@/store/index.js"
-import { getCookie } from "@/tools/getCookie"
-import { setCookie } from "@/tools/setCookie"
-import { apiLoginUserMagicLink } from "@/api/user"
-import { apiGetUserRightFromConversation } from "@/api/conversation"
+import { apiGetUserRightFromConversation } from "@/api/studio-api/conversation"
 import PUBLIC_ROUTES from "../const/publicRoutes"
-import { logout } from "../tools/logout"
-import { resetCookie } from "../tools/resetCookie"
 import { customDebug } from "@/tools/customDebug.js"
 import { generateId } from "@/tools/generateId.js"
-import { isAtLeastSystemAdministrator } from "@/tools/platformRoles.js"
+import { isAtLeastSystemAdministrator } from "@/tools/rights/platformRoles.js"
+import { computeSettingsTabRequest } from "@/tools/computeSettingsTabRequest.js"
+import { TRANSCRIPTION_CREATE_QUERY_PARAM } from "@/const/transcriptionCreate.js"
+import { computeTranscriptionCreateRequest } from "@/tools/transcriptionCreate/computeTranscriptionCreateRequest.js"
+import { computeCheckoutReturn } from "@/tools/billing/computeCheckoutReturn.js"
+import i18n from "@/i18n"
+import { isUnreachableResult } from "@/tools/request/isUnreachableResult.js"
+import { API_UNREACHABLE_ROUTE } from "@/const/apiUnreachableRoute.js"
+import { buildApiUnreachableRoute } from "@/tools/buildApiUnreachableRoute.js"
 
 const defaultComponents = {}
 
@@ -42,6 +44,14 @@ function syncImpersonationState(to) {
   }
 }
 
+function notifyCreditsCheckoutReturn(status) {
+  if (status === "success") {
+    store.dispatch("system/showSuccess", i18n.t("billing.settings.pack_bought"))
+  } else {
+    store.dispatch("system/showInfo", i18n.t("billing.settings.pack_cancelled"))
+  }
+}
+
 function handleGenericScope(to) {
   if (to.meta.favorites) {
     store.commit("organizations/setScope", "favorites")
@@ -52,23 +62,31 @@ function handleGenericScope(to) {
   }
 }
 
+// Retrying from the "API unreachable" page while the API is still down
+// redirects to that very page: vue-router drops it as a duplicate and
+// afterEach never stops the loader, so the navigation is canceled instead
+// (as the other redirects of the guard do).
+function redirectToApiUnreachable(to, from, next) {
+  const target = buildApiUnreachableRoute(to)
+  if (router.resolve(target).route.fullPath === from.fullPath) {
+    store.dispatch("system/setIsLoading", false)
+    return next(false)
+  }
+  return next(target)
+}
+
 // Helper functions for router guards
 const authGuards = {
   isAuthenticated: () => {
-    return getCookie("authToken") !== null
+    return store.getters["auth/isLoggedIn"]
   },
 
   async handleMagicLinkAuth(to, next) {
     const conversationId = to?.query?.conversationId
     const magicId = to?.params?.magicId
 
-    const login = await apiLoginUserMagicLink(magicId)
+    const login = await store.dispatch("auth/loginWithMagicLink", magicId)
     if (login.status === "success") {
-      setCookie("userId", login.data.user_id, 7)
-      setCookie("authToken", login.data.auth_token, 7)
-      setCookie("refreshToken", login.data.refresh_token, 14)
-      setCookie("cm_orga_scope", "")
-
       let redirect = conversationId
         ? { path: "/interface/conversations/" + conversationId }
         : { name: "inbox" }
@@ -79,17 +97,30 @@ const authGuards = {
     }
   },
 
+  // The user, or null once the navigation is redirected: to login when the
+  // session is refused, to the "API unreachable" page when nothing answered
+  // (no reason to sign the user out).
   async checkUserAuth(next, to, from) {
     const reqUser = await store.dispatch("user/fetchUser")
-    if (reqUser.status === "error") {
-      logout()
-      return next({
-        name: "login",
-        query: { next: from.query.next || to.fullPath },
-      })
+    switch (true) {
+      case reqUser?.status === "success":
+        return reqUser
+      case isUnreachableResult(reqUser):
+        store.dispatch("apiStatus/markUnreachable", reqUser)
+        redirectToApiUnreachable(to, from, next)
+        return null
+      default: {
+        await store.dispatch("auth/logout")
+        // Full page load: the websocket opened with the refused token at boot
+        // (App.vue) must not live on into the login page.
+        const login = router.resolve({
+          name: "login",
+          query: { next: from.query.next || to.fullPath },
+        })
+        window.location.href = login.href
+        return null
+      }
     }
-
-    return reqUser
   },
 
   async handleOrganizationScope(to, next) {
@@ -155,6 +186,19 @@ const authGuards = {
       const quickSession = store.getters["quickSession/quickSession"]
       if (!quickSession) {
         return { redirect: true, nextRoute: { name: "not_found" } }
+      }
+      // Shown under its own organization: the sessions feed (App.vue)
+      // follows the route's organization, and the end of the quick session
+      // is only broadcast to it.
+      const organizationId = quickSession.organizationId
+      const isMember =
+        store.getters["organizations/getOrganizationById"](organizationId) !==
+        undefined
+      if (isMember && to.params.organizationId !== organizationId) {
+        return {
+          redirect: true,
+          nextRoute: { ...to, params: { ...to.params, organizationId } },
+        }
       }
     } else {
       store.dispatch("quickSession/loadQuickSession").catch(() => {})
@@ -381,6 +425,21 @@ let router = new Router({
       },
     },
     // PUBLIC ROUTES
+    {
+      path: "/interface/api-unreachable",
+      name: API_UNREACHABLE_ROUTE,
+      components: {
+        default: () => import("../views/ApiUnreachable.vue"),
+        ...componentsWithoutHeader,
+      },
+      meta: {
+        public: true,
+        responsive: true,
+        breadcrumb: {
+          showInBreadcrumb: false,
+        },
+      },
+    },
     {
       path: "/interface/404",
       name: "not_found",
@@ -617,20 +676,16 @@ let router = new Router({
       },
     },
     {
+      // legacy creation page removed: keep old bookmarks working
       path: "/interface/:organizationId?/conversations/create",
-      name: "conversations create",
-      components: {
-        default: () => import("../views/ConversationsCreate.vue"),
-        ...defaultComponents,
-      },
-      props: defaultProps,
-      meta: {
-        breadcrumb: {
-          label: "breadcrumb.createConversation",
-          parent: "explore",
-          showInBreadcrumb: true,
-        },
-      },
+      redirect: (to) =>
+        to.query.template
+          ? { name: "sessions create", params: to.params, query: to.query }
+          : {
+              name: "explore",
+              params: to.params,
+              query: { [TRANSCRIPTION_CREATE_QUERY_PARAM]: null },
+            },
     },
     {
       // legacy overview page removed: keep old bookmarks working
@@ -768,24 +823,6 @@ let router = new Router({
       },
     },
     {
-      path: "/interface/organizations/:organizationId",
-      name: "organizations update",
-      components: {
-        default: () => import("../views/OrganizationsUpdate.vue"),
-        ...defaultComponents,
-      },
-      props: defaultProps,
-      meta: {
-        breadcrumb: {
-          label: "",
-          parent: "explore",
-          dynamic: true,
-          entity: "organization",
-          showInBreadcrumb: true,
-        },
-      },
-    },
-    {
       path: "/interface/user/settings",
       name: "user settings",
       components: {
@@ -829,6 +866,7 @@ let router = new Router({
 })
 
 router.afterEach((to, from) => {
+  store.dispatch("transcriptionCreate/openRequestedModal")
   if (!to?.meta?.mainListingPage) {
     // for media listing, loader is stopped by the page when all requests are done
     store.dispatch("system/setIsLoading", false)
@@ -839,7 +877,6 @@ router.beforeEach(async (to, from, next) => {
   store.dispatch("system/setIsLoading", true)
   const randomId = generateId()
   const routerDebug = customDebug("vue:debug:router:" + randomId)
-  const enableSession = getEnv("VUE_APP_ENABLE_SESSION") === "true"
 
   document.nextRoute = to
   document.prevRoute = from
@@ -864,11 +901,6 @@ router.beforeEach(async (to, from, next) => {
       return next()
     }
 
-    // Redirect to 404 if sessions are disabled but trying to access session page
-    if (!enableSession && to.meta?.sessionPage) {
-      return next({ name: "not_found" })
-    }
-
     // Redirect to 404
     if (to.name === "not_found_redirect") {
       return next({ name: "not_found" })
@@ -877,6 +909,24 @@ router.beforeEach(async (to, from, next) => {
     // if 404, minimal router logic to avoid any loop crash
     if (to.name === "not_found") {
       return next()
+    }
+
+    // The API answers first, login included: otherwise each page fails on
+    // its own requests, or waits for them (an address out of reach never
+    // answers).
+    if (to.name === API_UNREACHABLE_ROUTE) {
+      return next()
+    }
+    if (!(await store.dispatch("apiStatus/check"))) {
+      return redirectToApiUnreachable(to, from, next)
+    }
+
+    // The deployment features are known from here on (GET /features).
+    const enableSession = store.getters["apiStatus/hasSession"]
+
+    // Redirect to 404 if sessions are disabled but trying to access session page
+    if (!enableSession && to.meta?.sessionPage) {
+      return next({ name: "not_found" })
     }
 
     // Handle magic link authentication
@@ -898,14 +948,73 @@ router.beforeEach(async (to, from, next) => {
 
     // User is authenticated
 
+    // ?settings=<tab> opens the settings modal on that tab (Stripe return
+    // URLs, cross-org links). Consumed here and dropped from the URL, so the
+    // redirected navigation runs the regular guard once.
+    const settingsTabRequest = computeSettingsTabRequest(to.query)
+    if (settingsTabRequest) {
+      store.dispatch("settings/openModalOnTab", settingsTabRequest.tab)
+      const cleanRoute = { ...to, query: settingsTabRequest.query }
+      // Already on that page (e.g. a link to the current org): redirecting
+      // would be aborted as redundant and afterEach would never stop the
+      // loader, so cancel the navigation instead.
+      if (router.resolve(cleanRoute).route.fullPath === from.fullPath) {
+        store.dispatch("system/setIsLoading", false)
+        return next(false)
+      }
+      return next({ ...cleanRoute, replace: true })
+    }
+
+    // ?new_transcription reopens the modal after a pack purchase. Asked for
+    // here, opened once the navigation is over: the modal closes on a route
+    // change.
+    const transcriptionCreateRequest = computeTranscriptionCreateRequest(
+      to.query,
+    )
+    if (transcriptionCreateRequest) {
+      store.dispatch("transcriptionCreate/requestModal")
+      return next({
+        ...to,
+        query: transcriptionCreateRequest.query,
+        replace: true,
+      })
+    }
+
+    // Back from a pack Checkout (?type=credits&status=success|cancel),
+    // wherever it was bought from: told here, and dropped from the URL.
+    const checkoutReturn = computeCheckoutReturn(to.query)
+    if (checkoutReturn?.type === "credits") {
+      notifyCreditsCheckoutReturn(checkoutReturn.status)
+      const cleanRoute = { ...to, query: checkoutReturn.query }
+      if (router.resolve(cleanRoute).route.fullPath === from.fullPath) {
+        store.dispatch("system/setIsLoading", false)
+        return next(false)
+      }
+      return next({ ...cleanRoute, replace: true })
+    }
+
     // Fetch user data
     routerDebug("Fetching user data")
-    await authGuards.checkUserAuth(next, to, from)
+    const reqUser = await authGuards.checkUserAuth(next, to, from)
+    if (!reqUser) {
+      return
+    }
     routerDebug("User fetched")
 
     // Fetch organizations
     await store.dispatch("organizations/fetchOrganizations")
     routerDebug("Organizations fetched")
+
+    // Preload the billing plan catalog once per session (cloud only) so
+    // OnboardingWizard and the billing pages never show their own spinner
+    // for it — it rides the same global loader as organizations/tags.
+    if (
+      store.getters["apiStatus/isSaas"] &&
+      store.getters["billing/plans"].length === 0
+    ) {
+      await store.dispatch("billing/fetchPlans")
+      routerDebug("Billing plans fetched")
+    }
 
     syncImpersonationState(to)
 
@@ -921,7 +1030,7 @@ router.beforeEach(async (to, from, next) => {
 
       // Redirect to login if user is not admin else go to backoffice
       if (platformRole <= 1) {
-        resetCookie()
+        await store.dispatch("auth/logout")
         const next_url = from.query.next || to.fullPath
         window.location.href = `/login?error=no_organization&next=${encodeURIComponent(next_url)}`
         return

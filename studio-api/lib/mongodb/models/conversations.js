@@ -7,6 +7,12 @@ const moment = require("moment")
 const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
 const RIGHTS = require(`${process.cwd()}/lib/dao/conversation/rights`)
 const TYPE = require(`${process.cwd()}/lib/dao/conversation/types`)
+const PART_STATES = require(`${process.cwd()}/lib/dao/conversation/partStates`)
+const MEDIA_RETENTION = require(
+  `${process.cwd()}/lib/dao/organization/mediaRetention`,
+)
+const organizationsModel = require(`./organizations`)
+const LISTED = require(`${process.cwd()}/lib/dao/conversation/listed`)
 const { regexContains } = require(`${process.cwd()}/lib/utility/escapeRegex`)
 
 const BSON_MAX_SIZE = 16 * 1024 * 1024
@@ -15,11 +21,41 @@ class ConvoModel extends MongoModel {
     super("conversations")
   }
 
+  // Set once from the retention of the organization: changing the setting
+  // later leaves it as is. A child is deleted with its parent.
+  async stampExpiration(conversation) {
+    delete conversation.expiresAt
+
+    const organizationId = conversation.organization?.organizationId
+    if (!organizationId || TYPE.isChild(conversation.type?.mode)) return
+
+    const retention = await organizationsModel.getMediaRetention(organizationId)
+    if (retention) {
+      conversation.expiresAt = MEDIA_RETENTION.expirationDate(retention)
+    }
+  }
+
+  // Media whose retention is over, the oldest first
+  async listExpired(limit) {
+    try {
+      const query = { expiresAt: { $lte: moment().format() } }
+      return await this.mongoRequest(query, {
+        projection: { text: 0 },
+        sort: { expiresAt: 1 },
+        limit,
+      })
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
   async create(conversation) {
     try {
       const dateTime = moment().format()
       conversation.created = dateTime
       conversation.last_update = dateTime
+      await this.stampExpiration(conversation)
 
       if (conversation.text?.length > 0) {
         let docSize = calculateObjectSize(conversation)
@@ -54,6 +90,9 @@ class ConvoModel extends MongoModel {
       }
 
       if (payload.organizationId) delete payload.organizationId
+      // Written by updateExpiration only: a document read earlier and written
+      // back must not bring an old date back
+      delete payload.expiresAt
 
       const dateTime = moment().format()
       payload.last_update = dateTime
@@ -62,6 +101,20 @@ class ConvoModel extends MongoModel {
       let mutableElements = payload
 
       return await this.mongoUpdateOne(query, operator, mutableElements)
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
+  // null removes the date: the media is never deleted
+  async updateExpiration(conversationId, expiresAt) {
+    try {
+      const query = { _id: this.getObjectId(conversationId) }
+      return await this.mongoUpdateOne(query, "$set", {
+        expiresAt,
+        last_update: moment().format(),
+      })
     } catch (error) {
       console.error(error)
       return error
@@ -159,13 +212,9 @@ class ConvoModel extends MongoModel {
 
   async getConvsListByIds(convIds, filter) {
     try {
-      convIds = convIds.map((id) => {
-        if (typeof id === "string") return this.getObjectId(id)
-        else return id
-      })
       const query = {
         _id: {
-          $in: convIds,
+          $in: this.getObjectIds(convIds),
         },
       }
       return await this.mongoRequest(query, filter)
@@ -188,6 +237,7 @@ class ConvoModel extends MongoModel {
 
       const query = {
         "type.mode": TYPE.CANONICAL,
+        ...LISTED,
         sharedWithUsers: {
           $elemMatch: {
             userId: idUser.toString(),
@@ -266,10 +316,6 @@ class ConvoModel extends MongoModel {
   }
 
   // list conversation from an organization id
-  async getConvoByOrga(idOrga) {
-    getByOrga(idOrga)
-  }
-
   async getByOrga(idOrga, projection) {
     try {
       const query = {
@@ -285,6 +331,29 @@ class ConvoModel extends MongoModel {
         }
       }
       return await this.mongoRequest(query, projection)
+    } catch (err) {
+      console.error(err)
+      return err
+    }
+  }
+
+  // Shares received by a user (same rule as getByShare), for the search gate
+  async listSharedWithUser(idUser) {
+    try {
+      const query = {
+        "type.mode": TYPE.CANONICAL,
+        ...LISTED,
+        sharedWithUsers: {
+          $elemMatch: {
+            userId: idUser.toString(),
+            right: { $bitsAnySet: RIGHTS.READ },
+          },
+        },
+      }
+      return await this.mongoRequest(query, {
+        owner: 1,
+        "sharedWithUsers.$": 1,
+      })
     } catch (err) {
       console.error(err)
       return err
@@ -369,6 +438,95 @@ class ConvoModel extends MongoModel {
         jobs: { ...jobPayload },
       }
       return await this.mongoUpdateOne(query, operator, mutableElements)
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
+  // The position in parts is the arrival order of the appends
+  async addPart(_id, organizationId, part) {
+    try {
+      const query = {
+        _id: this.getObjectId(_id),
+        "organization.organizationId": organizationId,
+        "jobs.transcription.partial": true,
+      }
+      return await this.mongoUpdateOne(query, "$push", {
+        "jobs.transcription.parts": part,
+      })
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
+  // A part leaves a state once, whoever handles it: nothing matches afterwards
+  async updatePart(_id, partId, state, values, content = {}) {
+    try {
+      const query = {
+        _id: this.getObjectId(_id),
+        "jobs.transcription.parts": { $elemMatch: { id: partId, state } },
+      }
+      const update = { $set: {} }
+      for (const [key, value] of Object.entries(values)) {
+        update.$set[`jobs.transcription.parts.$.${key}`] = value
+      }
+      if (content.text) {
+        update.$push = {
+          speakers: { $each: content.speakers },
+          text: { $each: content.text },
+        }
+      }
+
+      return await MongoDriver.constructor.db
+        .collection(this.collection)
+        .updateOne(query, update)
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
+  // Only a part whose job is not dispatched yet can leave the queue
+  async removePart(_id, partId) {
+    try {
+      const query = {
+        _id: this.getObjectId(_id),
+      }
+      return await this.mongoUpdateOne(query, "$pull", {
+        "jobs.transcription.parts": {
+          id: partId,
+          state: PART_STATES.UPLOADING,
+        },
+      })
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
+  // The audio only moves on from the file it was built on: a concurrent join
+  // of the same part matches nothing
+  async joinPart(_id, partId, previousFilepath, metadata) {
+    try {
+      const query = {
+        _id: this.getObjectId(_id),
+        "metadata.audio.filepath": previousFilepath,
+        "jobs.transcription.parts": {
+          $elemMatch: { id: partId, filepath: { $exists: true } },
+        },
+      }
+      return await MongoDriver.constructor.db
+        .collection(this.collection)
+        .updateOne(query, {
+          $set: {
+            "metadata.audio": metadata.audio,
+            "metadata.file": metadata.file,
+            last_update: moment().format(),
+          },
+          $unset: { "jobs.transcription.parts.$.filepath": "" },
+        })
     } catch (error) {
       console.error(error)
       return error
@@ -485,9 +643,11 @@ class ConvoModel extends MongoModel {
           $nin: ["error", "done"],
         },
         "type.mode": TYPE.CANONICAL,
+        ...LISTED,
       }
 
-      return await this.mongoRequest(query)
+      // The text of a conversation open to append grows while it is processing
+      return await this.mongoRequest(query, { text: 0 })
     } catch (error) {
       console.error(error)
       return error
@@ -512,6 +672,7 @@ class ConvoModel extends MongoModel {
       let query = {
         "organization.organizationId": organizationId.toString(),
         "type.mode": TYPE.CANONICAL,
+        ...LISTED,
         $or: [
           {
             "organization.customRights": {
@@ -729,6 +890,7 @@ class ConvoModel extends MongoModel {
           $in: convIds,
         },
         "type.mode": TYPE.CANONICAL,
+        ...LISTED,
       }
 
       /* ----------------------- SEARCH name OR text ----------------------------- */

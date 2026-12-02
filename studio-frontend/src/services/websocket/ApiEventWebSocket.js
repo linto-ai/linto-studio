@@ -2,14 +2,16 @@ import io from "socket.io-client"
 import Vue from "vue"
 import { customDebug } from "@/tools/customDebug"
 import { bus } from "@/tools/eventBus.js"
-import { getCookie } from "@/tools/getCookie"
 import { getEnv } from "@/tools/getEnv"
+import { API_ENDPOINTS } from "@/const/apiEndpoints.js"
 import store from "@/store/index.js"
 import { ORGANIZATION_ROLES } from "@/const/organizationRoles"
 import { generateId } from "@/tools/generateId"
+import { isMediaFromOtherOrganization } from "@/tools/isMediaFromOtherOrganization"
+import { apiGetConversationById } from "@/api/studio-api/conversation.js"
 
-const socketioUrl = getEnv("VUE_APP_SESSION_WS")
-const socketioPath = getEnv("VUE_APP_SESSION_WS_PATH")
+const socketioUrl = API_ENDPOINTS.socketOrigin
+const socketioPath = API_ENDPOINTS.socketPath
 
 // After this many failed attempts socket.io gives up: status becomes
 // "failed" and the user has to trigger retry() manually (status dot/banner).
@@ -40,6 +42,8 @@ const debugWSEditor = customDebug("Websocket:Editor:debug")
 // Ack timeout for editor commands — past this, the save is reported failed
 // (the edit stays applied locally; server broadcasts reconcile later).
 const EDITOR_ACK_TIMEOUT_MS = 5000
+// Delay to batch the processing count reload after media events.
+const PROCESSING_COUNT_DELAY_MS = 500
 export default class ApiEventWebSocket {
   constructor() {
     this.state = Vue.observable({
@@ -47,13 +51,21 @@ export default class ApiEventWebSocket {
       // Derived from status, kept as a plain flag because many components
       // watch it ("websocketInstance.state.isConnected").
       isConnected: false,
+      // Bumped on every connection but the first one. Events pushed while
+      // the socket was down are lost for good: views watch this to reload
+      // what they show (the first connection has nothing to catch up).
+      reconnectionCount: 0,
     })
+    this.hasConnectedOnce = false
 
     this.socket = null
     this.currentChannelId = null
     this.currentEditorConversationId = null
     this.editorHandlers = null
     this.currentSessionOrganizationId = null
+    this.currentMediaOrganizationId = null
+    this.reconnectTimer = null
+    this.processingCountTimer = null
     this.test = false
     this.textPartialForTest = ""
     this.currentToken = null
@@ -73,7 +85,7 @@ export default class ApiEventWebSocket {
       return Promise.resolve()
     }
 
-    const userToken = token ?? this.currentToken ?? getCookie("authToken")
+    const userToken = token ?? this.currentToken ?? store.getters["auth/token"]
     this.currentToken = userToken
     this.setStatus(WEBSOCKET_STATUS.CONNECTING)
 
@@ -92,7 +104,19 @@ export default class ApiEventWebSocket {
       this.socket.on("connect", (msg) => {
         debugWSSession("connected to socket.io server", msg)
         this.setStatus(WEBSOCKET_STATUS.CONNECTED)
+        if (this.hasConnectedOnce) this.state.reconnectionCount++
+        this.hasConnectedOnce = true
         this.subscribeFolderUpdate()
+
+        // Room membership does not survive a reconnection: re-watch the
+        // organization sessions (events missed during the outage are lost).
+        if (this.currentSessionOrganizationId) {
+          this.p_attachSessionsUpdate(this.currentSessionOrganizationId)
+        }
+        // Same for the organization media.
+        if (this.currentMediaOrganizationId) {
+          this.p_attachMediaUpdate(this.currentMediaOrganizationId)
+        }
 
         // Editor room membership does not survive a reconnection: re-join.
         // The fresh join ack re-seeds the locks state through onJoined.
@@ -183,7 +207,8 @@ export default class ApiEventWebSocket {
     // e.g. a rolling restart) socket.io does NOT auto-reconnect, so the
     // manual connect() below is the only recovery path — do not early-return
     // here or the socket dies silently forever.
-    setTimeout(() => {
+    clearTimeout(this.reconnectTimer)
+    this.reconnectTimer = setTimeout(() => {
       if (!this.socket.connected) {
         this.socket.connect()
       }
@@ -204,6 +229,10 @@ export default class ApiEventWebSocket {
       this.handleVisibilityChange,
     )
     window.removeEventListener("online", this.handleNetworkOnline)
+    // Closed for good: a pending reconnection or a connect handler must not
+    // bring the connection or its sessions feed back.
+    clearTimeout(this.reconnectTimer)
+    this.currentSessionOrganizationId = null
     this.socket.close()
     this.setStatus(WEBSOCKET_STATUS.IDLE)
   }
@@ -447,145 +476,151 @@ export default class ApiEventWebSocket {
     this.socket.off("translation")
   }
 
+  // Feeds the sessions store with the organization sessions changes. One
+  // organization at a time per connection; kept across reconnections, so a
+  // caller subscribes once, connected yet or not.
   subscribeSessionsUpdate(organizationId) {
-    this.unSubscribeSessionsUpdate()
+    if (this.currentSessionOrganizationId === organizationId) return
+    this.p_detachSessionsUpdate()
     this.currentSessionOrganizationId = organizationId
-    this.socket.emit("watch_organization_session", organizationId)
-    // TODO: generalize every this.socket.on(event_name) to bus.$emit(`websocket/${event_name}`)
-    this.socket.on(`orga_${organizationId}_session_update`, (value) => {
-      store.dispatch("sessions/updateSession", value)
-      bus.$emit(`websocket/orga_${organizationId}_session_update`, value)
-    })
+    if (this.state.isConnected) this.p_attachSessionsUpdate(organizationId)
+  }
 
+  unSubscribeSessionsUpdate() {
+    this.p_detachSessionsUpdate()
+    this.currentSessionOrganizationId = null
+    // Server side, sessions and media share the organization room: leaving
+    // it for the sessions also stopped the media feed.
+    if (this.currentMediaOrganizationId && this.state.isConnected) {
+      this.socket.emit(
+        "watch_organization_media",
+        this.currentMediaOrganizationId,
+      )
+    }
+  }
+
+  p_attachSessionsUpdate(organizationId) {
+    // off before on: also runs on every reconnection.
+    this.socket.off(`orga_${organizationId}_session_update`)
+    this.socket.off(`orga_${organizationId}_session_cleared`)
+    this.socket.emit("watch_organization_session", organizationId)
+    this.socket.on(`orga_${organizationId}_session_update`, (value) => {
+      store.dispatch("sessions/applySessionsUpdate", value)
+    })
     this.socket.on(`orga_${organizationId}_session_cleared`, (value) => {
       bus.$emit(`websocket/orga_${organizationId}_session_cleared`, value)
     })
   }
 
-  unSubscribeSessionsUpdate() {
-    if (this.currentSessionOrganizationId) {
-      this.socket.emit(
-        "unwatch_organization_session",
-        this.currentSessionOrganizationId,
-      )
-      this.socket.off(
-        `orga_${this.currentSessionOrganizationId}_session_update`,
-      )
-      this.socket.off(
-        `orga_${this.currentSessionOrganizationId}_session_cleared`,
-      )
-    }
+  p_detachSessionsUpdate() {
+    const organizationId = this.currentSessionOrganizationId
+    if (!organizationId || !this.socket) return
+    this.socket.emit("unwatch_organization_session", organizationId)
+    this.socket.off(`orga_${organizationId}_session_update`)
+    this.socket.off(`orga_${organizationId}_session_cleared`)
   }
 
+  // Feeds the media store modules of the organization. Kept across
+  // reconnections, so a caller subscribes once, connected yet or not.
   subscribeMediaUpdate(organizationId) {
-    if (!this.socket) return
     this.unSubscribeMediaUdate()
     this.currentMediaOrganizationId = organizationId
+    if (this.state.isConnected) this.p_attachMediaUpdate(organizationId)
+  }
+
+  p_attachMediaUpdate(organizationId) {
+    // off before on: also runs on every reconnection.
+    this.p_offMediaListeners()
     this.socket.emit("watch_organization_media", organizationId)
 
     this.socket.on("conversation_deleted", ({ id: mediaId, status }) => {
       const statusFormatted =
         status === "done" || status === "error" ? status : "processing"
-
       store.dispatch(
-        `${this.currentMediaOrganizationId}/${statusFormatted}/conversations/deleteMedias`,
+        `${organizationId}/${statusFormatted}/conversations/deleteMedias`,
         { ids: [mediaId], callApi: false },
       )
-      store.dispatch(
-        `${this.currentMediaOrganizationId}/${statusFormatted}/conversations/decreaseCount`,
-      )
+      this.p_refreshProcessingCount(organizationId)
     })
 
+    // Only conversation_created and conversation_processing carry the
+    // organization; the other media events only carry an id.
     this.socket.on("conversation_created", (media) => {
       debugWSMedia("conversation_created", media)
-      if (media.jobs?.transcription?.state === "done") {
-        store.dispatch(
-          `${this.currentMediaOrganizationId}/done/conversations/prependMedias`,
-          [media],
-        )
-        store.dispatch(
-          `${this.currentMediaOrganizationId}/done/conversations/increaseCount`,
-        )
-        return
-      }
+      if (isMediaFromOtherOrganization(media, organizationId)) return
+      const status =
+        media.jobs?.transcription?.state === "done" ? "done" : "processing"
       store.dispatch(
-        `${this.currentMediaOrganizationId}/processing/conversations/prependMedias`,
+        `${organizationId}/${status}/conversations/prependMedias`,
         [media],
       )
-      store.dispatch(
-        `${this.currentMediaOrganizationId}/processing/conversations/increaseCount`,
-      )
+      this.p_refreshProcessingCount(organizationId)
     })
 
     this.socket.on("conversation_processing", (value) => {
       for (const media of value) {
+        if (isMediaFromOtherOrganization(media, organizationId)) continue
         debugWSMedia(
           "Updating media job",
           structuredClone(media?.jobs?.transcription),
         )
         store.dispatch(
-          `${this.currentMediaOrganizationId}/processing/conversations/updateMedia`,
+          `${organizationId}/processing/conversations/updateMedia`,
           { mediaId: media._id, media: { jobs: media.jobs }, patch: true },
         )
       }
     })
 
-    this.socket.on("conversation_processing_done", (mediaId) => {
+    this.socket.on("conversation_processing_done", async (mediaId) => {
       debugWSMedia("conversation_processing_done", mediaId)
+      const processingMedia = this.p_removeProcessingMedia(
+        organizationId,
+        mediaId,
+      )
 
-      const processingMedia =
-        store.getters[
-          `${this.currentMediaOrganizationId}/processing/conversations/getMediaById`
-        ](mediaId)
-
-      // Remove from processing store
-      if (processingMedia) {
-        store.dispatch(
-          `${this.currentMediaOrganizationId}/processing/conversations/deleteMedias`,
-          { ids: [mediaId], callApi: false },
-        )
+      // Not in the loaded processing list: fetched, which also tells its
+      // organization (the event only carries the id) and the user's access.
+      const media = processingMedia
+        ? { ...processingMedia, jobs: { transcription: { state: "done" } } }
+        : await apiGetConversationById(mediaId)
+      if (!media?._id || isMediaFromOtherOrganization(media, organizationId)) {
+        return
       }
-      store.dispatch(
-        `${this.currentMediaOrganizationId}/processing/conversations/decreaseCount`,
-      )
-
-      // Add to done store (inbox)
-      store.dispatch(
-        `${this.currentMediaOrganizationId}/done/conversations/prependMedias`,
-        [
-          processingMedia
-            ? { ...processingMedia, jobs: { transcription: { state: "done" } } }
-            : mediaId,
-        ],
-      )
-      store.dispatch(
-        `${this.currentMediaOrganizationId}/done/conversations/increaseCount`,
-      )
+      store.dispatch(`${organizationId}/done/conversations/prependMedias`, [
+        media,
+      ])
     })
 
     this.socket.on("conversation_processing_error", (mediaId) => {
       debugWSMedia("conversation_processing_error", mediaId)
-
-      const processingMedia =
-        store.getters[
-          `${this.currentMediaOrganizationId}/processing/conversations/getMediaById`
-        ](mediaId)
-
-      // Remove from processing store
-      if (processingMedia) {
-        store.dispatch(
-          `${this.currentMediaOrganizationId}/processing/conversations/deleteMedias`,
-          { ids: [mediaId], callApi: false },
-        )
-      }
-      store.dispatch(
-        `${this.currentMediaOrganizationId}/processing/conversations/decreaseCount`,
-      )
-
-      store.dispatch(
-        `${this.currentMediaOrganizationId}/error/conversations/increaseCount`,
-      )
+      this.p_removeProcessingMedia(organizationId, mediaId)
     })
+  }
+
+  // Returns the media when it was in the loaded processing list.
+  p_removeProcessingMedia(organizationId, mediaId) {
+    const scope = `${organizationId}/processing/conversations`
+    const processingMedia = store.getters[`${scope}/getMediaById`](mediaId)
+    if (processingMedia) {
+      store.dispatch(`${scope}/deleteMedias`, {
+        ids: [mediaId],
+        callApi: false,
+      })
+    }
+    this.p_refreshProcessingCount(organizationId)
+    return processingMedia
+  }
+
+  // The sidebar processing count is read from the API rather than guessed
+  // with +1/-1, which drifted on events about medias of another organization
+  // or outside the loaded pages. Batched: a burst of events makes one request.
+  p_refreshProcessingCount(organizationId) {
+    clearTimeout(this.processingCountTimer)
+    this.processingCountTimer = setTimeout(() => {
+      store.dispatch(
+        `${organizationId}/processing/conversations/loadStatusCount`,
+      )
+    }, PROCESSING_COUNT_DELAY_MS)
   }
 
   subscribeFolderUpdate(organizationId) {
@@ -644,14 +679,28 @@ export default class ApiEventWebSocket {
   }
 
   unSubscribeMediaUdate() {
+    // Forgotten even without a socket yet: the connect handler must not
+    // attach the feed of a page already gone.
+    const organizationId = this.currentMediaOrganizationId
+    this.currentMediaOrganizationId = null
+    clearTimeout(this.processingCountTimer)
     if (!this.socket) return
-    if (this.currentMediaOrganizationId) {
-      this.socket.emit(
-        "unwatch_organization_media",
-        this.currentMediaOrganizationId,
-      )
+    if (organizationId) {
+      this.socket.emit("unwatch_organization_media", organizationId)
+      // Server side, media and sessions share the organization room:
+      // leaving it for the media also stopped the sessions feed.
+      if (this.currentSessionOrganizationId && this.state.isConnected) {
+        this.socket.emit(
+          "watch_organization_session",
+          this.currentSessionOrganizationId,
+        )
+      }
     }
 
+    this.p_offMediaListeners()
+  }
+
+  p_offMediaListeners() {
     this.socket.off("conversation_deleted")
     this.socket.off("conversation_created")
     this.socket.off("conversation_processing_error")

@@ -11,7 +11,7 @@ class LinTO:
             base_url=base_url, token=auth_token
         )
 
-    async def upload(self, file, enable_diarization=True, number_of_speaker="0", language="*", enablePunctuation=True, name=None, members_right=None, speaker_collection_ids=None):
+    async def upload(self, file, enable_diarization=True, number_of_speaker="0", language="*", enablePunctuation=True, name=None, members_right=None, speaker_collection_ids=None, partial=False):
         """Upload a file and return its conversation_id, without polling.
 
         Performs only the upload step. The returned conversation_id can be
@@ -36,8 +36,24 @@ class LinTO:
             name=name,
             membersRight=members_right,
             speakerIdentificationCollections=speaker_collection_ids,
+            partial=partial,
         )
         return res["conversationId"]
+
+    async def append(self, conversation_id, file=None, complete=False, organization_id=None):
+        """Append audio to a conversation created with upload(partial=True); complete=True closes it."""
+        return await self.api_service.append_audio(
+            conversationId=conversation_id,
+            file=file,
+            complete=complete,
+            **({"organizationId": organization_id} if organization_id else {}),
+        )
+
+    async def complete(self, conversation_id, organization_id=None):
+        """Close a conversation created with upload(partial=True)."""
+        return await self.append(
+            conversation_id, complete=True, organization_id=organization_id
+        )
 
     async def get_media(self, conversation_id):
         """One-shot fetch of a FINISHED media (no polling loop).
@@ -123,16 +139,21 @@ class LinTO:
         return await self.api_service.search_users(search=search)
 
     async def update_conversation(self, conversation_id, data):
-        """Update conversation fields (owner, sharedWithUsers, etc.)."""
+        """Update conversation fields (name, tags, etc.).
+
+        Access fields (owner, sharedWithUsers, organization) are ignored; use
+        the dedicated helpers.
+        """
         return await self.api_service.update_conversation(
             conversationId=conversation_id, data=data
         )
 
     async def set_conversation_owner(self, conversation_id, email):
-        """Set conversation owner by email. Removes all other access rights.
+        """Set conversation owner by email.
 
-        Searches for the user by email, then updates the conversation
-        owner and clears sharedWithUsers and customRights.
+        Searches for the user by email, then changes the owner through the
+        conversation's organization: the caller needs the maintainer role
+        there and the new owner must be a member. Existing shares are kept.
         Returns the userId if successful, None otherwise.
         """
         users = await self.search_users(email)
@@ -148,10 +169,15 @@ class LinTO:
         if not user_id:
             return None
 
-        await self.update_conversation(conversation_id, {
-            "owner": user_id,
-            "sharedWithUsers": [],
-        })
+        conversation = await self.api_service.get_conversation(
+            conversationId=conversation_id, key="organization"
+        )
+        organization_id = (conversation or {}).get("organization", {}).get("organizationId")
+        await self.api_service.update_conversation_owner(
+            organizationId=organization_id,
+            conversationId=conversation_id,
+            userId=user_id,
+        )
         return user_id
 
     async def download_conversation(self, conversation_id, format="docx"):
@@ -161,9 +187,9 @@ class LinTO:
             format=format,
         )
 
-    async def get_publication_templates(self):
-        """Get available publication templates."""
-        return await self.api_service.get_publication_templates()
+    async def get_publication_templates(self, service_id=None):
+        """Get the publication templates, optionally those linked to a service."""
+        return await self.api_service.get_publication_templates(serviceId=service_id)
 
     async def get_template_placeholders(self, template_id):
         """Get placeholders for a specific publication template."""
@@ -171,9 +197,19 @@ class LinTO:
             templateId=template_id
         )
 
-    async def export_with_template(self, job_id, format="pdf", template_id=None, version_number=None):
-        """Export a document using a publication template. Returns binary content."""
+    async def export_with_template(
+        self,
+        job_id,
+        format="pdf",
+        template_id=None,
+        version_number=None,
+        conversation_id=None,
+    ):
+        """Export the summary of the conversation's job through a publication template."""
+        if not conversation_id:
+            raise ValueError("conversation_id is required")
         return await self.api_service.export_with_template(
+            conversationId=conversation_id,
             jobId=job_id,
             format=format,
             templateId=template_id,

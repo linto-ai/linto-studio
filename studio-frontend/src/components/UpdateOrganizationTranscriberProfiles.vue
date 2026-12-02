@@ -1,12 +1,10 @@
 <template>
-  <section>
-    <div class="flex gap-medium small-margin-bottom align-center">
-      <h2 style="width: auto">
-        {{ $t("organisation.transcriber_profiles.title") }}
-      </h2>
+  <SettingsSection :title="$t('organisation.transcriber_profiles.title')">
+    <template #actions>
       <Button
         @click="showModalCreateTranscriberProfile"
         variant="primary"
+        size="sm"
         icon="plus"
         :label="
           $t(
@@ -18,6 +16,7 @@
         :disabled="selectedProfiles.length === 0"
         variant="secondary"
         intent="destructive"
+        size="sm"
         icon="trash"
         :label="
           $tc(
@@ -25,21 +24,19 @@
             selectedProfiles.length,
           )
         " />
-    </div>
-    <div v-if="transcriberProfiles.length === 0 && !loading" class="">
+    </template>
+    <div v-if="transcriberProfiles.length === 0 && !loading">
       {{ $t("organisation.transcriber_profiles.no_profiles") }}
     </div>
-    <div v-else>
-      <TranscriberProfileTable
-        @list_sort_by="sortBy"
-        @edit="editProfile"
-        :sortListKey="sortListKey"
-        :sortListDirection="sortListDirection"
-        :transcriberProfilesList="sortedTranscriberProfiles"
-        :loading="loading"
-        v-model="selectedProfiles" />
-    </div>
-
+    <TranscriberProfileTable
+      v-else
+      @list_sort_by="sortBy"
+      @edit="editProfile"
+      :sortListKey="sortListKey"
+      :sortListDirection="sortListDirection"
+      :transcriberProfilesList="sortedTranscriberProfiles"
+      :loading="loading"
+      v-model="selectedProfiles" />
     <ModalTranscriberProfile
       v-if="showModal"
       :organizationId="organizationId"
@@ -47,16 +44,17 @@
       @on-confirm="onModalConfirm"
       @on-cancel="closeModal"
       @on-delete="onModalDelete" />
-  </section>
+  </SettingsSection>
 </template>
 <script>
 import { bus } from "@/main.js"
-import { apiGetTranscriberProfilesByOrganization } from "@/api/session.js"
+import { apiGetTranscriberProfilesByOrganization } from "@/api/studio-api/session.js"
 import { sortArray } from "@/tools/sortList.js"
 
-import { apiAdminDeleteTranscriberProfile } from "@/api/admin.js"
-import bulkRequest from "@/tools/bulkRequest.js"
+import { apiAdminDeleteTranscriberProfile } from "@/api/studio-api/admin.js"
+import bulkRequest from "@/tools/request/bulkRequest.js"
 
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 import TranscriberProfileTable from "@/components/TranscriberProfileTable.vue"
 import ModalTranscriberProfile from "@/components/ModalTranscriberProfile.vue"
 export default {
@@ -171,6 +169,7 @@ export default {
     },
   },
   components: {
+    SettingsSection,
     TranscriberProfileTable,
     ModalTranscriberProfile,
   },

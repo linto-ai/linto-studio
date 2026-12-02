@@ -156,9 +156,10 @@ describe("processChannelCaptions", () => {
       expect(caption.text).toHaveLength(31)
     })
 
-    it("uses a single 'Automatic Translation' speaker", () => {
+    it("uses a single 'Automatic Translation' speaker, not a defined name", () => {
       expect(caption.speakers).toHaveLength(1)
       expect(caption.speakers[0].speaker_name).toEqual("Automatic Translation")
+      expect(caption.speakers[0].defined).toBe(false)
     })
 
     it("replaces segment/raw_segment with the Estonian translation", () => {
@@ -210,6 +211,9 @@ describe("processChannelCaptions", () => {
       )
       const alice = caption.speakers.find((s) => s.speaker_name === "Alice")
       expect(unknown).toBeDefined()
+      // Only a real name given by the session is a defined name.
+      expect(unknown.defined).toBe(false)
+      expect(alice.defined).toBe(true)
       expect(alice).toBeDefined()
 
       const withoutLocutorTurn = caption.text.find(
@@ -332,6 +336,36 @@ describe("processChannelCaptions", () => {
       ).speaker_id
       const aliceTurns = caption.text.filter((t) => t.speaker_id === aliceId)
       expect(aliceTurns).toHaveLength(2)
+    })
+  })
+
+  describe("provider diarization tags", () => {
+    it("keeps the tag as name but marks it as a placeholder, real names stay defined", () => {
+      const locutors = ["Guest-1", "spk_0", "Unknown", "Alice"]
+      const channel = {
+        diarization: true,
+        closedCaptions: locutors.map((locutor, i) => ({
+          segmentId: i + 1,
+          start: i,
+          end: i + 1,
+          text: `t${i}`,
+          lang: "fr-FR",
+          locutor,
+        })),
+      }
+      const caption = makeCaption()
+      processChannelCaptions(channel, caption, true)
+
+      expect(
+        Object.fromEntries(
+          caption.speakers.map((s) => [s.speaker_name, s.defined]),
+        ),
+      ).toEqual({
+        "Guest-1": false,
+        spk_0: false,
+        Unknown: false,
+        Alice: true,
+      })
     })
   })
 

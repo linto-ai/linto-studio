@@ -26,6 +26,12 @@ const moment = require("moment")
 const { verifiedFieldsFromLink } = require(
   `${process.cwd()}/components/WebServer/controllers/user/emailVerification`,
 )
+const { setupUserWorkspace } = require(
+  `${process.cwd()}/components/WebServer/controllers/organization/utility`,
+)
+const { isPendingAccount } = require(
+  `${process.cwd()}/components/WebServer/controllers/user/invitation`,
+)
 
 const STRATEGY = new LocalStrategy(
   {
@@ -41,15 +47,14 @@ async function generateUserToken(email, password, done) {
     if (typeof email !== "string" || typeof password !== "string")
       return done(new InvalidCredential())
 
-    let users = await model.users.getTokenByEmail(email)
-    if (users.length === 1) user = users[0]
-    else if (users.length > 1) throw new MultipleUserFound()
-    else throw new UserNotFound()
+    const users = await model.users.getTokenByEmail(email)
+    if (users.length > 1) throw new MultipleUserFound()
+    if (users.length === 0) throw new UserNotFound()
+    const user = users[0]
 
     if (user.suspend) throw new DisabledUser()
     if (!user.salt) throw new UnableToGenerateKeyToken()
-    if (!user || !validatePassword(password, user))
-      return done(new InvalidCredential())
+    if (!validatePassword(password, user)) return done(new InvalidCredential())
 
     if (process.env.SMTP_HOST && user.emailIsVerified === false)
       throw new EmailNotVerified()
@@ -85,17 +90,17 @@ async function generateResetUserToken(magicId, psw, done) {
   try {
     if (typeof magicId !== "string") return done(new InvalidCredential())
 
-    let users = await model.users.getByMagicId(magicId, true)
-    if (users.length === 1) user = users[0]
-    else if (users.length > 1) throw new MultipleUserFound()
-    else throw new UserNotFound()
+    const users = await model.users.getByMagicId(magicId, true)
+    if (users.length > 1) throw new MultipleUserFound()
+    if (users.length === 0) throw new UserNotFound()
+    const user = users[0]
 
-    if (!user) return done(new InvalidCredential())
-    else if (!moment().isBefore(user.authLink.validityDate))
+    if (!moment().isBefore(user.authLink.validityDate))
       return done(new ExpiredLink())
 
     const verified = verifiedFieldsFromLink(user)
     await model.users.update({ _id: user._id, ...verified })
+    await setupUserWorkspace(user, { firstLogin: isPendingAccount(user) })
 
     const token_salt = randomstring.generate(12)
     let token = await model.tokens.insert(user._id, token_salt)

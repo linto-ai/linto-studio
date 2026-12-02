@@ -2,10 +2,11 @@
   <Modal
     value
     @on-cancel="() => this.$emit('on-close')"
-    @on-confirm="deleteOrganizations"
+    @on-delete="deleteOrganizations"
     :title="title"
-    :actionBtnLabel="actionBtnLabel"
-    :customClassButton="{ red: true }"
+    withActionDelete
+    :withActionApply="false"
+    :textActionDelete="actionBtnLabel"
     size="sm">
     {{
       $tc(
@@ -16,8 +17,8 @@
   </Modal>
 </template>
 <script>
-import { apiDeleteOrganisation } from "@/api/organisation.js"
-import bulkRequest from "@/tools/bulkRequest.js"
+import { apiDeleteOrganisation } from "@/api/studio-api/organisation.js"
+import bulkRequest from "@/tools/request/bulkRequest.js"
 import { bus } from "@/main"
 
 import Modal from "@/components/molecules/Modal.vue"

@@ -16,35 +16,17 @@ const swaggerUi = require("swagger-ui-express")
 let swaggerDocument = require("./apidoc/swagger.json")
 
 const CORS = require("cors")
-let corsOptions = null
+const logger = require(`${process.cwd()}/lib/logger/logger`)
+const { computeCorsOptions } = require(`${process.cwd()}/lib/corsOrigin`)
 
-if (process.env.CORS_ENABLED === "true") {
-  const whitelistRaw = process.env.CORS_API_WHITELIST || ""
-
-  if (whitelistRaw === "*") {
-    corsOptions = { origin: "*" }
-  } else if (whitelistRaw.length > 0) {
-    const whitelistDomains = whitelistRaw.split(",").map((d) => d.trim())
-
-    corsOptions = {
-      origin: function (origin, callback) {
-        if (!origin) {
-          return callback(null, true)
-        }
-
-        const allowed = whitelistDomains.some((domain) =>
-          origin.includes(domain),
-        )
-
-        if (allowed) {
-          callback(null, true)
-        } else {
-          callback(new Error("Not allowed by CORS"))
-        }
-      },
-    }
-  }
+// CORS_API_WHITELIST alone decides (lib/corsOrigin.js).
+const corsOptions = computeCorsOptions(process.env.CORS_API_WHITELIST)
+if (process.env.CORS_ENABLED !== undefined) {
+  logger.warn(
+    "CORS_ENABLED is ignored: CORS_API_WHITELIST alone decides (empty: no CORS, *: any origin)",
+  )
 }
+
 class WebServer extends Component {
   constructor(app) {
     super(app)
@@ -67,15 +49,23 @@ class WebServer extends Component {
     })
 
     this.express.use("/auth/oidc", cookieMiddleware)
+    // Secure only over https (or a proxy forwarding the protocol), so the OIDC
+    // flows also run on a plain-http dev box.
+    this.express.use("/auth/oidc", (req, res, next) => {
+      req.sessionOptions.secure = req.secure
+      next()
+    })
 
     this.express.set("etag", false)
     this.express.set("trust proxy", true)
 
-    this.express.use(
-      bodyParser.json({
-        limit: process.env.EXPRESS_SIZE_FILE_MAX,
-        extended: true,
-      }),
+    const jsonParser = bodyParser.json({
+      limit: process.env.EXPRESS_SIZE_FILE_MAX,
+      extended: true,
+    })
+    // Stripe signs the raw body: /cloud/webhook keeps its own raw parser.
+    this.express.use((req, res, next) =>
+      req.path === "/cloud/webhook" ? next() : jsonParser(req, res, next),
     )
     this.express.use(
       bodyParser.urlencoded({

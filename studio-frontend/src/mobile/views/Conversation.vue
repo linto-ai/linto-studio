@@ -32,11 +32,13 @@ import {
   connectRealtime,
   realtimeSocket,
 } from "@/mobile/services/realtime/mediaUpdates.js"
-import { apiGetConversationWithRight } from "@/api/conversation.d/apiGetConversationWithRight.js"
+import { apiGetConversationWithRight } from "@/api/studio-api/conversation.d/apiGetConversationWithRight.js"
 import { TranscriptionController } from "@/services/transcriptUi/TranscriptionController/index.js"
 import { SummaryController } from "@/services/transcriptUi/SummaryController/index.js"
 import { ChatController } from "@/services/transcriptUi/ChatController/index.js"
 import { convRoleMixin } from "@/mixins/convRole.js"
+import { ORGANIZATION_ROLES } from "@/const/organizationRoles"
+import { readBrandColor } from "@/tools/readBrandColor"
 import { computeLanguageCode } from "@/tools/computeLanguageCode.js"
 
 export default {
@@ -88,6 +90,9 @@ export default {
     // The document is set before the controllers exist: they all start
     // from a core that knows its channels and tracks.
     mountTranscriptUi(core, { conversation, right }) {
+      // The editor's theme tokens can't be overridden from outside the web
+      // component: the brand colour is pushed (no theme switch here)
+      core.primaryColor.value = readBrandColor("--m-primary") || null
       core.capabilities.value = this.computeCapabilities(right)
       core.setDocument(conversation.doc)
       this.transcription = new TranscriptionController(core, {
@@ -106,13 +111,28 @@ export default {
         notify: this.notify,
         openPublication: this.openPublication,
       })
-      this.chat = new ChatController(core, { t: this.translate })
+      this.chat = new ChatController(core, {
+        t: this.translate,
+        notify: this.notify,
+        isOrganizationAdmin: this.isOrganizationAdmin,
+        openUpgradeModal: this.openUpgradeModal,
+      })
     },
     translate(key, params) {
       return this.$t(key, params)
     },
     notify(type, message) {
       this.$store.dispatch("system/addNotification", { type, message })
+    },
+    isOrganizationAdmin() {
+      return (
+        this.$store.getters["organizations/getUserRoleInOrganization"] ===
+        ORGANIZATION_ROLES.ADMINISTRATOR
+      )
+    },
+    // A SaaS refusal (quota, plan) offers to upgrade
+    openUpgradeModal(refusal) {
+      this.$store.dispatch("billing/openUpgradeModal", refusal)
     },
     // "Download" on a report: exported as a PDF read in the app
     openPublication(request) {

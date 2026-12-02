@@ -149,13 +149,13 @@ import {
   apiGetVoiceSamples,
   apiGetVoiceSampleAudio,
   apiDeleteVoiceSample,
-} from "@/api/voiceSample.js"
+} from "@/api/studio-api/voiceSample.js"
 import {
   apiGetOptedInMemberSamples,
   apiGetOptedInMemberSampleAudio,
-} from "@/api/voiceprintCollection.js"
-import { apiGetSpeakerLabel, apiUpdateSpeakerLabel } from "@/api/speakerLabel.js"
-import { formatDateOrDash } from "@/tools/formatDate.js"
+} from "@/api/studio-api/voiceprintCollection.js"
+import { apiGetSpeakerLabel, apiUpdateSpeakerLabel } from "@/api/studio-api/speakerLabel.js"
+import { formatDateOrDash } from "@/tools/date/formatDate.js"
 import { formatCompactDuration } from "@/tools/formatDuration.js"
 import { voiceSignaturePlaybackMixin } from "@/mixins/voiceSignaturePlayback.js"
 
@@ -246,7 +246,9 @@ export default {
         this.loading = false
       }
     },
-    formatDate: formatDateOrDash,
+    formatDate(dateString) {
+      return formatDateOrDash(dateString, this.$i18n.locale)
+    },
     formatAudioDuration: formatCompactDuration,
     fetchAudioBlob(signatureId) {
       if (this.readOnly) {

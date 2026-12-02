@@ -84,7 +84,7 @@ const translations = computed(
 const activeTranslationId = computed(
   () => core.activeChannel.value?.activeTranslation.value.id ?? "",
 )
-const speakerList = computed(() => Array.from(speakers.values()))
+const speakerList = core.activeSpeakers
 
 const showTranscription = computed(() => activeTab.value === TRANSCRIPTION_TAB)
 
@@ -174,7 +174,7 @@ function onTranslationChange(translationId: string) {
       :title="core.title.value"
       :date="core.date.value"
       :duration="core.activeChannel.value?.duration ?? 0"
-      :speaker-count="speakers.size"
+      :speaker-count="speakerList.length"
       :is-mobile="isMobile"
       :can-ask="chatOffered && !!core.chat"
       :can-undo="core.transcriptionEditor?.canUndo.value ?? false"
@@ -182,7 +182,9 @@ function onTranslationChange(translationId: string) {
       @toggle-sidebar="core.setSidebarOpen(!core.sidebarOpen.value)"
       @open-chat="core.chat?.setDrawerOpen(true)"
       @undo="core.transcriptionEditor?.undo()"
-      @redo="core.transcriptionEditor?.redo()" />
+      @redo="core.transcriptionEditor?.redo()">
+      <template #start><slot name="header-start" /></template>
+    </Header>
     <TabBar
       :model-value="activeTab"
       :show-verbatim="props.showVerbatim"
@@ -250,6 +252,12 @@ function onTranslationChange(translationId: string) {
     <component
       :is="core.components.subtitleFullscreen"
       v-if="core.subtitle?.isFullscreen.value" />
+    <!-- Same late install as the chat: reading the reactive
+         core.components first is what gets isOpen tracked when the host
+         installs the plugin after this first render. -->
+    <component
+      :is="core.components.noticeDialog"
+      v-if="core.components.noticeDialog && core.notice?.isOpen.value" />
     <component
       :is="core.components.chatDrawer"
       v-if="chatOffered && !!core.chat" />

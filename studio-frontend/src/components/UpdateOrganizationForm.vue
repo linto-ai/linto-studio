@@ -1,28 +1,29 @@
 <template>
-  <form @submit="updateOrganization">
-    <section>
-      <h2>{{ $t("organisation.general_settings") }}</h2>
-      <!--Organization Name -->
-      <FormInput
-        :readonly="!(isAdmin || (isSystemAdministrator && isBackofficePage))"
-        :field="orgaName"
-        v-model="orgaName.value" />
-      <FormInput
-        :readonly="!(isAdmin || (isSystemAdministrator && isBackofficePage))"
-        :field="orgaDescription"
-        v-model="orgaDescription.value" />
-
-      <Button
-        type="submit"
-        variant="primary"
-        size="sm"
-        v-if="isAdmin || (isSystemAdministrator && isBackofficePage)"
-        :label="$t('organisation.update_button')" />
-    </section>
-  </form>
+  <SettingsSection
+    :tag="sectionTag"
+    :title="$t('organisation.general.title')"
+    :subtitle="$t('organisation.general.subtitle')"
+    :dirty="isDirty"
+    :saving="saving"
+    @submit="updateOrganization"
+    @reset="resetFields">
+    <!--Organization Name, fixed for the user's own personal space -->
+    <FormInput
+      class="organization-settings__field"
+      :disabled="isOwnPersonalOrganization || !canEdit"
+      :field="orgaName"
+      :hint="nameHint"
+      v-model="orgaName.value" />
+    <!-- Description hidden: of no use for now -->
+    <!-- <FormInput
+      class="organization-settings__field"
+      :disabled="!canEdit"
+      :field="orgaDescription"
+      v-model="orgaDescription.value" /> -->
+  </SettingsSection>
 </template>
 <script>
-import { Fragment } from "vue-fragment"
+import { mapGetters } from "vuex"
 import { bus } from "@/main.js"
 
 import { formsMixin } from "@/mixins/forms.js"
@@ -33,11 +34,13 @@ import EMPTY_FIELD from "@/const/emptyField"
 
 import { testName } from "@/tools/fields/testName"
 import { testContent } from "@/tools/fields/testContent"
+import { isOwnPersonalOrganization } from "@/tools/user/isOwnPersonalOrganization"
 
-import { apiUpdateOrganisation } from "@/api/organisation.js"
+import { apiUpdateOrganisation } from "@/api/studio-api/organisation.js"
 
 import FormInput from "@/components/molecules/FormInput.vue"
-import LabeledValue from "@/components/atoms/LabeledValue.vue"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
+
 export default {
   mixins: [formsMixin, orgaRoleMixin, platformRoleMixin],
   props: {
@@ -49,46 +52,111 @@ export default {
   data() {
     return {
       fields: ["orgaName", "orgaDescription"],
+      saving: false,
       orgaName: {
         ...EMPTY_FIELD,
-        value: this.currentOrganization.name,
         label: this.$t("organisation.name_label"),
         testField: testName,
       },
       orgaDescription: {
         ...EMPTY_FIELD,
-        value: this.currentOrganization.description,
-        label: this.$t("organisation.description_label"),
+        label: this.$t("organisation.description_optional_label"),
         testField: testContent,
       },
-      organizationId: this.currentOrganization._id,
     }
   },
-  mounted() {},
-  methods: {
-    async updateOrganization(event) {
-      event.preventDefault()
-      if (this.testFields()) {
-        let payload = {
-          name: this.orgaName.value.trim(),
-          description: this.orgaDescription.value,
-        }
-
-        let req = await apiUpdateOrganisation(this.organizationId, payload, {
-          timeout: 3000,
-          redirect: false,
-        })
-
-        if (req.status === "success") {
-          await this.dispatchOrganization()
-        }
-      }
-      return false
+  created() {
+    this.resetFields()
+  },
+  computed: {
+    ...mapGetters("user", { userId: "getUserId" }),
+    ...mapGetters("organizations", {
+      currentOrganizationScopeId: "getCurrentOrganizationScope",
+    }),
+    isOwnPersonalOrganization() {
+      return isOwnPersonalOrganization(this.currentOrganization, this.userId)
     },
-    async dispatchOrganization() {
-      bus.$emit("user_orga_update")
+    nameHint() {
+      if (!this.isOwnPersonalOrganization) return null
+      return this.$t("organisation.personal_space_name_hint")
+    },
+    canEdit() {
+      return (
+        this.isAdmin || (this.isSystemAdministrator && this.isBackofficePage)
+      )
+    },
+    // Without a field to change, a plain section without Save and Cancel.
+    // The name is the only field shown while the description is hidden.
+    sectionTag() {
+      if (this.canEdit && !this.isOwnPersonalOrganization) return "form"
+      return "section"
+    },
+    // Values of the organization as saved, that the fields start from
+    savedValues() {
+      let name = this.currentOrganization.name
+      if (this.isOwnPersonalOrganization) {
+        name = this.$t("organisation.personal_space_name", { name })
+      }
+      return {
+        name,
+        description: this.currentOrganization.description ?? "",
+      }
+    },
+    isDirty() {
+      return (
+        this.orgaName.value !== this.savedValues.name ||
+        this.orgaDescription.value !== this.savedValues.description
+      )
     },
   },
-  components: { Fragment, FormInput, LabeledValue },
+  watch: {
+    // Once saved, or changed from elsewhere. The organization is also
+    // refreshed by the other sections: the fields being typed are only reset
+    // when these values did change.
+    savedValues(values, previous) {
+      if (
+        values.name === previous.name &&
+        values.description === previous.description
+      )
+        return
+      this.resetFields()
+    },
+  },
+  methods: {
+    resetFields() {
+      this.orgaName.value = this.savedValues.name
+      this.orgaDescription.value = this.savedValues.description
+      for (const field of this.fields) this[field].error = null
+    },
+    async updateOrganization() {
+      if (!this.testFields()) return
+
+      let payload = { description: this.orgaDescription.value }
+      if (!this.isOwnPersonalOrganization) {
+        payload.name = this.orgaName.value.trim()
+      }
+
+      this.saving = true
+      const req = await apiUpdateOrganisation(
+        this.currentOrganization._id,
+        payload,
+        { timeout: 3000, redirect: false },
+      )
+      this.saving = false
+      if (req.status === "success") this.dispatchOrganization()
+    },
+    dispatchOrganization() {
+      bus.$emit("user_orga_update")
+      if (this.currentOrganization._id === this.currentOrganizationScopeId)
+        this.$store.dispatch("organizations/refreshCurrentOrganization")
+    },
+  },
+  components: { FormInput, SettingsSection },
 }
 </script>
+
+<style lang="scss" scoped>
+// .organization-settings__field {
+//   max-width: 30rem;
+// }
+</style>

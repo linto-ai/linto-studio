@@ -2,7 +2,7 @@
   <div class="m-page">
     <PageHeader :title="$t('mobile.home.live_title')" />
     <main class="m-page__content m-live">
-      <p v-if="loading" class="m-muted m-live__state">
+      <p v-if="loading || liveCreditLoading" class="m-muted m-live__state">
         {{ $t("mobile.common.loading") }}
       </p>
 
@@ -15,6 +15,22 @@
       <p v-else-if="profiles.length === 0" class="m-muted m-live__state">
         {{ $t("mobile.live.no_profile") }}
       </p>
+
+      <LiveCreditExhausted v-else-if="liveCreditExhausted">
+        <LivePackPurchaseForm
+          v-if="canBuyLivePack"
+          :packs="livePacks"
+          :buying="buyingPack"
+          @buy="buyLivePack" />
+        <NotificationBanner
+          v-else
+          variant="info"
+          icon="info"
+          align="start"
+          role="status"
+          >{{ liveRechargeHint }}</NotificationBanner
+        >
+      </LiveCreditExhausted>
 
       <form v-else class="m-live__form" @submit.prevent="start">
         <label v-if="profiles.length > 1" class="m-live__field">
@@ -51,50 +67,86 @@
             :label="$t('mobile.live.diarization')" />
         </div>
 
-        <InfoBanner v-if="!online" tone="warning">{{
-          $t("mobile.live.offline")
-        }}</InfoBanner>
+        <LiveCreditBanner
+          v-if="meteredLive"
+          :live="meteredLive"
+          :can-recharge="canBuyLivePack"
+          @recharge="packSheetOpen = true" />
+        <NotificationBanner
+          v-if="!online"
+          variant="warning"
+          icon="warning"
+          align="start"
+          role="status"
+          >{{ $t("mobile.live.offline") }}</NotificationBanner
+        >
         <p v-if="failed" class="m-live__error" role="alert">
           {{ $t("mobile.live.start_failed") }}
         </p>
 
-        <button
+        <Button
           type="submit"
-          class="m-live__start"
-          :disabled="starting || !online">
-          <PhIcon name="broadcast" size="sm" />
-          {{ starting ? $t("mobile.common.loading") : $t("mobile.live.start") }}
-        </button>
+          variant="primary"
+          size="lg"
+          block
+          icon="broadcast"
+          :label="$t('mobile.live.start')"
+          :loading="starting"
+          :disabled="!online" />
         <p class="m-muted m-live__note">{{ $t("mobile.live.screen_note") }}</p>
       </form>
     </main>
+
+    <BottomSheet
+      v-model="packSheetOpen"
+      :title="$t('mobile.live.recharge_title')">
+      <LivePackPurchaseForm
+        :packs="livePacks"
+        :buying="buyingPack"
+        @buy="buyLivePack" />
+    </BottomSheet>
   </div>
 </template>
 
 <script>
-import PhIcon from "@/components/atoms/PhIcon.vue"
 import PageHeader from "@/mobile/components/PageHeader.vue"
-import InfoBanner from "@/mobile/components/InfoBanner.vue"
+import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
 import ToggleRow from "@/mobile/components/ToggleRow.vue"
 import TranslationPicker from "@/mobile/components/live/TranslationPicker.vue"
 import LiveRunningCard from "@/mobile/components/live/LiveRunningCard.vue"
+import LiveCreditBanner from "@/mobile/components/live/LiveCreditBanner.vue"
+import LiveCreditExhausted from "@/mobile/components/live/LiveCreditExhausted.vue"
+import LivePackPurchaseForm from "@/mobile/components/live/LivePackPurchaseForm.vue"
+import BottomSheet from "@/mobile/components/BottomSheet.vue"
+import { liveCreditMixin } from "@/mobile/mixins/liveCredit.js"
 import { livePrepareMixin } from "@/mobile/mixins/livePrepare.js"
-import { onlineStatus } from "@/mobile/services/network/onlineStatus.js"
 
 export default {
   name: "MobileLivePrepare",
   components: {
-    PhIcon,
     PageHeader,
-    InfoBanner,
+    NotificationBanner,
     ToggleRow,
     TranslationPicker,
     LiveRunningCard,
+    LiveCreditBanner,
+    LiveCreditExhausted,
+    LivePackPurchaseForm,
+    BottomSheet,
   },
-  mixins: [livePrepareMixin],
+  mixins: [livePrepareMixin, liveCreditMixin],
+  async created() {
+    await this.loadLiveCredit()
+    this.liveCreditLoading = false
+    // Back from a pack payment: the balance shown grows once credited
+    const previousBalance = this.meteredLive?.balance ?? 0
+    this.consumeCreditsCheckoutReturn(
+      (live) => (live?.balance ?? 0) > previousBalance,
+    )
+  },
   computed: {
     online() {
-      return onlineStatus.online
+      return this.$store.state.mobileNetwork.online
     },
   },
 }
@@ -136,6 +188,7 @@ export default {
 }
 
 .m-live__options {
+  padding-inline: var(--m-space-4);
   border-radius: var(--m-radius);
   background: var(--m-surface);
   box-shadow: var(--m-shadow-1);
@@ -149,22 +202,5 @@ export default {
 
 .m-live__note {
   text-align: center;
-}
-
-.m-live__start {
-  min-height: 52px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--m-space-2);
-  border: none;
-  border-radius: var(--m-radius-sm);
-  background: var(--m-primary);
-  color: var(--m-on-primary);
-  font-weight: 600;
-}
-
-.m-live__start:disabled {
-  opacity: 0.6;
 }
 </style>

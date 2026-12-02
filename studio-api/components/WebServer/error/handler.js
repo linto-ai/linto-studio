@@ -14,6 +14,12 @@ function buildErrorBody(err) {
   if (err.code) body.code = err.code
   if (err.maxSize !== undefined) body.maxSize = err.maxSize
   if (err.maxSizeBytes !== undefined) body.maxSizeBytes = err.maxSizeBytes
+  // SaaS gating detail, consumed by the front-end upgrade CTA.
+  if (err.reason !== undefined) body.reason = err.reason
+  if (err.capability !== undefined) body.capability = err.capability
+  if (err.remaining !== undefined) body.remaining = err.remaining
+  // The pack that lifts a spent quota, for the front's packs modal
+  if (err.topUp !== undefined) body.topUp = err.topUp
   return body
 }
 
@@ -32,7 +38,7 @@ let init = function (webserver) {
       if (isNaN(status)) return res.status(500).json(body)
       return res.status(status).json(body)
     } else if (err) {
-      debug("Error handler caught an error:", err)
+      debug(`Error handler caught an error (ip: ${req.ip}):`, err)
       debug(err)
       return res.status(500).send({ message: err.message })
     }

@@ -9,7 +9,16 @@ const { segmentNormalizeText } = require(
   `${process.cwd()}/components/WebServer/controllers/conversation/normalizeSegment`,
 )
 
+const { placePart } = require(
+  `${process.cwd()}/components/WebServer/controllers/conversation/partial`,
+)
+
+const { ConversationNoSpeech } = require(
+  `${process.cwd()}/components/WebServer/error/exception/conversation`,
+)
+
 const JOBS = require(`${process.cwd()}/lib/dao/conversation/jobs.js`)
+const PART_STATES = require(`${process.cwd()}/lib/dao/conversation/partStates`)
 const model = require(`${process.cwd()}/lib/mongodb/models`)
 
 async function handleResult(result, job, conversation) {
@@ -24,7 +33,7 @@ async function handleKeywordResult(result, conversation) {
     conversation._id.toString(),
     "keyword",
   )
-  let categoryId = ""
+  let categoryId
 
   if (category.length === 0) {
     let result = await model.categories.createDefaultCategories(
@@ -63,7 +72,7 @@ async function handleKeywordResult(result, conversation) {
   await model.conversations.updateTag(conversation._id, tagList)
 }
 
-async function handleTranscriptionResult(result, conversation) {
+function fillConversation(result, conversation) {
   conversation.text = [] // Force a refresh in case of multiple spam of requested result
   const normalizeTranscription = segmentNormalizeText(
     result,
@@ -71,14 +80,48 @@ async function handleTranscriptionResult(result, conversation) {
     conversation.metadata.normalize.filter,
   )
 
-  conversation = SttWrapper.transcriptionToConversation(
+  return SttWrapper.transcriptionToConversation(
     normalizeTranscription,
     conversation,
   )
+}
+
+async function handleTranscriptionResult(result, conversation) {
+  if (!(result?.transcription_result?.length > 0)) {
+    throw new ConversationNoSpeech()
+  }
+  conversation = fillConversation(result, conversation)
   await model.conversations.updateConvOnTranscriptionResult(
     conversation._id.toString(),
     conversation,
   )
 }
 
-module.exports = { handleResult }
+// False when the part was merged by another call in the meantime
+async function handlePartResult(result, part, offset, conversation) {
+  const transcribed = {
+    speakers: [],
+    text: [],
+    locale: conversation.locale,
+    metadata: conversation.metadata,
+  }
+  // A silent part has no transcription, which is not an error here
+  if (result?.transcription_result?.length > 0) {
+    fillConversation(result, transcribed)
+  }
+
+  const content = placePart(transcribed, conversation.speakers, offset)
+  const merged = await model.conversations.updatePart(
+    conversation._id.toString(),
+    part.id,
+    PART_STATES.PENDING,
+    { state: PART_STATES.DONE },
+    content,
+  )
+  if (merged.matchedCount !== 1) return false
+
+  conversation.speakers.push(...content.speakers)
+  return true
+}
+
+module.exports = { handleResult, handlePartResult }

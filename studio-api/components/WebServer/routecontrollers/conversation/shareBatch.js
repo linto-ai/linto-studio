@@ -9,7 +9,6 @@ const { updateChildConversation } = require(
 )
 
 const Mailing = require(`${process.cwd()}/lib/mailer/mailing`)
-const RIGHTS = require(`${process.cwd()}/lib/dao/conversation/rights`)
 const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
 
 const { ConversationMetadataRequire } = require(
@@ -17,18 +16,22 @@ const { ConversationMetadataRequire } = require(
 )
 const { requireParam } = require(`${process.cwd()}/lib/utility/requireParam`)
 
-const { OrganizationNotFound } = require(
-  `${process.cwd()}/components/WebServer/error/exception/organization`,
-)
-
-const { UserError } = require(
-  `${process.cwd()}/components/WebServer/error/exception/users`,
+const { resolveInvitee } = require(
+  `${process.cwd()}/components/WebServer/controllers/user/invitation`,
 )
 
 async function batchShareConversation(req, res, next) {
   try {
-    requireParam(req.body.conversations, ConversationMetadataRequire, "A conversations ids list is")
-    requireParam(req.body.users, ConversationMetadataRequire, "A users list with desired rights is required")
+    requireParam(
+      req.body.conversations,
+      ConversationMetadataRequire,
+      "A conversations ids list is",
+    )
+    requireParam(
+      req.body.users,
+      ConversationMetadataRequire,
+      "A users list with desired rights is required",
+    )
 
     let auth_user = {
       id: req.payload.data.userId,
@@ -92,22 +95,15 @@ async function batchShareConversation(req, res, next) {
 // Update the conversation with the new rights for the users
 // Rights are already checked in the middleware
 async function updateConv(conversations, method, users_list, auth_user) {
-  let orgaUser = false
-
   for (const conversation of conversations) {
     let organization = await model.organizations.getById(
       conversation.organization.organizationId,
     )
 
     for (const user of users_list.users) {
-      orgaUser = false
-
-      const userInOrga = organization[0].users.filter(
+      const orgaUser = organization[0].users.some(
         (usr) => usr.userId === user.id,
       )
-      if (userInOrga.length > 0) {
-        orgaUser = true
-      }
 
       if (method === method_delete || user.right === undefined) user.right = 0
 
@@ -153,17 +149,17 @@ async function usersCheck(users_list, method) {
     user.conversations = []
 
     if (user.id === undefined) {
-      // in case of user.email is used
-      let u = await model.users.getByEmail(user.email)
-
-      if (u.length === 0) {
-        if (method === method_delete) continue // skip the user on delete request, probably an error from the client
-        u = await inviteNewUser(user.email)
-        user.id = u.id
-        user.magicId = u.magicId
-      } else {
-        user.private = u[0].private
+      if (method === method_delete) {
+        // never creates an account, an unknown email is a client mistake
+        const u = await model.users.getByEmail(user.email)
+        if (u.length === 0) continue
         user.id = u[0]._id
+        user.private = u[0].private
+      } else {
+        const invited = await resolveInvitee(user.email)
+        user.id = invited.id
+        user.private = invited.private
+        if (invited.magicId) user.magicId = invited.magicId
       }
     } else {
       let u = await model.users.getById(user.id)
@@ -174,35 +170,6 @@ async function usersCheck(users_list, method) {
     users.push(user)
   }
   users_list.users = users
-}
-
-async function inviteNewUser(email) {
-  if (process.env.DISABLE_USER_INVITATION === "true")
-    throw new UserError("User invitation is disabled")
-  const createdUser = await model.users.createExternal({ email })
-  // Create new user personal organization
-
-  if (createdUser.insertedCount !== 1) throw new UserError()
-  const userId = createdUser.insertedId.toString()
-
-  const invitedUser = await model.users.getById(userId, true)
-  const magicId = invitedUser[0].authLink.magicId
-
-  if (magicId) {
-    const createOrganization = await model.organizations.createDefault(
-      userId,
-      email + "'s Organization",
-      {},
-    )
-    if (createOrganization.insertedCount !== 1) {
-      await model.users.delete(userId)
-      throw new UserError()
-    }
-    return {
-      id: userId,
-      magicId: magicId,
-    }
-  }
 }
 
 module.exports = {

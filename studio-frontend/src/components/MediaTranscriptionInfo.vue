@@ -9,17 +9,17 @@
         <Button
           variant="secondary"
           icon="eye"
-          size="xs"
+          size="sm"
           :label="$t('media_explorer.panel.show_template_button')"
           @click="showTemplateInfo = true" />
         <Button
           v-if="canSessionInCurrentOrganization"
           variant="secondary"
           icon="plus"
-          size="xs"
+          size="sm"
           :label="$t('media_explorer.panel.use_template_button')"
           :to="{
-            name: 'conversations create',
+            name: 'sessions create',
             params: { organizationId: templateDisplay.organizationId },
             query: { template: templateDisplay.id },
           }" />
@@ -45,7 +45,7 @@ import MediaSessionInfo from "./MediaSessionInfo.vue"
 import ModalSessionTemplateInfo from "./ModalSessionTemplateInfo.vue"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
 import { formatLanguageMixin } from "@/mixins/formatLanguage"
-import resolveDiarizationCollectionName from "@/tools/resolveDiarizationCollectionName.js"
+import resolveDiarizationCollectionName from "@/tools/voiceprint/resolveDiarizationCollectionName.js"
 
 // Models that punctuate inline: punctuation is always applied regardless of
 // the punctuationConfig flag.

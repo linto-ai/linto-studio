@@ -30,7 +30,9 @@
     "language": "Langue",
     "install": "Installer l'application",
     "full_version": "Version complète de Studio",
-    "logout": "Déconnexion"
+    "logout": "Déconnexion",
+    "delete_account": "Supprimer mon compte",
+    "delete_account_hint": "Dans les paramètres de LinTO Studio"
   },
   "login": {
     "title": "Connectez-vous pour continuer",
@@ -38,7 +40,28 @@
     "password": "Mot de passe",
     "submit": "Se connecter",
     "create_account": "Créer un compte",
-    "error": "E-mail ou mot de passe incorrect"
+    "error": "E-mail ou mot de passe incorrect",
+    "sso_error": "La connexion n'a pas abouti. Réessayez."
+  },
+  "boot": {
+    "connecting": "Connexion à {address}…"
+  },
+  "instance": {
+    "change": "Changer d'instance",
+    "title": "Instance LinTO Studio",
+    "intro": "Réservé aux usages avancés. Sauf indication contraire, restez sur l'instance de production.",
+    "production": "Production",
+    "default": "Par défaut",
+    "recent": "Utilisée récemment",
+    "other": "Autre instance…",
+    "other_hint": "Saisir une adresse",
+    "address": "Adresse de l'instance",
+    "address_placeholder": "https://studio.mon-organisation.fr",
+    "use": "Utiliser cette instance",
+    "invalid_address": "Cette adresse n'est pas valide.",
+    "unreachable": "Instance injoignable ou n'autorisant pas l'app.",
+    "unsent_warning": "{count} enregistrement non envoyé sera supprimé de ce téléphone. | {count} enregistrements non envoyés seront supprimés de ce téléphone.",
+    "delete_and_switch": "Supprimer et changer"
   },
   "not_found": {
     "title": "Cette page n'existe pas",
@@ -74,25 +97,48 @@
     "starting": "Démarrage…",
     "stop": "Arrêter",
     "denied": "Micro refusé. Autorisez-le dans les réglages du navigateur.",
+    "denied_app": "Micro refusé. Autorisez-le dans les réglages du téléphone.",
     "blocked": "Micro indisponible sur cet appareil",
     "pause": "Pause",
     "resume": "Reprendre",
     "paused": "En pause",
     "local_only": "Enregistrement local uniquement. Rien n'est envoyé pendant l'enregistrement.",
-    "keep_screen_on": "Gardez l'écran allumé : le téléphone coupe le micro quand l'écran se verrouille.",
+    "notice": {
+      "stay_in_app": "Quitter ou verrouiller l'écran met l'enregistrement en pause.",
+      "stay_in_app_screen_on": "Quitter ou laisser l'écran se verrouiller met l'enregistrement en pause.",
+      "keeps_recording": "Vous pouvez verrouiller l'écran ou changer d'app : l'enregistrement continue.",
+      "paused_automatically": "En pause : le micro n'est plus disponible. L'enregistrement reprendra dès son retour.",
+      "paused_until_resumed": "En pause : un appel ou une autre application a pris le micro. Touchez Reprendre pour continuer.",
+      "resumed": "Enregistrement repris. Moins d'une minute n'a pas été enregistrée. | Enregistrement repris. {duration} n'a pas été enregistrée. | Enregistrement repris. {duration} n'ont pas été enregistrées."
+    },
     "finished": "Enregistrement terminé",
     "name": "Nom",
     "default_name": "Enregistrement",
     "stopped_summary": "{duration} · {size} · enregistré localement",
+    "gaps_summary": "{count} coupure ({duration} non enregistrées) | {count} coupures ({duration} non enregistrées)",
     "offline_send": "Hors connexion : l'enregistrement partira de lui-même au retour du réseau.",
-    "interrupted": "L'enregistrement a été interrompu (appel, verrouillage ou micro perdu). Ce qui a été capté est conservé.",
+    "interrupted": "L'enregistrement a été interrompu (micro perdu ou app fermée par le téléphone). Ce qui a été capté est conservé.",
+    "notification": {
+      "title": "Enregistrement en cours",
+      "body": "Touchez pour revenir à LinTO Studio.",
+      "channel_name": "Enregistrement",
+      "channel_description": "Indique qu'un enregistrement est en cours."
+    },
     "microphone": "Micro",
     "microphone_default": "Micro par défaut",
     "microphone_choose": "Choisir le micro",
     "microphone_permission": "Autorisez le micro pour voir la liste des entrées.",
     "quiet_warning": "Le micro n'a presque rien capté. Vérifiez l'entrée choisie avant d'envoyer : une transcription vide tombe en erreur.",
     "sharing_line": "{right} pour l'organisation · {folder}",
-    "finish": "Terminer"
+    "finish": "Envoyer",
+    "discard": "Supprimer sans envoyer",
+    "discard_confirm": "Supprimer définitivement",
+    "credit_remaining": "{minutes} de transcription restantes",
+    "credit_synced": "Dernière synchro : {date} · peut avoir changé",
+    "credit_exhausted_title": "Votre temps de transcription est épuisé",
+    "credit_exhausted_until": "Vous pouvez continuer à enregistrer. Vos enregistrements restent sur ce téléphone et pourront être transcrits dès le {date}.",
+    "credit_exhausted": "Vous pouvez continuer à enregistrer. Vos enregistrements restent sur ce téléphone et seront transcrits dès que du temps sera disponible.",
+    "credit_exhausted_upgrade": "Pour augmenter votre forfait, connectez-vous à LinTO Studio sur ordinateur."
   },
   "queue": {
     "rename": "Renommer",
@@ -103,12 +149,18 @@
     "status_recording": "En cours",
     "error_file_too_large": "Fichier trop volumineux (maximum {maxSize}).",
     "error_rejected": "Le serveur a refusé l'envoi.",
+    "error_quota": "Quota de transcription épuisé.",
     "error_offline": "Hors connexion, nouvel essai au retour du réseau.",
     "error_network": "Le serveur n'a pas répondu, nouvel essai automatique.",
+    "error_no_service": "Aucun service de transcription disponible, nouvel essai automatique.",
     "error_missing": "Enregistrement introuvable sur ce téléphone.",
     "status_queued": "Envoi automatique",
     "play_failed": "Audio introuvable sur ce téléphone.",
-    "actions": "Actions"
+    "actions": "Actions",
+    "status_waiting_credit": "En attente",
+    "waiting_credit_until": "Transcription possible dès le {date}.",
+    "status_ready_to_transcribe": "À transcrire",
+    "ready_to_transcribe_hint": "Ouvrez pour lancer la transcription."
   },
   "settings": {
     "title": "Transcription",
@@ -129,7 +181,8 @@
     "sharing_title": "Partage et rangement",
     "members_right": "Droits des membres de l'organisation",
     "folder": "Dossier",
-    "sharing_help": "S'applique aux prochains enregistrements. Le partage d'un média se modifie ensuite depuis la liste des médias."
+    "sharing_help": "S'applique aux prochains enregistrements. Le partage d'un média se modifie ensuite depuis la liste des médias.",
+    "title_credit_exhausted": "Transcription · 0 min restante"
   },
   "media": {
     "search": "Rechercher un média",
@@ -180,6 +233,9 @@
     "screen_note": "L'écran reste allumé pendant le direct.",
     "start": "Commencer",
     "start_failed": "Impossible de démarrer le direct. Réessayez.",
+    "credit_remaining": "Crédit de direct restant : {duration}.",
+    "credit_low": "Crédit de direct bientôt épuisé : il reste {duration}.",
+    "credit_exhausted": "Plus de crédit de direct : le direct ne peut pas démarrer.",
     "no_profile": "Aucun profil de transcription en direct n'est disponible pour cette organisation.",
     "running_title": "Un direct est en cours",
     "running_text": "Vous avez déjà une session en cours. Reprenez-la ou terminez-la pour en démarrer une autre.",
@@ -197,7 +253,17 @@
     "end": "Terminer",
     "end_title": "Terminer le direct",
     "end_text": "La session devient une conversation dans vos médias.",
-    "keep_going": "Continuer le direct"
+    "keep_going": "Continuer le direct",
+    "credit_exhausted_badge": "Crédits épuisés",
+    "pack_legend": "Choisir un pack",
+    "buy_pack": "Acheter",
+    "buy_pack_selected": "Acheter {duration} · {price}",
+    "buy_failed": "Impossible d'ouvrir le paiement. Réessayez.",
+    "ask_admin": "Demandez à un administrateur de l'organisation de recharger le crédit de direct.",
+    "recharge_on_desktop": "Rechargez le crédit de direct depuis LinTO Studio sur ordinateur.",
+    "recharge": "Recharger",
+    "recharge_title": "Recharger le crédit de direct",
+    "no_pack_available": "Aucun pack de direct n'est disponible pour cette organisation."
   },
   "conversation": {
     "load_failed": "Impossible d'ouvrir cette conversation."
@@ -226,7 +292,8 @@
     "discard_audio": "Supprimer l'audio de ce téléphone",
     "discard_hint": "Le média et sa transcription restent dans Mes médias.",
     "cancel_upload": "Annuler l'envoi et supprimer",
-    "share_audio_failed": "Impossible de partager l'audio."
+    "share_audio_failed": "Impossible de partager l'audio.",
+    "transcribe_now": "Transcrire maintenant"
   },
   "publication": {
     "title": "Exporter en PDF",

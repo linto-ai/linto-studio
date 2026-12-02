@@ -5,7 +5,9 @@ const SECURITY_LEVELS = require(
 )
 const TYPE = require(`${process.cwd()}/lib/dao/organization/categoryType`)
 const COLOR = require(`${process.cwd()}/lib/dao/organization/color`)
-const { regexContains } = require(`${process.cwd()}/lib/utility/escapeRegex`)
+const { regexContains, escapeRegex } = require(
+  `${process.cwd()}/lib/utility/escapeRegex`,
+)
 
 const DEFAULT_PERMISSION = require(
   `${process.cwd()}/lib/dao/organization/permissions`,
@@ -17,8 +19,21 @@ const tagsModel = require(`./tags`)
 
 const moment = require("moment")
 
+// sso holds the client secret: only the dedicated admin route exposes it.
 // sessionNotice is served by its own sub-resource and on the session answers.
-const public_projection = { token: 0, sessionNotice: 0 }
+const public_projection = { token: 0, sso: 0, sessionNotice: 0 }
+
+// Orgs bought with a plan stay hidden until paid (see createPending)
+const VISIBLE = { pendingCheckout: { $exists: false } }
+
+const memberOf = (userId) => ({
+  ...VISIBLE,
+  users: { $elemMatch: { userId: userId.toString() } },
+})
+
+const SORTABLE_COMPUTED_FIELDS = {
+  userNumber: { $size: { $ifNull: ["$users", []] } },
+}
 
 class OrganizationModel extends MongoModel {
   constructor() {
@@ -111,6 +126,69 @@ class OrganizationModel extends MongoModel {
     }
   }
 
+  // Hidden until the SaaS plugin activates it (SPEC-SAAS §3.2); holds only its
+  // buyer, members are invited once it is paid. A retry for the same owner and
+  // name reuses the row.
+  async createPending(userId, name) {
+    try {
+      const pendingCheckout = { since: new Date() }
+      const existing = await this.mongoRequest(
+        {
+          owner: userId.toString(),
+          name,
+          pendingCheckout: { $exists: true },
+        },
+        { projection: { _id: 1 } },
+      )
+      if (existing.length > 0) {
+        await this.mongoUpdateOne({ _id: existing[0]._id }, "$set", {
+          pendingCheckout,
+        })
+        return existing[0]._id.toString()
+      }
+      const result = await this.createDefault(userId.toString(), name, {
+        personal: false,
+        pendingCheckout,
+      })
+      if (result instanceof Error) return result
+      return result.insertedId.toString()
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
+  // true when the org was pending and is now visible
+  async activatePending(id) {
+    try {
+      const result = await this.mongoUpdateOne(
+        { _id: this.getObjectId(id), pendingCheckout: { $exists: true } },
+        "$unset",
+        { pendingCheckout: "" },
+      )
+      if (result.modifiedCount !== 1) return false
+      await this.mongoUpdateOne({ _id: this.getObjectId(id) }, "$set", {
+        last_update: moment().format(),
+      })
+      return true
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
+  async listPendingBefore(date) {
+    try {
+      return await this.mongoRequest(
+        { "pendingCheckout.since": { $lt: date } },
+        { projection: { _id: 1 } },
+      )
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
   async createOrgaByAdmin(payload) {
     try {
       const dateTime = moment().format()
@@ -146,8 +224,8 @@ class OrganizationModel extends MongoModel {
     }
   }
 
-  // get all organizations
-  async getAll(filter) {
+  // get all organizations. scope.ids / scope.excludeIds restrict the set.
+  async getAll(filter, scope = {}) {
     try {
       let query = {}
       if (filter.name) {
@@ -161,12 +239,19 @@ class OrganizationModel extends MongoModel {
         query.personal = false
       }
 
+      if (scope.ids) {
+        query._id = { $in: scope.ids.map((id) => this.getObjectId(id)) }
+      } else if (scope.excludeIds) {
+        query._id = { $nin: scope.excludeIds.map((id) => this.getObjectId(id)) }
+      }
+
       if (!filter) return await this.mongoRequest(query)
       else
         return await this.mongoAggregatePaginate(
           query,
           public_projection,
           filter,
+          SORTABLE_COMPUTED_FIELDS,
         )
     } catch (error) {
       console.error(error)
@@ -186,6 +271,30 @@ class OrganizationModel extends MongoModel {
     }
   }
 
+  async getByIdFilter(id, filter = undefined) {
+    try {
+      const query = {
+        _id: this.getObjectId(id),
+      }
+      return await this.mongoRequest(query, { ...filter })
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
+  async getByIds(ids, projection = undefined) {
+    try {
+      const query = {
+        _id: { $in: this.getObjectIds(ids) },
+      }
+      return await this.mongoRequest(query, projection)
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
   async getByIdAndUser(orgaId, userId, options = {}) {
     try {
       const { bypass = false } = options
@@ -197,6 +306,7 @@ class OrganizationModel extends MongoModel {
       }
       const query = {
         _id: this.getObjectId(orgaId),
+        ...VISIBLE,
         users: {
           $elemMatch: {
             userId: userId.toString(),
@@ -220,16 +330,38 @@ class OrganizationModel extends MongoModel {
     }
   }
 
+  // Resolve a user's personal/master organization (the billing subject used to
+  // gate paid actions such as creating extra organizations). createDefault sets
+  // {owner, personal:true} at signup; child orgs created via POST /organizations
+  // are personal:false so they never match. Oldest wins for determinism.
+  // Re-throws on DB error so callers can fail CLOSED (a billing gate must never
+  // fail open).
+  async getPersonalByOwner(userId) {
+    const rows = await this.mongoRequest(
+      { owner: userId.toString(), personal: true },
+      public_projection,
+    )
+    if (!Array.isArray(rows) || rows.length === 0) return null
+    rows.sort((a, b) => new Date(a.created) - new Date(b.created))
+    return rows[0]
+  }
+
+  // Member ids only, for the user search gate
+  async listByMember(userId) {
+    try {
+      return await this.mongoRequest(memberOf(userId), { "users.userId": 1 })
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
   async listSelf(userId) {
     try {
-      const query = {
-        users: {
-          $elemMatch: {
-            userId: userId.toString(),
-          },
-        },
-      }
-      const organizations = await this.mongoRequest(query, public_projection)
+      const organizations = await this.mongoRequest(
+        memberOf(userId),
+        public_projection,
+      )
 
       if (organizations.length === 0) return organizations
 
@@ -277,6 +409,62 @@ class OrganizationModel extends MongoModel {
     }
   }
 
+  // Login routing: the organization whose enabled SSO claims the email domain.
+  // Oldest wins when several do. Re-throws on DB error (an auth gate must not
+  // fail open).
+  async getBySsoEmailDomain(domain) {
+    const rows = await this.mongoRequest(
+      { "sso.enabled": true, "sso.emailDomains": domain },
+      { projection: { name: 1, sso: 1 }, sort: { created: 1 }, limit: 1 },
+    )
+    return rows[0] ?? null
+  }
+
+  // Domain rule: matchingMail is "@domain" or an address at that domain,
+  // compared case-insensitively. Ids only, not paginated.
+  async getByMatchingMailDomain(domain) {
+    try {
+      const query = {
+        matchingMail: {
+          $regex: `^[^@]*@${escapeRegex(domain)}$`,
+          $options: "i",
+        },
+      }
+      return await this.mongoRequest(query, { projection: { _id: 1 } })
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
+  // Idempotent: matchedCount 0 when the user is already a member (or the
+  // organization does not exist).
+  async addMember(id, userId, role) {
+    try {
+      const query = {
+        _id: this.getObjectId(id),
+        "users.userId": { $ne: userId.toString() },
+      }
+      return await this.mongoUpdateOne(query, "$addToSet", {
+        users: { userId: userId.toString(), role },
+      })
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
+  // matchedCount 0 when the organization has no sso to remove
+  async deleteSso(id) {
+    try {
+      const query = { _id: this.getObjectId(id), sso: { $exists: true } }
+      return await this.mongoUpdateOne(query, "$unset", { sso: "" })
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
   // The session notice (Markdown) alone: it reaches every viewer of a session,
   // public ones included, so no other organization field may come along.
   // Empty string when the organization has none, null when it does not exist.
@@ -288,6 +476,16 @@ class OrganizationModel extends MongoModel {
     )
     if (rows.length === 0) return null
     return rows[0].sessionNotice ?? ""
+  }
+
+  // null when the organization keeps its media, or does not exist.
+  // Re-throws on DB error.
+  async getMediaRetention(id) {
+    const rows = await this.mongoRequest(
+      { _id: this.getObjectId(id) },
+      { projection: { _id: 0, mediaRetention: 1 } },
+    )
+    return rows[0]?.mediaRetention ?? null
   }
 
   // matchedCount 0 when the organization does not exist. Re-throws on DB error.

@@ -66,7 +66,7 @@ import {
   apiGetAllTokens,
   apiDeletePlatformToken,
   apiGetDetailToken,
-} from "@/api/admin"
+} from "@/api/studio-api/admin"
 import PlatformRoleSelector from "@/components/molecules/PlatformRoleSelector.vue"
 import { platformRoleMixin } from "@/mixins/platformRole"
 import HeaderTable from "@/components/HeaderTable.vue"
@@ -74,7 +74,7 @@ import ModalCreateSystemToken from "@/components/ModalCreateSystemToken.vue"
 import ModalDeleteToken from "@/components/ModalDeleteToken.vue"
 import ModalRenewSystemToken from "@/components/ModalRenewSystemToken.vue"
 import ModalViewToken from "@/components/ModalViewToken.vue"
-import { formatDateLocale } from "@/tools/formatDate"
+import { formatDateLocale } from "@/tools/date/formatDate"
 
 export default {
   mixins: [platformRoleMixin],

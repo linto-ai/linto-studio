@@ -12,7 +12,7 @@
       <template #cell-firstname="{ element }">
         <div class="flex gap-small align-center">
           <Avatar
-            color="#dadada"
+            tone="neutral"
             size="sm"
             :text="(element.firstname || '?').substring(0, 1)"
             :src="element.avatarSrc" />
@@ -94,7 +94,7 @@
 </template>
 
 <script>
-import { apiGetToken } from "@/api/token"
+import { apiGetToken } from "@/api/studio-api/token"
 import Avatar from "@/components/atoms/Avatar.vue"
 import Chip from "@/components/atoms/Chip.vue"
 import GenericTable from "@/components/molecules/GenericTable.vue"
@@ -103,9 +103,9 @@ import ModalDeleteToken from "./ModalDeleteToken.vue"
 import ModalRenewToken from "./ModalRenewToken.vue"
 import ModalViewToken from "./ModalViewToken.vue"
 import ModalEditToken from "./ModalEditToken.vue"
-import { formatDateLocale } from "@/tools/formatDate"
-import { isTokenExpiringSoon } from "@/tools/isTokenExpiringSoon"
-import userAvatar from "@/tools/userAvatar"
+import { formatDateLocale } from "@/tools/date/formatDate"
+import { isTokenExpiringSoon } from "@/tools/auth/isTokenExpiringSoon"
+import userAvatar from "@/tools/user/userAvatar"
 
 export default {
   props: {

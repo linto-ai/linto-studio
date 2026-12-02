@@ -1,7 +1,21 @@
+const logger = require(`${process.cwd()}/lib/logger/logger`)
 const model = require(`${process.cwd()}/lib/mongodb/models`)
 
-const { OrganizationError } = require(
+const saas = require(`${process.cwd()}/lib/saas`)
+
+const Mailing = require(`${process.cwd()}/lib/mailer/mailing`)
+
+const { OrganizationError, OrganizationConflict } = require(
   `${process.cwd()}/components/WebServer/error/exception/organization`,
+)
+const { adoptDefaultOrganization } = require(
+  `${process.cwd()}/components/WebServer/controllers/user/defaultOrganization`,
+)
+const { ensurePersonalOrganization } = require(
+  `${process.cwd()}/components/WebServer/controllers/user/personalOrganization`,
+)
+const { resolveInvitee } = require(
+  `${process.cwd()}/components/WebServer/controllers/user/invitation`,
 )
 const { ConversationError, ConversationNotFound } = require(
   `${process.cwd()}/components/WebServer/error/exception/conversation`,
@@ -20,6 +34,7 @@ const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
 const USER_TYPE = require(`${process.cwd()}/lib/dao/users/types`)
 
 const { throwIfError } = require(`${process.cwd()}/lib/utility/throwIfError`)
+const { emailDomain } = require(`${process.cwd()}/lib/utility/emailDomain`)
 
 function countAdmin(organization, userId) {
   let adminCount = 0
@@ -55,10 +70,16 @@ async function deleteCategoriesFromScope(scopeId) {
   )
 }
 
-// Audio file, record, subtitles, then scoped categories and tags
+const CHILD_PROJECTION = ["type", "metadata.audio.filepath"]
+
+// Children first, then the record: the orphan check counts conversations
+// still referencing the audio, and children are never listed by organization
 async function deleteConversationCascade(conversation) {
-  if (conversation.metadata?.audio?.filepath) {
-    await deleteAudioFileIfOrphaned(conversation.metadata.audio.filepath)
+  for (const childId of conversation.type?.child_conversations ?? []) {
+    const child = throwIfError(
+      await model.conversations.getById(childId, CHILD_PROJECTION),
+    )
+    if (child.length === 1) await deleteConversationCascade(child[0])
   }
 
   const resultConvo = throwIfError(
@@ -66,6 +87,14 @@ async function deleteConversationCascade(conversation) {
   )
   if (resultConvo.deletedCount !== 1)
     throw new ConversationError("Error when deleting conversation")
+
+  if (conversation.metadata?.audio?.filepath) {
+    await deleteAudioFileIfOrphaned(conversation.metadata.audio.filepath)
+  }
+  // Appended audios not joined yet to the one of the conversation
+  for (const part of conversation.jobs?.transcription?.parts ?? []) {
+    await deleteAudioFileIfOrphaned(part.filepath)
+  }
 
   throwIfError(
     await model.conversationSubtitles.deleteAllFromConv(
@@ -76,9 +105,70 @@ async function deleteConversationCascade(conversation) {
   await deleteCategoriesFromScope(conversation._id.toString())
 }
 
-// Deletion order matters: media, taxonomy, organization-scoped speaker
-// identification, then the organization record
+// Adds `email` to the organization with `role`, creating the account when
+// unknown, and sends the invitation. origin: the request or the front URL.
+async function inviteMemberByEmail({
+  organization,
+  email,
+  role,
+  inviterEmail,
+  origin,
+}) {
+  const organizationId = organization._id.toString()
+  const invited = await resolveInvitee(email)
+
+  const added = throwIfError(
+    await model.organizations.addMember(
+      organizationId,
+      invited.id,
+      parseInt(role),
+    ),
+  )
+  if (added.matchedCount === 0)
+    throw new OrganizationConflict(
+      email + " is already in " + organization.name,
+    )
+  organization.users.push({ userId: invited.id, role: parseInt(role) })
+  await adoptDefaultOrganization(invited.id, organization)
+
+  if (invited.magicId) {
+    await Mailing.organizationAccountCreate(
+      email,
+      origin,
+      invited.magicId,
+      inviterEmail,
+      organization.name,
+      organizationId,
+    )
+  } else {
+    const user = await model.users.getById(invited.id, true)
+    await Mailing.organizationInvite(
+      user[0],
+      origin,
+      inviterEmail,
+      organization.name,
+      organizationId,
+    )
+  }
+  return invited.id
+}
+
+// A subscription that cannot be canceled keeps the organization untouched
+async function cancelBilling(organizationId) {
+  try {
+    await saas.cancelSubscriptions(organizationId)
+  } catch (e) {
+    throw new OrganizationError(
+      `Subscription could not be canceled, organization kept: ${e && e.message}`,
+    )
+  }
+}
+
+// Deletion order matters: billing, media, taxonomy, organization-scoped
+// speaker identification, then the organization record
 async function deleteOrganizationCascade(organizationId) {
+  await cancelBilling(organizationId)
+
   const conversations = throwIfError(
     await model.conversations.getByOrga(organizationId),
   )
@@ -126,6 +216,23 @@ async function deleteOrganizationCascade(organizationId) {
   )
   if (resultOrga.deletedCount !== 1)
     throw new OrganizationError("Error when deleting organization")
+
+  // Single purge point of the plugin rows, every org deletion ends here.
+  // Fail-soft: the org delete has already committed. No-op in OSS
+  const purge = await saas.purgeOrganization(organizationId)
+  // Subscriptions were canceled first, leftovers are local billing rows only
+  if (purge && Array.isArray(purge.errors) && purge.errors.length) {
+    logger.error(
+      `[saas] org ${organizationId} purge had errors (manual reconciliation may be needed): ${JSON.stringify(purge.errors)}`,
+    )
+  }
+  try {
+    await model.activityLog.deleteByOrganization(organizationId)
+  } catch (e) {
+    logger.error(
+      `activityLog.deleteByOrganization failed for ${organizationId}: ${e && e.message}`,
+    )
+  }
 }
 
 async function getUserConversationFromOrganization(
@@ -180,6 +287,7 @@ async function getOrgaIdFromReq(req) {
   if (organizationId === undefined) {
     const conversation = await model.conversations.getById(
       req.params.conversationId,
+      ["organization"],
     )
     if (conversation.length !== 1) throw new ConversationNotFound()
 
@@ -189,23 +297,35 @@ async function getOrgaIdFromReq(req) {
   return organizationId
 }
 
-// Add user to all organization with the same email domain
+// Adds the user to every organization whose matchingMail claims their email
+// domain. Idempotent and never throws: a failure is logged, not surfaced.
 async function populateUserToOrganization(user, role = ROLES.MEMBER) {
-  const matchingMail = "@" + user.email.split("@")[1]
+  const domain = emailDomain(user.email)
+  if (!domain) return
 
-  const organizations = await model.organizations.getAll({
-    matchingMail: matchingMail,
-  })
-  organizations.list.forEach(async (organization) => {
-    if (
-      organization.users.filter((u) => u.userId === user._id.toString())
-        .length === 0
-    ) {
-      let orgaCopy = JSON.parse(JSON.stringify(organization))
-      orgaCopy.users.push({ userId: user._id.toString(), role: role })
-      await model.organizations.update(orgaCopy)
+  try {
+    const organizations = throwIfError(
+      await model.organizations.getByMatchingMailDomain(domain),
+    )
+    for (const organization of organizations) {
+      throwIfError(
+        await model.organizations.addMember(organization._id, user._id, role),
+      )
     }
-  })
+  } catch (error) {
+    logger.error(
+      `matchingMail: cannot attach user ${user._id} (@${domain}): ${error.message}`,
+    )
+  }
+}
+
+// The domain rule applies once, at the first login of an invited account or
+// at SSO creation. The personal organization is ensured at every login
+async function setupUserWorkspace(user, { firstLogin }) {
+  await Promise.all([
+    firstLogin ? populateUserToOrganization(user) : null,
+    ensurePersonalOrganization(user),
+  ])
 }
 
 async function addM2mUserToOrganization(orgaId, m2m_id, role = ROLES.MEMBER) {
@@ -221,10 +341,13 @@ async function addM2mUserToOrganization(orgaId, m2m_id, role = ROLES.MEMBER) {
 module.exports = {
   getOrgaIdFromReq,
   countAdmin,
+  cancelBilling,
   deleteCategoriesFromScope,
   deleteConversationCascade,
   deleteOrganizationCascade,
+  inviteMemberByEmail,
   getUserConversationFromOrganization,
   populateUserToOrganization,
+  setupUserWorkspace,
   addM2mUserToOrganization,
 }

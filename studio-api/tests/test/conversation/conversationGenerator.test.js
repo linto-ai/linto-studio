@@ -1,3 +1,6 @@
+// music-metadata is ESM-only, not loadable by Jest
+jest.mock("music-metadata", () => ({ parseStream: jest.fn() }), { virtual: true })
+
 const { transcriptionToConversation } = require(`${process.cwd()}/components/WebServer/controllers/conversation/generator`)
 const { initConversation } = require(`${process.cwd()}/components/WebServer/controllers/conversation/generator`)
 
@@ -7,7 +10,7 @@ const param_metadata = require('../../data/conversation/metadata.json')
 
 
 describe('initialzation conversation', () => {
-  let MOCK_TRANSCRIPTION_NO_PUNC, MOCK_TRANSCRIPTION_PUNC
+  let MOCK_TRANSCRIPTION_NO_PUNC
   let user_id, job_id, conversation_metadata
 
   beforeAll(async () => {

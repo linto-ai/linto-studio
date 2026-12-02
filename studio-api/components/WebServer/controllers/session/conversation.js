@@ -14,7 +14,7 @@ const DEFAULT_MEMBER_RIGHTS = RIGHTS.READ + RIGHTS.COMMENT
 const SECURITY_LEVELS = require(
   `${process.cwd()}/lib/dao/conversation/securityLevels`,
 )
-const { storeFile, STORE_TYPE } = require(
+const { storeFile, deleteSessionAudioFiles, STORE_TYPE } = require(
   `${process.cwd()}/components/WebServer/controllers/files/store`,
 )
 const {
@@ -24,6 +24,9 @@ const {
 
 const { SessionError } = require(
   `${process.cwd()}/components/WebServer/error/exception/session`,
+)
+const { ConversationNoSpeech } = require(
+  `${process.cwd()}/components/WebServer/error/exception/conversation`,
 )
 
 const { sessionReq } = require(
@@ -251,9 +254,10 @@ async function initCaptionsForConversation(sessionData, name) {
             "audio",
           )
         } else {
+          // Shares the mp3 the offline transcription of this channel encodes.
           caption.metadata.audio = generateAudioMetadata(
-            session.id,
-            "mp3", //we force mp3, it's encoded in studio-api
+            audioId,
+            "mp3",
             "audio",
           )
         }
@@ -560,6 +564,37 @@ function emitConversationFromSession(
   }
 }
 
+// Once the stopped session is deleted, a recording that no conversation refers
+// to is dropped, and the response says why no conversation was created
+async function settleStopWithoutConversation(result, req) {
+  if (!req.noConversation) return result
+  let body
+  try {
+    body = JSON.parse(result)
+  } catch (err) {
+    return result
+  }
+  if (body?.success !== true) return result
+
+  // The session is gone either way: a failed cleanup must not fail the stop
+  try {
+    await deleteSessionAudioFiles(req.params.id)
+  } catch (err) {
+    logger.warn(
+      `Session ${req.params.id}: recording not dropped: ${err?.message || err}`,
+    )
+  }
+  const reason = new ConversationNoSpeech(
+    "No speech was transcribed during the session",
+  )
+  body.error = {
+    code: reason.code,
+    status: reason.status,
+    message: reason.message,
+  }
+  return JSON.stringify(body)
+}
+
 async function storeSessionFromStop(req, next) {
   try {
     const session = await stopSessionAndFetch(req.params.id)
@@ -572,6 +607,7 @@ async function storeSessionFromStop(req, next) {
       req.params.id,
       "Session",
     )
+    if (!result) req.noConversation = true
     model.sessionData.deleteByOrganizationAndSession(
       session.organizationId,
       req.params.id,
@@ -586,6 +622,15 @@ async function storeSessionFromStop(req, next) {
 async function storeQuickMeetingFromStop(req, next) {
   try {
     if (req.query.trash === "true") {
+      // Stop first so the transcriber has flushed its recording before it is dropped.
+      try {
+        await stopSessionAndFetch(req.params.id)
+      } catch (err) {
+        logger.warn(
+          `trash: session ${req.params.id} unreachable, dropping its audio anyway: ${err?.message || err}`,
+        )
+      }
+      await deleteSessionAudioFiles(req.params.id)
       next()
     } else {
       const sessionCheck = await axios.get(
@@ -603,6 +648,7 @@ async function storeQuickMeetingFromStop(req, next) {
           req.params.id,
           "Quick meeting",
         )
+        if (!result) req.noConversation = true
         next()
       } else {
         throw new SessionError(
@@ -620,5 +666,6 @@ module.exports = {
   storeSession,
   storeSessionFromStop,
   storeQuickMeetingFromStop,
+  settleStopWithoutConversation,
   initCaptionsForConversation,
 }

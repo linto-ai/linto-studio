@@ -41,10 +41,9 @@
               : $t('media_explorer.source.media')
           "
           position="bottom">
-          <Avatar
-            :icon="isFromSession ? 'microphone' : 'file-audio'"
-            color="neutral-10"
-            size="md"
+          <ph-icon
+            :name="isFromSession ? 'microphone' : 'file-audio'"
+            color="neutral"
             class="media-explorer-item__type-icon" />
         </Tooltip>
 
@@ -67,10 +66,8 @@
 
         <!-- Owner avatar -->
         <Tooltip :text="convOwner.fullName" position="bottom">
-          <Avatar
-            color="#dadada"
-            :text="convOwner.fullName.substring(0, 1)"
-            :src="convOwnerAvatar"
+          <UserAvatar
+            :user="convOwner"
             size="sm"
             class="media-explorer-item__owner" />
         </Tooltip>
@@ -139,6 +136,7 @@
           <Button
             class="media-explorer-item__actions-trigger"
             variant="transparent"
+            size="sm"
             icon="dots-three-outline-vertical" />
         </template>
       </PopoverList>
@@ -177,8 +175,8 @@ import Checkbox from "@/components/atoms/Checkbox.vue"
 import FavoriteStar from "@/components/atoms/FavoriteStar.vue"
 
 import { getEnv } from "@/tools/getEnv"
-import { userName } from "@/tools/userName"
-import userAvatar from "@/tools/userAvatar"
+import { userName } from "@/tools/user/userName"
+import UserAvatar from "@/components/atoms/UserAvatar.vue"
 
 import MediaExplorerChipStatus from "./MediaExplorerChipStatus.vue"
 import SecurityLevelIndicator from "@/components/SecurityLevelIndicator.vue"
@@ -195,6 +193,7 @@ export default {
     SecurityLevelIndicator,
     Checkbox,
     FavoriteStar,
+    UserAvatar,
   },
   props: {
     media: {
@@ -368,9 +367,6 @@ export default {
           img: "/pictures/default.jpg",
         }
       }
-    },
-    convOwnerAvatar() {
-      return userAvatar(this.convOwner)
     },
     createdAt() {
       const options = {

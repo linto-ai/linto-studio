@@ -6,9 +6,15 @@ const { v4: uuidv4 } = require("uuid")
 const fs = require("fs")
 const path = require("path")
 
-const { transformAudio, mergeAudio, mergeChannel } = require(
-  `${process.cwd()}/components/WebServer/controllers/files/transform`,
-)
+const {
+  transformAudio,
+  mergeAudio,
+  concatAudio,
+  hasAudioStream,
+  convertToFlac,
+  probeAudioDuration,
+} = require(`${process.cwd()}/components/WebServer/controllers/files/transform`)
+const limits = require(`${process.cwd()}/lib/dao/speakerIdentification/limits`)
 const { FileUnsupportedMediaType } = require(
   `${process.cwd()}/components/WebServer/error/exception/file`,
 )
@@ -57,6 +63,63 @@ const IMAGE_MAGIC_NUMBERS = [
   { extension: ".webp", offset: 8, bytes: Buffer.from("WEBP") },
 ]
 
+// Media accepted for a conversation: anything ffmpeg can turn into audio.
+const MEDIA_EXTENSIONS = [
+  ".wav",
+  ".mp3",
+  ".m4a",
+  ".aac",
+  ".ogg",
+  ".oga",
+  ".opus",
+  ".flac",
+  ".wma",
+  ".amr",
+  ".aiff",
+  ".aif",
+  ".caf",
+  ".webm",
+  ".weba",
+  ".mp4",
+  ".m4v",
+  ".mov",
+  ".mkv",
+  ".avi",
+  ".wmv",
+  ".mpg",
+  ".mpeg",
+  ".3gp",
+]
+
+// Sent when the client does not know the type (API clients without a file name):
+// they say nothing about the content, the probe on disk decides.
+const GENERIC_MIMETYPES = ["", "application/octet-stream"]
+
+// Declared type first (cheap), the content is then probed once on disk.
+function assertSupportedMedia(file) {
+  const mimetype = (file.mimetype || "").toLowerCase()
+  const extension = path.extname(file.name || "").toLowerCase()
+  if (
+    GENERIC_MIMETYPES.includes(mimetype) ||
+    mimetype.startsWith("audio/") ||
+    mimetype.startsWith("video/") ||
+    MEDIA_EXTENSIONS.includes(extension)
+  ) {
+    return
+  }
+  throw new FileUnsupportedMediaType(
+    `Unsupported media type "${mimetype}", an audio or video file is expected`,
+  )
+}
+
+async function assertAudioContent(filePath, fileName) {
+  if (!(await hasAudioStream(filePath))) {
+    throw new FileUnsupportedMediaType(
+      `No audio stream found in "${fileName}", an audio or video file is expected`,
+    )
+  }
+}
+
 // Detect the image type from its content, the client file name cannot be trusted.
 function detectImageExtension(data) {
   const match = IMAGE_MAGIC_NUMBERS.find(
@@ -92,25 +155,26 @@ async function storeFile(files, type = STORE_TYPE.AUDIO, name = undefined) {
 
       const store_path = `${getStorageFolder()}/${getAudioFolder()}`
       const audio_merged = `${store_path}/${fileName}.mp3`
-      const audio_merged_channel = `${store_path}_multiple_chanel.mp3`
 
-      files.file.map((file) => {
-        const filePath = `${store_path}/${uuidv4()}_tmp${path.extname(file.name)}`
-        fs.writeFileSync(filePath, file.data)
-        tmp_stored_file.push(filePath)
-      })
-
-      await mergeAudio(tmp_stored_file, audio_merged)
-      // await mergeChannel(tmp_stored_file, audio_merged_channel)
-
-      tmp_stored_file.map((tmp_file) => {
-        deleteFile(tmp_file)
-      })
+      files.file.forEach(assertSupportedMedia)
+      try {
+        for (const file of files.file) {
+          const filePath = `${store_path}/${uuidv4()}_tmp${path.extname(file.name)}`
+          fs.writeFileSync(filePath, file.data)
+          tmp_stored_file.push(filePath)
+          await assertAudioContent(filePath, file.name)
+        }
+        await mergeAudio(tmp_stored_file, audio_merged)
+      } catch (err) {
+        deleteFile(audio_merged)
+        throw err
+      } finally {
+        tmp_stored_file.forEach(deleteFile)
+      }
 
       return {
         filePath: `${process.env.VOLUME_AUDIO_PATH}/${fileName}.mp3`,
         storageFilePath: audio_merged,
-        storageFilePathChanel: audio_merged_channel,
         filename: fileName,
       }
     } else if (type === STORE_TYPE.AUDIO) {
@@ -119,16 +183,23 @@ async function storeFile(files, type = STORE_TYPE.AUDIO, name = undefined) {
       const output_audio = `${store_path}.mp3`
 
       let filePath = `${store_path}_tmp${fileExtension}` // origine file
-      if (files.filePath) {
-        // we are in URL mode
-        filePath = files.filePath
-        await transformAudio(files.filePath, output_audio)
-      } else {
-        fs.writeFileSync(filePath, files.data)
+      try {
+        if (files.filePath) {
+          // we are in URL mode
+          filePath = files.filePath
+        } else {
+          assertSupportedMedia(files)
+          fs.writeFileSync(filePath, files.data)
+        }
+        await assertAudioContent(filePath, files.name)
         await transformAudio(filePath, output_audio)
+      } catch (err) {
+        deleteFile(output_audio)
+        throw err
+      } finally {
+        deleteFile(filePath)
       }
 
-      deleteFile(filePath)
       return {
         filePath: `${process.env.VOLUME_AUDIO_PATH}/${fileName}.mp3`,
         storageFilePath: output_audio,
@@ -139,7 +210,13 @@ async function storeFile(files, type = STORE_TYPE.AUDIO, name = undefined) {
       const output_audio = `${store_path}.mp3`
       let filePath = `${getStorageFolder()}/${files.filepath}`
 
-      await transformAudio(filePath, output_audio)
+      // The session recording is kept on failure, it cannot be re-recorded.
+      try {
+        await transformAudio(filePath, output_audio)
+      } catch (err) {
+        deleteFile(output_audio)
+        throw err
+      }
       deleteFile(filePath)
 
       return {
@@ -153,8 +230,51 @@ async function storeFile(files, type = STORE_TYPE.AUDIO, name = undefined) {
   }
 }
 
+async function joinAudio(filepaths, filename) {
+  const fileName = uuidv4()
+  const output_audio = `${getStorageFolder()}/${getAudioFolder()}/${fileName}.mp3`
+
+  try {
+    await concatAudio(
+      filepaths.map((filepath) => `${getStorageFolder()}/${filepath}`),
+      output_audio,
+    )
+  } catch (err) {
+    deleteFile(output_audio)
+    throw err
+  }
+
+  return {
+    filePath: `${getAudioFolder()}/${fileName}.mp3`,
+    storageFilePath: output_audio,
+    filename,
+  }
+}
+
 function defaultPicture() {
   return `pictures/default.jpg`
+}
+
+// Session recordings share the volume with the Session API as <sessionId>-<channelId>.<ext>;
+// the ones a conversation still points to are kept.
+async function deleteSessionAudioFiles(sessionId) {
+  if (!sessionId) return
+  const model = require(`${process.cwd()}/lib/mongodb/models`)
+  const folder = getAudioSessionFolder()
+  let entries
+  try {
+    entries = await fs.promises.readdir(`${getStorageFolder()}/${folder}`)
+  } catch (error) {
+    debug("Session audio folder not readable : ", folder)
+    return
+  }
+  for (const entry of entries) {
+    if (!entry.startsWith(`${sessionId}-`)) continue
+    const filepath = `${folder}/${entry}`
+    if ((await model.conversations.countByAudioFilepath(filepath)) === 0) {
+      deleteFile(`${getStorageFolder()}/${filepath}`)
+    }
+  }
 }
 
 function deleteFile(filePath) {
@@ -185,12 +305,10 @@ function getVoiceSamplesFolder() {
   return process.env.VOLUME_VOICE_SIGNATURES_PATH
 }
 
-const MAX_AUDIO_SIZE = 5 * 1024 * 1024 // 5MB
 const MAX_AUDIO_DURATION = 600 // 10 minutes
+const WAV_AUDIO_TYPES = ["audio/wav", "audio/wave", "audio/x-wav"]
 const ALLOWED_AUDIO_TYPES = [
-  "audio/wav",
-  "audio/wave",
-  "audio/x-wav",
+  ...WAV_AUDIO_TYPES,
   "audio/mp3",
   "audio/mpeg",
   "audio/webm",
@@ -214,14 +332,24 @@ function validateAudioFile(
     )
   }
 
-  if (audioFile.size > MAX_AUDIO_SIZE) {
+  const maxSizeMb = limits.maxSampleSizeMb()
+  if (audioFile.size > maxSizeMb * 1024 * 1024) {
     throw new ValidationError(
-      `Audio file too large. Maximum size: ${MAX_AUDIO_SIZE / 1024 / 1024}MB`,
+      `Audio file too large. Maximum size: ${maxSizeMb}MB`,
     )
   }
 }
 
-/** Store a voice sample to disk; returns the path relative to the storage folder. */
+function isWavSample(audioFile) {
+  return (
+    WAV_AUDIO_TYPES.includes(audioFile.mimetype) ||
+    path.extname(audioFile.name).toLowerCase() === ".wav"
+  )
+}
+
+/**
+ * Store a voice sample to disk; a wav upload is kept lossless as flac.
+ */
 async function storeVoiceSampleFile(audioFile) {
   const folder = getVoiceSamplesFolder()
   const storePath = `${getStorageFolder()}/${folder}`
@@ -234,7 +362,30 @@ async function storeVoiceSampleFile(audioFile) {
 
   await fs.promises.writeFile(fullPath, audioFile.data)
 
-  return `${folder}/${fileName}${ext}`
+  if (!isWavSample(audioFile)) {
+    return `${folder}/${fileName}${ext}`
+  }
+
+  const flacPath = `${storePath}/${fileName}.flac`
+  try {
+    await convertToFlac(fullPath, flacPath)
+  } catch (err) {
+    debug(`flac conversion failed, keeping the wav: ${err.message}`)
+    deleteFile(flacPath)
+    return `${folder}/${fileName}${ext}`
+  }
+  deleteFile(fullPath)
+  return `${folder}/${fileName}.flac`
+}
+
+async function readSampleDuration(absolutePath, clientDuration) {
+  try {
+    const duration = await probeAudioDuration(absolutePath)
+    if (Number.isFinite(duration)) return duration
+  } catch (err) {
+    debug(`audio duration probe failed: ${err.message}`)
+  }
+  return clientDuration
 }
 
 /** Resolve audioFilePath inside the storage directory; null if it escapes it (path traversal). */
@@ -284,32 +435,50 @@ async function deleteAudioFileIfOrphaned(filepath) {
   }
 }
 
-/** Store the audio file and create the sample document; deletes the file if creation fails. */
+// verifySample may throw: the file is then deleted and nothing is stored.
 async function storeAndCreateSample(
   audioFile,
   payload,
   sampleModel,
   ErrorClass,
+  verifySample,
 ) {
   const audioFilePath = await storeVoiceSampleFile(audioFile)
-  const fullPayload = { ...payload, audioFilePath, filename: audioFile.name }
+  const absolutePath = `${getStorageFolder()}/${audioFilePath}`
 
-  const result = await sampleModel.create(fullPayload)
+  try {
+    const audioDuration = await readSampleDuration(
+      absolutePath,
+      payload.audioDuration,
+    )
+    if (verifySample) await verifySample(absolutePath, audioDuration)
 
-  if (!result || result.insertedCount !== 1) {
-    deleteFile(`${getStorageFolder()}/${audioFilePath}`)
-    throw new ErrorClass("Error during the creation of the voice sample")
+    const fullPayload = {
+      ...payload,
+      audioFilePath,
+      audioDuration,
+      filename: audioFile.name,
+    }
+    const result = await sampleModel.create(fullPayload)
+    if (!result || result.insertedCount !== 1) {
+      throw new ErrorClass("Error during the creation of the voice sample")
+    }
+
+    const created = await sampleModel.getById(result.insertedId.toString())
+    return created[0]
+  } catch (err) {
+    deleteFile(absolutePath)
+    throw err
   }
-
-  const created = await sampleModel.getById(result.insertedId.toString())
-  return created[0]
 }
 
 module.exports = {
   storeFile,
+  joinAudio,
   defaultPicture,
   deleteFile,
   deleteAudioFileIfOrphaned,
+  deleteSessionAudioFiles,
   getStorageFolder,
   getPictureFolder,
   getAudioFolder,

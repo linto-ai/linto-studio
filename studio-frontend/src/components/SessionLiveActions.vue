@@ -141,7 +141,7 @@
 import { bus } from "@/main.js"
 
 import { sessionModelMixin } from "@/mixins/sessionModel.js"
-import isSessionStarted from "@/tools/isSessionStarted.js"
+import isSessionStarted from "@/tools/session/isSessionStarted.js"
 
 import {
   apiPauseSession,
@@ -149,7 +149,7 @@ import {
   apiClearSession,
   apiStopSession,
   apiDeleteSession,
-} from "@/api/session.js"
+} from "@/api/studio-api/session.js"
 
 import ModalClearSession from "@/components/ModalClearSession.vue"
 import ModalForceDeleteSession from "@/components/ModalForceDeleteSession.vue"

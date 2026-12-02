@@ -25,6 +25,10 @@ const { updateOrganization, deleteOrganization } = require(
   `${process.cwd()}/components/WebServer/routecontrollers/organizations/admin.js`,
 )
 
+const { getSso, upsertSso, deleteSso } = require(
+  `${process.cwd()}/components/WebServer/routecontrollers/organizations/sso.js`,
+)
+
 const { getSessionNotice, updateSessionNotice } = require(
   `${process.cwd()}/components/WebServer/routecontrollers/organizations/sessionNotice.js`,
 )
@@ -52,6 +56,10 @@ const { offlineReq } = require(
 
 const { importConversation } = require(
   `${process.cwd()}/components/WebServer/routecontrollers/organizations/uploader/import.js`,
+)
+
+const { appendReq } = require(
+  `${process.cwd()}/components/WebServer/routecontrollers/organizations/uploader/append.js`,
 )
 
 module.exports = (webserver) => {
@@ -118,6 +126,15 @@ module.exports = (webserver) => {
       orgaPermissionAccess: PERMISSIONS.UPLOAD,
       controller: offlineReq,
     },
+    {
+      path: "/:organizationId/conversations/:conversationId/append",
+      method: "post",
+      requireAuth: true,
+      requireConversationWriteAccess: true,
+      requireOrganizationUploaderAccess: true,
+      orgaPermissionAccess: PERMISSIONS.UPLOAD,
+      controller: appendReq,
+    },
 
     /* Maintainer right*/
     {
@@ -125,6 +142,8 @@ module.exports = (webserver) => {
       method: "post",
       requireAuth: true,
       requireOrganizationMaintainerAccess: true,
+      // SaaS: inviting a member is a Business capability. No-op in OSS.
+      requireEntitlement: "collaboration",
       controller: addUserInOrganization,
     },
     {
@@ -132,6 +151,8 @@ module.exports = (webserver) => {
       method: "patch",
       requireAuth: true,
       requireOrganizationMaintainerAccess: true,
+      // SaaS: roles are frozen without a Business plan. No-op in OSS.
+      requireEntitlement: "collaboration",
       controller: updateUserFromOrganization,
     },
     {
@@ -192,6 +213,32 @@ module.exports = (webserver) => {
       requireAuth: true,
       requireOrganizationAdminAccess: true,
       controller: deleteOrganization,
+    },
+
+    /* Admin right: bring your own SSO. SaaS: Business only, no-op in OSS. */
+    {
+      path: "/:organizationId/sso",
+      method: "get",
+      requireAuth: true,
+      requireOrganizationAdminAccess: true,
+      requireEntitlement: "sso.custom",
+      controller: getSso,
+    },
+    {
+      path: "/:organizationId/sso",
+      method: "put",
+      requireAuth: true,
+      requireOrganizationAdminAccess: true,
+      requireEntitlement: "sso.custom",
+      controller: upsertSso,
+    },
+    {
+      path: "/:organizationId/sso",
+      method: "delete",
+      requireAuth: true,
+      requireOrganizationAdminAccess: true,
+      requireEntitlement: "sso.custom",
+      controller: deleteSso,
     },
 
     /* Admin right M2M function*/

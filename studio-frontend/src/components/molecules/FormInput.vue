@@ -1,7 +1,10 @@
 <template>
-  <div class="form-field" :class="formFieldClasses">
+  <div
+    class="form-field"
+    :class="formFieldClasses"
+    :data-handles-escape="shouldShowConfirmationButtons || null">
     <div class="form-field__header" v-if="field.label">
-      <label class="form-field__label" :for="id">
+      <label class="form-field__label field-label" :for="id">
         {{ field.label }}
       </label>
       <slot name="content-after-label"></slot>
@@ -33,6 +36,7 @@
         :type="type"
         :disabled="disabled"
         :id="id"
+        :aria-describedby="hintId"
         :autocomplete="autocomplete"
         :placeholder="placeholder"
         ref="input"
@@ -55,6 +59,7 @@
           :type="type"
           :disabled="disabled"
           :id="id"
+          :aria-describedby="hintId"
           :autocomplete="autocomplete"
           :placeholder="placeholder"
           ref="input"
@@ -69,6 +74,7 @@
         :class="textareaClasses"
         :disabled="disabled"
         :id="id"
+        :aria-describedby="hintId"
         ref="input"
         v-model="editValue"
         @change="onChange"
@@ -80,7 +86,6 @@
           @click="cancel"
           :title="$t ? $t('cancel') : 'Cancel'"
           icon="x"
-          iconOnly
           variant="secondary"
           size="sm"
           class="form-field__cancel-btn" />
@@ -89,7 +94,6 @@
           @click="apply"
           :title="$t ? $t('apply') : 'Apply'"
           icon="check"
-          iconOnly
           variant="primary"
           size="sm"
           class="form-field__apply-btn" />
@@ -102,6 +106,10 @@
     </div>
 
     <slot name="content-bottom-input"></slot>
+
+    <p v-if="hasHint" :id="hintId" class="form-field__hint field-hint">
+      <slot name="hint">{{ hint }}</slot>
+    </p>
 
     <div class="form-field__info" v-if="this.isInError">
       <span class="form-field__error">{{ field.error }}</span>
@@ -131,6 +139,12 @@ export default {
       default: undefined,
     },
     withConfirmation: {
+      type: Boolean,
+      default: false,
+    },
+    // Confirmation buttons and keys stay active when nothing has changed, for a
+    // field opened on purpose: it always needs a way out.
+    confirmWithoutChange: {
       type: Boolean,
       default: false,
     },
@@ -175,6 +189,12 @@ export default {
       type: Boolean,
       default: false,
     },
+    // Help shown under the field and read with it; the hint slot takes
+    // its place for a richer content
+    hint: {
+      type: String,
+      default: null,
+    },
   },
   data() {
     const initialValue = this.modelValue ?? this.value ?? this.field.value ?? ""
@@ -185,6 +205,12 @@ export default {
     }
   },
   computed: {
+    hasHint() {
+      return !!this.hint || !!this.$scopedSlots.hint
+    },
+    hintId() {
+      return this.hasHint ? `${this.id}-hint` : null
+    },
     type() {
       return this.field.type || "text"
     },
@@ -198,7 +224,9 @@ export default {
       return this.editValue !== this.originalValue
     },
     shouldShowConfirmationButtons() {
-      return this.withConfirmation && this.hasChanged
+      return (
+        this.withConfirmation && (this.hasChanged || this.confirmWithoutChange)
+      )
     },
     formFieldClasses() {
       return {
@@ -206,6 +234,7 @@ export default {
         "form-field--disabled": this.disabled,
         "form-field--error": this.isInError,
         "form-field--with-confirmation": this.withConfirmation,
+        "form-field--confirm-without-change": this.confirmWithoutChange,
         "form-field--auto-width": this.autoWidth,
       }
     },
@@ -332,12 +361,10 @@ export default {
     gap: 0.5rem;
   }
 
+  // Typographic identity (weight/size/color/line-height) comes from the
+  // shared .field-label utility class — only layout stays local here.
   &__label {
     display: block;
-    font-weight: 600;
-    font-size: 0.875rem;
-    color: var(--text-primary);
-    line-height: 1.2;
     margin: 0;
   }
 
@@ -515,6 +542,10 @@ export default {
     margin-top: -0.25rem;
   }
 
+  &__hint {
+    margin: 0;
+  }
+
   &__error {
     font-size: 0.75rem;
     color: var(--danger-color);
@@ -569,6 +600,11 @@ export default {
     &:focus-within .form-field__actions {
       opacity: 1;
     }
+  }
+
+  // Still open after the focus left: the buttons remain the way out.
+  &--confirm-without-change .form-field__actions {
+    opacity: 1;
   }
 
   /* Auto-confirmation mode (when changes are detected) */

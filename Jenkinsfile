@@ -40,32 +40,56 @@ def buildDockerfile(folder_name, version, commit_sha, tagSuffix = '', context = 
     }
 }
 
-// npm publish of the transcript-ui SDK: master ships package.json's version as "latest" (skipped if already
-// on the registry), next ships <version>-unstable.<UTC timestamp> as "latest-unstable".
-def publishSdk(distTag) {
-    def sdkDir = 'studio-sdk/components/transcript-ui'
-    def sdkPackage = '@linto-ai/transcript-ui'
-    def baseVersion = sh(
-        returnStdout: true,
-        script: "grep -m1 '\"version\"' ${sdkDir}/package.json | sed -E 's/.*\"version\": *\"([^\"]+)\".*/\\1/'"
-    ).trim()
+// SaaS flavour of studio-api
+def buildSaasImage(version) {
+    def completeImageName = "${env.DOCKER_HUB_REPO}/studio-api-saas"
+    def saasBranch = env.BRANCH_NAME == 'master' ? 'main' : env.BRANCH_NAME
+    echo "Building ${completeImageName} on top of studio-api:${version}..."
 
-    def version = baseVersion
-    if (distTag == 'latest-unstable') {
-        def stamp = sh(returnStdout: true, script: 'date -u +%Y%m%d%H%M').trim()
-        version = "${baseVersion}-unstable.${stamp}"
-    } else {
-        def alreadyPublished = sh(
-            returnStatus: true,
-            script: "curl -sf -o /dev/null https://registry.npmjs.org/${sdkPackage.replace('/', '%2F')}/${baseVersion}"
-        ) == 0
-        if (alreadyPublished) {
-            echo "SDK ${sdkPackage}@${baseVersion} is already on npm, skipping (bump ${sdkDir}/package.json)."
-            return
+    // cloned outside the workspace: the plugin must never sit in a public image build context
+    dir("${env.WORKSPACE}@saas") {
+        try {
+            // "saas-plugin-repo-url": secret text, SSH URL of the private plugin repository
+            // "saas-plugin-deploy-key": SSH private key of a read-only deploy key of that repository
+            withCredentials([
+                string(credentialsId: 'saas-plugin-repo-url', variable: 'SAAS_REPO_URL'),
+                sshUserPrivateKey(credentialsId: 'saas-plugin-deploy-key', keyFileVariable: 'SAAS_SSH_KEY')
+            ]) {
+                withEnv(["SAAS_BRANCH=${saasBranch}"]) {
+                    sh 'GIT_SSH_COMMAND="ssh -i $SAAS_SSH_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" git clone --quiet --depth 1 --branch "$SAAS_BRANCH" "$SAAS_REPO_URL" .'
+                }
+            }
+
+            // --pull: build on the studio-api tag just pushed, never on a stale local copy of it
+            def image = docker.build(completeImageName, "--pull --build-arg STUDIO_API_TAG=${version} .")
+            docker.withRegistry('https://registry.hub.docker.com', env.DOCKER_HUB_CRED) {
+                if (version == 'latest-unstable') {
+                    image.push('latest-unstable')
+                } else {
+                    image.push('latest')
+                    image.push(version)
+                }
+            }
+
+            // Preprod runs this flavour: redeploy it on the image just pushed. The studio-api
+            // deploy of a regular build happened before this rebuild, on the stale SaaS image.
+            if (version == 'latest-unstable') {
+                preprodDeploy('studio-api-saas')
+            }
+        } finally {
+            deleteDir()
         }
     }
+}
 
-    echo "Publishing SDK ${sdkPackage}@${version} to npm (dist-tag: ${distTag})..."
+// npm publish of the transcript-ui SDK, at the version scripts/computeVersion.mjs derives from the registry:
+// "stable" (master) ships the next stable as "latest", "unstable" (next) ships
+// <next stable>-unstable.<UTC minute> as "latest-unstable". package.json only holds a floor (a minor or
+// major release is a bump committed there); a suffixed one stops the build.
+def publishSdk(channel) {
+    def sdkDir = 'studio-sdk/components/transcript-ui'
+    def distTag = channel == 'stable' ? 'latest' : 'latest-unstable'
+
     // "npm-linto-jenkins": secret text credential holding an npm granular access token with publish rights
     withCredentials([string(credentialsId: 'npm-linto-jenkins', variable: 'NPM_CONFIG_TOKEN')]) {
         try {
@@ -77,7 +101,10 @@ def publishSdk(distTag) {
                     npm install -g bun
                     export PATH=/tmp/npm-global/bin:\$PATH
                     node --version && bun --version
-                    cd ${sdkDir} && bash scripts/publish-all.sh ${version} --live --tag ${distTag} --yes
+                    cd ${sdkDir}
+                    version=\$(node scripts/computeVersion.mjs ${channel})
+                    echo "Publishing SDK @linto-ai/transcript-ui@\$version to npm (dist-tag: ${distTag})..."
+                    bash scripts/publish-all.sh "\$version" --live --tag ${distTag} --yes
                 """
             }
         } finally {
@@ -89,14 +116,16 @@ def publishSdk(distTag) {
 
 // For linto studio, the folder name have the same name of the docker image
 def performBuildForFile(changedFiles, version, commit_sha) {
+    // Triggered by a push on the plugin repository: nothing changed here, only the SaaS image is stale
+    if (params.SAAS_ONLY) {
+        echo 'SAAS_ONLY build. Running specific build steps for studio-api-saas only...'
+        buildSaasImage(version)
+        return
+    }
+
     if (changedFiles.contains('studio-api')) {
         echo 'Files in studio-api path are modified. Running specific build steps for studio-api...'
         buildDockerfile('studio-api', version, commit_sha)
-    }
-
-    if (changedFiles.contains('studio-sdk/components/transcript-ui')) {
-        echo 'Files in studio-sdk/components/transcript-ui path are modified. Publishing the SDK to npm...'
-        publishSdk(version == 'latest-unstable' ? 'latest-unstable' : 'latest')
     }
 
     if (changedFiles.contains('studio-frontend') || changedFiles.contains('studio-sdk')) {
@@ -104,11 +133,23 @@ def performBuildForFile(changedFiles, version, commit_sha) {
         buildDockerfile('studio-frontend', version, commit_sha, '', '.')
     }
 
-    if (changedFiles.contains('studio-websocket')) {
-        echo 'Files in studio-websocket path are modified. Running specific build steps for studio-websocket...'
-        buildDockerfile('studio-websocket', version, commit_sha)
+    if (changedFiles.contains('studio-tasks')) {
+        echo 'Files in studio-tasks path are modified. Running specific build steps for studio-tasks...'
+        buildDockerfile('studio-tasks', version, commit_sha)
     }
 
+    // After the public images, so a failure on the private side never holds them back
+    if (changedFiles.contains('studio-api')) {
+        echo 'Files in studio-api path are modified. Running specific build steps for studio-api-saas...'
+        buildSaasImage(version)
+    }
+
+    // After every image: the frontend bundles the SDK's committed dist, not the npm package, so a failed
+    // publish (registry down, expired token, suffixed version) must not hold back any deploy
+    if (changedFiles.contains('studio-sdk/components/transcript-ui')) {
+        echo 'Files in studio-sdk/components/transcript-ui path are modified. Publishing the SDK to npm...'
+        publishSdk(version == 'latest-unstable' ? 'unstable' : 'stable')
+    }
 }
 
 // Best-effort deploy of a freshly built image to the staging cluster (full CI/CD).
@@ -160,6 +201,13 @@ pipeline {
         DOCKER_HUB_REPO = "lintoai"
         DOCKER_HUB_CRED = 'docker-hub-credentials'
     }
+    options {
+        // a SAAS_ONLY build must never race the studio-api push of a regular build of the same branch
+        disableConcurrentBuilds()
+    }
+    parameters {
+        booleanParam(name: 'SAAS_ONLY', defaultValue: false, description: 'Rebuild only the studio-api-saas image (set by the plugin repository pipeline)')
+    }
 
     stages {
         stage('Docker build for master branch') {
@@ -208,7 +256,7 @@ pipeline {
                     def tag = "dev-${slug}"
                     buildStagingImage('studio-api', tag)
                     buildStagingImage('studio-frontend', tag, '.')
-                    buildStagingImage('studio-websocket', tag)
+                    buildStagingImage('studio-tasks', tag)
                 }
             }
         }

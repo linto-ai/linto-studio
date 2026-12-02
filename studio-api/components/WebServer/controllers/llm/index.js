@@ -401,8 +401,15 @@ async function getJobResult(jobId) {
  * @param {string} format - Export format (pdf, docx, html)
  * @param {string} templateId - Optional template ID
  * @param {number} versionNumber - Optional version number for per-version export
+ * @param {Object} restrictions - Optional pdf_lock / pdf_footer_note (SaaS plan)
  */
-async function exportJobDocument(jobId, format = "pdf", templateId = null, versionNumber = null) {
+async function exportJobDocument(
+  jobId,
+  format = "pdf",
+  templateId = null,
+  versionNumber = null,
+  restrictions = {},
+) {
   if (!jobId) throw new Error("Job ID is required")
 
   const baseUrl = process.env.LLM_GATEWAY_SERVICES
@@ -415,6 +422,9 @@ async function exportJobDocument(jobId, format = "pdf", templateId = null, versi
   }
   if (versionNumber !== null) {
     params.push(`version_number=${versionNumber}`)
+  }
+  for (const [key, value] of Object.entries(restrictions)) {
+    params.push(`${key}=${encodeURIComponent(value)}`)
   }
   if (params.length > 0) {
     url += `?${params.join("&")}`
@@ -492,57 +502,11 @@ async function getJobMarkdownContent(jobId) {
   }
 }
 
-/**
- * Broadcast LLM job update to WebSocket clients
- * Used by studio-websocket to forward updates to frontend clients
- * @param {string} conversationId - The conversation ID
- * @param {object} update - The job update data
- * @returns {object} Formatted update for WebSocket broadcast
- */
-function formatJobUpdateForBroadcast(conversationId, update) {
-  return {
-    conversationId: conversationId,
-    jobId: update.job_id,
-    status: update.status,
-    progress: update.progress || null,
-    result: update.result || null,
-    error: update.error || null,
-    timestamp: update.timestamp || new Date().toISOString(),
-  }
-}
-
-/**
- * Register callback for broadcasting job updates to a specific conversation room
- * @param {string} organizationId - Organization ID
- * @param {string} conversationId - Conversation ID
- * @param {string} jobId - Job ID
- * @param {Function} broadcastFn - Function to call with formatted updates
- */
-async function registerBroadcastCallback(organizationId, conversationId, jobId, broadcastFn) {
-  if (!organizationId || !jobId) {
-    appLogger.warn(`[LLM V2] Cannot register broadcast callback: missing organizationId or jobId`)
-    return
-  }
-
-  const baseUrl = process.env.LLM_GATEWAY_SERVICES
-  try {
-    await organizationWsManager.ensureConnection(organizationId, baseUrl)
-    organizationWsManager.registerJobCallback(organizationId, jobId, async (update) => {
-      // Handle the update internally
-      await handleJobUpdate(jobId, update)
-
-      // Broadcast to WebSocket clients
-      const formattedUpdate = formatJobUpdateForBroadcast(conversationId, update)
-      broadcastFn(formattedUpdate)
-    })
-  } catch (err) {
-    appLogger.error(`[LLM V2] Failed to register broadcast callback: ${err.message}`)
-  }
-}
-
 module.exports = {
   generateText,
   request,
+  resolveServiceId,
+  resolveFlavorId,
   requestAPIV2,
   pollingLlm: processJobWithWebSocket,
   initWebSocketConnection,
@@ -553,6 +517,4 @@ module.exports = {
   cancelJob,
   completedJob,
   getJobMarkdownContent,
-  formatJobUpdateForBroadcast,
-  registerBroadcastCallback,
 }

@@ -19,13 +19,15 @@
           <div class="avatar-upload__row">
             <Avatar
               size="lg"
-              color="#dadada"
+              tone="neutral"
               :src="avatarPreview"
               :text="avatarPreview ? '' : '?'" />
             <div class="avatar-upload__actions">
-              <label :for="slotProps.id" class="btn btn--secondary btn--sm">
-                <span class="label">{{ avatarUploadLabel }}</span>
-              </label>
+              <Button
+                :html-for="slotProps.id"
+                variant="secondary"
+                size="sm"
+                :label="avatarUploadLabel" />
               <Button
                 v-if="avatarPreview"
                 type="button"
@@ -50,10 +52,10 @@ import {
   apiUpdateToken,
   apiUpdateTokenPicture,
   apiDeleteTokenPicture,
-} from "@/api/token.js"
+} from "@/api/studio-api/token.js"
 import Avatar from "@/components/atoms/Avatar.vue"
 import Button from "@/components/atoms/Button.vue"
-import userAvatar from "@/tools/userAvatar"
+import userAvatar from "@/tools/user/userAvatar"
 
 const ACCEPTED_AVATAR_TYPES = [
   "image/jpeg",

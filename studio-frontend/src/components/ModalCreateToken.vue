@@ -25,15 +25,15 @@
           <div class="avatar-upload__row">
             <Avatar
               size="lg"
-              color="#dadada"
+              tone="neutral"
               :src="avatarPreview"
               :text="avatarPreview ? '' : '?'" />
             <div class="avatar-upload__actions">
-              <label
-                :for="slotProps.id"
-                class="btn btn--secondary btn--sm">
-                <span class="label">{{ avatarUploadLabel }}</span>
-              </label>
+              <Button
+                :html-for="slotProps.id"
+                variant="secondary"
+                size="sm"
+                :label="avatarUploadLabel" />
               <Button
                 v-if="avatar.value"
                 type="button"
@@ -54,7 +54,10 @@ import Modal from "@/components/molecules/Modal.vue"
 import FormInput from "@/components/molecules/FormInput.vue"
 import EMPTY_FIELD from "@/const/emptyField"
 import OrgaRoleSelector from "./molecules/OrgaRoleSelector.vue"
-import { apiCreateToken, apiUpdateTokenPicture } from "@/api/token.js"
+import {
+  apiCreateToken,
+  apiUpdateTokenPicture,
+} from "@/api/studio-api/token.js"
 import DurationInput from "@/components/molecules/DurationInput.vue"
 import Avatar from "@/components/atoms/Avatar.vue"
 import Button from "@/components/atoms/Button.vue"

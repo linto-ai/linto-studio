@@ -1,14 +1,20 @@
 # Stage 1: Install dependencies
-FROM node:22.22.0 AS deps
+FROM node:26.13.0-alpine AS deps
 WORKDIR /app
 COPY studio-frontend/package*.json studio-frontend/
+# The editor comes from the monorepo, not npm ("file:" dependency): npm ci
+# only links it, so its manifest is enough here — its dist joins in the
+# builder stage, and an SDK change doesn't re-run the install.
+COPY studio-sdk/components/transcript-ui/packages/webcomponent/package.json studio-sdk/components/transcript-ui/packages/webcomponent/
 WORKDIR /app/studio-frontend
 RUN npm ci
 
 # Stage 2: Build the Vue.js application
-FROM node:22.22.0 AS builder
+FROM node:26.13.0-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app /app
+# Committed dist: the whole package, nothing to build.
+COPY studio-sdk/components/transcript-ui/packages/webcomponent/dist /app/studio-sdk/components/transcript-ui/packages/webcomponent/dist
 COPY studio-frontend/ /app/studio-frontend/
 WORKDIR /app/studio-frontend
 RUN npm run build
@@ -32,7 +38,7 @@ RUN mkdir -p /var/cache/nginx/client_temp \
              /tmp/nginx && \
     chown -R nginx:nginx /var/cache/nginx /tmp/nginx /usr/share/nginx/html
 
-HEALTHCHECK CMD wget --quiet --tries=1 --spider http://localhost:8080/health || exit 1
+HEALTHCHECK CMD wget --quiet --tries=1 --spider http://127.0.0.1:8080/health || exit 1
 
 USER nginx
 EXPOSE 8080

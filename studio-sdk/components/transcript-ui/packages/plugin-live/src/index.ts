@@ -65,6 +65,10 @@ export interface LivePluginOptions {
    *  LivePluginApi.silenceDelay — ASRs differ in how often they emit, so
    *  hosts tune it per backend. Defaults to 6s. */
   silenceDelay?: number
+  /** Whether partials are shown when the editor opens. The user can still
+   *  toggle them; a host that wants that choice to survive a reload follows
+   *  "partials:visible" and passes it back here. Defaults to true. */
+  partialsVisible?: boolean
 }
 
 export function createLivePlugin(
@@ -78,7 +82,7 @@ export function createLivePlugin(
 
     install(core: Core) {
       const partial = shallowRef<string | null>(null)
-      const partialsVisible = ref(true)
+      const partialsVisible = ref(options.partialsVisible ?? true)
       const isSpeechActive = ref(false)
       const silenceDelay = ref(options.silenceDelay ?? DEFAULT_SILENCE_DELAY)
       let silenceTimeout: ReturnType<typeof setTimeout> | null = null
@@ -136,6 +140,7 @@ export function createLivePlugin(
 
       function showPartials(): void {
         partialsVisible.value = true
+        core.emit("partials:visible", { visible: true })
       }
 
       function hidePartials(): void {
@@ -143,6 +148,7 @@ export function createLivePlugin(
         // Drop what is already on screen now, rather than leaving the last
         // provisional line up until a final turn happens to replace it.
         immediateClearPartial()
+        core.emit("partials:visible", { visible: false })
       }
 
       function isTranslationTrackFor(
@@ -195,8 +201,28 @@ export function createLivePlugin(
         else store.addTurn(turn)
       }
 
+      // Live speakers are named after the locutor itself; the event tells
+      // whether that locutor is a generic provider tag (@see Speaker.defined).
+      function ensureEventSpeaker(
+        speakerId: string | null,
+        defined: boolean | undefined,
+      ): void {
+        if (!speakerId) return
+        const existing = core.speakers.all.get(speakerId)
+        if (!existing) {
+          core.speakers.ensure(speakerId, speakerId, defined)
+          return
+        }
+        // A speaker first seen without the flag (e.g. created by a translated
+        // turn) takes it from the next event carrying it — unless it was
+        // renamed meanwhile: the flag describes the locutor, not the new name.
+        if (defined !== undefined && existing.name === speakerId) {
+          core.speakers.update(speakerId, { defined })
+        }
+      }
+
       function onFinal(event: LiveFinalEvent, channelId: string): void {
-        if (event.speakerId) core.speakers.ensure(event.speakerId)
+        ensureEventSpeaker(event.speakerId, event.speakerDefined)
 
         const channel = core.channels.get(channelId)
         if (!channel) {
@@ -256,7 +282,7 @@ export function createLivePlugin(
         for (const event of events) {
           if (event.speakerId && !seen.has(event.speakerId)) {
             seen.add(event.speakerId)
-            core.speakers.ensure(event.speakerId)
+            ensureEventSpeaker(event.speakerId, event.speakerDefined)
           }
         }
 
@@ -326,6 +352,7 @@ export function createLivePlugin(
 
         const trStore = channel.translations.get(_event.language)
         if (trStore) {
+          ensureEventSpeaker(_event.speakerId, _event.speakerDefined)
           const turn = finalEventToTranslationTurn(
             { ..._event, words: [] },
             _event,

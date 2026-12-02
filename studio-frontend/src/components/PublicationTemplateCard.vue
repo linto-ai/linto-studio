@@ -12,7 +12,7 @@
       <PhIcon name="eye" class="template-card__preview-hint" size="sm" />
     </div>
 
-    <h4 class="template-card__name">{{ displayName }}</h4>
+    <h4 class="template-card__name card-title">{{ displayName }}</h4>
     <p class="template-card__description">{{ displayDescription }}</p>
 
     <footer class="template-card__meta" @click.stop @keydown.stop>
@@ -42,9 +42,9 @@
 <script>
 import PhIcon from "@/components/atoms/PhIcon.vue"
 import SwitchInput from "@/components/atoms/SwitchInput.vue"
-import { canDeletePublicationTemplate } from "@/tools/canDeletePublicationTemplate.js"
-import { canSharePublicationTemplate } from "@/tools/canSharePublicationTemplate.js"
-import { getTemplateDisplayName } from "@/tools/getTemplateDisplayName.js"
+import { canDeletePublicationTemplate } from "@/tools/publication/canDeletePublicationTemplate.js"
+import { canSharePublicationTemplate } from "@/tools/publication/canSharePublicationTemplate.js"
+import { getTemplateDisplayName } from "@/tools/publication/getTemplateDisplayName.js"
 
 const DEFAULT_TEMPLATE_ICON = "file-text"
 
@@ -156,11 +156,9 @@ export default {
   justify-content: space-between;
 }
 
+/* Typography comes from the shared .card-title class */
 .template-card__name {
   margin: 0;
-  font-size: var(--text-md);
-  font-weight: 600;
-  color: var(--text-primary);
 }
 
 .template-card__description {

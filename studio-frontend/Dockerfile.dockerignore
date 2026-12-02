@@ -4,6 +4,9 @@
 !studio-sdk/components/transcript-ui/
 studio-frontend/node_modules/
 studio-frontend/dist/
+studio-frontend/dist-app/
+studio-frontend/android/
+studio-frontend/ios/
 studio-frontend/.env
 studio-frontend/.env.*
 studio-frontend/.git/

@@ -4,11 +4,10 @@ import {
   apiGetConversationById,
   apiGetConversationByIdExcluding,
   apiGetConversationChild,
-} from "@/api/conversation.js"
-import { apiGetUsersByConversationId } from "@/api/user.js"
+} from "@/api/studio-api/conversation.js"
+import { apiGetUsersByConversationId } from "@/api/studio-api/user.js"
 
 import USER_RIGHTS from "@/const/userRights.js"
-import { getCookie } from "@/tools/getCookie.js"
 import { conversationModelMixin } from "./conversationModel.js"
 
 export const genericConversationMixin = {
@@ -20,7 +19,7 @@ export const genericConversationMixin = {
     return {
       audioFile: "",
       conversationLoaded: false,
-      userId: getCookie("userId"),
+      userId: this.$store.getters["auth/userId"],
       conversationUsersLoaded: false,
       conversationUsers: [],
       conversation: null,

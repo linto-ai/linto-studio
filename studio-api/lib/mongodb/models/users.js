@@ -34,6 +34,7 @@ const defaultUserPayload = {
   private: false,
   favorites: [],
   defaultOrganization: null,
+  onboarded: false,
   emailNotifications: {
     conversations: {
       share: { update: false, delete: false, add: true },
@@ -60,13 +61,13 @@ function generatePasswordHash(password) {
   return { salt, passwordHash }
 }
 
-function generateAuthLink(email) {
+function generateAuthLink(email, validity = VALIDITY_DATE.SHORT) {
   return {
     magicId: randomstring.generate({
       charset: "alphanumeric",
       length: 20,
     }),
-    validityDate: VALIDITY_DATE.generateValidityDate(VALIDITY_DATE.SHORT), // 30 minutes
+    validityDate: VALIDITY_DATE.generateValidityDate(validity),
     email,
   }
 }
@@ -109,7 +110,7 @@ class UsersModel extends MongoModel {
     }
   }
 
-  async create(payload) {
+  async create(payload, linkValidity) {
     try {
       const dateTime = moment().format()
       delete payload.password
@@ -117,9 +118,9 @@ class UsersModel extends MongoModel {
       if (payload.email) payload.email = normalizeEmail(payload.email)
       if (!payload.fromSso) payload.fromSso = false
       const userPayload = {
-        ...payload,
-        authLink: generateAuthLink(payload.email),
         ...defaultUserPayload,
+        ...payload,
+        authLink: generateAuthLink(payload.email, linkValidity),
         role: ROLE.defaultUserRole(),
         created: dateTime,
         last_update: dateTime,
@@ -206,7 +207,7 @@ class UsersModel extends MongoModel {
     }
   }
 
-  async createExternal(payload, fromSso = false) {
+  async createExternal(payload, fromSso = false, linkValidity) {
     try {
       const dateTime = moment().format()
       delete payload.password
@@ -232,20 +233,19 @@ class UsersModel extends MongoModel {
         externalPayload.verifiedEmail = [payload.email]
       }
 
-      return await this.create(externalPayload)
+      return await this.create(externalPayload, linkValidity)
     } catch (error) {
       console.error(error)
       return error
     }
   }
 
-  async listPublicUsers() {
+  async listSearchableUsers() {
     try {
-      const query = {
-        private: false,
-        emailIsVerified: true,
-      }
-      return await this.mongoRequest(query, public_projection)
+      return await this.mongoRequest(
+        { emailIsVerified: true },
+        public_projection,
+      )
     } catch (error) {
       console.error(error)
       return error
@@ -356,6 +356,18 @@ class UsersModel extends MongoModel {
     }
   }
 
+  async getByIds(ids) {
+    try {
+      const query = {
+        _id: { $in: this.getObjectIds(ids) },
+      }
+      return await this.mongoRequest(query, public_projection)
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
   async getByEmail(email, serverAccess = false) {
     try {
       if (typeof email !== "string") return []
@@ -409,21 +421,9 @@ class UsersModel extends MongoModel {
       const query = {
         _id: this.getObjectId(payload._id),
       }
-      const magicId = randomstring.generate({
-        charset: "alphanumeric",
-        length: 20,
-      })
-      const validityDate = VALIDITY_DATE.generateValidityDate(
-        VALIDITY_DATE.SHORT,
-      )
+      const authLink = generateAuthLink(payload.email)
 
-      let mutableElements = {
-        authLink: {
-          magicId,
-          validityDate,
-          email: payload.email,
-        },
-      }
+      let mutableElements = { authLink }
 
       if (payload.accountNotifications) {
         // in case accountNotifications is define, but the necessary key are not provided, we set then to false by default
@@ -440,8 +440,31 @@ class UsersModel extends MongoModel {
       )
       return {
         ...mongo_result,
-        data: { magicId },
+        data: { magicId: authLink.magicId },
       }
+    } catch (error) {
+      return error
+    }
+  }
+
+  // Keeps a live magicId so links sent in earlier emails stay valid
+  async renewAuthLink(user, validity) {
+    try {
+      let authLink
+      if (user.authLink?.magicId) {
+        authLink = {
+          ...user.authLink,
+          validityDate: VALIDITY_DATE.generateValidityDate(validity),
+        }
+      } else {
+        authLink = generateAuthLink(user.email, validity)
+      }
+      const mongo_result = await this.mongoUpdateOne(
+        { _id: this.getObjectId(user._id) },
+        "$set",
+        { authLink },
+      )
+      return { ...mongo_result, data: { magicId: authLink.magicId } }
     } catch (error) {
       return error
     }
@@ -495,12 +518,14 @@ class UsersModel extends MongoModel {
     }
   }
 
-  async countSuperAdmins() {
+  // Human super administrators, platform wide or among the given ids
+  async countSuperAdmins(ids = undefined) {
     try {
       const query = {
         role: { $bitsAllSet: ROLE.SUPER_ADMINISTRATOR },
         type: USER_TYPE.USER,
       }
+      if (ids) query._id = { $in: this.getObjectIds(ids) }
       const result = await this.mongoRequest(query, { _id: 1 })
       return result.length
     } catch (error) {

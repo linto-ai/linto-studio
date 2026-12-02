@@ -33,30 +33,41 @@
           <PhIcon name="warning-circle" size="sm" />
           {{ $t("mobile.login.error") }}
         </p>
-        <button type="submit" class="m-login__submit" :disabled="pending">
-          {{
-            pending ? $t("mobile.common.loading") : $t("mobile.login.submit")
-          }}
-        </button>
-        <a href="/reset-password" class="m-login__link">{{
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          block
+          :label="$t('mobile.login.submit')"
+          :loading="pending" />
+        <a :href="resetPasswordUrl" class="m-login__link">{{
           $t("login.recover_password")
         }}</a>
       </form>
 
-      <div v-if="methods.oidc.length > 0" class="m-login__sso">
+      <div v-if="showSso" class="m-login__sso">
         <p class="m-muted">{{ $t("login.or_continue_with") }}</p>
+        <p v-if="ssoFailed" class="m-login__error" role="alert">
+          <PhIcon name="warning-circle" size="sm" />
+          {{ $t("mobile.login.sso_error") }}
+        </p>
         <SsoProviderLink
           v-for="provider in methods.oidc"
           :key="provider.name"
           :name="provider.name"
           :path="provider.path" />
       </div>
-      <a href="/create-account" class="m-login__link">{{
+      <a :href="createAccountUrl" class="m-login__link">{{
         $t("mobile.login.create_account")
       }}</a>
     </main>
+    <InstanceFooter
+      v-if="instance"
+      :address="instanceAddress"
+      @change="instancePickerOpen = true" />
     <InstallGuideIos v-model="iosGuideOpen" />
     <InstallGuideAndroid v-model="androidGuideOpen" />
+    <InstancePickerSheet v-if="instance" v-model="instancePickerOpen" />
   </div>
 </template>
 
@@ -66,8 +77,12 @@ import InstallBanner from "@/mobile/components/InstallBanner.vue"
 import InstallGuideIos from "@/mobile/components/InstallGuideIos.vue"
 import InstallGuideAndroid from "@/mobile/components/InstallGuideAndroid.vue"
 import SsoProviderLink from "@/mobile/components/SsoProviderLink.vue"
+import InstanceFooter from "@/mobile/components/instance/InstanceFooter.vue"
+import InstancePickerSheet from "@/mobile/components/instance/InstancePickerSheet.vue"
+import { IS_NATIVE_APP } from "@/mobile/const/appTarget.js"
+import { loadSavedInstance } from "@/mobile/services/native/instanceStorage.js"
+import { formatInstanceAddress } from "@/mobile/tools/formatInstanceAddress.js"
 import { loadLoginMethods } from "@/mobile/services/session/loadLoginMethods.js"
-import { loginWithPassword } from "@/mobile/services/session/loginWithPassword.js"
 import { installMixin } from "@/mobile/mixins/install.js"
 
 // Phones reaching studio.linto.ai land here (redirect.js): the install
@@ -80,6 +95,8 @@ export default {
     InstallGuideIos,
     InstallGuideAndroid,
     SsoProviderLink,
+    InstanceFooter,
+    InstancePickerSheet,
   },
   mixins: [installMixin],
   data() {
@@ -89,18 +106,47 @@ export default {
       pending: false,
       failed: false,
       methods: { local: true, oidc: [] },
+      // Native app only: the instance it talks to, which the user can change
+      instance: IS_NATIVE_APP ? loadSavedInstance() : null,
+      instancePickerOpen: false,
     }
+  },
+  computed: {
+    showSso() {
+      return this.methods.oidc.length > 0
+    },
+    // Native app: the SSO login came back without a session (listenForSsoReturn.js)
+    ssoFailed() {
+      return this.$route.query.error === "sso"
+    },
+    instanceAddress() {
+      return formatInstanceAddress(this.instance.address)
+    },
+    // The native app does not embed these pages: they open on the
+    // instance's website, in the browser.
+    resetPasswordUrl() {
+      return this.instancePageUrl("/reset-password")
+    },
+    createAccountUrl() {
+      return this.instancePageUrl("/create-account")
+    },
   },
   async created() {
     this.methods = await loadLoginMethods()
   },
   methods: {
+    instancePageUrl(path) {
+      return this.instance ? `${this.instance.address}${path}` : path
+    },
     async submit() {
       this.pending = true
       this.failed = false
-      const result = await loginWithPassword(this.email, this.password)
+      const result = await this.$store.dispatch("auth/loginWithPassword", {
+        email: this.email,
+        password: this.password,
+      })
       this.pending = false
-      if (!result.ok) {
+      if (result?.status !== "success") {
         this.failed = true
         return
       }
@@ -164,19 +210,6 @@ export default {
   gap: var(--m-space-2);
   margin: 0;
   color: var(--m-danger);
-}
-
-.m-login__submit {
-  min-height: 52px;
-  border: none;
-  border-radius: var(--m-radius-sm);
-  background: var(--m-primary);
-  color: var(--m-on-primary);
-  font-weight: 600;
-}
-
-.m-login__submit:disabled {
-  opacity: 0.6;
 }
 
 .m-login__sso {

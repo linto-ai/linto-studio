@@ -1,7 +1,9 @@
 
 import aiohttp
+from urllib.parse import quote
 import json
 import logging
+from urllib.parse import quote
 from datetime import datetime
 from ..models.media import Media
 from ..tools.generate_service_config import generate_service_config
@@ -165,6 +167,9 @@ class StudioApiService:
         if kwargs.get("membersRight") is not None:
             form.add_field("membersRight", str(int(kwargs["membersRight"])))
 
+        if kwargs.get("partial"):
+            form.add_field("partial", "true")
+
         # Speaker identification (org-level): forward the requested voiceprint
         # collection ids so studio-api runs identification during diarization.
         # Guarded on diarization being *effectively* enabled — with_upload_config
@@ -179,6 +184,25 @@ class StudioApiService:
                 "speakerIdentificationCollections", json.dumps(list(collections))
             )
 
+        return await self._send_request("POST", url, data=form, token=kwargs["token"])
+
+    @with_token
+    @with_organization_id
+    async def append_audio(self, conversationId, file=None, complete=False, **kwargs):
+        """Append audio to a partial conversation, close it with complete, or both."""
+        if file is None and not complete:
+            raise ValueError("append_audio needs a file, complete, or both")
+
+        org_id = kwargs["organizationId"]
+        url = (
+            f"{self.base_api_url}/organizations/{org_id}"
+            f"/conversations/{conversationId}/append"
+        )
+        form = aiohttp.FormData()
+        if file is not None:
+            form.add_field("file", file)
+        if complete:
+            form.add_field("complete", "true")
         return await self._send_request("POST", url, data=form, token=kwargs["token"])
 
     # --- Speaker identification methods ---
@@ -349,9 +373,15 @@ class StudioApiService:
         return await self._send_request("POST", url, **kwargs)
 
     @with_token
-    async def get_conversation(self, conversationId, **kwargs):
-        """Fetch a conversation by id (raw response)."""
+    async def get_conversation(self, conversationId, key=None, **kwargs):
+        """Fetch a conversation by id (raw response).
+
+        `key` restricts the answer to that field plus the access ones, no
+        transcript.
+        """
         url = f"{self.base_api_url}/conversations/{conversationId}"
+        if key:
+            url += f"?key={quote(key, safe='')}"
         return await self._send_request("GET", url, **kwargs)
 
     # --- User methods ---
@@ -359,16 +389,28 @@ class StudioApiService:
     @with_token
     async def search_users(self, search, **kwargs):
         """Search users by email or name."""
-        url = f"{self.base_api_url}/users/search?search={search}"
+        url = f"{self.base_api_url}/users/search?search={quote(search, safe='')}"
         return await self._send_request("GET", url, **kwargs)
 
     # --- Conversation management methods ---
 
     @with_token
     async def update_conversation(self, conversationId, data, **kwargs):
-        """Update conversation fields (owner, sharedWithUsers, etc.)."""
+        """Update conversation fields (name, tags, etc.).
+
+        Access fields (owner, sharedWithUsers, organization) are ignored; use
+        the dedicated helpers.
+        """
         url = f"{self.base_api_url}/conversations/{conversationId}"
         return await self._send_request("PATCH", url, json=data, **kwargs)
+
+    @with_token
+    async def update_conversation_owner(self, organizationId, conversationId, userId, **kwargs):
+        """Change the owner of a conversation (maintainer of the organization)."""
+        if not organizationId or not conversationId or not userId:
+            raise ValueError("organizationId, conversationId and userId are required")
+        url = f"{self.base_api_url}/organizations/{organizationId}/conversations/{conversationId}/owner"
+        return await self._send_request("PATCH", url, json={"userId": userId}, **kwargs)
 
     # --- Download methods ---
 
@@ -383,22 +425,34 @@ class StudioApiService:
 
     @with_token
     @with_organization_id
-    async def get_publication_templates(self, **kwargs):
-        """Get available publication templates for the organization."""
+    async def get_publication_templates(self, serviceId=None, **kwargs):
+        """Get the organization's publication templates, optionally those linked to a service."""
         org_id = kwargs["organizationId"]
-        url = f"{self.base_api_url}/publication/templates?organization_id={org_id}"
+        url = f"{self.base_api_url}/publication/organizations/{org_id}/templates"
+        if serviceId:
+            url += f"?service_id={quote(str(serviceId), safe='')}"
         return await self._send_request("GET", url, **kwargs)
 
     @with_token
+    @with_organization_id
     async def get_template_placeholders(self, templateId, **kwargs):
         """Get placeholders for a specific publication template."""
-        url = f"{self.base_api_url}/publication/templates/{templateId}/placeholders"
+        org_id = kwargs["organizationId"]
+        url = (
+            f"{self.base_api_url}/publication/organizations/{org_id}"
+            f"/templates/{templateId}/placeholders"
+        )
         return await self._send_request("GET", url, **kwargs)
 
     @with_token
-    async def export_with_template(self, jobId, format, templateId=None, versionNumber=None, **kwargs):
+    async def export_with_template(
+        self, conversationId, jobId, format, templateId=None, versionNumber=None, **kwargs
+    ):
         """Export a document using a publication template. Returns binary content (PDF/DOCX)."""
-        url = f"{self.base_api_url}/publication/{jobId}/export/{format}"
+        url = (
+            f"{self.base_api_url}/publication/conversations/{conversationId}"
+            f"/jobs/{jobId}/export/{format}"
+        )
         params = []
         if templateId:
             params.append(f"templateId={templateId}")

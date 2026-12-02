@@ -1,15 +1,17 @@
+import { ChatIntegration } from "@/services/chatIntegration"
 import { computeAssistantsTrack } from "@/tools/llm/computeAssistantsTrack.js"
-import { TrackChat } from "../TrackChat/index.js"
-import { resetChat } from "./resetChat.js"
 
-// A new followed track gets a fresh TrackChat, on a chat emptied of the
-// previous track.
+// A new followed track gets a fresh ChatIntegration; disposing the previous
+// one empties the drawer, which stays open on the discussions of the next
+// track.
 export function followActiveTrack(chatController) {
   const channel = chatController.core.activeChannel.value
   if (!channel) return
   const trackId = computeAssistantsTrack(channel).id
-  if (trackId === chatController.trackChat?.trackId) return
-  chatController.trackChat?.destroy()
-  resetChat(chatController.core)
-  chatController.trackChat = new TrackChat(chatController, trackId)
+  if (trackId === chatController.chatIntegration?.conversationId) return
+  chatController.chatIntegration?.dispose()
+  chatController.chatIntegration = new ChatIntegration(chatController.core, {
+    conversationId: trackId,
+    ...chatController.integrationOptions,
+  })
 }

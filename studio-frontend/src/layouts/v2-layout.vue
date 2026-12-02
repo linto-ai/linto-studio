@@ -47,8 +47,6 @@
 </template>
 <script>
 import { Fragment } from "vue-fragment"
-import { bus } from "@/main.js"
-import isAuthenticated from "@/tools/isAuthenticated.js"
 import { mapGetters } from "vuex"
 
 import BurgerMenu from "@/components-mobile/BurgerMenu.vue"
@@ -91,26 +89,23 @@ export default {
       default: false,
     },
   },
-  data() {
-    return {}
-  },
   computed: {
     isAuthenticated() {
-      return isAuthenticated()
+      return this.$store.getters["auth/isLoggedIn"]
     },
     isQuickSessionPage() {
       return this.$route.name === "quick session"
     },
     ...mapGetters("system", ["sidebarOpen", "isMobile", "isImpersonatingUser"]),
     ...mapGetters("organizations", ["isImpersonatingCurrentOrganization"]),
-    ...mapGetters("quickSession", ["quickSession"]),
+    // A terminated quick session no longer blocks anything
+    ...mapGetters("quickSession", { quickSession: "runningQuickSession" }),
   },
   beforeMount() {
     if (this.isMobile === false && this.sidebarOpen === undefined) {
       this.$store.dispatch("system/toggleSidebar", true)
     }
   },
-  mounted() {},
   methods: {
     closeSidebar() {
       if (!this.isMobile || !this.sidebarOpen) return

@@ -1,11 +1,11 @@
 import Vue from "vue"
-import { timeAgo } from "../tools/formatDate.js"
-import { getCookie } from "../tools/getCookie"
-import { sendRequest } from "../tools/sendRequest"
-import { logout } from "../tools/logout"
-import { sendMultipartFormData } from "../tools/sendMultipartFormData.js"
-import { setCookie } from "../tools/setCookie.js"
-import { timeToHMS } from "../tools/timeToHMS.js"
+import i18n from "../i18n.js"
+import { timeAgo } from "../tools/date/formatDate.js"
+import { getCookie } from "../tools/auth/getCookie"
+import { sendRequest } from "../tools/request/sendRequest"
+import { sendMultipartFormData } from "../tools/request/sendMultipartFormData.js"
+import { setCookie } from "../tools/auth/setCookie.js"
+import { timeToHMS } from "../tools/date/timeToHMS.js"
 import { capitalizeFirstLetter } from "../tools/capitalizeFirstLetter.js"
 import { testFieldEmpty } from "../tools/fields/testEmpty.js"
 import { testContent } from "../tools/fields/testContent.js"
@@ -16,8 +16,6 @@ import { testPasswordConfirm } from "../tools/fields/testPasswordConfirm.js"
 // Send request
 
 Vue.filter("sendRequest", sendRequest)
-
-Vue.filter("logout", logout)
 
 // Send request multipart formData
 Vue.filter("sendMultipartFormData", sendMultipartFormData)
@@ -82,5 +80,5 @@ Vue.filter("setCookie", setCookie)
 Vue.filter("getCookie", getCookie)
 
 Vue.filter("getTimeDiffText", function (date) {
-  return timeAgo(date)
+  return timeAgo(date, i18n.locale)
 })

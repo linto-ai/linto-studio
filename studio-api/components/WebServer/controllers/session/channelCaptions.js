@@ -1,16 +1,24 @@
 const { v4: uuidv4 } = require("uuid")
 
 const TYPES = require(`${process.cwd()}/lib/dao/conversation/types`)
+const { isGenericSpeakerName } = require(
+  `${process.cwd()}/lib/utility/isGenericSpeakerName`,
+)
 
 const DEFAULT_SPEAKER_NAME = "Unknown speaker"
 const DEFAULT_TRANSLATION_NAME = "Automatic Translation"
 
 function ensureSpeaker(caption, channel_caption) {
   let speakerName
+  // Only a real name given by the session is defined: a diarization tag of
+  // the provider ("Guest-1", "spk_0") is a placeholder like our fallbacks
+  let defined = false
   if (caption.type.mode === TYPES.TRANSLATION)
     speakerName = DEFAULT_TRANSLATION_NAME
-  else if (channel_caption.locutor) speakerName = channel_caption.locutor
-  else speakerName = DEFAULT_SPEAKER_NAME
+  else if (channel_caption.locutor) {
+    speakerName = channel_caption.locutor
+    defined = !isGenericSpeakerName(channel_caption.locutor)
+  } else speakerName = DEFAULT_SPEAKER_NAME
 
   let existingSpeaker = caption.speakers.find(
     (speaker) => speaker.speaker_name === speakerName,
@@ -22,6 +30,7 @@ function ensureSpeaker(caption, channel_caption) {
       speaker_name: speakerName,
       stime: channel_caption.start,
       etime: channel_caption.end,
+      defined,
     }
     caption.speakers.push(newSpeaker)
     return newSpeaker.speaker_id

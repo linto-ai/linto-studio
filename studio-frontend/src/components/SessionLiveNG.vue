@@ -1,8 +1,13 @@
 <template>
   <div class="session-live-ng flex col flex1">
+    <!-- Buying live minutes is the host's own UI (buy-live-pack): a modal on
+         the classic app, a bottom sheet on the mobile app -->
     <SessionStatusBanner
       :websocketStatus="websocketInstance.state.status"
       :microphoneStatus="microphoneStatus"
+      :liveCredit="liveCredit"
+      :canBuyLivePack="canBuyLivePack"
+      @buy-live-pack="$emit('buy-live-pack')"
       @retry-websocket="websocketInstance.retry()"
       @retry-microphone="$emit('retry-microphone')"
       @reconfigure-microphone="$emit('reconfigure-microphone')" />
@@ -10,32 +15,36 @@
       ref="editor"
       :locale="editorLocale"
       no-header
-      no-verbatim />
+      no-verbatim
+      :no-theme-toggle="noThemeToggle ? '' : null" />
   </div>
 </template>
 
 <script>
 import { markRaw } from "vue"
 import { sessionModelMixin } from "@/mixins/sessionModel.js"
-import sessionToEditorDocument from "@/tools/sessionToEditorDocument.js"
-import processSessionCaptions from "@/tools/processSessionCaptions.js"
+import { liveCreditPollingMixin } from "@/mixins/liveCreditPolling.js"
+import { livePackPurchaseMixin } from "@/mixins/livePackPurchase.js"
+import sessionToEditorDocument from "@/tools/session/sessionToEditorDocument.js"
+import processSessionCaptions from "@/tools/session/processSessionCaptions.js"
 import {
   apiGetSessionChannelTurns,
   apiGetPublicSessionChannelTurns,
   apiPatchSession,
-} from "@/api/session.js"
+} from "@/api/studio-api/session.js"
 import {
   createLivePlugin,
   createSubtitlePlugin,
   createNoticePlugin,
 } from "@linto-ai/transcript-ui-webcomponent"
 import computeSessionTurnUniqueId from "@/const/computeSessionTurnUniqueId"
-import classifySessionTurn from "@/tools/classifySessionTurn"
+import classifySessionTurn from "@/tools/session/classifySessionTurn"
 import {
   computeTurnStartDate,
   computeTurnEndDate,
-} from "@/tools/computeTurnTime.js"
+} from "@/tools/transcription/computeTurnTime.js"
 import { getEnv } from "@/tools/getEnv"
+import { readBrandColor } from "@/tools/readBrandColor"
 import { bus } from "@/tools/eventBus.js"
 import SessionStatusBanner from "@/components/molecules/SessionStatusBanner.vue"
 import { customDebug } from "@/tools/customDebug"
@@ -49,16 +58,6 @@ const PARTIALS_VISIBLE_KEY = "editor.partialsVisible"
 // Same data-theme convention the app's own stylesheets already use.
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme
-}
-
-// The editor cannot read the app's palette through CSS (its own tokens sit
-// closer to its content than anything we set on <linto-transcript-ui>), so the brand
-// colour is pushed. It is re-read after every theme switch: each theme
-// declares its own primary for dark.
-function readBrandColor() {
-  return getComputedStyle(document.body)
-    .getPropertyValue("--primary-color")
-    .trim()
 }
 
 // Dark is scoped to the live pages, so the document goes back to its default
@@ -130,7 +129,7 @@ function storePartialsVisible(visible) {
 }
 
 export default {
-  mixins: [sessionModelMixin],
+  mixins: [sessionModelMixin, liveCreditPollingMixin, livePackPurchaseMixin],
   components: { SessionStatusBanner },
   props: {
     session: { type: Object, required: true },
@@ -141,6 +140,12 @@ export default {
     displaySubtitles: { type: Boolean, default: false },
     // Forwarded to the status banner; "idle" when the host has no microphone.
     microphoneStatus: { type: String, default: "idle" },
+    // For a host whose chrome has no dark values (the mobile app): no
+    // high-contrast switch, and the theme stored by another page of the same
+    // site (a public link on desktop) is not applied. Sent to the editor as
+    // an empty attribute, which the Vue 3 custom element reads as true (a
+    // bound true would arrive as the string "true").
+    noThemeToggle: { type: Boolean, default: false },
   },
   data() {
     return {
@@ -208,7 +213,7 @@ export default {
     this.aquireWakeLock()
     document.addEventListener("visibilitychange", this.renewWakeLock)
     bus.$on(
-      `websocket/orga_${this.currentOrganizationScope}_session_cleared`,
+      `websocket/orga_${this.sessionOrganizationId}_session_cleared`,
       this.clear,
     )
     // }, 1000)
@@ -235,7 +240,7 @@ export default {
     this.releaseWakeLock()
     document.removeEventListener("visibilitychange", this.renewWakeLock)
     bus.$off(
-      `websocket/orga_${this.currentOrganizationScope}_session_cleared`,
+      `websocket/orga_${this.sessionOrganizationId}_session_cleared`,
       this.clear,
     )
   },
@@ -275,6 +280,20 @@ export default {
         await this.wakeLock.release()
       }
     },
+    // The editor owns the switch; the app follows so its own chrome — the
+    // layout, the header, the status banner — goes dark with it.
+    followTheme(core) {
+      const storedTheme = readStoredTheme()
+      if (storedTheme !== null) core.theme.value = storedTheme
+      applyTheme(core.theme.value)
+      // Re-read after every theme switch: each theme declares its own primary
+      core.primaryColor.value = readBrandColor() || null
+      this.offTheme = core.on("theme:change", ({ theme }) => {
+        applyTheme(theme)
+        storeTheme(theme)
+        core.primaryColor.value = readBrandColor() || null
+      })
+    },
     async initEditor() {
       const el = this.$refs.editor
       const { core } = el
@@ -306,17 +325,8 @@ export default {
         ({ fontSize }) => storeTranscriptFontSize(fontSize),
       )
 
-      // The editor owns the switch; the app follows so its own chrome — the
-      // layout, the header, the status banner — goes dark with it.
-      const storedTheme = readStoredTheme()
-      if (storedTheme !== null) core.theme.value = storedTheme
-      applyTheme(core.theme.value)
       core.primaryColor.value = readBrandColor() || null
-      this.offTheme = core.on("theme:change", ({ theme }) => {
-        applyTheme(theme)
-        storeTheme(theme)
-        core.primaryColor.value = readBrandColor() || null
-      })
+      if (!this.noThemeToggle) this.followTheme(core)
 
       this.livePlugin = createLivePlugin({
         tts: getEnv("VUE_APP_ENABLE_TTS") === "true",
@@ -526,6 +536,7 @@ export default {
       const baseTurn = {
         turnId: computeSessionTurnUniqueId(content),
         speakerId: content.locutor ?? null,
+        speakerDefined: content.locutorDefined,
         words: [],
         startDate: computeTurnStartDate(content),
         endDate: computeTurnEndDate(content),
@@ -549,6 +560,7 @@ export default {
         startDate: computeTurnStartDate(content),
         endDate: computeTurnEndDate(content),
         speakerId: content.locutor,
+        speakerDefined: content.locutorDefined,
       })
     },
 
@@ -583,7 +595,10 @@ export default {
         console.error("[SessionLiveNG] watermark PATCH failed", req)
         return
       }
-      this.session.meta["@watermark"] = next
+      this.$store.dispatch("sessions/updateOrCreateSession", {
+        id: this.session.id,
+        meta: { ...this.session.meta, "@watermark": next },
+      })
     },
 
     bindWatermarkSync() {

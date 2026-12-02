@@ -46,9 +46,16 @@ async function onUpdateTurnSpeaker({ io, socket }, payload, ack) {
       speaker = {
         speaker_id: existing.speaker_id,
         speaker_name: existing.speaker_name,
+        // Only an explicit false is a placeholder: legacy speakers without
+        // the flag carry a real name.
+        defined: existing.defined !== false,
       }
     } else {
-      speaker = { speaker_id: randomUUID(), speaker_name: speakerName }
+      speaker = {
+        speaker_id: randomUUID(),
+        speaker_name: speakerName,
+        defined: true,
+      }
     }
 
     // Already assigned: nothing to write, nothing to broadcast.
@@ -86,11 +93,13 @@ async function onUpdateTurnSpeaker({ io, socket }, payload, ack) {
             turnId,
             speakerId: updated.previousSpeaker.speaker_id,
             speakerName: updated.previousSpeaker.speaker_name,
+            defined: updated.previousSpeaker.defined !== false,
           },
           after: {
             turnId,
             speakerId: speaker.speaker_id,
             speakerName: speaker.speaker_name,
+            defined: speaker.defined,
           },
           previousHead: updated.undoHead,
           author: socket.data.editorUser,
@@ -103,7 +112,11 @@ async function onUpdateTurnSpeaker({ io, socket }, payload, ack) {
     io.to(computeEditorRoomName(parentId)).emit("editor:turn_speaker_updated", {
       translationId,
       turnId,
-      speaker: { id: speaker.speaker_id, name: speaker.speaker_name },
+      speaker: {
+        id: speaker.speaker_id,
+        name: speaker.speaker_name,
+        defined: speaker.defined,
+      },
       ...(removedSpeakerId && { removedSpeakerId }),
       version: updated.version,
       lastUpdate: updated.lastUpdate,

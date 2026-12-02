@@ -73,12 +73,6 @@
                   size="sm"
                   icon="pencil"
                   :label="$t('session.settings_page.edit_alias_button')" />
-                <!-- <button class="btn" @click="openModalEditSessionAlias">
-                  <ph-icon name="pencil"></ph-icon>
-                  <span class="label">{{
-                    $t("session.settings_page.edit_alias_button")
-                  }}</span>
-                </button> -->
               </template>
             </FormInput>
 
@@ -271,11 +265,10 @@ import EMPTY_FIELD from "@/const/emptyField"
 
 import { formsMixin } from "@/mixins/forms.js"
 
-import isSameDateTimeWithoutSeconds from "@/tools/isSameDateTimeWithoutSeconds.js"
-import isAuthenticated from "@/tools/isAuthenticated.js"
+import isSameDateTimeWithoutSeconds from "@/tools/date/isSameDateTimeWithoutSeconds.js"
 import { getEnv } from "@/tools/getEnv"
 
-import { apiUpdateSession } from "@/api/session.js"
+import { apiUpdateSession } from "@/api/studio-api/session.js"
 
 import FormInput from "@/components/molecules/FormInput.vue"
 import FormCheckbox from "@/components/molecules/FormCheckbox.vue"
@@ -431,7 +424,7 @@ export default {
       )
     },
     isAuthenticated() {
-      return isAuthenticated()
+      return this.$store.getters["auth/isLoggedIn"]
     },
     enableWatermark() {
       return getEnv("VUE_APP_ENABLE_WATERMARK") === "true"
@@ -465,8 +458,13 @@ export default {
     },
   },
   methods: {
-    onSessionUpdatePostProcess(newSession) {
-      this.initValues()
+    // Live data only (channels stream status): never overwrite what the user
+    // is editing. $set: the REST channels may not carry streamStatus yet.
+    onSessionUpdatePostProcess(session) {
+      for (const channel of this.localChannels) {
+        const updated = session.channels?.find((c) => c.id === channel.id)
+        if (updated) this.$set(channel, "streamStatus", updated.streamStatus)
+      }
     },
     async updateSessionAlias(alias) {
       this.closeModalEditSessionAlias()
@@ -541,7 +539,6 @@ export default {
         content: this.fieldWatermarkSettings.value.content,
         pinned: this.fieldWatermarkPinned.value,
       })
-      this.session.meta["@watermark"].pinned = this.fieldWatermarkPinned.value
     },
     openWatermarkSettings() {
       this.showWatermarkSettings = true
@@ -622,7 +619,7 @@ export default {
             redirect: false,
           })
           this.$emit("session_update", res.data)
-          this.session = { ...this.session, ...res.data }
+          this.$store.dispatch("sessions/updateOrCreateSession", res.data)
         } else {
           bus.$emit("app_notif", {
             status: "error",

@@ -12,7 +12,7 @@ DB_NAME=conversations
 DB_REQUIRE_LOGIN=false
 
 # Request a specific version of the database (optional)
-DB_MIGRATION_TARGET=1.8.6
+DB_MIGRATION_TARGET=1.9.0
 DEFAULT_USER_ROLE=1
 
 # STT Config
@@ -28,7 +28,6 @@ SOCKETIO_REDIS_PORT=
 SOCKETIO_REDIS_PASSWORD=
 
 # Cross domain accessibility
-CORS_ENABLED=true
 CORS_API_WHITELIST=http://localhost:8003
 
 # Express settings

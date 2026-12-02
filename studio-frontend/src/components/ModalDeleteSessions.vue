@@ -4,17 +4,17 @@
     @on-cancel="() => this.$emit('on-close')"
     @on-delete="deleteSessions"
     :title="title"
-    :actionBtnLabel="actionBtnLabel"
     withActionDelete
     :withActionApply="false"
+    :textActionDelete="actionBtnLabel"
     size="sm">
     {{ $tc("modal_delete_sessions.content", selectedSessions.length) }}
   </Modal>
 </template>
 
 <script>
-import { apiAdminDeleteSession } from "@/api/admin.js"
-import bulkRequest from "@/tools/bulkRequest.js"
+import { apiAdminDeleteSession } from "@/api/studio-api/admin.js"
+import bulkRequest from "@/tools/request/bulkRequest.js"
 import { bus } from "@/main"
 
 import Modal from "@/components/molecules/Modal.vue"

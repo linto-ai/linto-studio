@@ -19,7 +19,7 @@
     <section class="">
       <h2>{{ $t("user_settings.picture_label") }}</h2>
       <div>
-        <img :src="imgUrl" class="user-settings-img" />
+        <UserAvatar :user="userInfo" :size="120" />
       </div>
       <div style="position: relative">
         <input
@@ -73,11 +73,16 @@
   </div>
 </template>
 <script>
-import { apiUpdateUserInfo, apiSendVerificationLink } from "@/api/user.js"
+import {
+  apiUpdateUserInfo,
+  apiSendVerificationLink,
+} from "@/api/studio-api/user.js"
 import { bus } from "@/main.js"
 import { getEnv } from "@/tools/getEnv"
+import { API_ENDPOINTS } from "@/const/apiEndpoints.js"
 
 import Loading from "@/components/atoms/Loading.vue"
+import UserAvatar from "@/components/atoms/UserAvatar.vue"
 import MainContent from "@/components/MainContent.vue"
 import UserSettingsPersonal from "@/components/UserSettingsPersonal.vue"
 import UserSettingsPassword from "@/components/UserSettingsPassword.vue"
@@ -113,9 +118,6 @@ export default {
       return !!this.userInfo
     },
 
-    imgUrl() {
-      return `${getEnv("VUE_APP_PUBLIC_MEDIA")}/${this.userInfo.img}`
-    },
     isInviteAccount() {
       return this.userInfo?.accountNotifications?.inviteAccount ?? false
     },
@@ -177,7 +179,7 @@ export default {
           formData.append("file", file)
           // TODO: put this function in api/user.js
           let req = await this.$options.filters.sendMultipartFormData(
-            `${getEnv("VUE_APP_CONVO_API")}/users/self/picture`,
+            `${API_ENDPOINTS.api}/users/self/picture`,
             "put",
             formData,
             { timeout: 3000, redirect: false },
@@ -201,6 +203,7 @@ export default {
   },
   components: {
     Loading,
+    UserAvatar,
     ErrorView,
     MainContent,
     UserSettingsPersonal,

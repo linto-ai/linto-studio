@@ -1,6 +1,8 @@
 <template>
-  <section>
-    <h2>{{ $t("organisation.danger_zone") }}</h2>
+  <SettingsSection
+    variant="danger"
+    :title="$t('organisation.danger_zone')"
+    :subtitle="$t('organisation.danger_zone_subtitle')">
     <Alert
       variant="error"
       icon="trash"
@@ -15,14 +17,14 @@
       <Button
         variant="secondary"
         intent="destructive"
-        icon="trash"
         size="sm"
         :label="$t('organisation.delete_organization')" />
     </Alert>
-  </section>
+  </SettingsSection>
 </template>
 <script>
 import { bus } from "@/main.js"
+import SettingsSection from "@/components/molecules/SettingsSection.vue"
 export default {
   props: {
     currentOrganization: {
@@ -54,6 +56,6 @@ export default {
       }
     },
   },
-  components: {},
+  components: { SettingsSection },
 }
 </script>

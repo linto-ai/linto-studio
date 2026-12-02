@@ -28,6 +28,9 @@ const model = require(`${process.cwd()}/lib/mongodb/models`)
 const crypto = require("crypto")
 
 const { requireParam } = require(`${process.cwd()}/lib/utility/requireParam`)
+const { annotateLocutorDefined } = require(
+  `${process.cwd()}/lib/utility/annotateLocutorDefined`,
+)
 
 function verifyPublicSessionPassword(storedHash, inputPassword) {
   const inputKey = crypto.pbkdf2Sync(
@@ -213,6 +216,28 @@ async function filterPrivateSessions(jsonString, req) {
   }
 }
 
+// Stream URLs embed the privateId, the only secret guarding ingestion
+async function hideStreamEndpoints(jsonString, req) {
+  if (ROLES.hasRoleAccess(req.userRole, ROLES.MEETING_MANAGER))
+    return jsonString
+
+  const userId = req.payload.data.userId
+  const body = JSON.parse(jsonString)
+  const strip = (channels) =>
+    channels?.forEach((channel) => delete channel.streamEndpoints)
+
+  if (Array.isArray(body.sessions)) {
+    body.sessions
+      .filter((session) => session.owner !== userId)
+      .forEach((session) => strip(session.channels))
+  } else if (Array.isArray(body.channels)) {
+    if (body.owner !== userId) strip(body.channels)
+  } else {
+    delete body.streamEndpoints
+  }
+  return JSON.stringify(body)
+}
+
 async function checkChannelsSecurityLevel(req, next) {
   try {
     const channels = req.body?.channels
@@ -339,6 +364,46 @@ function cleanPublicChannelContent(jsonString) {
   throw new UnauthorizedProxy()
 }
 
+// translatedCaptions is an array on a session, and an object of arrays keyed
+// by segmentId on a paginated channel: flatten both into captions.
+function computeTranslatedCaptionsList(translatedCaptions) {
+  if (Array.isArray(translatedCaptions)) return translatedCaptions
+  if (translatedCaptions && typeof translatedCaptions === "object")
+    return Object.values(translatedCaptions).flat()
+  return []
+}
+
+// Flag every caption of a channel with locutorDefined. Returns how many
+// captions carry a locutor.
+function annotateChannelCaptions(channel) {
+  const captions = [
+    ...(Array.isArray(channel?.closedCaptions) ? channel.closedCaptions : []),
+    ...computeTranslatedCaptionsList(channel?.translatedCaptions),
+  ]
+  let annotated = 0
+  for (const caption of captions) {
+    annotateLocutorDefined(caption)
+    if (caption?.locutorDefined !== undefined) annotated++
+  }
+  return annotated
+}
+
+// Proxy after-result for a session or a single channel payload: tell the live
+// page which locutors are generated placeholders, the same way the websocket
+// messages do, so a reload mid-session shows the same speakers.
+async function annotateSessionCaptions(jsonString) {
+  let body
+  try {
+    body = JSON.parse(jsonString)
+  } catch (err) {
+    return jsonString
+  }
+  const channels = Array.isArray(body?.channels) ? body.channels : [body]
+  let annotated = 0
+  for (const channel of channels) annotated += annotateChannelCaptions(channel)
+  return annotated > 0 ? JSON.stringify(body) : jsonString
+}
+
 // Proxy after-result for a session payload: every viewer of the session gets
 // its organization's notice (disclaimer, data protection). An empty string
 // when there is none, so a client merging sessions drops a removed notice.
@@ -370,6 +435,7 @@ module.exports = {
   afterProxyAccess,
   generatPublicToken,
   filterPrivateSessions,
+  hideStreamEndpoints,
   checkSessionMatchingOrganization,
   checkTemplateMatchingOrganization,
   checkChannelsSecurityLevel,
@@ -377,5 +443,6 @@ module.exports = {
   chainBeforeResult,
   cleanPublicSessionContent,
   cleanPublicChannelContent,
+  annotateSessionCaptions,
   attachOrganizationNotice,
 }

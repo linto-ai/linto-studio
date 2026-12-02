@@ -2,16 +2,17 @@
   <Modal
     value
     @on-cancel="() => this.$emit('on-close')"
-    @on-confirm="deleteUsers"
+    @on-delete="deleteUsers"
     :title="title"
-    :actionBtnLabel="actionBtnLabel"
-    :customClassButton="{ red: true }"
+    withActionDelete
+    :withActionApply="false"
+    :textActionDelete="actionBtnLabel"
     size="sm">
     {{ $tc("modal_delete_users.content", selectedUsers.length) }}
   </Modal>
 </template>
 <script>
-import { apiDeleteMultipleUsers } from "@/api/admin.js"
+import { apiDeleteMultipleUsers } from "@/api/studio-api/admin.js"
 
 import Modal from "@/components/molecules/Modal.vue"
 import { bus } from "../main"

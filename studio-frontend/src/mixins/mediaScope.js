@@ -1,5 +1,5 @@
 import { mapGetters } from "vuex"
-import { apiDuplicateConversation } from "@/api/conversation"
+import { apiDuplicateConversation } from "@/api/studio-api/conversation"
 
 export const mediaScopeMixin = {
   computed: {
@@ -25,6 +25,13 @@ export const mediaScopeMixin = {
     },
     hasActiveSearch() {
       return !!this.searchValue || this.selectedTagsIds.length > 0
+    },
+    processingCount() {
+      return (
+        this.$store.getters[
+          `${this.getCurrentOrganizationScope}/processing/conversations/statusCount`
+        ] || 0
+      )
     },
   },
   methods: {

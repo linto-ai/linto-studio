@@ -66,6 +66,10 @@ export interface CoreEventMap {
   "watermark:display": { display: boolean }
   "watermark:pin": { pinned: boolean }
   "subtitle:visible": { visible: boolean; height: number }
+  /** The user showed or hid the partials. The editor does not remember it —
+   *  a host that wants the choice to survive a reload listens here and
+   *  passes it back as the live plugin's partialsVisible option. */
+  "partials:visible": { visible: boolean }
   /** The reading size of the transcript changed. The editor does not
    *  remember it — a host that wants the preference to survive a reload
    *  listens here and restores it into core.transcriptFontSize. */
@@ -172,7 +176,7 @@ export interface ChannelStore {
 
 export interface SpeakersStore {
   readonly all: Map<string, Speaker>
-  ensure(speakerId: string | null, name?: string): void
+  ensure(speakerId: string | null, name?: string, defined?: boolean): void
   update(speakerId: string, patch: Partial<Omit<Speaker, "id">>): void
   updateOrCreate(speaker: Speaker): void
   delete(speakerId: string): void
@@ -191,6 +195,7 @@ export type UISlot =
   | "subtitleBanner"
   | "subtitleFullscreen"
   | "llmServicePanel"
+  | "noticeDialog"
 
 export interface CorePlugin {
   name: string
@@ -323,7 +328,8 @@ export interface TurnDeleted {
 export interface TurnSpeakerUpdated {
   translationId: string
   turnId: string
-  speaker: { id: string; name: string }
+  /** defined: @see Speaker.defined — absent from older servers (real name). */
+  speaker: { id: string; name: string; defined?: boolean }
   removedSpeakerId?: string
   version?: number
   /** Server last_update of the track after this mutation. */
@@ -338,6 +344,10 @@ export interface SpeakerRenamed {
   translationId: string
   speakerId: string
   name: string
+  /** @see Speaker.defined — true for a user rename, the previous value for
+   *  an undo (undoing "spk2" -> "Marie" brings the placeholder back).
+   *  Absent from older servers: a rename means a real name. */
+  defined?: boolean
   version?: number
   /** Server last_update of the track after this mutation. */
   lastUpdate?: string
@@ -377,7 +387,7 @@ export interface SpeakerReplaced {
  *  replace_speaker re-broadcasts SpeakerReplaced, not this. */
 export interface SpeakerRestored {
   translationId: string
-  fromSpeaker: { speaker_id: string; speaker_name: string }
+  fromSpeaker: { speaker_id: string; speaker_name: string; defined?: boolean }
   toSpeakerId: string
   turnIds: string[]
   version?: number
@@ -487,6 +497,16 @@ export interface SubtitlePluginApi {
   watermark?: WatermarkPluginApi
 }
 
+// ── Notice Plugin API ───────────────────────────────────────────────────
+
+export interface NoticePluginApi {
+  /** Markdown text shown in the dialog. */
+  content: Ref<string>
+  isOpen: Ref<boolean>
+  open(): void
+  close(): void
+}
+
 // ── LLM Services Plugin API ─────────────────────────────────────────────
 
 /** "loading": the host is fetching the state of the report (opening, or the
@@ -589,6 +609,9 @@ export interface LivePartialEventData {
 export interface LiveFinalEventData {
   turnId: string
   speakerId: string | null
+  /** false when speakerId is a generic provider tag ("Guest-1", "spk_0").
+   *  Absent when unknown. @see Speaker.defined */
+  speakerDefined?: boolean
   text?: string
   words: Array<{
     id: string
@@ -619,6 +642,8 @@ export interface LiveTranslationEventData {
   startTime: number
   endTime: number
   speakerId: string | null
+  /** @see LiveFinalEventData.speakerDefined */
+  speakerDefined?: boolean
 }
 
 export interface LivePluginApi {
@@ -734,6 +759,9 @@ export interface Core {
   readonly speakers: SpeakersStore
   readonly channels: Map<string, ChannelStore>
   readonly activeChannel: ComputedRef<ChannelStore | undefined>
+  /** Speakers of the active translation's turns, the ones a listing shows:
+   *  `speakers` spans every loaded track. */
+  readonly activeSpeakers: ComputedRef<Speaker[]>
 
   /** Reading size of the transcript text, in pixels. Chrome (buttons,
    *  headers, the sidebar) keeps its own scale. Writable: there is nothing to
@@ -780,6 +808,7 @@ export interface Core {
   transcriptionEditor?: TranscriptionEditorPluginApi
   live?: LivePluginApi
   subtitle?: SubtitlePluginApi
+  notice?: NoticePluginApi
   llmServices?: LLMServicesPluginApi
   chat?: ChatPluginApi
 

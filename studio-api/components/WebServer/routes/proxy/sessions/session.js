@@ -8,7 +8,11 @@ const proxyListForwardParams = [
   { "query.organizationId": "params.organizationId" },
 ]
 
-const { storeSessionFromStop, storeQuickMeetingFromStop } = require(
+const {
+  storeSessionFromStop,
+  storeQuickMeetingFromStop,
+  settleStopWithoutConversation,
+} = require(
   `${process.cwd()}/components/WebServer/controllers/session/conversation.js`,
 )
 const {
@@ -22,17 +26,16 @@ const {
   cleanPublicChannelContent,
   generatPublicToken,
   filterPrivateSessions,
+  hideStreamEndpoints,
   checkSessionMatchingOrganization,
   checkTemplateMatchingOrganization,
   checkChannelsSecurityLevel,
   checkSessionMembersRight,
   chainBeforeResult,
+  annotateSessionCaptions,
   attachOrganizationNotice,
 } = require(
   `${process.cwd()}/components/WebServer/controllers/session/session.js`,
-)
-const { Unauthorized, UnauthorizedProxy } = require(
-  `${process.cwd()}/components/WebServer/error/exception/auth`,
 )
 
 const PERMISSIONS = require(`${process.cwd()}/lib/dao/organization/permissions`)
@@ -128,6 +131,7 @@ module.exports = (webServer) => {
               (jsonString, req) => {
                 return generatPublicToken(jsonString, req)
               },
+              annotateSessionCaptions,
               attachOrganizationNotice,
             ],
           },
@@ -140,6 +144,7 @@ module.exports = (webServer) => {
               (jsonString) => {
                 return cleanPublicChannelContent(jsonString)
               },
+              annotateSessionCaptions,
             ],
           },
         ],
@@ -153,21 +158,30 @@ module.exports = (webServer) => {
             path: "/organizations/:organizationId/sessions/:id",
             method: ["get"],
             executeBeforeResult: forwardSessionAlias,
-            executeAfterResult: [afterProxyAccess, attachOrganizationNotice],
+            executeAfterResult: [
+              afterProxyAccess,
+              hideStreamEndpoints,
+              annotateSessionCaptions,
+              attachOrganizationNotice,
+            ],
             forwardParams: proxyForwardParams,
           },
           {
             path: "/organizations/:organizationId/sessions/:id/channels/:channelId",
             method: ["get"],
             executeBeforeResult: forwardSessionAlias,
-            executeAfterResult: [afterProxyAccess],
+            executeAfterResult: [
+              afterProxyAccess,
+              hideStreamEndpoints,
+              annotateSessionCaptions,
+            ],
             forwardParams: proxyForwardParams,
           },
           {
             path: "/organizations/:organizationId/sessions",
             method: ["get"],
-            forwardParams: proxyForwardParams,
-            executeAfterResult: [filterPrivateSessions],
+            forwardParams: proxyListForwardParams,
+            executeAfterResult: [filterPrivateSessions, hideStreamEndpoints],
           },
         ],
         requireAuth: true,
@@ -182,6 +196,7 @@ module.exports = (webServer) => {
             method: ["get"],
             forwardParams: proxyForwardParams,
             executeBeforeResult: forceQueryParams,
+            executeAfterResult: [hideStreamEndpoints],
           },
         ],
         requireAuth: true,
@@ -193,12 +208,16 @@ module.exports = (webServer) => {
       {
         //quick meeting access (microphone)
         scrapPath: /^\/organizations\/[^/]+/,
+        // SaaS: admission of the session on POST, decided by the plugin from
+        // the requested channels. No-op in OSS.
+        requireEntitlement: { liveAdmit: true, methods: ["post"] },
         paths: [
           {
             path: "/organizations/:organizationId/quickMeeting/",
             method: ["get"],
             forwardParams: proxyForwardParams,
             executeBeforeResult: forceQueryParams,
+            executeAfterResult: [hideStreamEndpoints],
           },
           {
             path: "/organizations/:organizationId/quickMeeting/",
@@ -214,6 +233,7 @@ module.exports = (webServer) => {
             method: ["delete"],
             forwardParams: proxyForwardParams,
             executeBeforeResult: storeQuickMeetingFromStop.bind(webServer),
+            executeAfterResult: [settleStopWithoutConversation],
           },
         ],
         requireAuth: true,
@@ -231,12 +251,12 @@ module.exports = (webServer) => {
           {
             path: "/organizations/:organizationId/bots",
             method: ["get", "post"],
-            forwardParams: proxyForwardParams,
+            forwardParams: proxyListForwardParams,
           },
           {
             path: "/organizations/:organizationId/bots/:id",
             method: ["get", "delete"],
-            forwardParams: proxyForwardParams,
+            forwardParams: proxyListForwardParams,
           },
         ],
         requireAuth: true,
@@ -246,6 +266,8 @@ module.exports = (webServer) => {
       {
         // Meeting Manager access
         scrapPath: /^\/organizations\/[^/]+/,
+        // SaaS: gated by the live.sessions entitlement (plans catalog).
+        requireEntitlement: { capability: "live.sessions", methods: ["post"] },
         paths: [
           {
             path: "/organizations/:organizationId/sessions/",
@@ -270,6 +292,7 @@ module.exports = (webServer) => {
             method: ["delete"],
             forwardParams: proxyForwardParams,
             executeBeforeResult: storeSessionFromStop.bind(webServer),
+            executeAfterResult: [settleStopWithoutConversation],
           },
           {
             path: "/organizations/:organizationId/sessions/:id/stop",
@@ -294,11 +317,6 @@ module.exports = (webServer) => {
             method: ["put"],
             forwardParams: proxyForwardParams,
             executeBeforeResult: checkSessionMatchingOrganization,
-          },
-          {
-            path: "/organizations/:organizationId/sessions/purge",
-            method: ["post"],
-            forwardParams: proxyForwardParams,
           },
         ],
         requireAuth: true,
