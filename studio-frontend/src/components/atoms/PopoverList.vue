@@ -19,7 +19,7 @@
         :listboxId="listboxId"
         :ariaProps="triggerAriaProps(open)">
         <PopoverListTriggerMultiple
-          v-if="multiple"
+          v-if="isMultiSelection"
           :items="currentItems"
           :placeholder="placeholder"
           :label="ariaLabel"
@@ -83,7 +83,7 @@
           role="listbox"
           :id="listboxId"
           :aria-label="ariaLabel"
-          :aria-multiselectable="multiple || null"
+          :aria-multiselectable="isMultiSelection || null"
           :aria-activedescendant="hasSearch ? null : activeDescendantId"
           :tabindex="hasSearch ? null : 0">
           <!-- Loading state -->
@@ -145,7 +145,8 @@
                 :id="getItemId(index)"
                 class="popover-list__item popover-list__item--selection"
                 :class="{
-                  'popover-list__item--highlighted': highlightedIndex === index,
+                  'popover-list__item--highlighted':
+                    hasKeyboardNavigation && highlightedIndex === index,
                 }"
                 role="option"
                 :aria-selected="isSelected(item)"
@@ -213,7 +214,7 @@
         </div>
         <slot name="footer">
           <PopoverListSelectionFooter
-            v-if="selection && multiple"
+            v-if="selection && isMultiSelection"
             :count="selectionCount"
             :countKey="selectionCountKey"
             @clear="clearSelection" />
@@ -344,7 +345,7 @@ export default {
     },
     /**
      * When true, the popover will automatically close after an item click
-     * (ignored in `selection` mode when `multiple` is enabled).
+     * (ignored in a multi-selection, see `isMultiSelection`).
      */
     closeOnItemClick: {
       type: Boolean,
@@ -530,7 +531,7 @@ export default {
 
       this.emitValue(updated)
     },
-    // The focused button of the footer turns disabled.
+    // The focused button of the footer turns disabled and hidden.
     clearSelection() {
       this.emitValue([])
       this.$refs.popover?.focusContent()
@@ -544,7 +545,7 @@ export default {
       if (this.selection) {
         this.toggleSelection(item)
         // Close when single-select and required
-        if (!this.multiple && this.closeOnItemClick) {
+        if (!this.isMultiSelection && this.closeOnItemClick) {
           this.$nextTick(() => {
             this.$refs.popover && this.$refs.popover.close()
           })
@@ -599,6 +600,11 @@ export default {
      * @returns {boolean} - Whether the event was handled
      */
     handleKeyboardNavigation(e, { enableHomeEnd = false } = {}) {
+      const isHandled = this.handleNavigationKey(e, { enableHomeEnd })
+      if (isHandled) this.hasKeyboardNavigation = true
+      return isHandled
+    },
+    handleNavigationKey(e, { enableHomeEnd }) {
       switch (e.key) {
         case "ArrowDown":
           e.preventDefault()
@@ -643,6 +649,7 @@ export default {
       if (isOpen) {
         // Reset search query and async items
         this.searchQuery = ""
+        this.hasKeyboardNavigation = false
         this.asyncItems = []
         // Reset highlighted index to selected item or first item
         const selectedIndex = this.filteredItems.findIndex((item) =>
@@ -723,6 +730,9 @@ export default {
   data() {
     return {
       highlightedIndex: 0,
+      // The checkboxes show the highlight only once the keyboard moves it:
+      // on opening, it would only mark the first item.
+      hasKeyboardNavigation: false,
       uid: generateId(),
       searchQuery: "",
       loading: false,
@@ -772,15 +782,12 @@ export default {
       )
     },
     labelButton() {
-      const item = this.allAvailableItems.find((item) =>
-        this.isSame(this.value, item),
-      )
+      const item = this.selectedItem
       return item ? item.text || item.name : ""
     },
+    // Also read from the array value of a lone item in multiple mode.
     selectedItem() {
-      return this.allAvailableItems.find((item) =>
-        this.isSame(this.value, item),
-      )
+      return this.currentItems[0]
     },
     /**
      * Whether the trigger currently reflects a selected value (vs the
@@ -811,7 +818,19 @@ export default {
       return null
     },
     showSelectAll() {
-      return this.selection && this.multiple && this.selectAll
+      return this.selection && this.isMultiSelection && this.selectAll
+    },
+    /**
+     * Whether the multi-selection interface applies. A lone item gets the
+     * single-selection one: "select all" and the count would repeat its
+     * checkbox. The v-model keeps the array format of `multiple`.
+     * Async results come and go with the query: their count decides nothing.
+     */
+    isMultiSelection() {
+      return (
+        this.multiple &&
+        (Boolean(this.asyncSearch) || this.allAvailableItems.length > 1)
+      )
     },
     filteredItems() {
       let base
@@ -1011,6 +1030,9 @@ export default {
   min-width: 0;
   padding-bottom: 0;
   margin-bottom: 0;
+  // Not the size and line height of the form labels (forms.scss).
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .popover-list__mobile {

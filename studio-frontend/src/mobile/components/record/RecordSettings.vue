@@ -119,6 +119,7 @@ export default {
               this.services,
               { ...choices, language: null },
               this.$i18n.locale,
+              this.voiceCollections,
             )
           : choices,
       )

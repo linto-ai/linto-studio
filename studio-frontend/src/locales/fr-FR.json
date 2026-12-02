@@ -1001,6 +1001,7 @@
       "count_auto": "Auto",
       "count_fixed": "Fixe",
       "no_identification": "Aucune identification",
+      "selected_count": "Aucune collection sélectionnée | 1 collection sélectionnée | {count} collections sélectionnées",
       "notices": {
         "after_recording_only": "Seulement après l'enregistrement.",
         "during_recording_only": "Seulement pendant l'enregistrement.",
@@ -2613,6 +2614,7 @@
     "badge_embeddings": "Empreinte",
     "badge_auto_managed": "Automatique",
     "organization_collection_name": "Membres de l'organisation",
+    "organization_collection_description": "Les membres ayant activé la reconnaissance vocale dans leurs paramètres",
     "actions": "Actions",
     "loading": "Chargement...",
     "empty": "Aucune collection. Créez-en une pour commencer l'identification des locuteurs.",

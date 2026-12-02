@@ -1,4 +1,5 @@
 import { AUTO_LANGUAGE } from "../../const/transcriptionCreate.js"
+import { computeDefaultCollectionIds } from "../voiceprint/computeDefaultCollectionIds.js"
 import { computeCompatibleProfiles } from "./computeCompatibleProfiles.js"
 import { computeCompatibleServices } from "./computeCompatibleServices.js"
 import { computeDefaultProfile } from "./computeDefaultProfile.js"
@@ -154,12 +155,21 @@ function reconcileSpeakers(draft, catalog, notices) {
     (!separation.isAvailable || keptCollectionIds.length < collectionIds.length)
   if (isChoiceLost) notices.push({ key: "speakers_changed" })
   const isChoiceKept = draft.speakersChosenByUser && !isChoiceLost
+  const isStillSeparated =
+    separation.isAvailable && (!isChoiceKept || isSeparated)
+  const isDefaultExpected =
+    !draft.speakersChosenByUser &&
+    keptCollectionIds.length === 0 &&
+    identification.isAvailable &&
+    isStillSeparated
   return {
     ...draft,
     speakers: {
       ...draft.speakers,
-      isSeparated: separation.isAvailable && (!isChoiceKept || isSeparated),
-      collectionIds: keptCollectionIds,
+      isSeparated: isStillSeparated,
+      collectionIds: isDefaultExpected
+        ? computeDefaultCollectionIds(catalog.collections)
+        : keptCollectionIds,
     },
     speakersChosenByUser: isChoiceKept,
   }

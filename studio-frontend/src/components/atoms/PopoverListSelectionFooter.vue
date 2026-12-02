@@ -48,5 +48,11 @@ export default {
 
 .popover-list-selection-footer__clear {
   flex-shrink: 0;
+
+  // Nothing to clear: the count already says it. Hidden but still there, so
+  // the footer keeps its height.
+  &:disabled {
+    visibility: hidden;
+  }
 }
 </style>

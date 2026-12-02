@@ -1,17 +1,25 @@
 import { pickRecommendedService } from "./pickRecommendedService.js"
+import { computeDefaultCollectionIds } from "../../tools/voiceprint/computeDefaultCollectionIds.js"
 import { DEFAULT_MEMBERS_RIGHT } from "../const/defaultMembersRight.js"
 
 /**
  * The transcription and sharing choices to start from, given the services
  * offered and what was remembered for the organization: the remembered
  * service if still offered, its language if the service supports it, else
- * the app language, else the service's first language.
+ * the app language, else the service's first language. Identification
+ * starts on the organization collection.
  * @param {object[]} services - GET /services
  * @param {object|null} saved - readTranscriptionPreferences()
  * @param {string} locale - app locale, e.g. "fr-FR"
+ * @param {object[]} [collections] - the organization's voiceprint collections
  * @returns {{ serviceName: string|null, language: string, diarization: boolean, voiceCollections: string[], membersRight: number, folderId: string|null }}
  */
-export function computeTranscriptionChoices(services, saved, locale) {
+export function computeTranscriptionChoices(
+  services,
+  saved,
+  locale,
+  collections = [],
+) {
   const service = pickRecommendedService(services, saved?.serviceName)
   const languages = (service?.language || "*").split(",")
   const appLanguage = languages.find((code) =>
@@ -24,7 +32,7 @@ export function computeTranscriptionChoices(services, saved, locale) {
       : (appLanguage ?? languages[0]),
     diarization: saved?.diarization ?? true,
     // Not restored from storage: a deleted collection would be sent.
-    voiceCollections: [],
+    voiceCollections: computeDefaultCollectionIds(collections),
     membersRight: saved?.membersRight ?? DEFAULT_MEMBERS_RIGHT,
     folderId: saved?.folderId ?? null,
   }

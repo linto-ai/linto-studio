@@ -1000,6 +1000,7 @@
       "count_auto": "Auto",
       "count_fixed": "Fixed",
       "no_identification": "No identification",
+      "selected_count": "No collection selected | 1 collection selected | {count} collections selected",
       "notices": {
         "after_recording_only": "Only after the recording.",
         "during_recording_only": "Only during the recording.",
@@ -2613,6 +2614,7 @@
     "badge_embeddings": "Voiceprint",
     "badge_auto_managed": "Automatic",
     "organization_collection_name": "Organisation members",
+    "organization_collection_description": "Members who turned on voice recognition in their settings",
     "actions": "Actions",
     "loading": "Loading...",
     "empty": "No collections yet. Create one to get started with speaker identification.",

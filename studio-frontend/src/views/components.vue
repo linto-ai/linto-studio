@@ -283,6 +283,20 @@
       </template> -->
     </PopoverList>
     <PopoverList
+      :items="popoverSingleItems"
+      v-model="popoverSingleValue"
+      selection
+      multiple
+      placeholder="Un seul fruit"
+      class="relative" />
+    <PopoverList
+      :items="popoverSingleItemsWithoutDescription"
+      v-model="popoverSingleWithoutDescriptionValue"
+      selection
+      multiple
+      placeholder="Un seul fruit, sans description"
+      class="relative" />
+    <PopoverList
       :items="popoverItems"
       v-model="popoverMultiValue"
       selection
@@ -543,6 +557,21 @@ export default {
           description: "Yellow and soft fruit",
         },
       ],
+      popoverSingleItems: [
+        {
+          value: "select-value-1",
+          text: "Pineapple",
+          description: "Sweet and tangy tropical fruit",
+        },
+      ],
+      popoverSingleValue: null,
+      popoverSingleItemsWithoutDescription: [
+        {
+          value: "select-value-1",
+          text: "Pineapple",
+        },
+      ],
+      popoverSingleWithoutDescriptionValue: null,
       popoverValue: "select-value-1",
       popoverMultiValue: ["select-value-1", "select-value-3"],
       popoverSearchValue: null,
