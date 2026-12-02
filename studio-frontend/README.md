@@ -219,7 +219,7 @@ env ANDROID_HOME=$HOME/Android/Sdk npm run app:apk
 ```
 
 Gradle writes the APK to `android/app/build/outputs/apk/debug/app-debug.apk`;
-the script copies it to `android/linto-studio-debug.apk`, which is committed.
+the script copies it to `android/linto-studio-debug.apk` (not committed).
 To install it on a phone connected over USB (developer mode, USB debugging
 on):
 
@@ -301,8 +301,8 @@ gap is reported).
   recording service, are declared in
   `android/app/src/main/AndroidManifest.xml`; the notification icon is
   `android/app/src/main/res/drawable/ic_stat_recording.xml`.
-- `dist-app/` is not committed. The only committed APK is
-  `android/linto-studio-debug.apk` (`android/.gitignore` ignores the others).
+- `dist-app/` and the APKs, `android/linto-studio-debug.apk` included, are
+  not committed (`android/.gitignore`).
 
 ### Proof-of-concept limits
 

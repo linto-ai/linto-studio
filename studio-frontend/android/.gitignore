@@ -1,9 +1,8 @@
 # Using Android gitignore template: https://github.com/github/gitignore/blob/HEAD/Android.gitignore
 
 # Built application files
-# The debug APK copied by `npm run app:apk` is committed.
+# Includes the debug APK copied by `npm run app:apk` (android/linto-studio-debug.apk).
 *.apk
-!/linto-studio-debug.apk
 *.aar
 *.ap_
 *.aab
