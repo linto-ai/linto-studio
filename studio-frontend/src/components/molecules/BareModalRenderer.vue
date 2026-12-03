@@ -82,8 +82,10 @@ export default {
         'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled])'
       const scope = root || this.$refs.modalContent
       if (!scope) return []
+      // Inert content cannot take the focus: counting it would make the trap
+      // wrap on elements Tab never reaches, and let the focus leave.
       return Array.from(scope.querySelectorAll(selector)).filter(
-        (el) => el.offsetParent !== null,
+        (el) => el.offsetParent !== null && !el.closest("[inert]"),
       )
     },
     focusModal() {

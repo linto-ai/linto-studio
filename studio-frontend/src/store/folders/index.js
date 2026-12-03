@@ -6,7 +6,13 @@ import {
   apiMoveConversationToFolder,
   apiUncategorizeConversations,
 } from "@/api/studio-api/folder"
+import {
+  apiFetchRecentFolderIds,
+  apiSaveRecentFolderIds,
+} from "@/api/localStorage/recentFolders.js"
 import i18n from "@/i18n"
+
+const MAX_RECENT_FOLDERS = 5
 
 export default {
   namespaced: true,
@@ -15,6 +21,8 @@ export default {
     loading: false,
     pendingRefresh: false,
     error: null,
+    // Destination folders recently chosen in the folder picker, newest first.
+    recentFolderIds: [],
   },
   mutations: {
     setFolders(state, folders) {
@@ -47,6 +55,9 @@ export default {
     },
     setError(state, error) {
       state.error = error
+    },
+    setRecentFolderIds(state, folderIds) {
+      state.recentFolderIds = folderIds
     },
   },
   getters: {
@@ -92,8 +103,31 @@ export default {
       return sorted
     },
     getLoading: (state) => state.loading,
+    getRecentFolderIds: (state) => state.recentFolderIds,
   },
   actions: {
+    async fetchRecentFolders({ commit, rootGetters }) {
+      const folderIds = await apiFetchRecentFolderIds(
+        rootGetters["organizations/getCurrentOrganizationScope"],
+        rootGetters["user/getUserId"],
+      )
+      commit("setRecentFolderIds", folderIds)
+    },
+    // The root (null) is always offered apart, so it is never remembered.
+    // Folders gone from the list (deleted, no longer visible) are dropped.
+    async rememberRecentFolder({ commit, state, rootGetters }, folderId) {
+      if (!folderId) return
+      const others = state.recentFolderIds.filter(
+        (id) => id !== folderId && state.folders.some((f) => f._id === id),
+      )
+      const folderIds = [folderId, ...others].slice(0, MAX_RECENT_FOLDERS)
+      commit("setRecentFolderIds", folderIds)
+      await apiSaveRecentFolderIds(
+        rootGetters["organizations/getCurrentOrganizationScope"],
+        rootGetters["user/getUserId"],
+        folderIds,
+      )
+    },
     async fetchFolders({ commit, dispatch, state, rootGetters }) {
       if (state.loading) {
         commit("setPendingRefresh", true)

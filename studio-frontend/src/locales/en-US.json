@@ -1247,8 +1247,7 @@
     "list_label": "Select language"
   },
   "folders": {
-    "uncategorized": "Inbox",
-    "select_this_folder": "Choose “{name}”",
+    "uncategorized": "Media",
     "create": "New folder",
     "create_placeholder": "Folder name...",
     "name_required": "Folder name is required",
@@ -1265,7 +1264,6 @@
     "move_success": "Conversations moved",
     "move_error": "Error moving conversations",
     "folder": "Folder",
-    "move_to_folder": "Move to folder",
     "manage_access": "Manage access",
     "visibility_label": "Visibility",
     "visibility_public": "Public",
@@ -1288,7 +1286,26 @@
     "uncategorize_success": "Conversations removed from folder",
     "uncategorize_error": "Error removing conversations from folder",
     "right_label": "Right",
-    "members_propagate_to_parents": "New members will also be added to parent folders with read-only access to allow navigation."
+    "members_propagate_to_parents": "New members will also be added to parent folders with read-only access to allow navigation.",
+    "picker": {
+      "quick_access": "Quick access",
+      "recent": "Recently used",
+      "breadcrumb": "Location",
+      "back": "Parent folder",
+      "media_count": "{count} media | {count} media",
+      "no_subfolder": "No subfolder",
+      "save_title": "Save “{name}” to… | Save {count} files to…",
+      "save_confirm": "Save to “{name}”",
+      "move_title": "Move “{name}” to… | Move {count} media to…",
+      "move_confirm": "Move to “{name}”",
+      "load_error": "Could not load the folders",
+      "all_folders": "Folders",
+      "choose_hint": "Choose a folder",
+      "media_placeholder": "Media that are not filed in any folder",
+      "unknown_folder": "Folder not found",
+      "several_folders": "Several folders",
+      "browse": "Browse…"
+    }
   },
   "manage_tags": {
     "title": "Topics",

@@ -1239,7 +1239,6 @@
   },
   "folders": {
     "uncategorized": "Médias",
-    "select_this_folder": "Choisir « {name} »",
     "create": "Nouveau dossier",
     "create_placeholder": "Nom du dossier...",
     "name_required": "Le nom du dossier est requis",
@@ -1256,7 +1255,6 @@
     "move_success": "Conversations déplacées",
     "move_error": "Erreur lors du déplacement des conversations",
     "folder": "Dossier",
-    "move_to_folder": "Déplacer vers un dossier",
     "manage_access": "Gérer l'accès",
     "visibility_label": "Visibilité",
     "visibility_public": "Public",
@@ -1279,7 +1277,26 @@
     "uncategorize_success": "Conversations retirées du dossier",
     "uncategorize_error": "Erreur lors du retrait des conversations du dossier",
     "right_label": "Droit",
-    "members_propagate_to_parents": "Les nouveaux membres seront aussi ajoutés aux dossiers parents avec un accès en lecture seule pour permettre la navigation."
+    "members_propagate_to_parents": "Les nouveaux membres seront aussi ajoutés aux dossiers parents avec un accès en lecture seule pour permettre la navigation.",
+    "picker": {
+      "quick_access": "Accès rapide",
+      "recent": "Récemment utilisés",
+      "breadcrumb": "Emplacement",
+      "back": "Dossier parent",
+      "media_count": "{count} média | {count} médias",
+      "no_subfolder": "Aucun sous-dossier",
+      "save_title": "Enregistrer « {name} » dans… | Enregistrer {count} fichiers dans…",
+      "save_confirm": "Enregistrer dans « {name} »",
+      "move_title": "Déplacer « {name} » vers… | Déplacer {count} médias vers…",
+      "move_confirm": "Déplacer dans « {name} »",
+      "load_error": "Impossible de charger les dossiers",
+      "all_folders": "Dossiers",
+      "choose_hint": "Choisissez un dossier",
+      "media_placeholder": "Les médias qui ne sont rangés dans aucun dossier",
+      "unknown_folder": "Dossier introuvable",
+      "several_folders": "Plusieurs dossiers",
+      "browse": "Parcourir…"
+    }
   },
   "manage_tags": {
     "title": "Thématiques",

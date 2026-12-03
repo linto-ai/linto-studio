@@ -1,5 +1,5 @@
-import { describeFolderPosition } from "@/mobile/tools/describeFolderPosition.js"
-import { buildFolderPath } from "@/mobile/tools/buildFolderPath.js"
+import { describeFolderPosition } from "@/tools/folders/describeFolderPosition.js"
+import { buildFolderPath } from "@/tools/folders/buildFolderPath.js"
 
 // Where the media list stands in the folder tree: the current folder comes
 // from the route, its sub-folders and ancestors from the shared folders

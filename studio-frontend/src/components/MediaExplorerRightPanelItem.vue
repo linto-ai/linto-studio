@@ -72,9 +72,11 @@
         <!-- Media folder -->
         <div class="media-section" v-if="getCurrentScope === 'organization'">
           <h4 class="section-title field-label">{{ $t("folders.folder") }}</h4>
-          <FolderSelector
+          <FolderPickerField
             :value="reactiveSelectedMedia?.folderId || null"
             :readonly="readOnly || isProcessing"
+            :title="folderPickerTitle"
+            :confirm-label="computeFolderConfirmLabel"
             @change="handleFolderChange" />
         </div>
 
@@ -197,7 +199,7 @@ import ModalDeleteConversations from "./ModalDeleteConversations.vue"
 import { mediaExplorerRightPanelMixin } from "@/mixins/mediaExplorerRightPanel.js"
 import FormInput from "@/components/molecules/FormInput.vue"
 import EMPTY_FIELD from "@/const/emptyField"
-import FolderSelector from "./FolderSelector.vue"
+import FolderPickerField from "@/components/folderPicker/FolderPickerField.vue"
 import getFullDate from "@/tools/date/getFullDate.js"
 import incrementByNDays from "@/tools/date/incrementByNDays.js"
 import dateInputToIso from "@/tools/date/dateInputToIso.js"
@@ -213,7 +215,7 @@ export default {
     Tooltip,
     ModalDeleteConversations,
     FormInput,
-    FolderSelector,
+    FolderPickerField,
   },
   props: {
     selectedMedia: {
@@ -253,6 +255,11 @@ export default {
     }
   },
   computed: {
+    folderPickerTitle() {
+      return this.$tc("folders.picker.move_title", 1, {
+        name: this.reactiveSelectedMedia?.name,
+      })
+    },
     ...mapGetters("organizations", [
       "getCurrentScope",
       "getCurrentOrganization",
@@ -332,6 +339,9 @@ export default {
     this.initFields()
   },
   methods: {
+    computeFolderConfirmLabel(name) {
+      return this.$t("folders.picker.move_confirm", { name })
+    },
     initFields() {
       if (this.reactiveSelectedMedia) {
         this.titleField.value =
@@ -403,6 +413,8 @@ export default {
     async handleFolderChange(folderId) {
       const mediaId = this.selectedMedia?._id
       if (!mediaId) return
+      // Same folder picked again: nothing to move.
+      if (folderId === (this.reactiveSelectedMedia?.folderId || null)) return
       try {
         await this.moveMediasToFolder(folderId, [mediaId])
       } catch (error) {

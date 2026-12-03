@@ -166,10 +166,11 @@
         v-if="draft.source === 'file'"
         icon="folder"
         :label="$t('transcription_create.summary.folder')">
-        <FolderSelector
-          size="md"
+        <FolderPickerField
           :value="draft.folderId"
           :readonly="sending"
+          :title="folderPickerTitle"
+          :confirm-label="computeFolderConfirmLabel"
           @input="$emit('change', { folderId: $event })" />
       </SummaryRow>
 
@@ -235,7 +236,8 @@ import { isDraftComplete } from "@/tools/transcriptionCreate/isDraftComplete.js"
 import { isLiveRequested } from "@/tools/transcriptionCreate/isLiveRequested.js"
 import { isOfflineRequested } from "@/tools/transcriptionCreate/isOfflineRequested.js"
 
-import FolderSelector from "@/components/FolderSelector.vue"
+import FolderPickerField from "@/components/folderPicker/FolderPickerField.vue"
+import { computePluralChoice } from "@/tools/computePluralChoice.js"
 import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
 import PopoverList from "@/components/atoms/PopoverList.vue"
 import SwitchInput from "@/components/atoms/SwitchInput.vue"
@@ -252,7 +254,7 @@ const NO_SUBTITLES = "none"
 export default {
   name: "SummaryStep",
   components: {
-    FolderSelector,
+    FolderPickerField,
     NotificationBanner,
     PopoverList,
     SwitchInput,
@@ -288,6 +290,14 @@ export default {
     error: { type: String, default: null },
   },
   computed: {
+    folderPickerTitle() {
+      const count = this.files.length
+      return this.$tc(
+        "folders.picker.save_title",
+        computePluralChoice(count, this.$i18n.locale),
+        { count, name: this.files[0]?.value },
+      )
+    },
     isLive() {
       return isLiveRequested(this.draft)
     },
@@ -395,6 +405,9 @@ export default {
     },
   },
   methods: {
+    computeFolderConfirmLabel(name) {
+      return this.$t("folders.picker.save_confirm", { name })
+    },
     changeSpeakers(change) {
       this.$emit("change", {
         speakers: { ...this.draft.speakers, ...change },

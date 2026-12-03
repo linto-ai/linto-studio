@@ -45,7 +45,7 @@ import ListRow from "@/mobile/components/ListRow.vue"
 import FolderSheet from "@/mobile/components/media/FolderSheet.vue"
 import RIGHTS_LIST from "@/const/rigthsList.js"
 import { MEMBERS_RIGHT_DESCRIPTION_KEYS } from "@/mobile/const/membersRightDescriptionKeys.js"
-import { describeFolderPosition } from "@/mobile/tools/describeFolderPosition.js"
+import { describeFolderPosition } from "@/tools/folders/describeFolderPosition.js"
 
 // Optional rules for the next recordings: the right given to the
 // organization members and the folder the media lands in. The folder picker

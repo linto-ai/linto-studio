@@ -330,6 +330,53 @@
         :options="pickerLanguageOptions"
         @input="changePickerLanguages" />
     </div>
+    <h3>FolderPicker - demo folders</h3>
+    <div class="flex col gap-tiny">
+      <span>value: {{ demoFolderId }}</span>
+      <BareModal
+        v-model="isDemoFolderPickerOpen"
+        aria-label="FolderPicker demo"
+        size="lg"
+        cancel-on-escape>
+        <template #trigger="{ open }">
+          <Button
+            variant="secondary"
+            icon="folder"
+            label="Open the demo picker"
+            @click="open" />
+        </template>
+        <template #content>
+          <FolderPicker
+            :folders="demoFolders"
+            :folder-id="demoFolderId"
+            title="Enregistrer « reunion-equipe-03-12.m4a » dans…"
+            :confirm-label="(name) => `Enregistrer dans « ${name} »`"
+            :recent-folder-ids="demoRecentFolderIds"
+            :can-create-folder-in="() => true"
+            :create-folder="createDemoFolder"
+            @select="selectDemoFolder"
+            @cancel="isDemoFolderPickerOpen = false" />
+        </template>
+      </BareModal>
+    </div>
+    <h3>FolderPickerField - store folders</h3>
+    <div class="flex col gap-tiny">
+      <span>value: {{ storeFolderId }}</span>
+      <FolderPickerField
+        v-model="storeFolderId"
+        title="Enregistrer « demo.m4a » dans…"
+        :confirm-label="(name) => `Enregistrer dans « ${name} »`" />
+      <FolderPickerField
+        :value="null"
+        mixed
+        title="Déplacer 3 médias vers…"
+        :confirm-label="(name) => `Déplacer dans « ${name} »`" />
+      <FolderPickerField
+        :value="storeFolderId"
+        readonly
+        title="Lecture seule"
+        :confirm-label="(name) => name" />
+    </div>
     <OrgaRoleSelector v-model="role" />
     <OrgaRoleSelector v-model="role" readonly />
     <div class="flex col gap-tiny">
@@ -378,6 +425,9 @@ import LanguagePicker from "@/components/transcriptionCreate/LanguagePicker.vue"
 import { AUTO_LANGUAGE } from "@/const/transcriptionCreate.js"
 import { MICROSOFT_LANGUAGES } from "@/const/microsoftLanguages.js"
 import { computeLanguageSelection } from "@/tools/transcriptionCreate/computeLanguageSelection.js"
+import BareModal from "@/components/molecules/BareModal.vue"
+import FolderPicker from "@/components/folderPicker/FolderPicker.vue"
+import FolderPickerField from "@/components/folderPicker/FolderPickerField.vue"
 
 // Every language of the longest provider list, as the summary step gets them:
 // detection first, then bare codes.
@@ -385,6 +435,61 @@ const DEMO_LANGUAGE_CODES = [
   AUTO_LANGUAGE,
   ...new Set(MICROSOFT_LANGUAGES.map((code) => code.split("-")[0])),
 ]
+
+// API-shaped folders (flat list with parentId and own count), for the picker
+const DEMO_FOLDERS = [
+  { _id: "meetings", name: "Réunions", parentId: null, conversationCount: 12 },
+  {
+    _id: "weekly",
+    name: "Hebdo équipe",
+    parentId: "meetings",
+    conversationCount: 8,
+  },
+  {
+    _id: "product",
+    name: "Comité produit",
+    parentId: "meetings",
+    conversationCount: 3,
+  },
+  { _id: "tests", name: "Tests", parentId: null, conversationCount: 0 },
+  {
+    _id: "bench",
+    name: "Benchmarks 2026",
+    parentId: "tests",
+    conversationCount: 4,
+  },
+  { _id: "english", name: "Anglais", parentId: "bench", conversationCount: 6 },
+  {
+    _id: "noise",
+    name: "Bruit de fond",
+    parentId: "bench",
+    conversationCount: 2,
+  },
+  { _id: "french", name: "Français", parentId: "bench", conversationCount: 9 },
+  {
+    _id: "multi",
+    name: "Multilingue",
+    parentId: "bench",
+    conversationCount: 1,
+  },
+  { _id: "visio", name: "Visio", parentId: null, conversationCount: 5 },
+  {
+    _id: "live",
+    name: "Événements Live",
+    parentId: null,
+    conversationCount: 7,
+  },
+  {
+    _id: "long",
+    name: "Un dossier au nom vraiment très long pour vérifier la troncature",
+    parentId: "weekly",
+    conversationCount: 1,
+  },
+]
+const DEMO_SAVE_DELAY = 3000
+// A new folder of that name fails, to try the field staying open
+const DEMO_FAILING_FOLDER_NAME = "erreur"
+const DEMO_RECENT_FOLDER_IDS = ["weekly", "french", "visio", "live", "product"]
 
 // Catalog-shaped packs and API-shaped lots, for the pack cards below
 const DEMO_PACKS = [
@@ -459,6 +564,11 @@ export default {
   data() {
     return {
       buttonVariants: BUTTON_VARIANTS,
+      demoFolders: DEMO_FOLDERS,
+      demoRecentFolderIds: DEMO_RECENT_FOLDER_IDS,
+      demoFolderId: "bench",
+      isDemoFolderPickerOpen: false,
+      storeFolderId: null,
       buttonSizes: BUTTON_SIZES,
       notificationBanners: NOTIFICATION_BANNERS,
       liveCreditBanners: LIVE_CREDIT_BANNERS,
@@ -613,6 +723,23 @@ export default {
   },
   mounted() {},
   methods: {
+    selectDemoFolder(folderId) {
+      this.demoFolderId = folderId
+      this.isDemoFolderPickerOpen = false
+    },
+    // Slow on purpose: shows the field waiting, then its spinner.
+    async createDemoFolder({ name, parentId }) {
+      await new Promise((resolve) => setTimeout(resolve, DEMO_SAVE_DELAY))
+      if (name === DEMO_FAILING_FOLDER_NAME) return null
+      const folder = {
+        _id: `demo-${this.demoFolders.length}`,
+        name,
+        parentId,
+        conversationCount: 0,
+      }
+      this.demoFolders = [...this.demoFolders, folder]
+      return folder
+    },
     changePickerLanguages(next) {
       this.pickerLanguages = computeLanguageSelection(
         this.pickerLanguages,
@@ -633,6 +760,9 @@ export default {
     NotificationBanner,
     SessionStatusBanner,
     LanguagePicker,
+    BareModal,
+    FolderPicker,
+    FolderPickerField,
   },
 }
 </script>
