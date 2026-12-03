@@ -595,6 +595,27 @@ async function settleStopWithoutConversation(result, req) {
   return JSON.stringify(body)
 }
 
+// End of a session nobody stops by hand (Scheduler, quota guard): stored, then
+// deleted. Without speech its recording is dropped, as a manual stop does
+async function storeAndDeleteSession(session) {
+  const stored = await storeSession(session)
+  try {
+    await axios.delete(
+      process.env.SESSION_API_ENDPOINT + `/sessions/${session.id}`,
+    )
+  } catch (err) {
+    const status = err?.response?.status || err?.status
+    if (status !== 404) throw err
+  }
+  if (!stored) await deleteSessionAudioFiles(session.id)
+  return stored
+}
+
+async function endSession(sessionId) {
+  const session = await stopSessionAndFetch(sessionId)
+  return await storeAndDeleteSession(session)
+}
+
 async function storeSessionFromStop(req, next) {
   try {
     const session = await stopSessionAndFetch(req.params.id)
@@ -666,6 +687,8 @@ module.exports = {
   storeSession,
   storeSessionFromStop,
   storeQuickMeetingFromStop,
+  storeAndDeleteSession,
+  endSession,
   settleStopWithoutConversation,
   initCaptionsForConversation,
 }
