@@ -5,7 +5,6 @@ import {
   connectRealtime,
   realtimeSocket,
 } from "@/mobile/services/realtime/mediaUpdates.js"
-import { stopLiveSession } from "@/mobile/services/live/liveSession.js"
 import { loadEditor } from "@/mobile/services/editor/loadEditor.js"
 import { buildRecordingName } from "@/mobile/tools/buildRecordingName.js"
 import { liveCreditMixin } from "@/mobile/mixins/liveCredit.js"
@@ -93,13 +92,12 @@ export const liveSessionMixin = {
     async endLive(name) {
       this.ending = true
       this.pauseMicrophone()
-      const result = await stopLiveSession(
-        this.organizationId,
-        this.session.id,
+      const isStopped = await this.$store.dispatch(
+        "quickSession/saveQuickSession",
         name,
       )
       this.ending = false
-      if (!result.ok) {
+      if (!isStopped) {
         this.$store.dispatch(
           "system/showError",
           this.$t("mobile.live.stop_failed"),
@@ -107,7 +105,6 @@ export const liveSessionMixin = {
         return
       }
       this.endSheetOpen = false
-      this.$store.commit("quickSession/clearQuickSession")
       this.$store.dispatch("system/showSuccess", this.$t("mobile.live.stopped"))
       this.$router.replace({ name: "media" })
     },

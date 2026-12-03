@@ -2315,7 +2315,8 @@
     "modal_save": {
       "title": "Sauvegarder l'enregistrement",
       "name": "Nom",
-      "confirm": "Enregistrer"
+      "confirm": "Enregistrer",
+      "error": "L'enregistrement n'a pas pu être arrêté. Réessayez."
     },
     "placeholder": {
       "audio": {

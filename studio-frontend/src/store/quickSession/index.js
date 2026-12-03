@@ -10,7 +10,6 @@ import {
   apiResumeSession,
 } from "@/api/studio-api/session.js"
 import { capitalizeFirstLetter } from "@/tools/capitalizeFirstLetter.js"
-import router from "@/routers/app-router"
 
 // The session object itself lives in the sessions store, kept up to date by
 // the websocket feed: this module only knows which session is the quick one.
@@ -131,28 +130,25 @@ const actions = {
     )
     return true
   },
-  async saveQuickSession({ commit, getters, dispatch }, conversationName) {
+  // Stops the bot if any, then the session, stored as a conversation named
+  // conversationName. Shared by the desktop and the mobile app: navigating
+  // afterwards is up to the caller. Returns whether the session stopped.
+  async saveQuickSession({ commit, getters }, conversationName) {
     commit("setSaving", true)
-    const organizationId = getters.quickSession.organizationId
+    const { id, organizationId } = getters.quickSession
 
-    // if bot stop bot
     if (getters.quickSessionBot) {
-      await apiStopBot(organizationId , getters.quickSessionBot.id)
+      await apiStopBot(organizationId, getters.quickSessionBot.id)
     }
-    // then stop session
-    await apiDeleteQuickSession(organizationId, getters.quickSession.id, {
+    const req = await apiDeleteQuickSession(organizationId, id, {
       name: conversationName,
       force: true,
     })
 
-    // The conversation is created in the quick session's organization
-    router.replace({
-      name: "explore",
-      params: { organizationId },
-      query: { t: Date.now(), status: "processing" },
-    })
-    commit("clearQuickSession")
+    const isStopped = req?.status === "success"
+    if (isStopped) commit("clearQuickSession")
     commit("setSaving", false)
+    return isStopped
   },
 }
 

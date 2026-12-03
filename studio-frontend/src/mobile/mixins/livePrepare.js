@@ -1,8 +1,7 @@
+import { mapGetters } from "vuex"
 import {
   loadLiveProfiles,
-  loadRunningLiveSession,
   startLiveSession,
-  stopLiveSession,
 } from "@/mobile/services/live/liveSession.js"
 import { buildLiveChannel } from "@/mobile/tools/buildLiveChannel.js"
 import { listProfileTranslations } from "@/mobile/tools/listProfileTranslations.js"
@@ -18,7 +17,6 @@ export const livePrepareMixin = {
     return {
       loading: true,
       profiles: [],
-      runningSession: null,
       profileId: null,
       translations: [],
       keepAudio: true,
@@ -29,6 +27,8 @@ export const livePrepareMixin = {
     }
   },
   computed: {
+    // The user's quick session, whatever its organization or source
+    ...mapGetters("quickSession", { runningSession: "runningQuickSession" }),
     liveOrganizationId() {
       return this.$store.getters["organizations/getCurrentOrganizationScope"]
     },
@@ -52,12 +52,11 @@ export const livePrepareMixin = {
     },
   },
   async created() {
-    const [profiles, running] = await Promise.all([
+    const [profiles] = await Promise.all([
       loadLiveProfiles(this.liveOrganizationId),
-      loadRunningLiveSession(),
+      this.$store.dispatch("quickSession/loadQuickSession"),
     ])
     this.profiles = profiles
-    this.runningSession = running
     this.profileId = profiles[0]?.id ?? null
     this.loading = false
   },
@@ -91,14 +90,12 @@ export const livePrepareMixin = {
         this.$i18n.locale,
         this.$t("mobile.live.default_name"),
       )
-      const result = await stopLiveSession(
-        this.liveOrganizationId,
-        this.runningSession.id,
+      const isStopped = await this.$store.dispatch(
+        "quickSession/saveQuickSession",
         name,
       )
       this.stopping = false
-      if (result.ok) {
-        this.runningSession = null
+      if (isStopped) {
         this.$store.dispatch(
           "system/showSuccess",
           this.$t("mobile.live.stopped"),

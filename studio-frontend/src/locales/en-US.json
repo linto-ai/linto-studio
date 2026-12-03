@@ -2313,7 +2313,8 @@
     "modal_save": {
       "title": "Save the recording",
       "name": "Name",
-      "confirm": "Save"
+      "confirm": "Save",
+      "error": "The recording could not be stopped. Try again."
     },
     "notif": {
       "visio": {

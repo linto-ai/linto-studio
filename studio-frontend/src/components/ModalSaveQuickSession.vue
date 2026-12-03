@@ -33,10 +33,28 @@ export default {
   methods: {
     ...mapActions("quickSession", ["saveQuickSession"]),
     async save() {
-      await this.saveQuickSession(this.nameField.value || this.placeholder)
+      // Read before the store clears the quick session
+      const { organizationId } = this.quickSession
+      const isStopped = await this.saveQuickSession(
+        this.nameField.value || this.placeholder,
+      )
+      if (!isStopped) {
+        this.$store.dispatch(
+          "system/showError",
+          this.$t("quick_session.modal_save.error"),
+        )
+        return
+      }
+      // The conversation is created in the quick session's organization
+      this.$router.replace({
+        name: "explore",
+        params: { organizationId },
+        query: { t: Date.now(), status: "processing" },
+      })
     },
   },
   computed: {
+    ...mapGetters("quickSession", ["quickSession"]),
     ...mapGetters("organizations", {
       currentOrganizationScope: "getCurrentOrganizationScope",
     }),

@@ -1014,7 +1014,7 @@
   },
   "src/store/quickSession/index.js": {
     "no-unused-vars": {
-      "count": 4
+      "count": 3
     }
   },
   "src/store/settings/index.js": {
