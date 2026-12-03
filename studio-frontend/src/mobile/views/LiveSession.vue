@@ -27,6 +27,7 @@
         @click="toggleEditorSidebar" />
       -->
       <Button
+        v-if="!isVisio"
         variant="transparent"
         :icon="wantsRecording ? 'microphone' : 'microphone-slash'"
         :aria-label="
@@ -49,7 +50,7 @@
         :session="session"
         :websocket-instance="socket"
         :current-organization-scope="organizationId"
-        :microphone-status="microphoneStatus"
+        :microphone-status="displayedMicrophoneStatus"
         no-theme-toggle
         @retry-microphone="retryAudioConnection"
         @reconfigure-microphone="restartMicrophone"
@@ -110,6 +111,12 @@ export default {
       editorSidebarOpen: false,
     }
   },
+  computed: {
+    // No microphone on a videoconference: idle, as on the desktop visio page
+    displayedMicrophoneStatus() {
+      return this.isVisio ? "idle" : this.microphoneStatus
+    },
+  },
   methods: {
     toggleEditorSidebar() {
       this.$refs.sessionLiveNG.toggleSidebar()
@@ -129,6 +136,11 @@ export default {
             "system/showError",
             this.$t("mobile.live.no_pack_available"),
           )
+          break
+        // The bot keeps transcribing the videoconference meanwhile, as on
+        // desktop: no microphone to mute, no session to pause.
+        case this.isVisio:
+          this.isLivePackPurchaseOpen = true
           break
         default:
           this.openLivePackPurchase()

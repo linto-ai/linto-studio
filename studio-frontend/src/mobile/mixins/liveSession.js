@@ -25,7 +25,15 @@ export const liveSessionMixin = {
     }
   },
   computed: {
-    ...mapGetters("quickSession", { session: "quickSession" }),
+    ...mapGetters("quickSession", {
+      session: "quickSession",
+      quickSessionBot: "quickSessionBot",
+    }),
+    // A videoconference started on desktop: its bot sends the audio, the
+    // phone only shows the transcript and never opens its microphone.
+    isVisio() {
+      return this.quickSessionBot !== null
+    },
     organizationId() {
       return this.$store.getters["organizations/getCurrentOrganizationScope"]
     },
@@ -61,7 +69,7 @@ export const liveSessionMixin = {
     await this.consumeCreditsCheckoutReturn(
       (live) => !isLiveCreditBelowAdmission(live),
     )
-    if (this._isDestroyed) return
+    if (this._isDestroyed || this.isVisio) return
     this.startMicrophoneStream()
   },
   beforeDestroy() {
