@@ -59,7 +59,9 @@ const mutations = {
 }
 
 const actions = {
-  async loadQuickSession({ commit, rootGetters }, notification) {
+  // Every call below targets the quick session's own organization, not the
+  // one browsed: the quick session banner shows up in any organization.
+  async loadQuickSession({ commit }, notification) {
     commit("setLoading", true)
     try {
       const quickSession = await apiGetQuickSession()
@@ -70,7 +72,7 @@ const actions = {
         const channel = quickSession.channels[0]
 
         const botReq = await getBotForChannelId(
-          rootGetters["organizations/getCurrentOrganizationScope"],
+          quickSession.organizationId,
           channel.id,
         )
 
@@ -103,9 +105,9 @@ const actions = {
   },
   // Server-side pause: stops the live (and its credit count) whatever the
   // microphone does. Returns whether the server accepted it.
-  async pauseQuickSession({ commit, getters, rootGetters }) {
+  async pauseQuickSession({ commit, getters }) {
     const req = await apiPauseSession(
-      rootGetters["organizations/getCurrentOrganizationScope"],
+      getters.quickSession.organizationId,
       getters.quickSession.id,
     )
     if (req.status === "error") return false
@@ -116,9 +118,9 @@ const actions = {
     )
     return true
   },
-  async resumeQuickSession({ commit, getters, rootGetters }) {
+  async resumeQuickSession({ commit, getters }) {
     const req = await apiResumeSession(
-      rootGetters["organizations/getCurrentOrganizationScope"],
+      getters.quickSession.organizationId,
       getters.quickSession.id,
     )
     if (req.status === "error") return false
@@ -129,35 +131,24 @@ const actions = {
     )
     return true
   },
-  async saveQuickSession(
-    { commit, getters, rootGetters, dispatch },
-    conversationName,
-  ) {
+  async saveQuickSession({ commit, getters, dispatch }, conversationName) {
     commit("setSaving", true)
+    const organizationId = getters.quickSession.organizationId
 
     // if bot stop bot
     if (getters.quickSessionBot) {
-      await apiStopBot(
-        rootGetters["organizations/getCurrentOrganizationScope"],
-        getters.quickSessionBot.id,
-      )
+      await apiStopBot(organizationId , getters.quickSessionBot.id)
     }
     // then stop session
-    await apiDeleteQuickSession(
-      rootGetters["organizations/getCurrentOrganizationScope"],
-      getters.quickSession.id,
-      {
-        name: conversationName,
-        force: true,
-      },
-    )
+    await apiDeleteQuickSession(organizationId, getters.quickSession.id, {
+      name: conversationName,
+      force: true,
+    })
 
+    // The conversation is created in the quick session's organization
     router.replace({
       name: "explore",
-      params: {
-        organizationId:
-          rootGetters["organizations/getCurrentOrganizationScope"],
-      },
+      params: { organizationId },
       query: { t: Date.now(), status: "processing" },
     })
     commit("clearQuickSession")
