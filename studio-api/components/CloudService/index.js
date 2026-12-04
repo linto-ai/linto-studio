@@ -34,6 +34,9 @@ const LogManager = require(`${process.cwd()}/lib/logger/manager`)
 const logger = require(`${process.cwd()}/lib/logger/logger`)
 const saas = require(`${process.cwd()}/lib/saas`)
 const { throwIfError } = require(`${process.cwd()}/lib/utility/throwIfError`)
+const { endSession } = require(
+  `${process.cwd()}/components/WebServer/controllers/session/conversation.js`,
+)
 const orgaUtility = require(
   `${process.cwd()}/components/WebServer/controllers/organization/utility`,
 )
@@ -155,6 +158,12 @@ function buildOrganizationHooks() {
   }
 }
 
+// Session hooks of the plugin: a session it cuts off ends as any other does,
+// stored into a conversation then deleted
+function buildSessionHooks() {
+  return { end: endSession }
+}
+
 // E-mail of a user, null for no id, an unknown user or an account without one
 async function emailOf(userId) {
   if (!userId) return null
@@ -203,6 +212,7 @@ class CloudService extends Component {
       stripe: {},
       resolveRequester,
       organizations: buildOrganizationHooks(),
+      sessions: buildSessionHooks(),
     })
     saas.register(this.paymentProcessor)
 
