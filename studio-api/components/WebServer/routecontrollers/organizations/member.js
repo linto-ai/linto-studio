@@ -6,6 +6,9 @@ const model = require(`${process.cwd()}/lib/mongodb/models`)
 const orgaUtility = require(
   `${process.cwd()}/components/WebServer/controllers/organization/utility`,
 )
+const { deleteFromTrash, deleteFromTrashByBatch } = require(
+  `${process.cwd()}/components/WebServer/controllers/conversation/trash`,
+)
 const { denyBackofficeAccess } = require(
   `${process.cwd()}/components/WebServer/middlewares/access/organization`,
 )
@@ -13,10 +16,20 @@ const { denyBackofficeAccess } = require(
 const RIGHT = require(`${process.cwd()}/lib/dao/conversation/rights`)
 const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
 const TRASH = require(`${process.cwd()}/lib/dao/conversation/trash`)
+const { throwIfError } = require(`${process.cwd()}/lib/utility/throwIfError`)
 
-const { OrganizationError, OrganizationForbidden } = require(
+const {
+  OrganizationError,
+  OrganizationForbidden,
+  OrganizationUnsupportedMediaType,
+} = require(
   `${process.cwd()}/components/WebServer/error/exception/organization`,
 )
+const { ConversationError, ConversationNotFound } = require(
+  `${process.cwd()}/components/WebServer/error/exception/conversation`,
+)
+const { requireParam } = require(`${process.cwd()}/lib/utility/requireParam`)
+
 async function leaveSelfFromOrganization(req, res, next) {
   try {
     denyBackofficeAccess(req)
@@ -57,8 +70,8 @@ async function leaveSelfFromOrganization(req, res, next) {
   }
 }
 
-async function listForUser(req, right, trashed = false) {
-  req.query.paginate = false
+async function listForUser(req, right, trashed = false, query = req.query) {
+  const filter = { ...query, paginate: false }
 
   const userId = req.payload.data.userId
 
@@ -76,14 +89,14 @@ async function listForUser(req, right, trashed = false) {
     backofficeAccess: req.backofficeAccess,
   })
 
-  if (req.query.filter === "notags") {
+  if (filter.filter === "notags") {
     let categories = (
       await model.categories.getByScope(req.params.organizationId)
     ).map((category) => category._id.toString())
     let tags = (await model.tags.getTagByCategoryList(categories)).map((tag) =>
       tag._id.toString(),
     )
-    req.query.tags = tags
+    filter.tags = tags
   }
 
   // Exclude conversations in private folders the user can't access
@@ -100,7 +113,7 @@ async function listForUser(req, right, trashed = false) {
       )
       .map((f) => f._id.toString())
     if (restrictedFolderIds.length > 0) {
-      req.query.excludeFolderIds = restrictedFolderIds
+      filter.excludeFolderIds = restrictedFolderIds
     }
   }
 
@@ -109,7 +122,7 @@ async function listForUser(req, right, trashed = false) {
     userId,
     userRole,
     right,
-    req.query,
+    filter,
     trashed,
   )
 }
@@ -136,8 +149,89 @@ async function listTrashFromOrganization(req, res, next) {
   }
 }
 
+// Among the media asked, those of the trash the user is allowed to delete
+async function listTrashedSelection(req) {
+  requireParam(req.body.conversationsId, OrganizationUnsupportedMediaType)
+  const convIds = req.body.conversationsId.split(",")
+
+  const conversations = throwIfError(
+    await model.conversations.listConvFromConvIds(
+      convIds,
+      req.params.organizationId,
+      req.payload.data.userId,
+      req.userRole,
+      RIGHT.DELETE,
+      { size: convIds.length },
+      true,
+    ),
+  )
+  if (conversations.count === 0) throw new ConversationNotFound()
+  return conversations.list
+}
+
+async function restoreConversationFromOrganization(req, res, next) {
+  try {
+    const conversations = await listTrashedSelection(req)
+
+    const restored = conversations.map((conv) => conv._id.toString())
+    throwIfError(await model.conversations.restoreFromTrash(restored))
+
+    res.status(200).send({
+      message: "Conversation has been restored",
+      restored,
+    })
+  } catch (err) {
+    next(err)
+  }
+}
+
+// Without waiting for their days in the trash to be over
+async function deleteTrashedConversationFromOrganization(req, res, next) {
+  try {
+    const conversations = await listTrashedSelection(req)
+
+    const deleted = await deleteFromTrash(req, conversations)
+    if (deleted.length === 0) {
+      throw new ConversationError("Error when deleting conversation")
+    }
+
+    res.status(200).send({
+      message: "Conversation has been deleted for good",
+      deleted,
+    })
+  } catch (err) {
+    next(err)
+  }
+}
+
+// Deletes for good every media of the trash the user is allowed to delete
+async function emptyTrashFromOrganization(req, res, next) {
+  try {
+    // The whole trash, whatever the request filters on
+    async function listTrash(size) {
+      const trashed = throwIfError(
+        await listForUser(req, RIGHT.DELETE, true, { size }),
+      )
+      return trashed.list
+    }
+
+    const { deleted, failed } = await deleteFromTrashByBatch(req, listTrash)
+
+    res.status(200).send({
+      message: "The trash has been emptied",
+      deleted,
+      failed,
+    })
+  } catch (err) {
+    next(err)
+  }
+}
+
 module.exports = {
   listConversationFromOrganization,
   listTrashFromOrganization,
+  restoreConversationFromOrganization,
+  deleteTrashedConversationFromOrganization,
+  emptyTrashFromOrganization,
   leaveSelfFromOrganization,
 }

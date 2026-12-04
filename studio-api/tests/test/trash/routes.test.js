@@ -1,11 +1,14 @@
 // Deleting a media moves it to the trash of its organization, where the user
-// who could delete it can list it and restore it.
+// who could delete it can list it, restore it or delete it for good.
 
 jest.mock("debug", () => () => () => {})
 
 const moment = require("moment")
 
 jest.mock(`${process.cwd()}/lib/logger/logger`, () => ({ error: jest.fn() }))
+jest.mock(`${process.cwd()}/lib/logger/manager`, () => ({
+  logRetentionEvent: jest.fn(),
+}))
 jest.mock(`${process.cwd()}/lib/saas`, () => ({}))
 jest.mock(`${process.cwd()}/lib/mailer/mailing`, () => ({}))
 jest.mock(
@@ -58,6 +61,7 @@ jest.mock(`${process.cwd()}/lib/mongodb/models`, () => ({
   folders: { getByOrganizationId: jest.fn() },
 }))
 
+const LogManager = require(`${process.cwd()}/lib/logger/manager`)
 const model = require(`${process.cwd()}/lib/mongodb/models`)
 const RIGHTS = require(`${process.cwd()}/lib/dao/conversation/rights`)
 const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
@@ -67,13 +71,15 @@ const { trashConversation } = require(
 const { deleteConversation } = require(
   `${process.cwd()}/components/WebServer/routecontrollers/conversation/conversation`,
 )
-const {
-  deleteConversationFromOrganization,
-  restoreConversationFromOrganization,
-} = require(
+const { deleteConversationFromOrganization } = require(
   `${process.cwd()}/components/WebServer/routecontrollers/organizations/maintainer`,
 )
-const { listTrashFromOrganization } = require(
+const {
+  listTrashFromOrganization,
+  restoreConversationFromOrganization,
+  deleteTrashedConversationFromOrganization,
+  emptyTrashFromOrganization,
+} = require(
   `${process.cwd()}/components/WebServer/routecontrollers/organizations/member`,
 )
 
@@ -86,6 +92,11 @@ function media(id, overrides = {}) {
     type: { mode: "canonical", child_conversations: [] },
     ...overrides,
   }
+}
+
+// What a listing of the model answers
+function listed(...medias) {
+  return { count: medias.length, list: medias }
 }
 
 async function call(controller, req) {
@@ -115,6 +126,10 @@ beforeEach(() => {
   model.conversationSubtitles.deleteAllFromConv.mockResolvedValue({})
   model.categories.getByScope.mockResolvedValue([])
   model.organizations.getById.mockResolvedValue([{ _id: ORG, users: [] }])
+  model.organizations.getByIdAndUser.mockResolvedValue([
+    { _id: ORG, users: [{ userId: "user-1", role: ROLES.MEMBER }] },
+  ])
+  model.folders.getByOrganizationId.mockResolvedValue([])
 })
 
 describe("trashConversation", () => {
@@ -165,10 +180,9 @@ describe("deleting", () => {
   })
 
   test("a selection moves each media to the trash", async () => {
-    model.conversations.listConvFromConvIds.mockResolvedValue({
-      count: 2,
-      list: [media("a"), media("b")],
-    })
+    model.conversations.listConvFromConvIds.mockResolvedValue(
+      listed(media("a"), media("b")),
+    )
 
     const { res } = await call(deleteConversationFromOrganization, {
       body: { conversationsId: "a,b" },
@@ -183,10 +197,9 @@ describe("deleting", () => {
 
 describe("restoring", () => {
   test("brings back the media of the trash the user may delete", async () => {
-    model.conversations.listConvFromConvIds.mockResolvedValue({
-      count: 2,
-      list: [media("a"), media("b")],
-    })
+    model.conversations.listConvFromConvIds.mockResolvedValue(
+      listed(media("a"), media("b")),
+    )
 
     const { res } = await call(restoreConversationFromOrganization, {
       body: { conversationsId: "a,b,c" },
@@ -211,10 +224,7 @@ describe("restoring", () => {
   })
 
   test("answers not found when none can be restored", async () => {
-    model.conversations.listConvFromConvIds.mockResolvedValue({
-      count: 0,
-      list: [],
-    })
+    model.conversations.listConvFromConvIds.mockResolvedValue(listed())
 
     const { res, next } = await call(restoreConversationFromOrganization, {
       body: { conversationsId: "a" },
@@ -232,18 +242,111 @@ describe("restoring", () => {
   })
 })
 
+describe("deleting for good from the trash", () => {
+  test("deletes the media of the trash the user may delete and logs each", async () => {
+    model.conversations.listConvFromConvIds.mockResolvedValue(
+      listed(media("a"), media("b")),
+    )
+
+    const { res } = await call(deleteTrashedConversationFromOrganization, {
+      body: { conversationsId: "a,b,c" },
+    })
+
+    expect(model.conversations.delete).toHaveBeenCalledWith("a")
+    expect(model.conversations.delete).toHaveBeenCalledWith("b")
+    expect(LogManager.logRetentionEvent).toHaveBeenCalledTimes(2)
+    expect(res.send).toHaveBeenCalledWith(
+      expect.objectContaining({ deleted: ["a", "b"] }),
+    )
+  })
+
+  test("leaves out a media that could not be deleted", async () => {
+    model.conversations.listConvFromConvIds.mockResolvedValue(
+      listed(media("a"), media("b")),
+    )
+    model.conversations.delete.mockResolvedValueOnce({ deletedCount: 0 })
+
+    const { res } = await call(deleteTrashedConversationFromOrganization, {
+      body: { conversationsId: "a,b" },
+    })
+
+    expect(res.send).toHaveBeenCalledWith(
+      expect.objectContaining({ deleted: ["b"] }),
+    )
+  })
+
+  test("fails when none could be deleted", async () => {
+    model.conversations.listConvFromConvIds.mockResolvedValue(
+      listed(media("a")),
+    )
+    model.conversations.delete.mockResolvedValue({ deletedCount: 0 })
+
+    const { res, next } = await call(
+      deleteTrashedConversationFromOrganization,
+      { body: { conversationsId: "a" } },
+    )
+
+    expect(next.mock.calls[0][0].name).toBe("ConversationError")
+    expect(res.send).not.toHaveBeenCalled()
+  })
+
+  test("answers not found when none is in the trash", async () => {
+    model.conversations.listConvFromConvIds.mockResolvedValue(listed())
+
+    const { next } = await call(deleteTrashedConversationFromOrganization, {
+      body: { conversationsId: "a" },
+    })
+
+    expect(next.mock.calls[0][0].name).toBe("ConversationNotFound")
+    expect(model.conversations.delete).not.toHaveBeenCalled()
+  })
+})
+
+describe("emptying the trash", () => {
+  test("deletes for good what the user may delete, whatever the request filters on", async () => {
+    model.conversations.listConvFromOrga.mockResolvedValue(
+      listed(media("a"), media("b")),
+    )
+
+    const { res } = await call(emptyTrashFromOrganization, {
+      query: { name: "meeting", size: "1" },
+    })
+
+    expect(model.conversations.listConvFromOrga).toHaveBeenCalledWith(
+      ORG,
+      "user-1",
+      ROLES.MEMBER,
+      RIGHTS.DELETE,
+      { size: 100, paginate: false },
+      true,
+    )
+    expect(model.conversations.delete).toHaveBeenCalledWith("a")
+    expect(model.conversations.delete).toHaveBeenCalledWith("b")
+    expect(LogManager.logRetentionEvent).toHaveBeenCalledTimes(2)
+    expect(res.send).toHaveBeenCalledWith(
+      expect.objectContaining({ deleted: 2, failed: 0 }),
+    )
+  })
+
+  test("an empty trash is not an error", async () => {
+    model.conversations.listConvFromOrga.mockResolvedValue(listed())
+
+    const { res } = await call(emptyTrashFromOrganization, {})
+
+    expect(res.status).toHaveBeenCalledWith(200)
+    expect(res.send).toHaveBeenCalledWith(
+      expect.objectContaining({ deleted: 0, failed: 0 }),
+    )
+  })
+})
+
 describe("listing the trash", () => {
   const trashedOn = "2030-01-10T10:00:00+00:00"
 
   beforeEach(() => {
-    model.organizations.getByIdAndUser.mockResolvedValue([
-      { _id: ORG, users: [{ userId: "user-1", role: ROLES.MEMBER }] },
-    ])
-    model.folders.getByOrganizationId.mockResolvedValue([])
-    model.conversations.listConvFromOrga.mockResolvedValue({
-      count: 1,
-      list: [media("a", { expiresAt: trashedOn })],
-    })
+    model.conversations.listConvFromOrga.mockResolvedValue(
+      listed(media("a", { expiresAt: trashedOn })),
+    )
   })
 
   test("asks for what the user may delete and tells when each is deleted for good", async () => {

@@ -734,6 +734,11 @@
       "content": "The media will be moved to the trash, where it can be restored until it is deleted for good. | The {count} selected media will be moved to the trash, where they can be restored until they are deleted for good.",
       "title": "Delete one media | Delete {count} media"
     },
+    "delete_modal_trash": {
+      "button": "Delete for good",
+      "content": "The media will be deleted for good and can no longer be restored. | The {count} selected media will be deleted for good and can no longer be restored.",
+      "title": "Delete a media for good | Delete {count} media for good"
+    },
     "delete_modal_multiple_empty": {
       "button": "ok",
       "content": "Please select at least one media to delete",
@@ -1351,11 +1356,16 @@
     "trash": {
       "hint": "The media of the trash can be restored until they are deleted for good.",
       "empty": "The trash is empty",
-      "trashed_on": "Deleted on {date}",
       "deleted_on": "Deleted for good on {date}",
       "restore": "Restore",
       "restored": "Media restored | {count} media restored",
-      "error_restoring": "Error restoring media"
+      "error_restoring": "Error restoring media",
+      "delete": "Delete for good",
+      "deleted": "Media deleted for good | {count} media deleted for good",
+      "empty_button": "Empty the trash",
+      "empty_warning": "Every media of the trash will be deleted for good and can no longer be restored.",
+      "emptied": "Trash emptied",
+      "error_emptying": "Some media of the trash could not be deleted"
     },
     "source": {
       "media": "Source: audio file",

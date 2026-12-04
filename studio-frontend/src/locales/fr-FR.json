@@ -735,6 +735,11 @@
       "content": "Le média sera déplacé dans la corbeille, où il pourra être restauré avant sa suppression définitive. | Les {count} médias sélectionnés seront déplacés dans la corbeille, où ils pourront être restaurés avant leur suppression définitive.",
       "title": "Supprimer un média | Supprimer {count} médias"
     },
+    "delete_modal_trash": {
+      "button": "Supprimer définitivement",
+      "content": "Le média sera supprimé définitivement et ne pourra plus être restauré. | Les {count} médias sélectionnés seront supprimés définitivement et ne pourront plus être restaurés.",
+      "title": "Supprimer définitivement un média | Supprimer définitivement {count} médias"
+    },
     "delete_modal_multiple_empty": {
       "button": "ok",
       "content": "Veuillez sélectionner au moins un média à supprimer",
@@ -1342,11 +1347,16 @@
     "trash": {
       "hint": "Les médias de la corbeille peuvent être restaurés jusqu'à leur suppression définitive.",
       "empty": "La corbeille est vide",
-      "trashed_on": "Supprimé le {date}",
       "deleted_on": "Suppression définitive le {date}",
       "restore": "Restaurer",
       "restored": "Média restauré | {count} médias restaurés",
-      "error_restoring": "Erreur lors de la restauration des médias"
+      "error_restoring": "Erreur lors de la restauration des médias",
+      "delete": "Supprimer définitivement",
+      "deleted": "Média supprimé définitivement | {count} médias supprimés définitivement",
+      "empty_button": "Vider la corbeille",
+      "empty_warning": "Tous les médias de la corbeille seront supprimés définitivement et ne pourront plus être restaurés.",
+      "emptied": "Corbeille vidée",
+      "error_emptying": "Tous les médias de la corbeille n'ont pas pu être supprimés"
     },
     "source": {
       "media": "Source : fichier audio",

@@ -7,12 +7,31 @@
       :loadingNextPage="loadingNextPage"
       enable-pagination
       class="relative"
-      :trash="trash"
       @load-more="handleLoadMore">
       <template #before v-if="trash">
-        <p class="explore-next__trash-hint">
+        <NotificationBanner variant="info" icon="info" align="start">
           {{ $t("media_explorer.trash.hint") }}
-        </p>
+          <template #actions v-if="canEmptyTrash">
+            <Modal
+              :title="$t('media_explorer.trash.empty_button')"
+              size="sm"
+              withActionDelete
+              :withActionApply="false"
+              :textActionDelete="$t('media_explorer.trash.empty_button')"
+              @delete="emptyTrash">
+              <template #trigger="{ open }">
+                <Button
+                  @click="open"
+                  :label="$t('media_explorer.trash.empty_button')"
+                  size="sm"
+                  intent="destructive"
+                  icon="trash"
+                  variant="secondary" />
+              </template>
+              <p>{{ $t("media_explorer.trash.empty_warning") }}</p>
+            </Modal>
+          </template>
+        </NotificationBanner>
       </template>
       <template #empty v-if="trash || processing || showProcessingHint">
         <div v-if="trash" class="explore-next__empty">
@@ -47,6 +66,8 @@ import { mapGetters } from "vuex"
 
 import LayoutV2 from "@/layouts/v2-layout.vue"
 import MediaExplorer from "@/components/MediaExplorer.vue"
+import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
+import Modal from "@/components/molecules/Modal.vue"
 import { bus } from "@/main"
 
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
@@ -63,6 +84,8 @@ export default {
   components: {
     LayoutV2,
     MediaExplorer,
+    NotificationBanner,
+    Modal,
   },
   mixins: [orgaRoleMixin, convRoleMixin, mediaScopeMixin],
   props: {
@@ -95,6 +118,10 @@ export default {
       return this.$store.getters[`${this.storeScope}/getSortOrder`]
     },
     ...mapGetters("system", { pageIsLoading: "isLoading" }),
+    ...mapGetters("organizations", ["isImpersonatingCurrentOrganization"]),
+    canEmptyTrash() {
+      return this.medias.length > 0 && !this.isImpersonatingCurrentOrganization
+    },
     // Organization inbox or one of its folders, as opposed to a search, the
     // processing tab, the trash, favorites or shared.
     browsingOrgFolders() {
@@ -202,6 +229,9 @@ export default {
         }
       }
     },
+    emptyTrash() {
+      return this.$store.dispatch(`${this.storeScope}/emptyTrash`)
+    },
     // The last media of the processing tab just finished: its sidebar entry
     // disappears too, so the user is told and sent back to the medias.
     notifyAllProcessed() {
@@ -266,14 +296,8 @@ export default {
   }
 }
 
-.explore-next__empty,
-.explore-next__trash-hint {
+.explore-next__empty {
   color: var(--text-muted, #666);
-}
-
-.explore-next__trash-hint {
-  margin: 0;
-  padding: 0.5rem;
 }
 
 .explore-next__infinite-loading {

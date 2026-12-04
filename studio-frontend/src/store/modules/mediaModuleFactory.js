@@ -2,7 +2,6 @@ import {
   apiGetGenericConversationsList,
   apiGetGenericConversationsCount,
   apiDeleteMultipleConversation,
-  apiRestoreConversations,
   apiGetConversationById,
 } from "@/api/studio-api/conversation"
 import i18n from "@/i18n"
@@ -324,35 +323,6 @@ export default function createMediaModule(scope, status = "done") {
             {
               type: "error",
               message: i18n.t("media_explorer.error_deleting"),
-            },
-            { root: true },
-          )
-        }
-      },
-      // Out of the trash list: the medias are back where they were
-      async restoreMedias({ commit, rootGetters, dispatch }, { ids } = {}) {
-        const res = await apiRestoreConversations(
-          rootGetters["organizations/getCurrentOrganizationScope"],
-          ids,
-        )
-        if (res && res.status === "success") {
-          commit("deleteMedias", ids)
-          commit("clearSelectedMedias")
-          dispatch("folders/fetchFolders", null, { root: true })
-          dispatch(
-            "system/addNotification",
-            {
-              type: "success",
-              message: i18n.tc("media_explorer.trash.restored", ids.length),
-            },
-            { root: true },
-          )
-        } else {
-          dispatch(
-            "system/addNotification",
-            {
-              type: "error",
-              message: i18n.t("media_explorer.trash.error_restoring"),
             },
             { root: true },
           )

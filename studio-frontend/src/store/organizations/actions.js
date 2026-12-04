@@ -12,6 +12,7 @@ import {
 import { indexOrganizationsRoles } from "@/tools/rights/indexOrganizationsRoles"
 import store from "@/store/index.js"
 import createMediaModule from "../modules/mediaModuleFactory"
+import createTrashModule from "../modules/trashModuleFactory"
 import { setCookie } from "@/tools/auth/setCookie"
 import { setImpersonatedOrgId } from "@/tools/backoffice/setImpersonatedOrgId.js"
 import { clearImpersonatedOrgId } from "@/tools/backoffice/clearImpersonatedOrgId.js"
@@ -84,11 +85,10 @@ const actions = {
       )
     }
 
-    // Every media of the trash, whatever its transcription state
     if (!store.hasModule(`${organizationId}/trash/conversations`)) {
       store.registerModule(
         `${organizationId}/trash/conversations`,
-        createMediaModule(`organizations/${organizationId}/trash`, null),
+        createTrashModule(organizationId),
       )
     }
 
