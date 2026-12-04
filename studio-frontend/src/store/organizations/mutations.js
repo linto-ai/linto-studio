@@ -61,7 +61,7 @@ const mutations = {
     else throw "Invalid scope value"
   },
   setCurrentFilterStatus(state, status) {
-    if (status === "done" || status === "processing" || status === "error") {
+    if (["done", "processing", "error", "trash"].includes(status)) {
       state.currentFilterStatus = status
     } else throw "Invalid filter status value"
   },

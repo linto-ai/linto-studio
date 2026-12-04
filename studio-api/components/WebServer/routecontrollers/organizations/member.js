@@ -12,6 +12,7 @@ const { denyBackofficeAccess } = require(
 
 const RIGHT = require(`${process.cwd()}/lib/dao/conversation/rights`)
 const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
+const TRASH = require(`${process.cwd()}/lib/dao/conversation/trash`)
 
 const { OrganizationError, OrganizationForbidden } = require(
   `${process.cwd()}/components/WebServer/error/exception/organization`,
@@ -56,62 +57,79 @@ async function leaveSelfFromOrganization(req, res, next) {
   }
 }
 
-async function listConversationFromOrganization(req, res, next) {
-  try {
-    req.query.paginate = false
+async function listForUser(req, right, trashed = false) {
+  req.query.paginate = false
 
-    const userId = req.payload.data.userId
+  const userId = req.payload.data.userId
 
-    const organization = (
-      await model.organizations.getByIdAndUser(
-        req.params.organizationId,
-        userId,
-        { bypass: req.backofficeAccess },
-      )
-    )[0]
-    if (!organization)
-      throw new OrganizationError("You are not part of this organization")
-
-    const userRole = ROLES.getUserRoleInOrg(organization, userId, {
-      backofficeAccess: req.backofficeAccess,
-    })
-
-    if (req.query.filter === "notags") {
-      let categories = (
-        await model.categories.getByScope(req.params.organizationId)
-      ).map((category) => category._id.toString())
-      let tags = (await model.tags.getTagByCategoryList(categories)).map(
-        (tag) => tag._id.toString(),
-      )
-      req.query.tags = tags
-    }
-
-    // Exclude conversations in private folders the user can't access
-    if (userRole < ROLES.MAINTAINER) {
-      const allFolders = await model.folders.getByOrganizationId(
-        req.params.organizationId,
-      )
-      const restrictedFolderIds = allFolders
-        .filter(
-          (f) =>
-            f.visibility === "private" &&
-            f.owner !== userId &&
-            !(f.members && f.members.some((m) => m.userId === userId)),
-        )
-        .map((f) => f._id.toString())
-      if (restrictedFolderIds.length > 0) {
-        req.query.excludeFolderIds = restrictedFolderIds
-      }
-    }
-
-    let conversations = await model.conversations.listConvFromOrga(
+  const organization = (
+    await model.organizations.getByIdAndUser(
       req.params.organizationId,
       userId,
-      userRole,
-      RIGHT.READ,
-      req.query,
+      { bypass: req.backofficeAccess },
     )
+  )[0]
+  if (!organization)
+    throw new OrganizationError("You are not part of this organization")
 
+  const userRole = ROLES.getUserRoleInOrg(organization, userId, {
+    backofficeAccess: req.backofficeAccess,
+  })
+
+  if (req.query.filter === "notags") {
+    let categories = (
+      await model.categories.getByScope(req.params.organizationId)
+    ).map((category) => category._id.toString())
+    let tags = (await model.tags.getTagByCategoryList(categories)).map((tag) =>
+      tag._id.toString(),
+    )
+    req.query.tags = tags
+  }
+
+  // Exclude conversations in private folders the user can't access
+  if (userRole < ROLES.MAINTAINER) {
+    const allFolders = await model.folders.getByOrganizationId(
+      req.params.organizationId,
+    )
+    const restrictedFolderIds = allFolders
+      .filter(
+        (f) =>
+          f.visibility === "private" &&
+          f.owner !== userId &&
+          !(f.members && f.members.some((m) => m.userId === userId)),
+      )
+      .map((f) => f._id.toString())
+    if (restrictedFolderIds.length > 0) {
+      req.query.excludeFolderIds = restrictedFolderIds
+    }
+  }
+
+  return await model.conversations.listConvFromOrga(
+    req.params.organizationId,
+    userId,
+    userRole,
+    right,
+    req.query,
+    trashed,
+  )
+}
+
+async function listConversationFromOrganization(req, res, next) {
+  try {
+    const conversations = await listForUser(req, RIGHT.READ)
+    res.status(200).send(conversations)
+  } catch (err) {
+    next(err)
+  }
+}
+
+// The trash holds the media the user is allowed to delete
+async function listTrashFromOrganization(req, res, next) {
+  try {
+    const conversations = await listForUser(req, RIGHT.DELETE, true)
+    for (const conversation of conversations.list) {
+      conversation.trashExpiresAt = TRASH.expirationDate(conversation)
+    }
     res.status(200).send(conversations)
   } catch (err) {
     next(err)
@@ -120,5 +138,6 @@ async function listConversationFromOrganization(req, res, next) {
 
 module.exports = {
   listConversationFromOrganization,
+  listTrashFromOrganization,
   leaveSelfFromOrganization,
 }

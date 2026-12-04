@@ -209,7 +209,7 @@ async function deleteConversationFromOrganization(req, res, next) {
     )
 
     for (let conv of conversations.list) {
-      await orgaUtility.deleteConversationCascade(conv)
+      await orgaUtility.trashConversation(conv)
 
       if (this?.app?.components?.IoHandler) {
         this.app.components.IoHandler.emit(
@@ -239,6 +239,35 @@ async function deleteConversationFromOrganization(req, res, next) {
         message,
       })
     }
+  } catch (err) {
+    next(err)
+  }
+}
+
+// Restores the media of the trash the user is allowed to delete
+async function restoreConversationFromOrganization(req, res, next) {
+  try {
+    requireParam(req.body.conversationsId, OrganizationUnsupportedMediaType)
+    const convIds = req.body.conversationsId.split(",")
+
+    const conversations = await model.conversations.listConvFromConvIds(
+      convIds,
+      req.params.organizationId,
+      req.payload.data.userId,
+      req.userRole,
+      RIGHTS.DELETE,
+      { size: convIds.length },
+      true,
+    )
+    if (conversations.count === 0) throw new ConversationNotFound()
+
+    const restored = conversations.list.map((conv) => conv._id.toString())
+    throwIfError(await model.conversations.restoreFromTrash(restored))
+
+    res.status(200).send({
+      message: "Conversation has been restored",
+      restored,
+    })
   } catch (err) {
     next(err)
   }
@@ -281,5 +310,6 @@ module.exports = {
   updateUserFromOrganization,
   deleteUserFromOrganization,
   deleteConversationFromOrganization,
+  restoreConversationFromOrganization,
   updateConversationOwner,
 }

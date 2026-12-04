@@ -84,6 +84,14 @@ const actions = {
       )
     }
 
+    // Every media of the trash, whatever its transcription state
+    if (!store.hasModule(`${organizationId}/trash/conversations`)) {
+      store.registerModule(
+        `${organizationId}/trash/conversations`,
+        createMediaModule(`organizations/${organizationId}/trash`, null),
+      )
+    }
+
     commit("setCurrentOrganization", organization)
     commit("setCurrentOrganizationScope", organizationId)
     // Reset the M2M-augmented cache: it belongs to the previous org.

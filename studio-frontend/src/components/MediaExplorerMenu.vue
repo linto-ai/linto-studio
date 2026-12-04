@@ -35,6 +35,14 @@
           @select="handleProcessingClick" />
       </ul>
       <FolderTree />
+      <ul class="media-explorer-menu__list">
+        <FolderTreeNode
+          :folder="trashFolder"
+          :virtual="true"
+          icon="trash"
+          :selectedFolderId="isTrashActive ? 'trash' : null"
+          @select="handleTrashClick" />
+      </ul>
     </div>
 
     <!-- Personnel -->
@@ -129,12 +137,21 @@ export default {
     isProcessingActive() {
       return this.$route.name === "explore-processing"
     },
+    isTrashActive() {
+      return this.$route.name === "explore-trash"
+    },
+    trashFolder() {
+      return { _id: "trash", name: this.$t("navigation.tabs.trash") }
+    },
     isExplorePage() {
       return this.$route.name?.startsWith("explore")
     },
     showTagLabels() {
       return (
-        this.isExplorePage && !this.leavingExplore && !this.isProcessingActive
+        this.isExplorePage &&
+        !this.leavingExplore &&
+        !this.isProcessingActive &&
+        !this.isTrashActive
       )
     },
     processingFolder() {
@@ -200,6 +217,13 @@ export default {
       this.clearSearch()
       this.$router.push({
         name: "explore-processing",
+        params: { organizationId: this.getCurrentOrganizationScope },
+      })
+    },
+    handleTrashClick() {
+      this.clearSearch()
+      this.$router.push({
+        name: "explore-trash",
         params: { organizationId: this.getCurrentOrganizationScope },
       })
     },

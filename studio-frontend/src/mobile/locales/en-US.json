@@ -193,7 +193,7 @@
     "load_more": "Show more",
     "delete": "Delete",
     "delete_confirm": "Confirm deletion",
-    "delete_hint": "The media and its transcript will be deleted for everyone.",
+    "delete_hint": "The media and its transcript will go to the trash for everyone. They can be restored from LinTO Studio until they are deleted for good.",
     "status_done": "Ready",
     "status_error": "Error",
     "status_pending": "Queued",

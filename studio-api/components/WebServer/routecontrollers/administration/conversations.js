@@ -12,10 +12,10 @@ const { deleteConversationCascade } = require(
 
 const BATCH_SIZE = 100
 
-// Deletes a batch of the media whose retention is over, with their audio
+// Deletes for good a batch of the media whose days in the trash are over
 async function deleteExpiredBatch(req) {
   const expired = throwIfError(
-    await model.conversations.listExpired(BATCH_SIZE),
+    await model.conversations.listTrashExpired(BATCH_SIZE),
   )
 
   let deleted = 0
@@ -27,7 +27,7 @@ async function deleteExpiredBatch(req) {
     } catch (err) {
       // Tried again at the next call
       logger.error(
-        `Expired media ${conversation._id} not deleted: ${err.message}`,
+        `Media ${conversation._id} not deleted from the trash: ${err.message}`,
       )
     }
   }
@@ -47,7 +47,7 @@ async function deleteExpiredConversations(req, res, next) {
     } while (batch.deleted === BATCH_SIZE)
 
     res.status(200).send({
-      message: "Expired conversations have been deleted",
+      message: "Conversations over their time in the trash have been deleted",
       deleted,
       failed,
     })

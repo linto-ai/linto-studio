@@ -699,7 +699,8 @@
     "users": "Utilisateurs",
     "userSettings": "Paramètres utilisateur",
     "createorganization": "Créer une organisation",
-    "processing": "En traitement"
+    "processing": "En traitement",
+    "trash": "Corbeille"
   },
   "conversation": {
     "acoustic": {
@@ -731,7 +732,7 @@
     "creation_success_message": "Le média a été importé avec succès",
     "delete_modal_multiple": {
       "button": "Supprimer le média | Supprimer les {count} médias",
-      "content": "Êtes-vous sûr de vouloir supprimer le média ? | Êtes-vous sûr de vouloir supprimer les {count} médias sélectionnés ?",
+      "content": "Le média sera déplacé dans la corbeille, où il pourra être restauré avant sa suppression définitive. | Les {count} médias sélectionnés seront déplacés dans la corbeille, où ils pourront être restaurés avant leur suppression définitive.",
       "title": "Supprimer un média | Supprimer {count} médias"
     },
     "delete_modal_multiple_empty": {
@@ -1338,6 +1339,15 @@
     "back_to_medias": "Retour aux médias",
     "error_fetching": "Erreur lors de la récupération des médias",
     "error_deleting": "Erreur lors de la suppression des médias",
+    "trash": {
+      "hint": "Les médias de la corbeille peuvent être restaurés jusqu'à leur suppression définitive.",
+      "empty": "La corbeille est vide",
+      "trashed_on": "Supprimé le {date}",
+      "deleted_on": "Suppression définitive le {date}",
+      "restore": "Restaurer",
+      "restored": "Média restauré | {count} médias restaurés",
+      "error_restoring": "Erreur lors de la restauration des médias"
+    },
     "source": {
       "media": "Source : fichier audio",
       "live": "Source : transcription en direct"
@@ -1372,12 +1382,12 @@
       "description": "Description",
       "description_updated": "Description mise à jour",
       "expiration": {
-        "label": "Suppression automatique à cette date",
+        "label": "Mise à la corbeille automatique à cette date",
         "never": "Jamais",
         "hint_none": "Sans date, le média est conservé indéfiniment.",
-        "remove": "Retirer la date de suppression",
-        "updated": "Date de suppression mise à jour",
-        "removed": "Le média ne sera plus supprimé automatiquement"
+        "remove": "Retirer la date de mise à la corbeille",
+        "updated": "Date de mise à la corbeille mise à jour",
+        "removed": "Le média ne sera plus mis à la corbeille automatiquement"
       },
       "duration": "Durée",
       "created": "Créé le",
@@ -1502,7 +1512,8 @@
       "shared": "Partages reçus",
       "tags": "Thématiques",
       "folders": "Dossiers",
-      "processing": "En traitement"
+      "processing": "En traitement",
+      "trash": "Corbeille"
     },
     "sections": {
       "organization": "Organisation",
@@ -1671,10 +1682,10 @@
     },
     "media_retention": {
       "title": "Conservation des médias",
-      "subtitle": "S'applique aux nouveaux médias. Les médias déjà créés gardent leur date de suppression.",
-      "enabled_label": "Supprimer automatiquement",
-      "duration_label": "Supprimer après",
-      "deletion_date": "Comptée à partir de la création : un média créé aujourd'hui sera supprimé le {date}.",
+      "subtitle": "S'applique aux nouveaux médias. Les médias déjà créés gardent leur date. Un média dont la date est passée va dans la corbeille, avant d'être supprimé définitivement.",
+      "enabled_label": "Mettre à la corbeille automatiquement",
+      "duration_label": "Mettre à la corbeille après",
+      "deletion_date": "Comptée à partir de la création : un média créé aujourd'hui sera mis à la corbeille le {date}.",
       "value_error": "Saisissez un nombre entier entre 1 et {max}"
     },
     "personal_space_name": "Mon espace : {name}",

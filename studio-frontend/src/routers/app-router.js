@@ -658,6 +658,27 @@ let router = new Router({
       },
     },
     {
+      path: "/interface/:organizationId?/trash",
+      name: "explore-trash",
+      components: {
+        default: () => import("../views/NextExplore.vue"),
+        ...defaultComponents,
+      },
+      props: {
+        ...defaultProps,
+        default: { trash: true },
+      },
+      meta: {
+        mainListingPage: true,
+        breadcrumb: {
+          label: "breadcrumb.trash",
+          parent: null,
+          showInBreadcrumb: true,
+          isRoot: true,
+        },
+      },
+    },
+    {
       path: "/interface/:organizationId?/sessionsList",
       name: "sessionsList",
       components: {

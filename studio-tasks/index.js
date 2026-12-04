@@ -19,7 +19,9 @@ async function main() {
   }
 
   const { deleted, failed } = await deleteExpiredMedia({ apiUrl, apiKey })
-  console.log(`Expired media: ${deleted} deleted, ${failed} not deleted`)
+  console.log(
+    `Media over their time in the trash: ${deleted} deleted, ${failed} not deleted`,
+  )
 }
 
 // A failed run ends with a non-zero code, for the CronJob to report it

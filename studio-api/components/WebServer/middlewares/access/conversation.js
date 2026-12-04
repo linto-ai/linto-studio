@@ -12,9 +12,22 @@ const CONVERSATION_RIGHTS = require(
 const ORGANIZATION_ROLES = require(
   `${process.cwd()}/lib/dao/organization/roles`,
 )
+const TYPE = require(`${process.cwd()}/lib/dao/conversation/types`)
+const TRASH = require(`${process.cwd()}/lib/dao/conversation/trash`)
 
-const projection = ["owner", "sharedWithUsers", "organization"]
-const batchProjection = { owner: 1, sharedWithUsers: 1, organization: 1 }
+const trashProjection = ["expiresAt", "type"]
+const projection = [
+  "owner",
+  "sharedWithUsers",
+  "organization",
+  ...trashProjection,
+]
+const batchProjection = {
+  owner: 1,
+  sharedWithUsers: 1,
+  organization: 1,
+  expiresAt: 1,
+}
 const organizationProjection = { users: 1 }
 
 const {
@@ -153,6 +166,7 @@ async function access(next, convId, userId, restricted, right, rightException) {
     const lconv = await model.conversations.getById(convId, projection)
     if (lconv.length !== 1) return next(new ConversationNotShared())
     const conv = lconv[0]
+    if (await inTrash(conv)) return next(new ConversationNotShared())
 
     if (grantedByConversation(conv, userId, restricted, right)) return next()
     const organization = await loadOrganization(conv)
@@ -198,6 +212,17 @@ async function batchAccess(
   } catch (err) {
     return next(err)
   }
+}
+
+// In the trash a media answers as a deleted one. A child follows its parent
+async function inTrash(conv) {
+  if (!TYPE.isChild(conv.type?.mode)) return TRASH.isTrashed(conv)
+
+  const parent = await model.conversations.getById(
+    conv.type.from_parent_id,
+    trashProjection,
+  )
+  return parent.length === 1 && (await inTrash(parent[0]))
 }
 
 async function loadOrganization(conv) {
@@ -274,7 +299,7 @@ function accessRefusal(
   right,
   rightException,
 ) {
-  if (!conv) return new ConversationNotShared()
+  if (!conv || TRASH.isTrashed(conv)) return new ConversationNotShared()
   if (grantedByConversation(conv, userId, restricted, right)) return null
   return organizationRefusal(conv, organization, userId, right, rightException)
 }
@@ -320,7 +345,7 @@ function shareBatchRefusal(
   rightOrga,
   rightException,
 ) {
-  if (!conv) return new ConversationNotShared()
+  if (!conv || TRASH.isTrashed(conv)) return new ConversationNotShared()
   if (!organization) return new rightException()
 
   const member = onlyMatch(

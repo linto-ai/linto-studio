@@ -186,8 +186,8 @@
   "/api/organizations/{organizationId}/conversations": {
     "delete": {
       "tags": ["organizations maintainers"],
-      "summary": "Delete the selected conversations of an organization",
-      "description": "Deletes the conversations and their associated data (subtitles, conversation-scoped categories and tags, audio file when no longer referenced). Conversations must belong to the organization. Maintainers can delete any of them, members only those they own or hold a delete right on.",
+      "summary": "Move the selected conversations of an organization to the trash",
+      "description": "The conversations leave every list and answer as deleted ones. They stay in the trash of the organization, where they can be restored, for MEDIA_TRASH_RETENTION_DAYS days (7 by default), then they are deleted for good with their associated data (subtitles, conversation-scoped categories and tags, audio file when no longer referenced). Conversations must belong to the organization. Maintainers can delete any of them, members only those they own or hold a delete right on.",
       "parameters": [
         {
           "$ref": "#/components/parameters/OrganizationId"
@@ -233,6 +233,131 @@
         },
         "404": {
           "$ref": "#/components/responses/NotFound"
+        },
+        "415": {
+          "$ref": "#/components/responses/UnsupportedMediaType"
+        }
+      }
+    }
+  },
+  "/api/organizations/{organizationId}/trash": {
+    "get": {
+      "tags": ["organizations maintainers"],
+      "summary": "List the conversations in the trash of an organization",
+      "description": "Lists the conversations of the trash the user is allowed to delete: all of them for a maintainer, for a member those they own or hold a delete right on. A conversation is there because a user deleted it or because its retention ended. Its expiresAt tells since when, and its trashExpiresAt when it is deleted for good.",
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OrganizationId"
+        },
+        {
+          "in": "query",
+          "name": "name",
+          "required": false,
+          "description": "Search for a conversation name"
+        },
+        {
+          "in": "query",
+          "name": "text",
+          "required": false,
+          "description": "Search for a text inside the conversation"
+        },
+        {
+          "$ref": "#/components/parameters/Page"
+        },
+        {
+          "$ref": "#/components/parameters/Size"
+        },
+        {
+          "$ref": "#/components/parameters/SortField"
+        },
+        {
+          "$ref": "#/components/parameters/SortCriteria"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "integer"
+                  },
+                  "list": {
+                    "type": "array",
+                    "description": "Each conversation also carries trashExpiresAt, the date it is deleted for good: its expiresAt plus MEDIA_TRASH_RETENTION_DAYS days",
+                    "items": {
+                      "type": "object",
+                      "$ref": "#/components/schemas/ConversationList"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        }
+      }
+    }
+  },
+  "/api/organizations/{organizationId}/trash/restore": {
+    "post": {
+      "tags": ["organizations maintainers"],
+      "summary": "Restore the selected conversations from the trash",
+      "description": "The conversations come back where they were, with their folder, tags, shares and rights. Their expiresAt is removed: a restored conversation is kept until a date is set on it again, whatever the mediaRetention of the organization. Only the conversations of the trash the user is allowed to delete are restored, the others are left out.",
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OrganizationId"
+        }
+      ],
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "conversationsId": {
+                  "type": "string",
+                  "description": "Conversation ids, separated by a comma"
+                }
+              },
+              "required": ["conversationsId"]
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "OK",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  },
+                  "restored": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Ids of the conversations restored"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "404": {
+          "description": "None of the conversations is in the trash, or the user may not restore them"
         },
         "415": {
           "$ref": "#/components/responses/UnsupportedMediaType"

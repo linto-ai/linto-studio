@@ -7,10 +7,19 @@
       :loadingNextPage="loadingNextPage"
       enable-pagination
       class="relative"
+      :trash="trash"
       @load-more="handleLoadMore">
-      <template #empty v-if="processing || showProcessingHint">
+      <template #before v-if="trash">
+        <p class="explore-next__trash-hint">
+          {{ $t("media_explorer.trash.hint") }}
+        </p>
+      </template>
+      <template #empty v-if="trash || processing || showProcessingHint">
+        <div v-if="trash" class="explore-next__empty">
+          {{ $t("media_explorer.trash.empty") }}
+        </div>
         <div
-          v-if="processing"
+          v-else-if="processing"
           class="explore-next__empty flex col align-center gap-small">
           <span>{{ $t("media_explorer.all_processed") }}</span>
           <router-link class="underline" :to="mediasRoute">
@@ -60,6 +69,7 @@ export default {
     userInfo: { type: Object, required: true },
     currentOrganizationScope: { type: String, required: true },
     processing: { type: Boolean, default: false },
+    trash: { type: Boolean, default: false },
   },
   data() {
     return {
@@ -86,13 +96,19 @@ export default {
     },
     ...mapGetters("system", { pageIsLoading: "isLoading" }),
     // Organization inbox or one of its folders, as opposed to a search, the
-    // processing tab, favorites or shared.
+    // processing tab, the trash, favorites or shared.
     browsingOrgFolders() {
       return (
         this.getCurrentScope === "organization" &&
         !this.processing &&
+        !this.trash &&
         !this.hasActiveSearch
       )
+    },
+    filterStatus() {
+      if (this.trash) return "trash"
+      if (this.processing) return "processing"
+      return "done"
     },
     // Medias still transcribing live in the processing tab: say so instead of
     // leaving an inbox or folder looking empty.
@@ -167,7 +183,7 @@ export default {
       if (!silent) this.loading = true
       this.$store.dispatch(
         "organizations/setCurrentFilterStatus",
-        this.processing ? "processing" : "done",
+        this.filterStatus,
       )
       try {
         await this.$store.dispatch(`${this.storeScope}/load`, {
@@ -250,8 +266,14 @@ export default {
   }
 }
 
-.explore-next__empty {
+.explore-next__empty,
+.explore-next__trash-hint {
   color: var(--text-muted, #666);
+}
+
+.explore-next__trash-hint {
+  margin: 0;
+  padding: 0.5rem;
 }
 
 .explore-next__infinite-loading {

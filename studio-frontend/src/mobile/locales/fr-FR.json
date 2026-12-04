@@ -193,7 +193,7 @@
     "load_more": "Afficher plus",
     "delete": "Supprimer",
     "delete_confirm": "Confirmer la suppression",
-    "delete_hint": "Le média et sa transcription seront supprimés pour tout le monde.",
+    "delete_hint": "Le média et sa transcription iront dans la corbeille pour tout le monde. Ils peuvent être restaurés depuis LinTO Studio avant leur suppression définitive.",
     "status_done": "Prêt",
     "status_error": "Erreur",
     "status_pending": "En file d'attente",

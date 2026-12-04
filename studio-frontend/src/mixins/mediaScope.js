@@ -52,6 +52,11 @@ export const mediaScopeMixin = {
         ids: ids,
       })
     },
+    restoreMedias(ids) {
+      return this.$store.dispatch(`${this.storeScope}/restoreMedias`, {
+        ids: ids,
+      })
+    },
     toggleSelectedTag(tag) {
       return this.$store.dispatch(
         `${this.storeScope}/toggleSelectedTagId`,

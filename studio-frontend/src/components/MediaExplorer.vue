@@ -15,7 +15,19 @@
         :all-medias="medias"
         :selected-media-ids.sync="selectedMediaIds">
         <template #actions>
-          <IsMobile>
+          <template v-if="trash">
+            <Button
+              v-if="
+                selectedMediaIds.length > 0 &&
+                !isImpersonatingCurrentOrganization
+              "
+              @click="restoreMedias(selectedMediaIds)"
+              :label="$t('media_explorer.trash.restore')"
+              size="sm"
+              icon="arrow-counter-clockwise"
+              variant="secondary" />
+          </template>
+          <IsMobile v-else>
             <div
               class="flex gap-small"
               v-if="
@@ -59,7 +71,16 @@
               </slot>
             </div>
             <!-- Media items -->
+            <template v-if="trash">
+              <MediaExplorerTrashItem
+                v-for="media in medias"
+                :key="`media-explorer-trash-item-${media._id}`"
+                :media="media"
+                :selected-media-ids.sync="selectedMediaIds"
+                class="media-explorer__body__item" />
+            </template>
             <MediaExplorerItem
+              v-else
               v-for="(media, index) in medias"
               :key="`media-explorer-item-${media._id}-${index}`"
               :media="media"
@@ -82,7 +103,9 @@
         <IsMobile>
           <template #desktop>
             <MediaExplorerRightPanel
-              v-if="selectedMedias.length > 0 && currentOrganizationScope"
+              v-if="
+                selectedMedias.length > 0 && currentOrganizationScope && !trash
+              "
               :currentOrganizationScope="currentOrganizationScope"
               :selected-medias="selectedMedias"
               :selected-media-ids.sync="selectedMediaIds"
@@ -108,6 +131,7 @@ import { mediaScopeMixin } from "@/mixins/mediaScope"
 
 import MediaExplorerHeader from "@/components/MediaExplorerHeader.vue"
 import MediaExplorerItem from "@/components/MediaExplorerItem.vue"
+import MediaExplorerTrashItem from "@/components/MediaExplorerTrashItem.vue"
 import MediaExplorerRightPanel from "@/components/MediaExplorerRightPanel.vue"
 import Button from "@/components/atoms/Button.vue"
 import ModalDeleteConversations from "@/components/ModalDeleteConversations.vue"
@@ -121,6 +145,7 @@ export default {
   components: {
     MediaExplorerHeader,
     MediaExplorerItem,
+    MediaExplorerTrashItem,
     MediaExplorerRightPanel,
     Button,
     ModalDeleteConversations,
@@ -144,6 +169,11 @@ export default {
     error: {
       type: [String, null],
       default: null,
+    },
+    // The medias are those of the trash: they can only be restored
+    trash: {
+      type: Boolean,
+      default: false,
     },
   },
   computed: {
