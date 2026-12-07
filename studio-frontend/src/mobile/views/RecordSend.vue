@@ -1,0 +1,352 @@
+<template>
+  <div class="m-page">
+    <PageHeader
+      :title="$t('mobile.send.title')"
+      :back-to="{ name: 'record' }" />
+    <main class="m-page__content">
+      <p v-if="!ready" class="m-muted">{{ $t("mobile.common.loading") }}</p>
+      <form v-else class="m-send" @submit.prevent="send">
+        <OrganizationTarget
+          v-if="organization"
+          :caption="$t('mobile.send.sending_to')"
+          :name="organization.name"
+          :personal="organization.personal"
+          :show-audience="false"
+          :changeable="organizations.length > 1"
+          @change="showOrganizationPicker" />
+        <p v-if="services.length === 0" class="m-muted">
+          {{ $t("mobile.settings.no_service") }}
+        </p>
+        <TranscriptionOptionsFields
+          v-else
+          :value="choices"
+          :services="services"
+          :voice-collections="voiceCollections"
+          :voice-identification-capable="voiceIdentificationCapable"
+          :organization-id="organizationId"
+          @input="updateChoices" />
+        <ToggleRow
+          v-model="keepAudio"
+          :label="$t('mobile.send.keep_copy')"
+          :hint="$t('mobile.library.keep_audio_hint')" />
+        <footer class="m-send__footer">
+          <NotificationBanner
+            v-if="!online"
+            variant="warning"
+            icon="wifi-slash"
+            align="start"
+            role="status">
+            {{ $t("mobile.record.offline_send") }}
+          </NotificationBanner>
+          <p class="m-muted m-send__cost">
+            <PhIcon name="clock" size="xs" />
+            {{ costLine }}
+          </p>
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            block
+            icon="upload-simple"
+            :disabled="!canSend"
+            :loading="sending"
+            :label="$t('mobile.send.send_and_transcribe')" />
+        </footer>
+      </form>
+    </main>
+    <UploadableOrganizationPicker
+      v-model="organizationPickerOpen"
+      :current-id="organizationId"
+      @choose="chooseOrganization" />
+  </div>
+</template>
+
+<script>
+import PhIcon from "@/components/atoms/PhIcon.vue"
+import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
+import PageHeader from "@/mobile/components/PageHeader.vue"
+import ToggleRow from "@/mobile/components/ToggleRow.vue"
+import OrganizationTarget from "@/mobile/components/record/send/OrganizationTarget.vue"
+import TranscriptionOptionsFields from "@/mobile/components/record/send/TranscriptionOptionsFields.vue"
+import UploadableOrganizationPicker from "@/mobile/components/record/send/UploadableOrganizationPicker.vue"
+import { loadTranscriptionServices } from "@/mobile/services/transcription/loadTranscriptionServices.js"
+import { loadTranscriptionCredit } from "@/mobile/services/billing/loadTranscriptionCredit.js"
+import { loadVoiceCollections } from "@/mobile/services/voices/loadVoiceCollections.js"
+import {
+  readTranscriptionPreferences,
+  saveTranscriptionPreferences,
+} from "@/api/localStorage/transcriptionPreferences.js"
+import { saveKeepAudioPreference } from "@/api/localStorage/keepAudioPreference.js"
+import { computeTranscriptionChoices } from "@/mobile/tools/computeTranscriptionChoices.js"
+import { computeConversationSettings } from "@/mobile/tools/computeConversationSettings.ts"
+import { isSpeakerIdentificationCapable } from "@/mobile/tools/isSpeakerIdentificationCapable.js"
+import { pickRecommendedService } from "@/mobile/tools/pickRecommendedService.js"
+import { listSendOrganizations } from "@/mobile/tools/listSendOrganizations.js"
+import { formatDurationShort } from "@/mobile/tools/formatDurationShort.js"
+import { RECORDING_STATUS } from "@/mobile/const/recordingStatus.js"
+import { DEFAULT_MEMBERS_RIGHT } from "@/mobile/const/defaultMembersRight.js"
+
+// The transcription options of a recording kept on the phone, and its
+// sending. The organization and the members right come from the stop sheet
+// (route query); the options start from what was last chosen for that
+// organization, and are remembered for it when sending. Changing the
+// organization starts again from its own options and right. Leaves for the
+// Record page once sent, or when the recording is not on the phone any more.
+export default {
+  name: "MobileRecordSend",
+  components: {
+    PhIcon,
+    NotificationBanner,
+    PageHeader,
+    ToggleRow,
+    OrganizationTarget,
+    TranscriptionOptionsFields,
+    UploadableOrganizationPicker,
+  },
+  data() {
+    return {
+      services: [],
+      // TranscriptionChoices, voice collections and minutes of the
+      // organization loadedOrganizationId; the form waits while another
+      // one loads, so nothing of one organization is sent to another.
+      choices: null,
+      voiceCollections: [],
+      credit: null,
+      loadedOrganizationId: null,
+      keepAudio: true,
+      organizationPickerOpen: false,
+      sending: false,
+      // Opened from the stop sheet: going back returns there instead of
+      // stacking another Record page in the history.
+      cameFromRecord: false,
+      // The user left the page: pending loads must not navigate any more.
+      left: false,
+    }
+  },
+  beforeRouteEnter(to, from, next) {
+    next((page) => {
+      page.cameFromRecord = from.name === "record"
+    })
+  },
+  beforeDestroy() {
+    this.left = true
+  },
+  computed: {
+    recording() {
+      return this.$store.getters["mobileRecordings/byId"](
+        this.$route.params.recordingId,
+      )
+    },
+    organizationId() {
+      return this.$route.query.organization ?? null
+    },
+    membersRight() {
+      const right = Number(this.$route.query.right)
+      return Number.isFinite(right) ? right : DEFAULT_MEMBERS_RIGHT
+    },
+    organizations() {
+      return listSendOrganizations(
+        this.$store.getters["organizations/getOrganizationsWithUserContext"],
+      )
+    },
+    organization() {
+      return (
+        this.organizations.find(({ id }) => id === this.organizationId) ?? null
+      )
+    },
+    ready() {
+      return (
+        Boolean(this.recording && this.choices) &&
+        this.loadedOrganizationId === this.organizationId
+      )
+    },
+    online() {
+      return this.$store.state.mobileNetwork.online
+    },
+    speakerIdentificationEnabled() {
+      return this.$store.getters["apiStatus/hasSpeakerIdentification"]
+    },
+    voiceIdentificationCapable() {
+      return isSpeakerIdentificationCapable(
+        pickRecommendedService(this.services, this.choices.serviceName),
+        this.speakerIdentificationEnabled,
+      )
+    },
+    // The folder is left aside for now: the media lands in the inbox.
+    sentChoices() {
+      return {
+        ...this.choices,
+        membersRight: this.membersRight,
+        folderId: null,
+      }
+    },
+    conversationSettings() {
+      return computeConversationSettings(
+        this.services,
+        this.sentChoices,
+        this.speakerIdentificationEnabled,
+      )
+    },
+    canSend() {
+      return (
+        this.online &&
+        !this.sending &&
+        Boolean(this.organization) &&
+        Boolean(this.conversationSettings.transcription)
+      )
+    },
+    costLine() {
+      const duration = formatDurationShort(this.recording.audio.durationMs)
+      const minutes = this.credit?.minutes
+      return minutes == null
+        ? this.$t("mobile.send.cost", { duration })
+        : this.$t("mobile.send.cost_with_minutes", {
+            duration,
+            minutes: formatDurationShort(minutes * 60_000),
+            organization: this.organization?.name ?? "",
+          })
+    },
+  },
+  watch: {
+    "$route.query.organization"() {
+      this.prepareOrganization()
+    },
+    // Opened offline, the page gets its services once the network is back.
+    async online(online) {
+      if (!online || this.services.length > 0 || !this.recording) return
+      this.services = await loadTranscriptionServices()
+      this.prepareOrganization()
+    },
+  },
+  async created() {
+    await this.$store.dispatch("mobileRecordings/load")
+    if (this.recording?.status !== RECORDING_STATUS.LOCAL) {
+      this.leave()
+      return
+    }
+    this.keepAudio = this.recording.keepAudio
+    this.services = await loadTranscriptionServices()
+    switch (true) {
+      case this.left:
+        break
+      case Boolean(this.organization):
+        this.prepareOrganization()
+        break
+      default:
+        // Not one the user can send to (any more): the first that is.
+        this.chooseOrganization(this.organizations[0]?.id ?? null)
+    }
+  },
+  methods: {
+    // The organization's voices, remembered choices and minutes. Answers
+    // for an organization the user left meanwhile are dropped.
+    async prepareOrganization() {
+      const organizationId = this.organizationId
+      const [collections, credit] = await Promise.all([
+        this.speakerIdentificationEnabled
+          ? loadVoiceCollections(organizationId)
+          : [],
+        loadTranscriptionCredit(this.$store, organizationId),
+      ])
+      if (organizationId !== this.organizationId) return
+      this.voiceCollections = collections
+      this.credit = credit
+      this.choices = computeTranscriptionChoices(
+        this.services,
+        readTranscriptionPreferences(organizationId),
+        this.recording.locale,
+        collections,
+      )
+      this.loadedOrganizationId = organizationId
+    },
+    // A new service starts again from its own languages.
+    updateChoices(choices) {
+      const serviceChanged = choices.serviceName !== this.choices.serviceName
+      this.choices = serviceChanged
+        ? computeTranscriptionChoices(
+            this.services,
+            { ...choices, language: null },
+            this.recording.locale,
+            this.voiceCollections,
+          )
+        : choices
+    },
+    showOrganizationPicker() {
+      this.organizationPickerOpen = true
+    },
+    // An unchanged choice is ignored (the router refuses the same route).
+    // The right starts from what was last chosen for that organization.
+    chooseOrganization(organizationId) {
+      if (organizationId === this.organizationId) return
+      const right =
+        readTranscriptionPreferences(organizationId)?.membersRight ??
+        DEFAULT_MEMBERS_RIGHT
+      this.$router
+        .replace({
+          query: {
+            ...this.$route.query,
+            organization: organizationId,
+            right: String(right),
+          },
+        })
+        .catch(() => {})
+    },
+    async send() {
+      if (!this.canSend) return
+      this.sending = true
+      try {
+        await this.$store.dispatch("mobileRecordings/send", {
+          id: this.recording.id,
+          name: this.recording.name,
+          keepAudio: this.keepAudio,
+          organizationId: this.organizationId,
+          settings: this.conversationSettings,
+        })
+      } catch (error) {
+        console.error("cannot send the recording", error)
+        this.$store.dispatch("system/showError", this.$t("mobile.send.failed"))
+        this.sending = false
+        return
+      }
+      saveTranscriptionPreferences(this.organizationId, this.sentChoices)
+      saveKeepAudioPreference(this.keepAudio)
+      this.leave()
+    },
+    leave() {
+      if (this.left) return
+      switch (true) {
+        case this.cameFromRecord:
+          this.$router.back()
+          break
+        default:
+          this.$router.replace({ name: "record" }).catch(() => {})
+      }
+    },
+  },
+}
+</script>
+
+<style scoped>
+.m-send {
+  display: flex;
+  flex-direction: column;
+  gap: var(--m-space-4);
+}
+
+.m-send__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--m-space-2);
+  padding-top: var(--m-space-3);
+  border-top: 1px solid var(--m-divider);
+}
+
+.m-send__cost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--m-space-1);
+  margin: 0;
+  font-size: var(--m-font-size-sm);
+}
+</style>

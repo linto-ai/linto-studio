@@ -1,10 +1,13 @@
 import { computeTranscriptionCredit } from "@/mobile/tools/computeTranscriptionCredit.js"
+import { apiGetCredits, apiGetUsage } from "@/api/studio-api/cloud.js"
 
 const STORAGE_PREFIX = "mobile.transcriptionCredit."
 
 /**
- * The organization's transcription minutes for the Record page. Read from
- * the server and remembered on the phone; when the server cannot be read
+ * An organization's transcription minutes, for the send screens and the
+ * recordings waiting for minutes: any organization, not only the current
+ * one, so the billing store (the current organization's) is left alone.
+ * Read from the server and remembered on the phone; when the server cannot be read
  * (offline), the remembered value comes back with `cached: true` and the
  * time it was read. Null outside the cloud, when nothing is counted, or
  * when nothing was ever read. Never throws.
@@ -14,10 +17,7 @@ const STORAGE_PREFIX = "mobile.transcriptionCredit."
  */
 export async function loadTranscriptionCredit(store, organizationId) {
   if (!store.getters["apiStatus/isSaas"] || !organizationId) return null
-  const [usage, lots] = await Promise.all([
-    store.dispatch("billing/fetchUsage", organizationId),
-    store.dispatch("billing/fetchCreditLots", organizationId),
-  ])
+  const [usage, lots] = await readBilling(organizationId)
   if (!usage || !lots) {
     const remembered = readRememberedCredit(organizationId)
     return remembered ? { ...remembered, cached: true } : null
@@ -26,6 +26,20 @@ export async function loadTranscriptionCredit(store, organizationId) {
   const read = credit ? { ...credit, syncedAt: Date.now() } : null
   rememberCredit(organizationId, read)
   return read ? { ...read, cached: false } : null
+}
+
+// [usage, credit lots], each null when it cannot be read.
+async function readBilling(organizationId) {
+  try {
+    const [usage, credits] = await Promise.all([
+      apiGetUsage(organizationId),
+      apiGetCredits(organizationId),
+    ])
+    return [usage ?? null, credits?.lots ?? null]
+  } catch (error) {
+    console.error("cannot read the transcription minutes", error)
+    return [null, null]
+  }
 }
 
 function readRememberedCredit(organizationId) {

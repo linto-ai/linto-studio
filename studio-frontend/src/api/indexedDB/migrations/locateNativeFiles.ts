@@ -1,5 +1,5 @@
 import { locateNativeAudioFile } from "../../../mobile/tools/locateNativeAudioFile.ts"
-import type { LocalRecording } from "../../../mobile/types/localRecording.ts"
+import type { LocatedRecording } from "./detachUnsentRecordings.ts"
 import type { NestedRecording } from "./nestRecordingParts.ts"
 
 /**
@@ -8,7 +8,7 @@ import type { NestedRecording } from "./nestRecordingParts.ts"
  * each install. A URI outside the known folders leaves the recording
  * without file (its audio is then missing, as it would have been).
  */
-export function locateNativeFiles(row: NestedRecording): LocalRecording {
+export function locateNativeFiles(row: NestedRecording): LocatedRecording {
   const { storage } = row.audio
   switch (storage.kind) {
     case "file":

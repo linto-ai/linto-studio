@@ -54,6 +54,7 @@ function computeTranscription(
   const transcription = buildTranscriptionSettings(service, {
     language: choices.language,
     diarization: choices.diarization,
+    speakerCount: choices.speakerCount,
     speakerIdentificationCollections: voicesRecognized
       ? choices.voiceCollections
       : [],

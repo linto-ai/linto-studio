@@ -102,7 +102,7 @@
     "pause": "Pause",
     "resume": "Reprendre",
     "paused": "En pause",
-    "local_only": "Enregistrement local uniquement. Rien n'est envoyé pendant l'enregistrement.",
+    "local_only": "Enregistré sur ce téléphone. Rien n'est envoyé sans votre accord.",
     "notice": {
       "stay_in_app": "Quitter ou verrouiller l'écran met l'enregistrement en pause.",
       "stay_in_app_screen_on": "Quitter ou laisser l'écran se verrouiller met l'enregistrement en pause.",
@@ -114,9 +114,9 @@
     "finished": "Enregistrement terminé",
     "name": "Nom",
     "default_name": "Enregistrement",
-    "stopped_summary": "{duration} · {size} · enregistré localement",
+    "stopped_summary": "{duration} · {size} · sur ce téléphone",
     "gaps_summary": "{count} coupure ({duration} non enregistrées) | {count} coupures ({duration} non enregistrées)",
-    "offline_send": "Hors connexion : l'enregistrement partira de lui-même au retour du réseau.",
+    "offline_send": "Hors connexion : l'enregistrement reste sur ce téléphone.",
     "interrupted": "L'enregistrement a été interrompu (micro perdu ou app fermée par le téléphone). Ce qui a été capté est conservé.",
     "notification": {
       "title": "Enregistrement en cours",
@@ -129,7 +129,6 @@
     "microphone_choose": "Choisir le micro",
     "microphone_permission": "Autorisez le micro pour voir la liste des entrées.",
     "quiet_warning": "Le micro n'a presque rien capté. Vérifiez l'entrée choisie avant d'envoyer : une transcription vide tombe en erreur.",
-    "sharing_line": "{right} pour l'organisation · {folder}",
     "finish": "Envoyer",
     "discard": "Supprimer sans envoyer",
     "discard_confirm": "Supprimer définitivement",
@@ -141,11 +140,12 @@
     "credit_exhausted_upgrade": "Pour augmenter votre forfait, connectez-vous à LinTO Studio sur ordinateur."
   },
   "queue": {
+    "status_local": "Uniquement sur ce téléphone",
     "rename": "Renommer",
-    "status_offline": "Partira au retour du réseau",
-    "status_uploading": "Envoi {progress} %",
-    "status_error": "Erreur",
-    "status_uploaded": "Envoyé",
+    "status_offline": "Partira vers {organization} au retour du réseau",
+    "status_uploading": "Envoi vers {organization} · {progress} %",
+    "status_error": "Échec de l'envoi vers {organization}",
+    "status_uploaded": "Aussi en ligne · {organization}",
     "status_recording": "En cours",
     "error_file_too_large": "Fichier trop volumineux (maximum {maxSize}).",
     "error_rejected": "Le serveur a refusé l'envoi.",
@@ -154,13 +154,14 @@
     "error_network": "Le serveur n'a pas répondu, nouvel essai automatique.",
     "error_no_service": "Aucun service de transcription disponible, nouvel essai automatique.",
     "error_missing": "Enregistrement introuvable sur ce téléphone.",
-    "status_queued": "Envoi automatique",
+    "status_queued": "Envoi vers {organization}",
     "play_failed": "Audio introuvable sur ce téléphone.",
     "actions": "Actions",
-    "status_waiting_credit": "En attente",
+    "status_waiting_credit": "En attente de minutes · {organization}",
     "waiting_credit_until": "Transcription possible dès le {date}.",
-    "status_ready_to_transcribe": "À transcrire",
-    "ready_to_transcribe_hint": "Ouvrez pour lancer la transcription."
+    "status_ready_to_transcribe": "À transcrire · {organization}",
+    "ready_to_transcribe_hint": "Ouvrez pour lancer la transcription.",
+    "unknown_organization": "une autre organisation"
   },
   "settings": {
     "title": "Transcription",
@@ -277,9 +278,9 @@
     "external_hint": "Cherchez une adresse e-mail ci-dessus pour partager avec quelqu'un d'une autre organisation."
   },
   "library": {
-    "title": "Mes enregistrements",
+    "title": "Sur ce téléphone",
     "empty": "Aucun enregistrement sur ce téléphone.",
-    "storage": "{size} sur ce téléphone",
+    "storage": "{size}",
     "keep_audio": "Conserver l'audio sur ce téléphone",
     "keep_audio_hint": "Pour le réécouter ou le partager, même sans réseau.",
     "open_transcript": "Ouvrir la transcription",
@@ -293,7 +294,9 @@
     "discard_hint": "Le média et sa transcription restent dans Mes médias.",
     "cancel_upload": "Annuler l'envoi et supprimer",
     "share_audio_failed": "Impossible de partager l'audio.",
-    "transcribe_now": "Transcrire maintenant"
+    "transcribe_now": "Transcrire maintenant",
+    "intro": "Copies audio stockées sur cet appareil uniquement. Vos transcriptions sont dans {link}.",
+    "media_link": "Médias en ligne"
   },
   "publication": {
     "title": "Exporter en PDF",
@@ -307,5 +310,34 @@
     "share": "Partager ou enregistrer",
     "share_failed": "Impossible de partager le PDF.",
     "downloaded": "PDF téléchargé"
+  },
+  "send": {
+    "title": "Transcription",
+    "send_to": "Envoyer vers",
+    "sending_to": "Envoi vers",
+    "send_to_organization": "Envoyer vers {name}",
+    "keep_on_phone": "Garder sur le téléphone",
+    "delete_recording": "Supprimer l'enregistrement",
+    "change": "Changer",
+    "change_organization": "Changer d'organisation (actuellement {name})",
+    "only_you": "Vous seul",
+    "organization_members": "Organisation · {count} membre | Organisation · {count} membres",
+    "members": "{count} membre | {count} membres",
+    "audience_with_minutes": "{audience} · {minutes} restantes",
+    "access": "Accès : {right} pour toute l'organisation",
+    "where_title": "Où envoyer cet audio ?",
+    "visibility_warning": "L'audio et sa transcription seront visibles selon les règles de l'organisation choisie.",
+    "my_organizations": "Mes organisations",
+    "choose": "Choisir {name}",
+    "model": "Modèle de transcription",
+    "multilingual": "Multilingue",
+    "diarization_hint": "Identifie qui parle, tour par tour",
+    "speaker_count": "Nb de locuteurs",
+    "speaker_count_auto": "Automatique",
+    "keep_copy": "Garder une copie sur ce téléphone",
+    "cost": "Cet audio : {duration}",
+    "cost_with_minutes": "Cet audio : {duration} · {minutes} restantes pour {organization}",
+    "send_and_transcribe": "Envoyer et transcrire",
+    "failed": "Impossible d'envoyer l'enregistrement."
   }
 }

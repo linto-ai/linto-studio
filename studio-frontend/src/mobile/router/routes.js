@@ -28,6 +28,14 @@ export const MOBILE_ROUTES = [
     component: () => import("@/mobile/views/Record.vue"),
   },
   {
+    // Query: organization (id) and right (members right) chosen on the
+    // stop sheet.
+    path: "/record/:recordingId/send",
+    name: "record-send",
+    meta: { upload: true },
+    component: () => import("@/mobile/views/RecordSend.vue"),
+  },
+  {
     path: "/media/:folderId?",
     name: "media",
     component: () => import("@/mobile/views/Media.vue"),

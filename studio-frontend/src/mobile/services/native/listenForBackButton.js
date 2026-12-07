@@ -23,8 +23,10 @@ export async function listenForBackButton(router) {
 
 function onBackButton(App, router, canGoBack) {
   // Every sheet is a BottomSheet, a native <dialog>: closing it fires its
-  // "close" event, which updates the sheet's v-model.
-  const openSheet = document.querySelector("dialog[open]")
+  // "close" event, which updates the sheet's v-model. Sheets can be
+  // stacked: the one on top is placed after the one it covers in the page
+  // (the organization choice after the stop sheet), so the last is closed.
+  const openSheet = [...document.querySelectorAll("dialog[open]")].at(-1)
   const action = pickBackButtonAction({
     hasOpenSheet: Boolean(openSheet),
     routeName: router.currentRoute.name,

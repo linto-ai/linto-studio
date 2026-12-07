@@ -18,6 +18,12 @@ test("describeRecordingStatus() distinguishes queued online from queued offline"
   )
 })
 
+test("describeRecordingStatus() shows a recording kept unsent as only on the phone", (t) => {
+  const view = describeRecordingStatus(row("local"), true)
+  t.is(view.tone, "neutral")
+  t.is(view.label, "mobile.queue.status_local")
+})
+
 test("describeRecordingStatus() maps the other statuses and falls back to error", (t) => {
   t.is(describeRecordingStatus(row("uploading"), true).tone, "info")
   t.is(describeRecordingStatus(row("uploaded"), true).tone, "success")

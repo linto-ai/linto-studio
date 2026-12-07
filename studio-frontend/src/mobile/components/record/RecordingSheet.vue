@@ -47,14 +47,8 @@
             @click="startRename" />
           <ListRow
             icon="trash"
-            :label="
-              $t(
-                pending
-                  ? 'mobile.library.cancel_upload'
-                  : 'mobile.library.discard_audio',
-              )
-            "
-            :hint="pending ? '' : $t('mobile.library.discard_hint')"
+            :label="removeLabel"
+            :hint="sent ? $t('mobile.library.discard_hint') : ''"
             :chevron="false"
             danger
             @click="$emit('remove', recording)" />
@@ -82,15 +76,30 @@ export default {
     // Opens the recording's audio for the player (see RecordingPlayer).
     openAudio: { type: Function, required: true },
     online: { type: Boolean, default: true },
-    // Transcription minutes available, null when not counted or unknown
+    // Name of the organization it is sent to; empty while unsent.
+    organizationName: { type: String, default: "" },
+    // Transcription minutes available in that organization, null when not
+    // counted or unknown
     creditMinutes: { type: Number, default: null },
   },
   data() {
     return { renaming: false, newName: "" }
   },
   computed: {
-    pending() {
-      return this.recording.status !== "uploaded"
+    sent() {
+      return this.recording.status === "uploaded"
+    },
+    // Deleting a sent recording frees the phone only; an unsent one is
+    // gone, its sending canceled when it started.
+    removeLabel() {
+      switch (this.recording.status) {
+        case "uploaded":
+          return this.$t("mobile.library.discard_audio")
+        case "local":
+          return this.$t("mobile.record.discard")
+        default:
+          return this.$t("mobile.library.cancel_upload")
+      }
     },
     status() {
       return describeRecordingStatus(
@@ -119,6 +128,7 @@ export default {
     statusLine() {
       return this.$t(this.status.label, {
         progress: this.recording.conversation.sendProgress,
+        organization: this.organizationName,
       })
     },
   },

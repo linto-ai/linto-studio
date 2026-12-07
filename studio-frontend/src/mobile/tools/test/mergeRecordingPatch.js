@@ -11,14 +11,14 @@ const recording = {
 
 test("mergeRecordingPatch() replaces top-level fields and merges the parts", (t) => {
   const merged = mergeRecordingPatch(recording, {
-    status: "naming",
+    status: "local",
     audio: { sizeBytes: 20 },
     conversation: { id: "conv-1" },
   })
   t.deepEqual(merged, {
     id: "rec-1",
     name: "Meeting",
-    status: "naming",
+    status: "local",
     audio: { sizeBytes: 20, durationMs: 1000, gaps: [] },
     conversation: { id: "conv-1", sendProgress: 0 },
   })

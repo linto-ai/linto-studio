@@ -40,13 +40,11 @@ test.beforeEach(() => {
 function sampleRecording(id = "rec-1") {
   return buildLocalRecording({
     id,
-    organizationId: "org-1",
     name: "Meeting",
     keepAudio: true,
     locale: "fr-FR",
     mimeType: "audio/webm",
     storage: { kind: "chunks" },
-    settings: null,
     createdAt: 1,
   })
 }
@@ -81,12 +79,12 @@ test.serial(
       updateRecording("rec-1", {
         audio: { gaps: [{ atMs: 0, durationMs: 5, reason: "background" }] },
       }),
-      updateRecording("rec-1", { status: "naming" }),
+      updateRecording("rec-1", { status: "local" }),
     ])
     const stored = await getRecording("rec-1")
     t.is(stored.audio.sizeBytes, 1200)
     t.is(stored.audio.gaps.length, 1)
-    t.is(stored.status, "naming")
+    t.is(stored.status, "local")
   },
 )
 
@@ -135,9 +133,44 @@ test.serial(
     t.is(row.audio.sizeBytes, 300)
     t.deepEqual(row.audio.storage, { kind: "chunks" })
     t.is(row.conversation.transcription, null)
+    t.is(row.conversation.organizationId, "org-1")
     t.is(typeof row.locale, "string")
     t.false("sizeBytes" in row)
+    t.false("organizationId" in row)
     t.is((await getRecordingChunks("old")).length, 1)
+  },
+)
+
+test.serial(
+  "opening the database leaves a version 3 stop sheet's recording unsent",
+  async (t) => {
+    const v3 = await openDB("linto-mobile", 3, {
+      upgrade(db) {
+        db.createObjectStore("recordings", { keyPath: "id" })
+        const chunks = db.createObjectStore("chunks", {
+          keyPath: ["recordingId", "index"],
+        })
+        chunks.createIndex("byRecording", "recordingId")
+      },
+    })
+    const { conversation, ...row } = sampleRecording("named")
+    const conversationV3 = { ...conversation }
+    delete conversationV3.organizationId
+    await v3.put("recordings", {
+      ...row,
+      organizationId: "org-1",
+      status: "naming",
+      conversation: {
+        ...conversationV3,
+        sharing: { membersRight: 1, folderId: "folder-1" },
+      },
+    })
+    v3.close()
+    const [stored] = await listRecordings()
+    t.is(stored.status, "local")
+    t.false("organizationId" in stored)
+    t.is(stored.conversation.organizationId, null)
+    t.is(stored.conversation.sharing, null)
   },
 )
 

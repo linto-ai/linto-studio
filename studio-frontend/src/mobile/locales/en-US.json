@@ -102,7 +102,7 @@
     "pause": "Pause",
     "resume": "Resume",
     "paused": "Paused",
-    "local_only": "Local recording only. Nothing is sent while recording.",
+    "local_only": "Recorded on this phone. Nothing is sent without your consent.",
     "notice": {
       "stay_in_app": "Leaving or locking the screen pauses the recording.",
       "stay_in_app_screen_on": "Leaving or letting the screen lock pauses the recording.",
@@ -114,9 +114,9 @@
     "finished": "Recording finished",
     "name": "Name",
     "default_name": "Recording",
-    "stopped_summary": "{duration} · {size} · saved on this phone",
+    "stopped_summary": "{duration} · {size} · on this phone",
     "gaps_summary": "{count} gap ({duration} not recorded) | {count} gaps ({duration} not recorded)",
-    "offline_send": "Offline: the recording will be sent by itself when the network is back.",
+    "offline_send": "Offline: the recording stays on this phone.",
     "interrupted": "The recording was interrupted (microphone lost or app closed by the phone). What was captured is kept.",
     "notification": {
       "title": "Recording in progress",
@@ -129,7 +129,6 @@
     "microphone_choose": "Choose the microphone",
     "microphone_permission": "Allow the microphone to list the inputs.",
     "quiet_warning": "The microphone barely picked up anything. Check the selected input before sending: an empty transcription fails.",
-    "sharing_line": "{right} for the organization · {folder}",
     "finish": "Send",
     "discard": "Delete without sending",
     "discard_confirm": "Delete for good",
@@ -141,11 +140,12 @@
     "credit_exhausted_upgrade": "To increase your plan, sign in to LinTO Studio on a computer."
   },
   "queue": {
+    "status_local": "Only on this phone",
     "rename": "Rename",
-    "status_offline": "Will be sent when back online",
-    "status_uploading": "Sending {progress}%",
-    "status_error": "Error",
-    "status_uploaded": "Sent",
+    "status_offline": "Will go to {organization} when back online",
+    "status_uploading": "Sending to {organization} · {progress}%",
+    "status_error": "Could not send to {organization}",
+    "status_uploaded": "Also online · {organization}",
     "status_recording": "Recording",
     "error_file_too_large": "File too large (maximum {maxSize}).",
     "error_rejected": "The server refused the upload.",
@@ -154,13 +154,14 @@
     "error_network": "The server did not answer, automatic retry.",
     "error_no_service": "No transcription service available, automatic retry.",
     "error_missing": "Recording not found on this phone.",
-    "status_queued": "Sending automatically",
+    "status_queued": "Sending to {organization}",
     "play_failed": "Audio not found on this phone.",
     "actions": "Actions",
-    "status_waiting_credit": "Waiting",
+    "status_waiting_credit": "Waiting for minutes · {organization}",
     "waiting_credit_until": "Transcription possible from {date}.",
-    "status_ready_to_transcribe": "To transcribe",
-    "ready_to_transcribe_hint": "Open to start the transcription."
+    "status_ready_to_transcribe": "To transcribe · {organization}",
+    "ready_to_transcribe_hint": "Open to start the transcription.",
+    "unknown_organization": "another organization"
   },
   "settings": {
     "title": "Transcription",
@@ -277,9 +278,9 @@
     "external_hint": "Search an email address above to share with someone from another organization."
   },
   "library": {
-    "title": "My recordings",
+    "title": "On this phone",
     "empty": "No recording on this phone.",
-    "storage": "{size} on this phone",
+    "storage": "{size}",
     "keep_audio": "Keep the audio on this phone",
     "keep_audio_hint": "To listen to it again or share it, even offline.",
     "open_transcript": "Open the transcript",
@@ -293,7 +294,9 @@
     "discard_hint": "The media and its transcript stay in My media.",
     "cancel_upload": "Cancel sending and delete",
     "share_audio_failed": "The audio could not be shared.",
-    "transcribe_now": "Transcribe now"
+    "transcribe_now": "Transcribe now",
+    "intro": "Audio copies stored on this device only. Your transcriptions are in {link}.",
+    "media_link": "Online media"
   },
   "publication": {
     "title": "Export as PDF",
@@ -307,5 +310,34 @@
     "share": "Share or save",
     "share_failed": "Unable to share the PDF.",
     "downloaded": "PDF downloaded"
+  },
+  "send": {
+    "title": "Transcription",
+    "send_to": "Send to",
+    "sending_to": "Sending to",
+    "send_to_organization": "Send to {name}",
+    "keep_on_phone": "Keep on the phone",
+    "delete_recording": "Delete the recording",
+    "change": "Change",
+    "change_organization": "Change organization (currently {name})",
+    "only_you": "Only you",
+    "organization_members": "Organization · {count} member | Organization · {count} members",
+    "members": "{count} member | {count} members",
+    "audience_with_minutes": "{audience} · {minutes} left",
+    "access": "Access: {right} for the whole organization",
+    "where_title": "Where to send this audio?",
+    "visibility_warning": "The audio and its transcription will be visible according to the rules of the chosen organization.",
+    "my_organizations": "My organizations",
+    "choose": "Choose {name}",
+    "model": "Transcription model",
+    "multilingual": "Multilingual",
+    "diarization_hint": "Tells who speaks, turn by turn",
+    "speaker_count": "Speakers",
+    "speaker_count_auto": "Automatic",
+    "keep_copy": "Keep a copy on this phone",
+    "cost": "This audio: {duration}",
+    "cost_with_minutes": "This audio: {duration} · {minutes} left for {organization}",
+    "send_and_transcribe": "Send and transcribe",
+    "failed": "Could not send the recording."
   }
 }
