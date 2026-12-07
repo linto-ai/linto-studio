@@ -63,7 +63,7 @@ export default function createTrashModule(organizationId) {
       async emptyTrash({ dispatch }) {
         const res = await apiEmptyTrash(organizationId)
         // A media that could not be deleted is still listed
-        await dispatch("load")
+        await Promise.all([dispatch("load"), dispatch("loadStatusCount")])
         if (res?.status !== "success" || res.data.failed > 0) {
           notify(
             dispatch,
