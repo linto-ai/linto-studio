@@ -32,6 +32,7 @@ import { formatFileSize } from "@/mobile/tools/formatFileSize.js"
 import { isRecordingQuiet } from "@/mobile/tools/isRecordingQuiet.js"
 import { sumGapDurations } from "@/mobile/tools/sumGapDurations.js"
 import { listSendOrganizations } from "@/mobile/tools/listSendOrganizations.js"
+import { pickDefaultSendOrganization } from "@/mobile/tools/pickDefaultSendOrganization.js"
 import { DEFAULT_MEMBERS_RIGHT } from "@/mobile/const/defaultMembersRight.js"
 
 // The stop sheet of a recording that just stopped, kept on the phone. The
@@ -100,10 +101,10 @@ export default {
   },
   methods: {
     defaultOrganizationId() {
-      const current =
-        this.$store.getters["organizations/getCurrentOrganizationScope"]
-      const sendable = this.organizations.some(({ id }) => id === current)
-      return sendable ? current : (this.organizations[0]?.id ?? null)
+      return pickDefaultSendOrganization(
+        this.organizations,
+        this.$store.getters["organizations/getCurrentOrganizationScope"],
+      )
     },
     showOrganizationPicker() {
       this.organizationPickerOpen = true

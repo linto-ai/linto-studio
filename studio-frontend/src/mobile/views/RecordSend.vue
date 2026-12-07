@@ -83,15 +83,21 @@ import { isSpeakerIdentificationCapable } from "@/mobile/tools/isSpeakerIdentifi
 import { pickRecommendedService } from "@/mobile/tools/pickRecommendedService.js"
 import { listSendOrganizations } from "@/mobile/tools/listSendOrganizations.js"
 import { formatDurationShort } from "@/mobile/tools/formatDurationShort.js"
-import { RECORDING_STATUS } from "@/mobile/const/recordingStatus.js"
+import { pickDefaultSendOrganization } from "@/mobile/tools/pickDefaultSendOrganization.js"
+import {
+  RECORDING_STATUS,
+  SENDABLE_RECORDING_STATUSES,
+} from "@/mobile/const/recordingStatus.js"
 import { DEFAULT_MEMBERS_RIGHT } from "@/mobile/const/defaultMembersRight.js"
 
 // The transcription options of a recording kept on the phone, and its
-// sending. The organization and the members right come from the stop sheet
-// (route query); the options start from what was last chosen for that
-// organization, and are remembered for it when sending. Changing the
-// organization starts again from its own options and right. Leaves for the
-// Record page once sent, or when the recording is not on the phone any more.
+// sending (as a copy, for one sent already: see mobileRecordings/send).
+// The organization and the members right come from the stop sheet or the
+// recording's sheet (route query; without them, the default organization
+// and its last right); the options start from what was last chosen for
+// that organization, and are remembered for it when sending. Changing the
+// organization starts again from its own options and right. Leaves for
+// the Record page once sent, or when the recording cannot be sent.
 export default {
   name: "MobileRecordSend",
   components: {
@@ -116,8 +122,9 @@ export default {
       keepAudio: true,
       organizationPickerOpen: false,
       sending: false,
-      // Opened from the stop sheet: going back returns there instead of
-      // stacking another Record page in the history.
+      // Opened from the Record page (stop sheet or library sheet): going
+      // back returns there instead of stacking another Record page in the
+      // history.
       cameFromRecord: false,
       // The user left the page: pending loads must not navigate any more.
       left: false,
@@ -140,9 +147,13 @@ export default {
     organizationId() {
       return this.$route.query.organization ?? null
     },
+    // Without one given, the right last chosen for that organization.
     membersRight() {
       const right = Number(this.$route.query.right)
-      return Number.isFinite(right) ? right : DEFAULT_MEMBERS_RIGHT
+      return Number.isFinite(right)
+        ? right
+        : (readTranscriptionPreferences(this.organizationId)?.membersRight ??
+            DEFAULT_MEMBERS_RIGHT)
     },
     organizations() {
       return listSendOrganizations(
@@ -187,6 +198,15 @@ export default {
         this.speakerIdentificationEnabled,
       )
     },
+    // A recording sent already goes as a copy (see mobileRecordings/send).
+    sendsCopy() {
+      return this.recording.status === RECORDING_STATUS.UPLOADED
+    },
+    sentName() {
+      return this.sendsCopy
+        ? this.$t("mobile.library.copy_name", { name: this.recording.name })
+        : this.recording.name
+    },
     canSend() {
       return (
         this.online &&
@@ -220,7 +240,7 @@ export default {
   },
   async created() {
     await this.$store.dispatch("mobileRecordings/load")
-    if (this.recording?.status !== RECORDING_STATUS.LOCAL) {
+    if (!SENDABLE_RECORDING_STATUSES.includes(this.recording?.status)) {
       this.leave()
       return
     }
@@ -233,8 +253,13 @@ export default {
         this.prepareOrganization()
         break
       default:
-        // Not one the user can send to (any more): the first that is.
-        this.chooseOrganization(this.organizations[0]?.id ?? null)
+        // None given, or not one the user can send to (any more).
+        this.chooseOrganization(
+          pickDefaultSendOrganization(
+            this.organizations,
+            this.$store.getters["organizations/getCurrentOrganizationScope"],
+          ),
+        )
     }
   },
   methods: {
@@ -294,23 +319,40 @@ export default {
     async send() {
       if (!this.canSend) return
       this.sending = true
+      // Read before: once sent itself, the recording is no longer local.
+      const sendsCopy = this.sendsCopy
+      const queued = await this.queueRecording()
+      switch (true) {
+        case !queued:
+          this.$store.dispatch(
+            "system/showError",
+            this.$t("mobile.send.failed"),
+          )
+          this.sending = false
+          break
+        default:
+          saveTranscriptionPreferences(this.organizationId, this.sentChoices)
+          // For a copy, the toggle only says whether the copy stays: the
+          // source is kept anyway, so it is not a choice for the next
+          // recordings.
+          if (!sendsCopy) saveKeepAudioPreference(this.keepAudio)
+          this.leave()
+      }
+    },
+    // Whether the store queued it; a failure to write is logged.
+    async queueRecording() {
       try {
-        await this.$store.dispatch("mobileRecordings/send", {
+        return await this.$store.dispatch("mobileRecordings/send", {
           id: this.recording.id,
-          name: this.recording.name,
+          name: this.sentName,
           keepAudio: this.keepAudio,
           organizationId: this.organizationId,
           settings: this.conversationSettings,
         })
       } catch (error) {
         console.error("cannot send the recording", error)
-        this.$store.dispatch("system/showError", this.$t("mobile.send.failed"))
-        this.sending = false
-        return
+        return false
       }
-      saveTranscriptionPreferences(this.organizationId, this.sentChoices)
-      saveKeepAudioPreference(this.keepAudio)
-      this.leave()
     },
     leave() {
       if (this.left) return

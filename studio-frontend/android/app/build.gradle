@@ -24,6 +24,18 @@ android {
     }
 }
 
+// The release bundle next to the debug APK, unsigned: android/release.sh
+// signs it (npm run android:release). A plain task: a Copy task into
+// android/ would claim the whole folder as its output.
+tasks.register('copyReleaseBundle') {
+    dependsOn 'bundleRelease'
+    doLast {
+        def bundle = layout.buildDirectory.file('outputs/bundle/release/app-release.aab').get().asFile
+        def target = rootProject.file('linto-studio-release-unsigned.aab')
+        java.nio.file.Files.copy(bundle.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+}
+
 repositories {
     flatDir{
         dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'

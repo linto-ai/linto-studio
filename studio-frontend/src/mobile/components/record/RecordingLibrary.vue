@@ -15,6 +15,7 @@
       :credit-minutes="selectedCredit.minutes"
       :open-audio="openSelectedAudio"
       @input="sheetOpen = $event"
+      @send="openSendPage"
       @retry="retry"
       @rename="rename"
       @share-audio="shareAudio"
@@ -34,9 +35,9 @@ import { loadTranscriptionCredit } from "@/mobile/services/billing/loadTranscrip
 const NO_CREDIT = Object.freeze({ minutes: null, resetAt: null })
 
 // The phone's recordings on the Record page (mobileRecordings): the list,
-// and the sheet of one entry to send it again, rename it, share its audio
-// or a document generated from it, or delete it. Each recording sent shows
-// its organization; one refused for a spent quota waits for that
+// and the sheet of one entry to send it (again), rename it, share its
+// audio or a document generated from it, or delete it. Each recording
+// sent shows its organization; one refused for a spent quota waits for that
 // organization's minutes, read here.
 export default {
   name: "RecordingLibrary",
@@ -114,6 +115,18 @@ export default {
     },
     openSelectedAudio() {
       return this.$store.dispatch("mobileRecordings/openAudio", this.selectedId)
+    },
+    // The send page; a recording sent already starts from the organization
+    // it went to, one never sent from the default one.
+    openSendPage({ id, conversation: { organizationId } }) {
+      this.sheetOpen = false
+      this.$router
+        .push({
+          name: "record-send",
+          params: { recordingId: id },
+          query: organizationId ? { organization: organizationId } : {},
+        })
+        .catch(() => {})
     },
     retry(recording) {
       this.$store.dispatch("mobileRecordings/retry", recording.id)

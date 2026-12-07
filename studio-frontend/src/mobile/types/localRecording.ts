@@ -6,7 +6,9 @@
 // Life of a row: created when the microphone starts (RecordingStage,
 // buildLocalRecording), its audio completed while recording, kept on the
 // phone at the stop (local) until the user sends it to an organization
-// (send), then sent and retried by the mobileRecordings store alone.
+// (send), then sent and retried by the mobileRecordings store alone. A
+// recording sent and kept can be sent again (send): as a copy, a row of its
+// own with its own audio, the source left as it was.
 
 export type RecordingStatus =
   | "recording"

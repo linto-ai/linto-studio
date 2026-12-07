@@ -2,11 +2,17 @@ import * as queue from "@/api/indexedDB/queue.js"
 import { sortRecordingsByDate } from "@/mobile/tools/sortRecordingsByDate.js"
 import { normalizeLoadedRecordings } from "@/mobile/tools/normalizeLoadedRecordings.ts"
 import { sumRecordingBytes } from "@/mobile/tools/sumRecordingBytes.js"
-import { RECORDING_STATUS } from "@/mobile/const/recordingStatus.js"
+import { buildRecordingCopy } from "@/mobile/tools/buildRecordingCopy.ts"
+import { generateId } from "@/tools/generateId.js"
+import {
+  RECORDING_STATUS,
+  SENDABLE_RECORDING_STATUSES,
+} from "@/mobile/const/recordingStatus.js"
 import {
   deleteRecordingAudio,
   openRecordingAudio,
   readRecordingFile,
+  saveRecordingCopy,
 } from "@/mobile/store/recordings/recordingAudio.js"
 import { recoverNativeFiles } from "@/mobile/store/recordings/recoverNativeFiles.js"
 import {
@@ -120,18 +126,24 @@ const actions = {
 
   // -- From the user --
 
-  // The user sends a recording kept on the phone: the organization and
-  // the settings (ConversationSettings) it goes with are frozen on it, and
-  // it is sent in the background. Only a recording still on the phone, and
-  // with a transcription: a second call does nothing.
+  // The user sends a recording kept on the phone, with the organization
+  // and the settings (ConversationSettings) chosen for it. One never sent
+  // is sent itself; one sent already is copied first (audio included), the
+  // copy sent with its own name, and the source left as it was, still
+  // linked to its conversation. The row sent is frozen with its choices
+  // and sent in the background. Answers whether a row was queued: not for
+  // a recording that cannot be sent, nor when the copy failed (no space
+  // left). A second call for a recording sent itself does nothing; for a
+  // sent one, it makes another copy (the send page sends once).
   async send(context, { id, name, keepAudio, organizationId, settings }) {
+    const recording = context.getters.byId(id)
     switch (true) {
-      case context.getters.byId(id)?.status !== RECORDING_STATUS.LOCAL:
-        return
+      case !SENDABLE_RECORDING_STATUSES.includes(recording?.status):
+        return false
       case !organizationId || !settings?.transcription:
         console.error("a recording is sent without organization or service")
-        return
-      default:
+        return false
+      case recording.status === RECORDING_STATUS.LOCAL:
         await saveRecordingPatch(context, id, {
           name,
           keepAudio,
@@ -143,6 +155,14 @@ const actions = {
           },
         })
         context.dispatch("upload", id)
+        return true
+      default:
+        return sendCopy(context, recording, {
+          name,
+          keepAudio,
+          organizationId,
+          settings,
+        })
     }
   },
   async rename(context, { id, name }) {
@@ -209,6 +229,22 @@ const actions = {
       await dispatch("upload", item.id)
     }
   },
+}
+
+// A copy of a recording sent already, queued and sent like any other.
+async function sendCopy(context, source, choices) {
+  const copy = await saveRecordingCopy(
+    buildRecordingCopy(source, { id: generateId(), ...choices }),
+    source,
+  )
+  switch (true) {
+    case !copy:
+      return false
+    default:
+      context.commit("upsert", copy)
+      context.dispatch("upload", copy.id)
+      return true
+  }
 }
 
 // The only way a row changes: written in IndexedDB first, then mirrored.

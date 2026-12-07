@@ -9,3 +9,10 @@ export const RECORDING_STATUS = Object.freeze({
   UPLOADED: "uploaded",
   ERROR: "error",
 })
+
+// The recordings the user can send to an organization: one still only on
+// the phone, or one already sent whose audio was kept (sent as a copy).
+export const SENDABLE_RECORDING_STATUSES = Object.freeze([
+  RECORDING_STATUS.LOCAL,
+  RECORDING_STATUS.UPLOADED,
+])

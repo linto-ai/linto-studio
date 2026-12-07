@@ -10,6 +10,7 @@ import {
   getRecording,
   getRecordingChunks,
   deleteRecording,
+  createRecordingCopy,
   resetQueueConnection,
 } from "../queue.js"
 
@@ -230,3 +231,35 @@ test.serial("deleteRecording() removes the row and its chunks", async (t) => {
   t.is((await getRecordingChunks("rec-1")).length, 0)
   t.is((await getRecordingChunks("rec-2")).length, 1)
 })
+
+test.serial(
+  "createRecordingCopy() saves the copy with the chunks of its source",
+  async (t) => {
+    await createRecording(sampleRecording("source"))
+    await appendChunk("source", 1, new Blob(["b"]))
+    await appendChunk("source", 0, new Blob(["a"]))
+    await createRecordingCopy(
+      { ...sampleRecording("copy"), name: "Copie de Meeting" },
+      "source",
+    )
+    t.is((await getRecording("copy")).name, "Copie de Meeting")
+    const copied = await getRecordingChunks("copy")
+    t.deepEqual(await Promise.all(copied.map((blob) => blob.text())), [
+      "a",
+      "b",
+    ])
+    t.is((await getRecordingChunks("source")).length, 2)
+  },
+)
+
+test.serial(
+  "deleteRecording() of a copy leaves the chunks of its source",
+  async (t) => {
+    await createRecording(sampleRecording("source"))
+    await appendChunk("source", 0, new Blob(["a"]))
+    await createRecordingCopy(sampleRecording("copy"), "source")
+    await deleteRecording("copy")
+    t.is((await getRecordingChunks("source")).length, 1)
+    t.deepEqual(await getRecordingChunks("copy"), [])
+  },
+)

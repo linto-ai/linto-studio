@@ -22,12 +22,25 @@
           :label="$t('mobile.common.confirm')" />
       </form>
       <template v-else>
-        <p class="m-muted">{{ statusLine }}</p>
-        <RecordingPlayer v-if="value" :open-audio="openAudio" />
-        <RecordingServerLinks
-          v-if="value && recording.conversation.id"
+        <p class="m-muted m-recording__status">
+          <PhIcon :name="statusIcon" size="xs" />
+          {{ statusLine }}
+        </p>
+        <RecordingOnlineCard
+          v-if="value && sent && recording.conversation.id"
           :conversation-id="recording.conversation.id"
+          :organization-name="organizationName"
+          :sent-at="recording.conversation.sentAt"
           @share-document="$emit('share-document', $event)" />
+        <RecordingPlayer v-if="value" :open-audio="openAudio" />
+        <Button
+          v-if="local"
+          variant="primary"
+          size="lg"
+          block
+          icon="sparkle"
+          :label="$t('mobile.library.send_and_transcribe')"
+          @click="$emit('send', recording)" />
         <div class="m-recording__actions">
           <ListRow
             v-if="retryLabel"
@@ -42,13 +55,19 @@
             @click="$emit('share-audio', recording)" />
           <ListRow
             icon="pencil-simple"
-            :label="$t('mobile.queue.rename')"
+            :label="renameLabel"
             :chevron="false"
             @click="startRename" />
           <ListRow
+            v-if="sent"
+            icon="sparkle"
+            :label="$t('mobile.library.send_again')"
+            :chevron="false"
+            @click="$emit('send', recording)" />
+          <ListRow
             icon="trash"
             :label="removeLabel"
-            :hint="sent ? $t('mobile.library.discard_hint') : ''"
+            :hint="removeHint"
             :chevron="false"
             danger
             @click="$emit('remove', recording)" />
@@ -59,17 +78,30 @@
 </template>
 
 <script>
+import PhIcon from "@/components/atoms/PhIcon.vue"
 import BottomSheet from "@/mobile/components/BottomSheet.vue"
 import ListRow from "@/mobile/components/ListRow.vue"
 import RecordingPlayer from "@/mobile/components/record/RecordingPlayer.vue"
-import RecordingServerLinks from "@/mobile/components/record/RecordingServerLinks.vue"
+import RecordingOnlineCard from "@/mobile/components/record/RecordingOnlineCard.vue"
 import { describeRecordingStatus } from "@/mobile/tools/describeRecordingStatus.js"
+import { formatDurationShort } from "@/mobile/tools/formatDurationShort.js"
+import { formatFileSize } from "@/mobile/tools/formatFileSize.js"
+import { RECORDING_STATUS } from "@/mobile/const/recordingStatus.js"
 
 // One entry of the library: the local audio, what the server holds for
-// it, and the actions on the entry.
+// it, and the actions on the entry. A recording never sent offers to send
+// it ("send"), one sent already to send a copy of it (another
+// transcription, the online one kept); the others show where their sending
+// stands.
 export default {
   name: "RecordingSheet",
-  components: { BottomSheet, ListRow, RecordingPlayer, RecordingServerLinks },
+  components: {
+    PhIcon,
+    BottomSheet,
+    ListRow,
+    RecordingPlayer,
+    RecordingOnlineCard,
+  },
   props: {
     value: { type: Boolean, default: false },
     recording: { type: Object, default: null },
@@ -86,20 +118,31 @@ export default {
     return { renaming: false, newName: "" }
   },
   computed: {
+    local() {
+      return this.recording.status === RECORDING_STATUS.LOCAL
+    },
     sent() {
-      return this.recording.status === "uploaded"
+      return this.recording.status === RECORDING_STATUS.UPLOADED
+    },
+    // A sent recording is renamed here only, not online.
+    renameLabel() {
+      return this.sent
+        ? this.$t("mobile.library.rename_on_phone")
+        : this.$t("mobile.queue.rename")
     },
     // Deleting a sent recording frees the phone only; an unsent one is
     // gone, its sending canceled when it started.
     removeLabel() {
-      switch (this.recording.status) {
-        case "uploaded":
-          return this.$t("mobile.library.discard_audio")
-        case "local":
-          return this.$t("mobile.record.discard")
-        default:
-          return this.$t("mobile.library.cancel_upload")
-      }
+      return this.local || this.sent
+        ? this.$t("mobile.library.delete_from_phone")
+        : this.$t("mobile.library.cancel_upload")
+    },
+    removeHint() {
+      return this.sent
+        ? this.$t("mobile.library.online_version_kept", {
+            organization: this.organizationName,
+          })
+        : ""
     },
     status() {
       return describeRecordingStatus(
@@ -125,11 +168,24 @@ export default {
         ? "sparkle"
         : "arrow-clockwise"
     },
+    statusIcon() {
+      return this.local || this.sent ? "device-mobile" : this.status.icon
+    },
     statusLine() {
-      return this.$t(this.status.label, {
-        progress: this.recording.conversation.sendProgress,
-        organization: this.organizationName,
-      })
+      switch (true) {
+        case this.local:
+          return this.$t("mobile.library.local_never_sent")
+        case this.sent:
+          return this.$t("mobile.library.local_copy", {
+            duration: formatDurationShort(this.recording.audio.durationMs),
+            size: formatFileSize(this.recording.audio.sizeBytes),
+          })
+        default:
+          return this.$t(this.status.label, {
+            progress: this.recording.conversation.sendProgress,
+            organization: this.organizationName,
+          })
+      }
     },
   },
   watch: {
@@ -166,6 +222,13 @@ export default {
   border: 1px solid var(--m-border);
   border-radius: var(--m-radius-sm);
   background: var(--m-surface);
+}
+
+.m-recording__status {
+  display: flex;
+  align-items: center;
+  gap: var(--m-space-1);
+  margin: 0;
 }
 
 .m-recording__actions {

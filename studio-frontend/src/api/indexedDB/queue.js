@@ -121,6 +121,23 @@ export async function createRecording(recording) {
   return recording
 }
 
+// The row of a copy (web): the chunks of the source recording are copied
+// to it in the same transaction, so a copy never exists without its audio.
+export async function createRecordingCopy(copy, sourceId) {
+  const db = await database()
+  const transaction = db.transaction(["recordings", "chunks"], "readwrite")
+  const chunks = transaction.objectStore("chunks")
+  const sourceChunks = await chunks.index("byRecording").getAll(sourceId)
+  await Promise.all(
+    sourceChunks.map(({ index, blob }) =>
+      chunks.put({ recordingId: copy.id, index, blob }),
+    ),
+  )
+  await transaction.objectStore("recordings").put(copy)
+  await transaction.done
+  return copy
+}
+
 export async function appendChunk(recordingId, index, blob) {
   const db = await database()
   await db.put("chunks", { recordingId, index, blob })
