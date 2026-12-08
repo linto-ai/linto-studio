@@ -2388,7 +2388,31 @@
     "column_user": "Utilisateur",
     "column_status": "Statut",
     "column_right": "Droit",
-    "column_actions": ""
+    "column_actions": "",
+    "transfer": {
+      "change_owner": "Changer le propriétaire",
+      "move": "Déplacer vers une organisation",
+      "several_owners": "Les médias sélectionnés ont des propriétaires différents.",
+      "change_owner_title": "Changer le propriétaire du média | Changer le propriétaire de {count} médias",
+      "new_owner_label": "Nouveau propriétaire",
+      "owner_placeholder": "Choisir un membre",
+      "change_owner_hint": "Le nouveau propriétaire obtient tous les droits sur le média. L'ancien propriétaire garde les droits d'un membre de l'organisation.",
+      "change_owner_action": "Changer le propriétaire",
+      "owner_changed": "Le propriétaire a été modifié",
+      "move_title": "Déplacer le média vers une autre organisation | Déplacer {count} médias vers une autre organisation",
+      "organization_label": "Organisation de destination",
+      "organization_placeholder": "Choisir une organisation",
+      "no_organization": "Vous n'êtes membre d'aucune autre organisation dans laquelle vous pouvez ajouter des médias.",
+      "folder_label": "Dossier de destination",
+      "folder_title": "Choisir le dossier de destination",
+      "members_right_label": "Droit des membres de l'organisation",
+      "private_folder_hint": "Ce dossier est privé : seuls ses membres auront accès au média.",
+      "owner_label": "Propriétaire dans l'organisation de destination",
+      "move_warning": "Le média quitte son organisation actuelle : ses tags sont retirés et les membres de cette organisation n'y ont plus accès, sauf partage direct.",
+      "move_action": "Déplacer",
+      "moved": "Le média a été déplacé | Les {count} médias ont été déplacés",
+      "error": "Le transfert a échoué"
+    }
   },
   "tags": {
     "add_tag_to_conversation": "Ajouter le tag",

@@ -67,7 +67,12 @@
         @invite="onInviteByEmail" />
 
       <template v-else>
-        <ShareOwnerSection v-if="ownerId" :ownerId="ownerId" :owner="owner" />
+        <ShareOwnerSection
+          :ownerId="ownerId"
+          :owner="owner"
+          :canTransfer="canTransfer"
+          @change-owner="isChangeOwnerOpen = true"
+          @move="isMoveOpen = true" />
 
         <ShareOrgSection
           :defaultRight="defaultRight"
@@ -85,6 +90,20 @@
           @update:userRight="onUserRightUpdate"
           @remove="onExternalRemove" />
       </template>
+
+      <ModalChangeMediaOwner
+        v-if="isChangeOwnerOpen"
+        :conversations="normalizedConversations"
+        :organizationId="commonOrganizationId"
+        :currentOwnerId="ownerId"
+        @changed="onOwnerChanged"
+        @close="isChangeOwnerOpen = false" />
+      <ModalMoveMediaToOrganization
+        v-if="isMoveOpen"
+        :conversations="normalizedConversations"
+        :sourceOrganizationId="commonOrganizationId"
+        @moved="onMoved"
+        @close="isMoveOpen = false" />
     </template>
   </div>
 </template>
@@ -103,6 +122,7 @@ import { getEnv } from "@/tools/getEnv"
 import { getUserRightFromConversation } from "@/tools/rights/getUserRightFromConversation.js"
 import { indexConversationRightByUsers } from "@/tools/rights/indexConversationRightByUsers.js"
 import { computeCommonOwnerId } from "@/tools/computeCommonOwnerId.js"
+import { canTransferConversation } from "@/tools/rights/canTransferConversation.js"
 
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { convRoleMixin } from "@/mixins/convRole.js"
@@ -115,6 +135,8 @@ import ShareOwnerSection from "./ShareOwnerSection.vue"
 import ShareOrgSection from "./ShareOrgSection.vue"
 import ShareExternalSection from "./ShareExternalSection.vue"
 import ShareSearchResults from "./ShareSearchResults.vue"
+import ModalChangeMediaOwner from "./ModalChangeMediaOwner.vue"
+import ModalMoveMediaToOrganization from "./ModalMoveMediaToOrganization.vue"
 
 const MULTIPLE_VALUE = -1
 const NO_RIGHT = 0
@@ -130,6 +152,8 @@ export default {
     ShareOrgSection,
     ShareExternalSection,
     ShareSearchResults,
+    ModalChangeMediaOwner,
+    ModalMoveMediaToOrganization,
   },
   mixins: [orgaRoleMixin, convRoleMixin],
   props: {
@@ -143,6 +167,8 @@ export default {
       userRights: { organization_members: [], external_members: [] },
       usersLoading: {},
       searchValue: "",
+      isChangeOwnerOpen: false,
+      isMoveOpen: false,
     }
   },
   computed: {
@@ -150,6 +176,7 @@ export default {
     ...mapGetters("organizations", {
       orgUsers: "getCurrentOrganizationUsers",
       storeScope: "getStoreScope",
+      getOrganizationById: "getOrganizationById",
     }),
     orgUserRoleById() {
       return new Map(this.orgUsers.map((u) => [u._id, u.role]))
@@ -191,6 +218,21 @@ export default {
     },
     ownerId() {
       return computeCommonOwnerId(this.normalizedConversations)
+    },
+    // The owner is picked among the members of one organization
+    commonOrganizationId() {
+      const ids = this.normalizedConversations.map(
+        (c) => c.organization?.organizationId,
+      )
+      if (ids.length === 0 || ids.some((id) => id !== ids[0])) return null
+      return ids[0] ?? null
+    },
+    canTransfer() {
+      if (!this.commonOrganizationId) return false
+      const organization = this.getOrganizationById(this.commonOrganizationId)
+      return this.normalizedConversations.every((c) =>
+        canTransferConversation(c, this.userId, organization),
+      )
     },
     owner() {
       return this.sharedUsers.find((u) => u._id === this.ownerId) ?? null
@@ -313,6 +355,22 @@ export default {
       } finally {
         this.loading = false
       }
+    },
+    async onOwnerChanged(ownerId) {
+      const mediaIds = this.normalizedConversations.map((c) => c._id)
+      await this.$store.dispatch(`${this.storeScope}/updateMedias`, {
+        mediaIds,
+        media: { owner: ownerId },
+        patch: true,
+      })
+      await this.refresh()
+    },
+    // The media left the organization: out of the list and of the selection
+    onMoved(mediaIds) {
+      this.$store.dispatch(`${this.storeScope}/deleteMedias`, {
+        ids: mediaIds,
+        callApi: false,
+      })
     },
     async onUserRightUpdate({ user, right }) {
       if (right === MULTIPLE_VALUE) return

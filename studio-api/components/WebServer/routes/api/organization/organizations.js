@@ -21,6 +21,10 @@ const {
   `${process.cwd()}/components/WebServer/routecontrollers/organizations/maintainer.js`,
 )
 
+const { transferConversations } = require(
+  `${process.cwd()}/components/WebServer/routecontrollers/conversation/transfer.js`,
+)
+
 const { updateOrganization, deleteOrganization } = require(
   `${process.cwd()}/components/WebServer/routecontrollers/organizations/admin.js`,
 )
@@ -173,8 +177,15 @@ module.exports = (webserver) => {
       path: "/:organizationId/conversations/:conversationId/owner",
       method: "patch",
       requireAuth: true,
-      requireOrganizationMaintainerAccess: true,
+      requireOrganizationMaintainerOrConversationOwnerAccess: true,
       controller: updateConversationOwner,
+    },
+    {
+      path: "/:organizationId/conversations/transfer",
+      method: "post",
+      requireAuth: true,
+      requireOrganizationMaintainerOrConversationOwnerAccess: true,
+      controller: transferConversations.bind(webserver),
     },
 
     /* Maintainer right: notice shown to the viewers of the organization's

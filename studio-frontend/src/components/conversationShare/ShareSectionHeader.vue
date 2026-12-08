@@ -2,7 +2,8 @@
   <header class="share-section-header">
     <Avatar :icon="icon" tone="soft" size="xl" />
     <h4 class="share-section-header__title">{{ title }}</h4>
-    <CountBadge>{{ count }}</CountBadge>
+    <CountBadge v-if="count !== null">{{ count }}</CountBadge>
+    <slot name="actions" />
   </header>
 </template>
 
@@ -16,7 +17,8 @@ export default {
   props: {
     icon: { type: String, required: true },
     title: { type: String, required: true },
-    count: { type: [Number, String], default: 0 },
+    // Left out: the section has nothing to count
+    count: { type: [Number, String], default: null },
   },
 }
 </script>
