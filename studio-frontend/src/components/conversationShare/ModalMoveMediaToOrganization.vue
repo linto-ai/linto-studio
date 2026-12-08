@@ -24,7 +24,6 @@
         <PopoverList
           :items="organizationItems"
           :value="organizationId"
-          selection
           searchable
           full-width
           :overlay="false"

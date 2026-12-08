@@ -2,7 +2,6 @@
   <PopoverList
     :items="items"
     :value="value"
-    selection
     searchable
     full-width
     :overlay="false"
