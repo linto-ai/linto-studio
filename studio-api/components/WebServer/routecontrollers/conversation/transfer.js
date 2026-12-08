@@ -2,6 +2,9 @@ const model = require(`${process.cwd()}/lib/mongodb/models`)
 const RIGHTS = require(`${process.cwd()}/lib/dao/conversation/rights`)
 const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
 const { throwIfError } = require(`${process.cwd()}/lib/utility/throwIfError`)
+const { getRequiredFolder, checkFolderAccess } = require(
+  `${process.cwd()}/components/WebServer/routecontrollers/organizations/folders`,
+)
 const { loadBatch } = require(
   `${process.cwd()}/components/WebServer/middlewares/access/conversation`,
 )
@@ -60,21 +63,11 @@ async function getTargetOrganization(organizationId, userId) {
   return { organization: organizations[0], role }
 }
 
+// Same rule as the folders of the organization
 async function getTargetFolder(folderId, organizationId, userId, role) {
   if (folderId === undefined || folderId === null) return null
-  if (typeof folderId !== "string" || !OBJECT_ID.test(folderId))
-    throw new ConversationMetadataRequire("Folder not found")
-  const folders = await model.folders.getById(folderId)
-  if (folders.length === 0 || folders[0].organizationId !== organizationId)
-    throw new ConversationMetadataRequire("Folder not found")
-
-  const folder = folders[0]
-  const visible =
-    folder.visibility !== "private" ||
-    folder.owner === userId ||
-    (folder.members ?? []).some((member) => member.userId === userId)
-  if (!visible && !ROLES.hasRoleAccess(role, ROLES.MAINTAINER))
-    throw new ConversationMetadataRequire("Folder not found")
+  const folder = await getRequiredFolder(folderId, organizationId)
+  checkFolderAccess(folder, userId, role)
   return folder
 }
 

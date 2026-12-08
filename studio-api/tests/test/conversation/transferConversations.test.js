@@ -239,7 +239,25 @@ describe("transferConversations, move to an organization", () => {
       organizationId: TARGET_ID,
       folderId: FOLDER_ID,
     })
-    expect(next).toHaveBeenCalledWith(expect.any(Error))
+    expect(refusalName(next)).toBe("FolderNotFound")
+    expect(model.conversations.update).not.toHaveBeenCalled()
+  })
+
+  test("rejects a private folder the caller cannot see", async () => {
+    model.folders.getById.mockResolvedValue([
+      {
+        _id: FOLDER_ID,
+        organizationId: TARGET_ID,
+        visibility: "private",
+        owner: "target-admin",
+        members: [],
+      },
+    ])
+    const { next } = await transfer({
+      organizationId: TARGET_ID,
+      folderId: FOLDER_ID,
+    })
+    expect(refusalName(next)).toBe("FolderNotFound")
     expect(model.conversations.update).not.toHaveBeenCalled()
   })
 

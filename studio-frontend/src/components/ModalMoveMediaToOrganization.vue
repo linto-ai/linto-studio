@@ -36,7 +36,7 @@
       <template v-if="organizationId">
         <div class="form-field flex col gap-small">
           <label>{{ $t("share_menu.transfer.folder_label") }}</label>
-          <ShareTargetFolderField
+          <FolderPickerField
             v-model="folderId"
             :folders="folders"
             :loading="loadingTarget"
@@ -79,9 +79,9 @@ import RIGHTS from "@/const/userRights.js"
 
 import Modal from "@/components/molecules/Modal.vue"
 import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
-import RightSelect from "./RightSelect.vue"
-import ShareOwnerPicker from "./ShareOwnerPicker.vue"
-import ShareTargetFolderField from "./ShareTargetFolderField.vue"
+import FolderPickerField from "@/components/folderPicker/FolderPickerField.vue"
+import RightSelect from "@/components/conversationShare/RightSelect.vue"
+import ShareOwnerPicker from "@/components/conversationShare/ShareOwnerPicker.vue"
 
 // Mount it with v-if: each opening starts afresh.
 export default {
@@ -89,9 +89,9 @@ export default {
   components: {
     Modal,
     NotificationBanner,
+    FolderPickerField,
     RightSelect,
     ShareOwnerPicker,
-    ShareTargetFolderField,
   },
   props: {
     conversations: { type: Array, required: true },

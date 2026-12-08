@@ -28,7 +28,7 @@ import { apiTransferConversations } from "@/api/studio-api/conversation.js"
 import { apiGetOrganizationById } from "@/api/studio-api/organisation.js"
 
 import Modal from "@/components/molecules/Modal.vue"
-import ShareOwnerPicker from "./ShareOwnerPicker.vue"
+import ShareOwnerPicker from "@/components/conversationShare/ShareOwnerPicker.vue"
 
 // Mount it with v-if: each opening starts afresh.
 export default {

@@ -122,6 +122,7 @@ import { getEnv } from "@/tools/getEnv"
 import { getUserRightFromConversation } from "@/tools/rights/getUserRightFromConversation.js"
 import { indexConversationRightByUsers } from "@/tools/rights/indexConversationRightByUsers.js"
 import { computeCommonOwnerId } from "@/tools/computeCommonOwnerId.js"
+import { computeCommonOrganizationId } from "@/tools/computeCommonOrganizationId.js"
 import { canTransferConversation } from "@/tools/rights/canTransferConversation.js"
 
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
@@ -135,8 +136,8 @@ import ShareOwnerSection from "./ShareOwnerSection.vue"
 import ShareOrgSection from "./ShareOrgSection.vue"
 import ShareExternalSection from "./ShareExternalSection.vue"
 import ShareSearchResults from "./ShareSearchResults.vue"
-import ModalChangeMediaOwner from "./ModalChangeMediaOwner.vue"
-import ModalMoveMediaToOrganization from "./ModalMoveMediaToOrganization.vue"
+import ModalChangeMediaOwner from "@/components/ModalChangeMediaOwner.vue"
+import ModalMoveMediaToOrganization from "@/components/ModalMoveMediaToOrganization.vue"
 
 const MULTIPLE_VALUE = -1
 const NO_RIGHT = 0
@@ -221,11 +222,7 @@ export default {
     },
     // The owner is picked among the members of one organization
     commonOrganizationId() {
-      const ids = this.normalizedConversations.map(
-        (c) => c.organization?.organizationId,
-      )
-      if (ids.length === 0 || ids.some((id) => id !== ids[0])) return null
-      return ids[0] ?? null
+      return computeCommonOrganizationId(this.normalizedConversations)
     },
     canTransfer() {
       if (!this.commonOrganizationId) return false
