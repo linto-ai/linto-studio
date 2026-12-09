@@ -3,7 +3,7 @@
     :value="true"
     :title="title"
     size="sm"
-    :textActionApply="$t('share_menu.transfer.change_owner_action')"
+    :textActionApply="$t('share_menu.transfer.change_owner')"
     iconActionApply="user-switch"
     :disabledActionApply="!ownerId"
     :loading="saving"

@@ -116,13 +116,6 @@ describe("transferConversations, owner change", () => {
     expect(model.conversations.update).not.toHaveBeenCalled()
   })
 
-  test("rejects a move to the organization of the conversation", async () => {
-    model.organizations.getById.mockResolvedValue([source])
-    const { next } = await transfer({ organizationId: SOURCE_ID })
-    expect(next).toHaveBeenCalledWith(expect.any(Error))
-    expect(model.conversations.update).not.toHaveBeenCalled()
-  })
-
   test("requires an owner or an organization", async () => {
     const { next } = await transfer({})
     expect(next).toHaveBeenCalledWith(expect.any(Error))
@@ -258,6 +251,13 @@ describe("transferConversations, move to an organization", () => {
       folderId: FOLDER_ID,
     })
     expect(refusalName(next)).toBe("FolderNotFound")
+    expect(model.conversations.update).not.toHaveBeenCalled()
+  })
+
+  test("rejects a move to the organization of the conversation", async () => {
+    model.organizations.getById.mockResolvedValue([source])
+    const { next } = await transfer({ organizationId: SOURCE_ID })
+    expect(next).toHaveBeenCalledWith(expect.any(Error))
     expect(model.conversations.update).not.toHaveBeenCalled()
   })
 

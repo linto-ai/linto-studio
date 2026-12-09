@@ -41,7 +41,7 @@ function withoutUser(rights, userId) {
 function parseMembersRight(value) {
   if (value === undefined || value === null) return undefined
   const membersRight = parseInt(value, 10)
-  if (Number.isNaN(membersRight) || !RIGHTS.validRight(membersRight))
+  if (!RIGHTS.validRight(membersRight))
     throw new ConversationMetadataRequire("A valid membersRight is required")
   return membersRight
 }
@@ -157,9 +157,11 @@ async function organizationChanges(batch, body, userId) {
   )
   const membersRight = parseMembersRight(body.membersRight)
 
+  // Every conversation is in the organization of the route
+  if (batch[0].conv.organization.organizationId === organizationId)
+    throw new ConversationError("Conversation already in the organization")
+
   return batch.map(({ conv }) => {
-    if (conv.organization.organizationId === organizationId)
-      throw new ConversationError("Conversation already in the organization")
     const rights = movedRights(conv, target, folder, membersRight, userId)
     const payload = ownedBy(
       ownerId,

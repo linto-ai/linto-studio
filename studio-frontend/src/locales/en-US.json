@@ -2405,7 +2405,6 @@
       "change_owner_title": "Change the owner of the media | Change the owner of {count} media",
       "new_owner_label": "New owner",
       "owner_placeholder": "Choose a member",
-      "change_owner_action": "Change owner",
       "owner_changed": "The owner has been changed",
       "move_title": "Move the media to another organization | Move {count} media to another organization",
       "organization_label": "Target organization",
