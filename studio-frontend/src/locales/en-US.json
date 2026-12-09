@@ -2405,7 +2405,6 @@
       "change_owner_title": "Change the owner of the media | Change the owner of {count} media",
       "new_owner_label": "New owner",
       "owner_placeholder": "Choose a member",
-      "change_owner_hint": "The new owner gets every right on the media. The former owner keeps the rights of a member of the organization.",
       "change_owner_action": "Change owner",
       "owner_changed": "The owner has been changed",
       "move_title": "Move the media to another organization | Move {count} media to another organization",
@@ -2417,7 +2416,7 @@
       "members_right_label": "Right of the organization members",
       "private_folder_hint": "This folder is private: only its members will have access to the media.",
       "owner_label": "Owner in the target organization",
-      "move_warning": "The media leaves its current organization: its tags are removed and the members of that organization lose access to it, unless it is shared with them directly.",
+      "move_warning": "The media will be moved to the selected organization and will no longer be visible to the current members.",
       "move_action": "Move",
       "moved": "The media has been moved | The {count} media have been moved",
       "error": "The transfer failed"

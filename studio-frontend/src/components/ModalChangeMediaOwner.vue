@@ -17,7 +17,6 @@
         :members="candidates"
         :loading="loadingMembers" />
     </div>
-    <p>{{ $t("share_menu.transfer.change_owner_hint") }}</p>
   </Modal>
 </template>
 
