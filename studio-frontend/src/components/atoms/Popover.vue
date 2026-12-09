@@ -413,16 +413,6 @@ export default {
   border-radius: 4px;
 }
 
-.popover-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(0.5px);
-}
-
 .popover-mobile-sheet {
   box-sizing: border-box;
   position: fixed !important;

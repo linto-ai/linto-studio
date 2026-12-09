@@ -113,14 +113,14 @@ export default {
     },
     versionList() {
       return this.subtitleVersions.map((version) => ({
-        value: version._id,
-        text: version.version,
+        id: version._id,
+        name: version.version,
       }))
     },
     exportItems() {
       return [
-        { value: "srt", text: this.$t("conversation.export.srt") },
-        { value: "vtt", text: this.$t("conversation.export.vtt") },
+        { id: "srt", name: this.$t("conversation.export.srt") },
+        { id: "vtt", name: this.$t("conversation.export.vtt") },
       ]
     },
     breadcrumbItems() {

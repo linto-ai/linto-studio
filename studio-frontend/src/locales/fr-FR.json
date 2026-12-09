@@ -967,7 +967,6 @@
     },
     "language": {
       "detection": "Détection automatique",
-      "selected_count": "Aucune langue sélectionnée | 1 langue sélectionnée | {count} langues sélectionnées",
       "search": "Rechercher...",
       "group_suggested": "Suggestions",
       "group_all": "Toutes les langues"
@@ -1001,7 +1000,6 @@
       "count_auto": "Auto",
       "count_fixed": "Fixe",
       "no_identification": "Aucune identification",
-      "selected_count": "Aucune collection sélectionnée | 1 collection sélectionnée | {count} collections sélectionnées",
       "notices": {
         "after_recording_only": "Seulement après l'enregistrement.",
         "during_recording_only": "Seulement pendant l'enregistrement.",
@@ -2579,8 +2577,8 @@
     "search_placeholder": "Rechercher...",
     "no_results": "Aucun résultat",
     "select_all": "Tout sélectionner",
-    "selected_count": "Aucun élément sélectionné | 1 élément sélectionné | {count} éléments sélectionnés",
-    "clear_selection": "Tout décocher"
+    "remove_all": "Tout retirer",
+    "placeholder": "Sélectionner..."
   },
   "duration_input": {
     "s": "Seconde | Secondes",

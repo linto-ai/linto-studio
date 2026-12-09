@@ -1,9 +1,12 @@
 <template>
-  <!-- What opens a multi-selection: the click on the whole field reaches the
-       popover, the chips only remove. -->
+  <!-- What opens and closes a multi-selection: the click on the whole field
+       reaches the popover, the chips and the clear button only remove. -->
   <div
     class="popover-list-trigger-multiple flex align-center"
-    :class="{ 'popover-list-trigger-multiple--disabled': disabled }">
+    :class="{
+      'popover-list-trigger-multiple--disabled': disabled,
+      'popover-list-trigger-multiple--full-width': fullWidth,
+    }">
     <div
       class="popover-list-trigger-multiple__values flex1 flex align-center gap-tiny"
       @focusout="scrollValuesToStart">
@@ -15,13 +18,13 @@
       <template v-for="item in items">
         <span
           v-if="item.exclusive"
-          :key="item.id ?? item.value"
+          :key="item.id"
           class="popover-list-trigger-multiple__text text-cut">
           {{ item.name }}
         </span>
         <Chip
           v-else
-          :key="item.id ?? item.value"
+          :key="item.id"
           class="popover-list-trigger-multiple__chip"
           soft
           removable
@@ -33,13 +36,21 @@
       </template>
     </div>
     <button
+      v-if="hasRemovableItems && !disabled"
+      class="popover-list-trigger-multiple__clear custom flex align-center"
+      type="button"
+      :aria-label="$t('popover_list.remove_all')"
+      :title="$t('popover_list.remove_all')"
+      @click.stop="clear">
+      <PhIcon name="x" size="xs" />
+    </button>
+    <button
       ref="toggle"
       v-bind="ariaProps"
       class="popover-list-trigger-multiple__toggle custom flex align-center gap-small"
       type="button"
       :aria-label="label"
-      :disabled="disabled"
-      @click="closeIfOpen">
+      :disabled="disabled">
       <CountBadge
         v-if="items.length > 1"
         class="popover-list-trigger-multiple__count">
@@ -67,6 +78,14 @@ export default {
     // What the button needs to be announced as opening the list
     ariaProps: { type: Object, required: true },
     disabled: { type: Boolean, default: false },
+    // Takes the width of the container rather than the one of an input
+    fullWidth: { type: Boolean, default: false },
+  },
+  computed: {
+    // The same items as the chips: an exclusive one can't be removed.
+    hasRemovableItems() {
+      return this.items.some((item) => !item.exclusive)
+    },
   },
   methods: {
     // The focused button goes away with its chip.
@@ -74,24 +93,25 @@ export default {
       this.$emit("remove", item)
       this.$refs.toggle.focus()
     },
+    // The focused button goes away with the chips.
+    clear() {
+      this.$emit("clear")
+      this.$refs.toggle.focus()
+    },
     // Reaching a cut chip by keyboard scrolls the row, which has no scrollbar.
     scrollValuesToStart(event) {
       event.currentTarget.scrollLeft = 0
-    },
-    // Not left to the popover, which only opens from here in a multi-selection.
-    closeIfOpen(event) {
-      if (!this.open) return
-      event.stopPropagation()
-      this.$emit("close")
     },
   },
 }
 </script>
 <style lang="scss" scoped>
-// Same height as the inputs of the forms.
+// Same height and widest size as the inputs of the forms: its container fits
+// its content, so a relative width would shrink it to the chevron when empty.
 .popover-list-trigger-multiple {
   box-sizing: border-box;
-  width: 100%;
+  width: 20rem;
+  max-width: 100%;
   height: 40.5px;
   overflow: hidden;
   border: var(--border-input);
@@ -100,6 +120,10 @@ export default {
   font-size: var(--text-sm);
   font-weight: normal;
   cursor: pointer;
+}
+
+.popover-list-trigger-multiple--full-width {
+  width: 100%;
 }
 
 .popover-list-trigger-multiple--disabled {
@@ -127,6 +151,24 @@ export default {
 
 .popover-list-trigger-multiple__placeholder {
   color: var(--text-secondary);
+}
+
+.popover-list-trigger-multiple__clear {
+  flex-shrink: 0;
+  align-self: stretch;
+  padding: 0 var(--small-gap);
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+
+  &:hover {
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: -2px;
+  }
 }
 
 .popover-list-trigger-multiple__toggle {

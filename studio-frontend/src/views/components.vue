@@ -303,25 +303,14 @@
       multiple
       searchable
       :closeOnItemClick="false"
-      class="relative">
-      <template #trigger="{ open }">
-        <Button :iconRight="open ? 'caret-up' : 'caret-down'">
-          {{ popoverMultiValue.length }} fruits sélectionnés
-        </Button>
-      </template>
-    </PopoverList>
+      class="relative" />
     <PopoverList
       :items="popoverItems"
       v-model="popoverSearchValue"
       searchable
       aria-label="Rechercher un fruit"
-      class="relative">
-      <template #trigger="{ open }">
-        <Button :iconRight="open ? 'caret-up' : 'caret-down'">
-          Avec recherche: {{ popoverSearchValue || "Aucun" }}
-        </Button>
-      </template>
-    </PopoverList>
+      placeholder="Avec recherche"
+      class="relative" />
     <div class="flex col gap-tiny">
       <span>LanguagePicker - value: {{ pickerLanguages }}</span>
       <LanguagePicker
@@ -646,39 +635,39 @@ export default {
       },
       popoverItems: [
         {
-          value: "select-value-1",
-          text: "Pineapple",
+          id: "select-value-1",
+          name: "Pineapple",
           description: "Sweet and tangy tropical fruit",
         },
         {
-          value: "select-value-2",
-          text: "Orange",
+          id: "select-value-2",
+          name: "Orange",
           description: "Citrusy and refreshing",
         },
         {
-          value: "select-value-3",
-          text: "Apple",
+          id: "select-value-3",
+          name: "Apple",
           description: "Crisp and juicy fruit",
           icon: "apple-logo",
         },
         {
-          value: "select-value-4",
-          text: "Banana",
+          id: "select-value-4",
+          name: "Banana",
           description: "Yellow and soft fruit",
         },
       ],
       popoverSingleItems: [
         {
-          value: "select-value-1",
-          text: "Pineapple",
+          id: "select-value-1",
+          name: "Pineapple",
           description: "Sweet and tangy tropical fruit",
         },
       ],
       popoverSingleValue: null,
       popoverSingleItemsWithoutDescription: [
         {
-          value: "select-value-1",
-          text: "Pineapple",
+          id: "select-value-1",
+          name: "Pineapple",
         },
       ],
       popoverSingleWithoutDescriptionValue: null,
@@ -690,8 +679,8 @@ export default {
       organizationId: null,
       organizationPinnedItems: [
         {
-          value: null,
-          text: "Plateforme globale",
+          id: null,
+          name: "Plateforme globale",
           icon: "globe-hemisphere-west",
         },
       ],

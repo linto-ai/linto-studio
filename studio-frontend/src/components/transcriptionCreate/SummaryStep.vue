@@ -141,12 +141,10 @@
           multiple
           fullWidth
           :selectAll="false"
-          :closeOnClick="false"
           :items="collectionItems"
           :value="draft.speakers.collectionIds"
           :ariaLabel="$t('transcription_create.summary.speaker_identification')"
           :placeholder="$t('transcription_create.speakers.no_identification')"
-          selectionCountKey="transcription_create.speakers.selected_count"
           :disabled="sending"
           @input="changeSpeakers({ collectionIds: $event })" />
       </SummaryRow>
@@ -377,7 +375,7 @@ export default {
     },
     rightItems() {
       return RIGHTS_LIST(this.$t.bind(this)).map(({ value, txt }) => ({
-        value,
+        id: value,
         name: txt,
       }))
     },

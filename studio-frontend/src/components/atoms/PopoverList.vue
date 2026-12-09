@@ -21,13 +21,14 @@
         <PopoverListTriggerMultiple
           v-if="isMultiSelection"
           :items="currentItems"
-          :placeholder="placeholder"
+          :placeholder="effectivePlaceholder"
           :label="ariaLabel"
           :open="open"
           :ariaProps="triggerAriaProps(open)"
           :disabled="disabled"
+          :fullWidth="fullWidth"
           @remove="toggleSelection"
-          @close="close" />
+          @clear="clearSelection" />
         <Button
           v-else
           :iconRight="open ? 'caret-up' : 'caret-down'"
@@ -37,8 +38,9 @@
           :avatar="selectedItem?.avatar"
           :icon="triggerIcon"
           :icon-weight="selectedItem?.iconWeight"
-          :label="hasSelection ? labelButton : placeholder"
-          class="popover-list__trigger custom">
+          :label="hasSelection ? labelButton : effectivePlaceholder"
+          class="popover-list__trigger custom"
+          :class="{ 'popover-list__trigger--placeholder': !hasSelection }">
           <template v-if="hasSelection && $scopedSlots['trigger-content']">
             <slot
               name="trigger-content"
@@ -49,14 +51,14 @@
       </slot>
     </template>
     <template #content>
+      <!-- The clicks stay in the list, which decides alone when it closes
+           (see handleClickItem): the popover would close on any of them. -->
       <div
         class="popover-list__content"
-        v-if="asyncSearch || (items && items.length)">
+        v-if="asyncSearch || (items && items.length)"
+        @click.stop>
         <!-- Header: select all + search -->
-        <div
-          v-if="hasSearch || showSelectAll"
-          class="popover-list__header"
-          @click.stop>
+        <div v-if="hasSearch || showSelectAll" class="popover-list__header">
           <Checkbox
             v-if="showSelectAll"
             :value="allFilteredSelected"
@@ -101,23 +103,21 @@
             ">
             <div
               v-for="(item, index) in selectedItems"
-              :key="'selected-' + (item.id ?? item.value ?? index)"
+              :key="'selected-' + (item.id ?? index)"
               class="popover-list__item popover-list__item--selection"
               role="option"
               :aria-selected="true"
-              @click.stop="onSelectionItemClick(item, $event)">
+              @click="onSelectionItemClick(item, $event)">
               <Checkbox
                 :id="getCheckboxId('selected-' + index)"
                 :value="true"
-                @input="toggleSelection(item)"
+                @input="handleClickItem(item)"
                 class="popover-list__checkbox" />
               <label
                 :for="getCheckboxId('selected-' + index)"
                 class="popover-list__checkbox-label">
                 <slot name="item" :item="item">
-                  <span class="popover-list__item__name">{{
-                    item.name || item.text
-                  }}</span>
+                  <span class="popover-list__item__name">{{ item.name }}</span>
                 </slot>
               </label>
             </div>
@@ -141,7 +141,7 @@
                 {{ item.group }}
               </div>
               <div
-                :key="item.id ?? item.value ?? index"
+                :key="item.id ?? index"
                 :id="getItemId(index)"
                 class="popover-list__item popover-list__item--selection"
                 :class="{
@@ -151,18 +151,18 @@
                 role="option"
                 :aria-selected="isSelected(item)"
                 @mouseenter="highlightedIndex = index"
-                @click.stop="onSelectionItemClick(item, $event)">
+                @click="onSelectionItemClick(item, $event)">
                 <Checkbox
                   :id="getCheckboxId(index)"
                   :value="isSelected(item)"
-                  @input="toggleSelection(item)"
+                  @input="handleClickItem(item)"
                   class="popover-list__checkbox" />
                 <label
                   :for="getCheckboxId(index)"
                   class="popover-list__checkbox-label">
                   <slot name="item" :item="item">
                     <span class="popover-list__item__name">{{
-                      item.name || item.text
+                      item.name
                     }}</span>
                     <span
                       v-if="item.description"
@@ -179,7 +179,7 @@
           <template v-else>
             <div
               v-for="(item, index) in filteredItems"
-              :key="item.id ?? item.value ?? index"
+              :key="item.id ?? index"
               :id="getItemId(index)"
               class="popover-list__item"
               role="option"
@@ -199,7 +199,7 @@
                 <slot name="item" :item="item">
                   <div class="flex col">
                     <span class="popover-list__item__name text-cut">{{
-                      item.name || item.text
+                      item.name
                     }}</span>
                     <span
                       class="popover-list__item__description"
@@ -212,13 +212,6 @@
             </div>
           </template>
         </div>
-        <slot name="footer">
-          <PopoverListSelectionFooter
-            v-if="selection && isMultiSelection"
-            :count="selectionCount"
-            :countKey="selectionCountKey"
-            @clear="clearSelection" />
-        </slot>
       </div>
     </template>
   </Popover>
@@ -229,7 +222,6 @@ import { mapGetters } from "vuex"
 import Popover from "./Popover.vue"
 import Loading from "./Loading.vue"
 import Checkbox from "./Checkbox.vue"
-import PopoverListSelectionFooter from "./PopoverListSelectionFooter.vue"
 import PopoverListTriggerMultiple from "./PopoverListTriggerMultiple.vue"
 import SearchInput from "./SearchInput.vue"
 import { debounceMixin } from "@/mixins/debounce"
@@ -238,16 +230,15 @@ import { normalizeSearchText } from "@/tools/normalizeSearchText.js"
 import { computeScrollTopToReveal } from "@/tools/computeScrollTopToReveal.js"
 import { isSameItemList } from "@/tools/isSameItemList.js"
 
-// The sticky search header and selection footer cover the edges of the
-// scrolling list: they are measured, as their height depends on their content.
+// The sticky search header covers the top of the scrolling list: it is
+// measured, as its height depends on its content.
 function measureVisibleListRect(container) {
   const containerRect = container.getBoundingClientRect()
   const top = containerRect.top + container.clientTop
   const header = container.querySelector(".popover-list__header")
-  const footer = container.querySelector(".popover-list-selection-footer")
   return {
     top: header?.getBoundingClientRect().bottom ?? top,
-    bottom: footer?.getBoundingClientRect().top ?? top + container.clientHeight,
+    bottom: top + container.clientHeight,
   }
 }
 
@@ -258,7 +249,6 @@ export default {
     Popover,
     Loading,
     Checkbox,
-    PopoverListSelectionFooter,
     PopoverListTriggerMultiple,
     SearchInput,
   },
@@ -266,8 +256,7 @@ export default {
     /**
      * @type {Array<ListItem>}
      * @description List of items to display in the popover
-     * @property {string} id - The id of the item
-     * @property {string} value - The value of the item (value or id is required)
+     * @property {string|null} id - The id of the item, what the v-model holds (null for a "none" pinned entry)
      * @property {string} name - The name of the item
      * @property {string} description? - The description of the item (optional)
      * @property {string} icon? - The icon of the item (optional)
@@ -276,7 +265,7 @@ export default {
      * @property {string} color? - The color of the item (optional, default: "primary")
      * @property {string} iconRight? - The right icon of the item (optional)
      * @property {string} group? - Heading of the item's group, in selection mode (optional)
-     * @property {boolean} exclusive? - Replaces the other items when selected: the multi-selection trigger shows it as plain text and the footer doesn't count it (optional)
+     * @property {boolean} exclusive? - Replaces the other items when selected: the multi-selection trigger shows it as plain text, without a way to remove it (optional)
      */
     items: {
       type: Array,
@@ -294,9 +283,10 @@ export default {
       type: Boolean,
       default: true,
     },
+    // A dropdown doesn't dim the page like a modal does.
     overlay: {
       type: Boolean,
-      default: true,
+      default: false,
     },
     size: {
       type: String,
@@ -345,7 +335,9 @@ export default {
     },
     /**
      * When true, the popover will automatically close after an item click
-     * (ignored in a multi-selection, see `isMultiSelection`).
+     * (ignored in a multi-selection, see `isMultiSelection`). A click inside
+     * the list closes it in no other way: `closeOnClick` only concerns the
+     * trigger.
      */
     closeOnItemClick: {
       type: Boolean,
@@ -410,7 +402,8 @@ export default {
       default: false,
     },
     /**
-     * Label shown in the default trigger when nothing is selected.
+     * Label shown in the default trigger when nothing is selected (a generic
+     * one when not given).
      */
     placeholder: {
       type: String,
@@ -422,15 +415,6 @@ export default {
     placeholderIcon: {
       type: String,
       default: null,
-    },
-    /**
-     * Translation key of the footer sentence of the multi-selection mode, with
-     * three forms (none | one | many). The whole sentence rather than the name
-     * of the items: its agreement depends on that name and on the language.
-     */
-    selectionCountKey: {
-      type: String,
-      default: "popover_list.selected_count",
     },
     /**
      * Extra class applied to the teleported popover content, letting a parent
@@ -469,7 +453,7 @@ export default {
       if (typeof value === "object" && value !== null) {
         return value.id === item.id
       }
-      return value === item.id || value === item.value
+      return value === item.id
     },
     isSelected(item) {
       if (this.multiple) {
@@ -494,20 +478,13 @@ export default {
         if (selected) {
           updated = current.filter((v) => !this.isSame(v, item))
         } else {
-          updated = [
-            ...current,
-            this.returnObjects ? item : (item.id ?? item.value),
-          ]
+          updated = [...current, this.returnObjects ? item : item.id]
         }
         this.emitValue(updated)
       } else {
         // single selection: either select or deselect (null)
         const selected = this.isSelected(item)
-        const updated = selected
-          ? null
-          : this.returnObjects
-            ? item
-            : (item.id ?? item.value)
+        const updated = selected ? null : this.returnObjects ? item : item.id
         this.emitValue(updated)
       }
     },
@@ -525,48 +502,42 @@ export default {
         // Select all filtered items (add missing ones)
         const toAdd = this.filteredItems
           .filter((item) => !this.isSelected(item))
-          .map((item) => (this.returnObjects ? item : (item.id ?? item.value)))
+          .map((item) => (this.returnObjects ? item : item.id))
         updated = [...current, ...toAdd]
       }
 
       this.emitValue(updated)
     },
-    // The focused button of the footer turns disabled and hidden.
     clearSelection() {
       this.emitValue([])
-      this.$refs.popover?.focusContent()
     },
+    // The row around the checkbox: a click on the checkbox or its label
+    // already reaches it through the checkbox.
     onSelectionItemClick(item, event) {
       if (event.target === event.currentTarget) {
-        this.toggleSelection(item)
+        this.handleClickItem(item)
       }
     },
+    // The clicks inside the list never reach the popover (see the content):
+    // closing after a click is decided here only.
     handleClickItem(item) {
-      if (this.selection) {
-        this.toggleSelection(item)
-        // Close when single-select and required
-        if (!this.isMultiSelection && this.closeOnItemClick) {
-          this.$nextTick(() => {
-            this.$refs.popover && this.$refs.popover.close()
-          })
-        }
-      } else {
-        // Handle navigation items with 'to' property
-        if (item.to && this.closeOnItemClick) {
-          // Close popover first, then navigate
-          this.$refs.popover && this.$refs.popover.close()
-          this.$nextTick(() => {
-            this.$router.push(item.to)
-          })
-        } else {
-          this.$emit("click", item)
-          this.emitValue("value" in item ? item.value : item.id)
-          if (this.closeOnItemClick) {
-            this.$nextTick(() => {
-              this.$refs.popover && this.$refs.popover.close()
-            })
+      switch (true) {
+        case this.selection:
+          this.toggleSelection(item)
+          // A multi-selection stays open to choose the next one.
+          if (!this.isMultiSelection && this.closeOnItemClick) {
+            this.$nextTick(this.close)
           }
-        }
+          break
+        case Boolean(item.to) && this.closeOnItemClick:
+          // Closed before leaving the page
+          this.close()
+          this.$nextTick(() => this.$router.push(item.to))
+          break
+        default:
+          this.$emit("click", item)
+          this.emitValue(item.id)
+          if (this.closeOnItemClick) this.$nextTick(this.close)
       }
     },
     /**
@@ -622,7 +593,7 @@ export default {
           return true
         case "Escape":
           e.preventDefault()
-          this.$refs.popover?.close()
+          this.close()
           return true
         case "Home":
           if (enableHomeEnd) {
@@ -755,6 +726,9 @@ export default {
         this.searchPlaceholder ?? this.$t("popover_list.search_placeholder")
       )
     },
+    effectivePlaceholder() {
+      return this.placeholder ?? this.$t("popover_list.placeholder")
+    },
     /**
      * Returns all available items for lookup (items + selectedItems for async mode).
      */
@@ -763,7 +737,7 @@ export default {
         // In async mode, combine pinned + selectedItems with asyncItems (avoid duplicates)
         const combined = [...this.pinnedItems, ...this.selectedItems]
         for (const item of this.asyncItems) {
-          if (!combined.some((i) => this.isSame(i.id ?? i.value, item))) {
+          if (!combined.some((i) => this.isSame(i.id, item))) {
             combined.push(item)
           }
         }
@@ -775,15 +749,9 @@ export default {
     currentItems() {
       return this.allAvailableItems.filter(this.isSelected)
     },
-    selectionCount() {
-      const selected = Array.isArray(this.value) ? this.value.length : 0
-      return (
-        selected - this.currentItems.filter((item) => item.exclusive).length
-      )
-    },
     labelButton() {
       const item = this.selectedItem
-      return item ? item.text || item.name : ""
+      return item ? item.name : ""
     },
     // Also read from the array value of a lone item in multiple mode.
     selectedItem() {
@@ -795,7 +763,7 @@ export default {
      */
     hasSelection() {
       // An item explicitly matches the current value: covers pinned entries
-      // whose value is null (e.g. a "global" option).
+      // whose id is null (e.g. a "global" option).
       if (this.selectedItem) return true
       const value = this.value
       if (Array.isArray(value)) return value.length > 0
@@ -844,7 +812,7 @@ export default {
         // Static mode with local filtering
         const query = normalizeSearchText(this.searchQuery.trim())
         base = this.items.filter((item) => {
-          const name = normalizeSearchText(item.name || item.text || "")
+          const name = normalizeSearchText(item.name || "")
           const description = normalizeSearchText(item.description || "")
           return name.includes(query) || description.includes(query)
         })
@@ -852,8 +820,7 @@ export default {
       // Pinned items always on top, regardless of the search query
       if (this.pinnedItems.length) {
         const rest = base.filter(
-          (item) =>
-            !this.pinnedItems.some((p) => this.isSame(p.id ?? p.value, item)),
+          (item) => !this.pinnedItems.some((p) => this.isSame(p.id, item)),
         )
         return [...this.pinnedItems, ...rest]
       }
@@ -1058,6 +1025,10 @@ export default {
 .popover-list__trigger {
   display: flex;
   justify-content: space-between;
+  // The widest size of the inputs: its container fits its content, so the
+  // trigger would otherwise shrink to its label.
+  width: 20rem;
+  max-width: 100%;
   padding-block: 0;
   padding-right: 0;
   overflow: hidden;
@@ -1069,8 +1040,14 @@ export default {
 
   // Otherwise bounded like the inputs it inherits from.
   .popover-trigger--full-width > & {
+    width: 100%;
     min-width: 0;
     max-width: none;
+  }
+
+  // Nothing selected: the label reads as the placeholder of an input.
+  &--placeholder .label {
+    color: var(--text-secondary);
   }
 
   // The caret, in the same zone as PopoverListTriggerMultiple.
