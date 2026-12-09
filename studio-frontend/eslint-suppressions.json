@@ -832,6 +832,11 @@
       "count": 1
     }
   },
+  "src/components/molecules/BackendListEditor.vue": {
+    "vue/no-reserved-component-names": {
+      "count": 1
+    }
+  },
   "src/components/molecules/CustomSelect.vue": {
     "vue/no-unused-components": {
       "count": 5

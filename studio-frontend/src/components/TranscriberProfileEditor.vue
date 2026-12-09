@@ -39,6 +39,15 @@
           v-model="l_transcriberProfile.config"
           :quickMeeting="l_transcriberProfile.quickMeeting"
           @update:quickMeeting="l_transcriberProfile.quickMeeting = $event" />
+
+        <section v-if="acceptsBackends" class="backends-section">
+          <h4>
+            {{ $t("backoffice.transcriber_profile_detail.backends_title") }}
+          </h4>
+          <BackendListEditor
+            v-model="l_transcriberProfile.config.backends"
+            :defaultEndpoint="l_transcriberProfile.config.endpoint" />
+        </section>
       </Panel>
 
       <!-- Right: JSON editor -->
@@ -61,6 +70,8 @@ import TranscriberProfileConfigMicrosoft from "@/components/TranscriberProfileCo
 import TranscriberProfileConfigAmazon from "@/components/TranscriberProfileConfigAmazon.vue"
 import TranscriberProfileConfigVoxstral from "@/components/TranscriberProfileConfigVoxstral.vue"
 import TranscriberProfileConfigGoogle from "@/components/TranscriberProfileConfigGoogle.vue"
+import BackendListEditor from "@/components/molecules/BackendListEditor.vue"
+import { acceptsBackends } from "@/tools/transcriberProfileBackends.js"
 
 export default {
   props: {
@@ -97,6 +108,9 @@ export default {
   computed: {
     currentType() {
       return this.transcriberProfile.config.type
+    },
+    acceptsBackends() {
+      return acceptsBackends(this.currentType)
     },
     currentSecurityLevel: {
       get() {
@@ -177,6 +191,7 @@ export default {
     TranscriberProfileConfigAmazon,
     TranscriberProfileConfigVoxstral,
     TranscriberProfileConfigGoogle,
+    BackendListEditor,
   },
 }
 </script>
@@ -216,6 +231,21 @@ export default {
   outline: none;
   border-color: var(--primary-color);
   box-shadow: 0 0 0 2px var(--primary-soft);
+}
+
+.backends-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--small-gap);
+  margin-top: var(--small-gap);
+  padding-top: var(--small-gap);
+  border-top: var(--border-block);
+}
+
+.backends-section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
 }
 
 /* JSON editor textarea */

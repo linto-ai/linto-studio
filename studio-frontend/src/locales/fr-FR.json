@@ -658,7 +658,8 @@
       "google_credentials_load_file": "Charger depuis un fichier",
       "google_model_label": "Modèle de reconnaissance",
       "google_project_id_label": "ID du projet (optionnel)",
-      "google_project_id_placeholder": "Par défaut, le project_id du compte de service"
+      "google_project_id_placeholder": "Par défaut, le project_id du compte de service",
+      "backends_title": "Backends"
     },
     "transcriber_profile_list": {
       "title": "Profils de transcription",
@@ -1177,6 +1178,24 @@
     "language": "Langue",
     "add": "Ajouter une langue",
     "remove": "Supprimer"
+  },
+  "backend_list_editor": {
+    "help": "Plusieurs adresses du même moteur. Un flux va au premier backend qui a de la place, dans cet ordre. Sans backend, l'URL globale est utilisée.",
+    "name": "Nom",
+    "endpoint": "URL WebSocket",
+    "capacity": "Capacité",
+    "capacity_placeholder": "Illimitée",
+    "add": "Ajouter un backend",
+    "remove": "Supprimer",
+    "move_up": "Monter",
+    "move_down": "Descendre",
+    "errors": {
+      "name_required": "Le nom est obligatoire",
+      "name_invalid": "64 lettres, chiffres, points, tirets ou soulignés au plus",
+      "name_duplicate": "Ce nom est déjà utilisé",
+      "endpoint_required": "L'URL est obligatoire",
+      "capacity_invalid": "1 ou plus, ou vide"
+    }
   },
   "login": {
     "not_registered": "Pas encore inscrit ? ",

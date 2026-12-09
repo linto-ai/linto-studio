@@ -6,6 +6,7 @@
     :overlayClose="false"
     @on-cancel="$emit('on-cancel')"
     @on-confirm="save"
+    :disabledActionApply="hasBackendErrors"
     :actionBtnLabel="actionBtnLabel"
     :title="modalTitle">
     <template #header-actions>
@@ -81,6 +82,7 @@ import {
 import { bus } from "@/main.js"
 import transriberImageFromtype from "@/tools/transriberImageFromtype"
 import { getEnv } from "@/tools/getEnv"
+import { hasBackendErrors } from "@/tools/transcriberProfileBackends.js"
 
 export default {
   props: {
@@ -137,6 +139,9 @@ export default {
   computed: {
     enableSecurityLevel() {
       return getEnv("VUE_APP_ENABLE_SECURITY_LEVEL") === "true"
+    },
+    hasBackendErrors() {
+      return hasBackendErrors(this.transcriberProfile.config)
     },
     isEditMode() {
       return !!this.transcriberProfileId

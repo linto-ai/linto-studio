@@ -657,7 +657,8 @@
       "google_credentials_load_file": "Load from file",
       "google_model_label": "Recognition model",
       "google_project_id_label": "Project ID (optional)",
-      "google_project_id_placeholder": "Defaults to the service account's project_id"
+      "google_project_id_placeholder": "Defaults to the service account's project_id",
+      "backends_title": "Backends"
     },
     "transcriber_profile_list": {
       "title": "Transcriber Profiles",
@@ -1186,6 +1187,24 @@
     "language": "Language",
     "add": "Add a language",
     "remove": "Remove"
+  },
+  "backend_list_editor": {
+    "help": "Several addresses of the same engine. A stream goes to the first backend that has room, in this order. Without backends, the global URL is used.",
+    "name": "Name",
+    "endpoint": "WebSocket URL",
+    "capacity": "Capacity",
+    "capacity_placeholder": "Unlimited",
+    "add": "Add a backend",
+    "remove": "Remove",
+    "move_up": "Move up",
+    "move_down": "Move down",
+    "errors": {
+      "name_required": "Name is required",
+      "name_invalid": "Up to 64 letters, digits, dots, dashes or underscores",
+      "name_duplicate": "This name is already used",
+      "endpoint_required": "URL is required",
+      "capacity_invalid": "1 or more, or empty"
+    }
   },
   "login": {
     "not_registered": "Not registered yet? ",

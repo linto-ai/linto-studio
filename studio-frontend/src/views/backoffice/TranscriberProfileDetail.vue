@@ -26,7 +26,7 @@
           variant="primary"
           icon="check"
           @click="save"
-          :disabled="!hasChanged"
+          :disabled="!hasChanged || hasBackendErrors"
           :label="$t('backoffice.transcriber_profile_detail.save_button')" />
       </div>
     </div>
@@ -36,6 +36,7 @@
 import { bus } from "@/main.js"
 import MainContentBackoffice from "@/components/MainContentBackoffice.vue"
 import TranscriberProfileEditor from "@/components/TranscriberProfileEditor.vue"
+import { hasBackendErrors } from "@/tools/transcriberProfileBackends.js"
 import {
   apiAdminGetTranscriberProfilesById,
   apiAdminUpdateTranscriberProfile,
@@ -153,6 +154,9 @@ export default {
         JSON.stringify(this.transcriberProfile) !==
         JSON.stringify(this.transcriberProfileOriginal)
       )
+    },
+    hasBackendErrors() {
+      return hasBackendErrors(this.transcriberProfile?.config)
     },
   },
   components: {

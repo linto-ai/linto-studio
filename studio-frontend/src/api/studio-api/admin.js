@@ -3,6 +3,7 @@ import { sendRequest } from "../../tools/request/sendRequest"
 import { API_ENDPOINTS } from "@/const/apiEndpoints.js"
 import { sendMultipartFormData } from "@/tools/request/sendMultipartFormData"
 import stripHiddenTranscriberProfileSecrets from "@/tools/stripHiddenTranscriberProfileSecrets.js"
+import { withBackends } from "@/tools/transcriberProfileBackends.js"
 
 const BASE_API = API_ENDPOINTS.api
 const DEFAULT_PAGE_SIZE = 10
@@ -345,7 +346,9 @@ export async function apiAdminUpdateTranscriberProfile(
   const dataCopy = structuredClone(data)
   // Never send a "hidden" placeholder back: the Session-API would store it as
   // the new secret. Omitting the field keeps the stored one.
-  dataCopy.config = stripHiddenTranscriberProfileSecrets(dataCopy.config)
+  dataCopy.config = withBackends(
+    stripHiddenTranscriberProfileSecrets(dataCopy.config),
+  )
   delete dataCopy.config.availableTranslations?.external
 
   return await sendRequest(
@@ -358,6 +361,7 @@ export async function apiAdminUpdateTranscriberProfile(
 
 export async function apiAdminCreateTranscriberProfile(data, notif) {
   const dataCopy = structuredClone(data)
+  dataCopy.config = withBackends(dataCopy.config)
   delete dataCopy.config.availableTranslations?.external
   return await sendRequest(
     `${BASE_API}/administration/transcriber_profiles`,
