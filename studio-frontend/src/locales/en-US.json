@@ -659,7 +659,11 @@
       "google_project_id_label": "Project ID (optional)",
       "google_project_id_placeholder": "Defaults to the service account's project_id",
       "backends_title": "Backends",
-      "api_error": "The profile was not saved:"
+      "api_error": "The profile was not saved:",
+      "translation_title": "Translation",
+      "external_translator_label": "External translator",
+      "external_translator_placeholder": "Any",
+      "external_translator_hint": "Type or name of the translation service used by this profile. Empty: any online translator."
     },
     "transcriber_profile_list": {
       "title": "Transcriber Profiles",

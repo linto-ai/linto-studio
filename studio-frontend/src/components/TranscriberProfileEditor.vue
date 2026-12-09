@@ -48,6 +48,21 @@
             v-model="l_transcriberProfile.config.backends"
             :defaultEndpoint="l_transcriberProfile.config.endpoint" />
         </section>
+
+        <section class="translator-section">
+          <h4>
+            {{ $t("backoffice.transcriber_profile_detail.translation_title") }}
+          </h4>
+          <FormInput
+            :field="externalTranslatorField"
+            :value="l_transcriberProfile.config.externalTranslator ?? ''"
+            :hint="
+              $t(
+                'backoffice.transcriber_profile_detail.external_translator_hint',
+              )
+            "
+            @input="setExternalTranslator" />
+        </section>
       </Panel>
 
       <!-- Right: JSON editor -->
@@ -75,6 +90,7 @@ import TranscriberProfileConfigAmazon from "@/components/TranscriberProfileConfi
 import TranscriberProfileConfigVoxstral from "@/components/TranscriberProfileConfigVoxstral.vue"
 import TranscriberProfileConfigGoogle from "@/components/TranscriberProfileConfigGoogle.vue"
 import BackendListEditor from "@/components/molecules/BackendListEditor.vue"
+import FormInput from "@/components/molecules/FormInput.vue"
 import { acceptsBackends } from "@/tools/transcriberProfileBackends.js"
 
 export default {
@@ -112,6 +128,14 @@ export default {
         privateKey: null,
       },
       skipNextEmit: false,
+      externalTranslatorField: {
+        label: this.$t(
+          "backoffice.transcriber_profile_detail.external_translator_label",
+        ),
+        placeholder: this.$t(
+          "backoffice.transcriber_profile_detail.external_translator_placeholder",
+        ),
+      },
     }
   },
   computed: {
@@ -190,6 +214,13 @@ export default {
     getAmazonFiles() {
       return this.amazonFiles
     },
+    setExternalTranslator(value) {
+      if (value) {
+        this.$set(this.l_transcriberProfile.config, "externalTranslator", value)
+      } else {
+        this.$delete(this.l_transcriberProfile.config, "externalTranslator")
+      }
+    },
   },
   components: {
     TranscriberProfileEditorPlain,
@@ -201,6 +232,7 @@ export default {
     TranscriberProfileConfigVoxstral,
     TranscriberProfileConfigGoogle,
     BackendListEditor,
+    FormInput,
   },
 }
 </script>
@@ -242,7 +274,8 @@ export default {
   box-shadow: 0 0 0 2px var(--primary-soft);
 }
 
-.backends-section {
+.backends-section,
+.translator-section {
   display: flex;
   flex-direction: column;
   gap: var(--small-gap);

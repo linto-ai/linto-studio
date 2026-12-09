@@ -660,7 +660,11 @@
       "google_project_id_label": "ID du projet (optionnel)",
       "google_project_id_placeholder": "Par défaut, le project_id du compte de service",
       "backends_title": "Backends",
-      "api_error": "Le profil n'a pas été enregistré :"
+      "api_error": "Le profil n'a pas été enregistré :",
+      "translation_title": "Traduction",
+      "external_translator_label": "Traducteur externe",
+      "external_translator_placeholder": "N'importe lequel",
+      "external_translator_hint": "Type ou nom du service de traduction de ce profil. Vide : n'importe quel traducteur en ligne."
     },
     "transcriber_profile_list": {
       "title": "Profils de transcription",

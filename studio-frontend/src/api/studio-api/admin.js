@@ -4,6 +4,7 @@ import { API_ENDPOINTS } from "@/const/apiEndpoints.js"
 import { sendMultipartFormData } from "@/tools/request/sendMultipartFormData"
 import stripHiddenTranscriberProfileSecrets from "@/tools/stripHiddenTranscriberProfileSecrets.js"
 import { withBackends } from "@/tools/transcriberProfileBackends.js"
+import { withExternalTranslator } from "@/tools/transcriberProfileExternalTranslator.js"
 
 const BASE_API = API_ENDPOINTS.api
 const DEFAULT_PAGE_SIZE = 10
@@ -346,8 +347,8 @@ export async function apiAdminUpdateTranscriberProfile(
   const dataCopy = structuredClone(data)
   // Never send a "hidden" placeholder back: the Session-API would store it as
   // the new secret. Omitting the field keeps the stored one.
-  dataCopy.config = withBackends(
-    stripHiddenTranscriberProfileSecrets(dataCopy.config),
+  dataCopy.config = withExternalTranslator(
+    withBackends(stripHiddenTranscriberProfileSecrets(dataCopy.config)),
   )
   delete dataCopy.config.availableTranslations?.external
 
@@ -361,7 +362,7 @@ export async function apiAdminUpdateTranscriberProfile(
 
 export async function apiAdminCreateTranscriberProfile(data, notif) {
   const dataCopy = structuredClone(data)
-  dataCopy.config = withBackends(dataCopy.config)
+  dataCopy.config = withExternalTranslator(withBackends(dataCopy.config))
   delete dataCopy.config.availableTranslations?.external
   return await sendRequest(
     `${BASE_API}/administration/transcriber_profiles`,
@@ -399,6 +400,7 @@ export async function apiAdminCreateAmazonTranscriberProfile(
     trustAnchorArn: data.config.trustAnchorArn,
     profileArn: data.config.profileArn,
     roleArn: data.config.roleArn,
+    externalTranslator: withExternalTranslator(data.config).externalTranslator,
     quickMeeting: data.quickMeeting,
   }
 
@@ -494,6 +496,7 @@ export async function apiAdminUpdateAmazonTranscriberProfile(
     trustAnchorArn: data.config.trustAnchorArn,
     profileArn: data.config.profileArn,
     roleArn: data.config.roleArn,
+    externalTranslator: withExternalTranslator(data.config).externalTranslator,
     quickMeeting: data.quickMeeting,
   })
 
