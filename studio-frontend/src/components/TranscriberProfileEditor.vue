@@ -101,6 +101,7 @@ export default {
         amazon: "Amazon",
         voxstral: "Voxstral",
         google: "Google",
+        openai_streaming: "OpenAI Streaming",
       },
       l_transcriberProfile: {
         ...structuredClone(this.transcriberProfile),

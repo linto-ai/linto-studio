@@ -14,7 +14,10 @@
         <Tooltip :text="$t('modal_transcriber_profile.type_tooltip')">
           <div class="header-selector">
             <!-- <ph-icon name="microphone" size="sm" /> -->
-            <PopoverList :items="typeItems" v-model="currentType" size="sm" />
+            <PopoverList
+              :items="typeSelectorItems"
+              v-model="currentType"
+              size="sm" />
           </div>
         </Tooltip>
         <Tooltip :text="$t('modal_transcriber_profile.organization_tooltip')">
@@ -144,6 +147,14 @@ export default {
     },
     hasBackendErrors() {
       return hasBackendErrors(this.transcriberProfile.config)
+    },
+    typeSelectorItems() {
+      // No template to create one: listed only to name an existing profile.
+      if (this.currentType !== "openai_streaming") return this.typeItems
+      return [
+        ...this.typeItems,
+        { value: "openai_streaming", text: "OpenAI Streaming" },
+      ]
     },
     isEditMode() {
       return !!this.transcriberProfileId
