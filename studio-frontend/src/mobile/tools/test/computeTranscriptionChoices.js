@@ -13,6 +13,7 @@ test("computeTranscriptionChoices() restores the remembered service and language
       serviceName: "b",
       language: "it-IT",
       diarization: false,
+      speakerCount: 3,
       membersRight: 3,
       folderId: "f1",
     },
@@ -22,6 +23,7 @@ test("computeTranscriptionChoices() restores the remembered service and language
     serviceName: "b",
     language: "it-IT",
     diarization: false,
+    speakerCount: 3,
     voiceCollections: [],
     membersRight: 3,
     folderId: "f1",
@@ -33,6 +35,7 @@ test("computeTranscriptionChoices() falls back to the app language", (t) => {
   t.is(choices.serviceName, "a")
   t.is(choices.language, "fr-FR")
   t.true(choices.diarization)
+  t.is(choices.speakerCount, 0)
 })
 
 test("computeTranscriptionChoices() takes the first language when the app one is missing", (t) => {

@@ -1,37 +1,58 @@
 <template>
-  <StopRecordingSheet
-    :value="Boolean(recording)"
-    :default-name="recording ? recording.name : ''"
-    :default-keep-audio="recording ? recording.keepAudio : true"
-    :summary="summary"
-    :online="online"
-    :open-audio="openAudio"
-    :quiet="quiet"
-    :sharing-summary="sharingSummary"
-    @input="onSheetInput"
-    @finish="finish"
-    @discard="discard" />
+  <div>
+    <StopRecordingSheet
+      :value="Boolean(recording)"
+      :default-name="recording ? recording.name : ''"
+      :summary="summary"
+      :online="online"
+      :open-audio="openAudio"
+      :quiet="quiet"
+      :organization="organization"
+      :changeable="organizations.length > 1"
+      :members-right="membersRight"
+      :can-send="canSend"
+      @update:members-right="membersRight = $event"
+      @change-organization="showOrganizationPicker"
+      @send="send"
+      @keep="keep"
+      @discard="discard" />
+    <UploadableOrganizationPicker
+      v-model="organizationPickerOpen"
+      :current-id="organizationId"
+      @choose="changeOrganization" />
+  </div>
 </template>
 
 <script>
 import StopRecordingSheet from "@/mobile/components/record/StopRecordingSheet.vue"
-import { saveKeepAudioPreference } from "@/api/localStorage/keepAudioPreference.js"
+import UploadableOrganizationPicker from "@/mobile/components/record/send/UploadableOrganizationPicker.vue"
+import { readTranscriptionPreferences } from "@/api/localStorage/transcriptionPreferences.js"
 import { formatDurationShort } from "@/mobile/tools/formatDurationShort.js"
 import { formatFileSize } from "@/mobile/tools/formatFileSize.js"
 import { isRecordingQuiet } from "@/mobile/tools/isRecordingQuiet.js"
 import { sumGapDurations } from "@/mobile/tools/sumGapDurations.js"
-import RIGHTS_LIST from "@/const/rigthsList.js"
+import { listSendOrganizations } from "@/mobile/tools/listSendOrganizations.js"
+import { pickDefaultSendOrganization } from "@/mobile/tools/pickDefaultSendOrganization.js"
+import { DEFAULT_MEMBERS_RIGHT } from "@/mobile/const/defaultMembersRight.js"
 
-// The stop sheet of a recording that just stopped: the user names it and
-// says whether the audio stays on the phone, then hands it over to the
-// mobileRecordings store (send), which sends it by itself. Dismissing the
-// sheet hands it over as it stands; deleting removes it. v-model: the id
-// of the stopped recording, null once the sheet is done with.
+// The stop sheet of a recording that just stopped, kept on the phone. The
+// user names it and picks where it goes (the organization open on the
+// home screen by default, and the right its members get); "Send" leads to
+// the transcription options (record-send page), which sends it. Dismissing
+// the sheet keeps it on the phone, unsent; deleting removes it. v-model:
+// the id of the stopped recording, null once the sheet is done with.
 export default {
   name: "StopRecordingFlow",
-  components: { StopRecordingSheet },
+  components: { StopRecordingSheet, UploadableOrganizationPicker },
   props: {
     value: { type: String, default: null },
+  },
+  data() {
+    return {
+      organizationId: null,
+      membersRight: DEFAULT_MEMBERS_RIGHT,
+      organizationPickerOpen: false,
+    }
   },
   computed: {
     recording() {
@@ -53,44 +74,83 @@ export default {
           return this.describeAudio(this.recording.audio)
       }
     },
-    // Rights and folder frozen on the recording; nothing to show while
-    // they are resolved when sending.
-    sharingSummary() {
-      const sharing = this.recording?.conversation.sharing
-      switch (true) {
-        case !sharing:
-          return ""
-        default:
-          return this.describeSharing(sharing)
-      }
+    organizations() {
+      return listSendOrganizations(
+        this.$store.getters["organizations/getOrganizationsWithUserContext"],
+      )
+    },
+    organization() {
+      return (
+        this.organizations.find(({ id }) => id === this.organizationId) ?? null
+      )
+    },
+    // Offline, it can only be kept.
+    canSend() {
+      return this.online && Boolean(this.organization)
+    },
+  },
+  watch: {
+    // Each stopped recording starts from the organization open on the
+    // home screen.
+    value: {
+      immediate: true,
+      handler(id) {
+        if (id) this.chooseOrganization(this.defaultOrganizationId())
+      },
     },
   },
   methods: {
-    async finish({ name, keepAudio }) {
-      saveKeepAudioPreference(keepAudio)
-      await this.$store.dispatch("mobileRecordings/send", {
-        id: this.value,
-        name,
-        keepAudio,
-      })
-      this.$emit("input", null)
+    defaultOrganizationId() {
+      return pickDefaultSendOrganization(
+        this.organizations,
+        this.$store.getters["organizations/getCurrentOrganizationScope"],
+      )
     },
-    // Removed before the sheet closes, so the closing finds nothing left
-    // to send.
+    showOrganizationPicker() {
+      this.organizationPickerOpen = true
+    },
+    // From the picker: an unchanged choice keeps the right the user set.
+    changeOrganization(organizationId) {
+      if (organizationId === this.organizationId) return
+      this.chooseOrganization(organizationId)
+    },
+    // The right starts from what was last chosen for that organization.
+    chooseOrganization(organizationId) {
+      this.organizationId = organizationId
+      this.membersRight =
+        readTranscriptionPreferences(organizationId)?.membersRight ??
+        DEFAULT_MEMBERS_RIGHT
+    },
+    async send({ name }) {
+      const id = this.value
+      await this.saveName(name)
+      this.$emit("input", null)
+      this.$router
+        .push({
+          name: "record-send",
+          params: { recordingId: id },
+          query: {
+            organization: this.organizationId,
+            right: String(this.membersRight),
+          },
+        })
+        .catch(() => {})
+    },
     async discard() {
       await this.$store.dispatch("mobileRecordings/remove", this.value)
       this.$emit("input", null)
     },
-    // Closed without "Send": sent all the same, as it stands. send does
-    // nothing once the recording was sent or removed.
-    async onSheetInput(open) {
-      if (open || !this.recording) return
-      await this.$store.dispatch("mobileRecordings/send", {
-        id: this.recording.id,
-        name: this.recording.name,
-        keepAudio: this.recording.keepAudio,
-      })
+    // Not sent: stays on the phone, with the name typed.
+    async keep({ name }) {
+      await this.saveName(name)
       this.$emit("input", null)
+    },
+    async saveName(name) {
+      if (!this.recording || !name || name === this.recording.name) return
+      await this.$store.dispatch("mobileRecordings/rename", {
+        id: this.recording.id,
+        name,
+      })
     },
     openAudio() {
       return this.$store.dispatch("mobileRecordings/openAudio", this.value)
@@ -105,15 +165,6 @@ export default {
         duration: formatDurationShort(sumGapDurations(gaps)),
       })
       return gaps.length === 0 ? summary : `${summary} · ${gapsSummary}`
-    },
-    describeSharing({ membersRight, folderId }) {
-      const rights = RIGHTS_LIST((key) => this.$t(key))
-      const right = rights.find((item) => item.value === membersRight)
-      const folder = this.$store.getters["folders/getFolderById"](folderId)
-      return this.$t("mobile.record.sharing_line", {
-        right: right?.txt ?? "",
-        folder: folder ? folder.name : this.$t("mobile.media.root_folder"),
-      })
     },
   },
 }

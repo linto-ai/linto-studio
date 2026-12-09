@@ -3,10 +3,10 @@ import { RECORDING_STATUS } from "../../../mobile/const/recordingStatus.js"
 import type {
   LocalRecording,
   RecordedAudio,
-  RecordingStatus,
   SharingSettings,
   TranscriptionSettings,
 } from "../../../mobile/types/localRecording.ts"
+import type { LocatedRecording } from "./detachUnsentRecordings.ts"
 
 // A row of database version 1: every field at the top level, transcription
 // and sharing apart, audio file URI on the row (native app).
@@ -38,16 +38,16 @@ export interface FlatRecording {
   error?: LocalRecording["conversation"]["sendError"]
 }
 
-// A row of database version 2: LocalRecording, except for a native file,
+// A row of database version 2: a version 3 row, except for a native file,
 // still known by its absolute URI (see locateNativeFiles, version 3).
-export type NestedRecording = Omit<LocalRecording, "audio"> & {
+export type NestedRecording = Omit<LocatedRecording, "audio"> & {
   audio: Omit<RecordedAudio, "storage"> & {
     storage: { kind: "chunks" } | { kind: "file"; uri: string | null }
   }
 }
 
 /**
- * Database version 2: a version 1 row in the LocalRecording shape. The
+ * Database version 2: a version 1 row in the nested shape. The
  * audio fields go under `audio` (a file URI means a native file, else web
  * chunks); transcription and sharing become the request settings and,
  * with the sending fields, go under `conversation`. `interruptedAt` held a
@@ -93,12 +93,12 @@ export function nestRecordingParts(
   }
 }
 
-function migrateStatus(status: string): RecordingStatus {
+function migrateStatus(status: string): LocatedRecording["status"] {
   switch (true) {
     case status === "ready":
       return RECORDING_STATUS.QUEUED
     default:
-      return status as RecordingStatus
+      return status as LocatedRecording["status"]
   }
 }
 

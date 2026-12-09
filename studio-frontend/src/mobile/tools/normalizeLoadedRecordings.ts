@@ -16,11 +16,11 @@ interface NormalizedRecordings {
 
 /**
  * Recordings read from the phone at startup, made consistent with the
- * automatic sending: a recording left on its stop sheet is queued (it is
- * sent as it stands); one still marked as running belongs to a previous
- * session, queued as interrupted when it has audio, dropped otherwise; an
- * upload cut short (app closed while sending) is queued again, unless it
- * is the one this session is sending right now.
+ * automatic sending: one still marked as running belongs to a previous
+ * session, kept on the phone as interrupted when it has audio (never sent
+ * without the user's word), dropped otherwise; an upload cut short (app
+ * closed while sending) is queued again, unless it is the one this session
+ * is sending right now.
  */
 export function normalizeLoadedRecordings(
   recordings: LocalRecording[],
@@ -49,8 +49,6 @@ function computeLoadPatch(
   uploadingId: string | null,
 ): LocalRecordingPatch | "remove" | null {
   switch (true) {
-    case recording.status === RECORDING_STATUS.NAMING:
-      return { status: RECORDING_STATUS.QUEUED }
     case recording.status === RECORDING_STATUS.UPLOADING &&
       recording.id !== uploadingId:
       return {
@@ -60,7 +58,7 @@ function computeLoadPatch(
     case recording.status === RECORDING_STATUS.RECORDING &&
       recording.audio.sizeBytes > 0:
       return {
-        status: RECORDING_STATUS.QUEUED,
+        status: RECORDING_STATUS.LOCAL,
         audio: { interruptedAt: recording.audio.durationMs },
       }
     case recording.status === RECORDING_STATUS.RECORDING:

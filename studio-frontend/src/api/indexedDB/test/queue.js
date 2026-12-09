@@ -10,6 +10,7 @@ import {
   getRecording,
   getRecordingChunks,
   deleteRecording,
+  createRecordingCopy,
   resetQueueConnection,
 } from "../queue.js"
 
@@ -40,13 +41,11 @@ test.beforeEach(() => {
 function sampleRecording(id = "rec-1") {
   return buildLocalRecording({
     id,
-    organizationId: "org-1",
     name: "Meeting",
     keepAudio: true,
     locale: "fr-FR",
     mimeType: "audio/webm",
     storage: { kind: "chunks" },
-    settings: null,
     createdAt: 1,
   })
 }
@@ -81,12 +80,12 @@ test.serial(
       updateRecording("rec-1", {
         audio: { gaps: [{ atMs: 0, durationMs: 5, reason: "background" }] },
       }),
-      updateRecording("rec-1", { status: "naming" }),
+      updateRecording("rec-1", { status: "local" }),
     ])
     const stored = await getRecording("rec-1")
     t.is(stored.audio.sizeBytes, 1200)
     t.is(stored.audio.gaps.length, 1)
-    t.is(stored.status, "naming")
+    t.is(stored.status, "local")
   },
 )
 
@@ -135,9 +134,44 @@ test.serial(
     t.is(row.audio.sizeBytes, 300)
     t.deepEqual(row.audio.storage, { kind: "chunks" })
     t.is(row.conversation.transcription, null)
+    t.is(row.conversation.organizationId, "org-1")
     t.is(typeof row.locale, "string")
     t.false("sizeBytes" in row)
+    t.false("organizationId" in row)
     t.is((await getRecordingChunks("old")).length, 1)
+  },
+)
+
+test.serial(
+  "opening the database leaves a version 3 stop sheet's recording unsent",
+  async (t) => {
+    const v3 = await openDB("linto-mobile", 3, {
+      upgrade(db) {
+        db.createObjectStore("recordings", { keyPath: "id" })
+        const chunks = db.createObjectStore("chunks", {
+          keyPath: ["recordingId", "index"],
+        })
+        chunks.createIndex("byRecording", "recordingId")
+      },
+    })
+    const { conversation, ...row } = sampleRecording("named")
+    const conversationV3 = { ...conversation }
+    delete conversationV3.organizationId
+    await v3.put("recordings", {
+      ...row,
+      organizationId: "org-1",
+      status: "naming",
+      conversation: {
+        ...conversationV3,
+        sharing: { membersRight: 1, folderId: "folder-1" },
+      },
+    })
+    v3.close()
+    const [stored] = await listRecordings()
+    t.is(stored.status, "local")
+    t.false("organizationId" in stored)
+    t.is(stored.conversation.organizationId, null)
+    t.is(stored.conversation.sharing, null)
   },
 )
 
@@ -197,3 +231,35 @@ test.serial("deleteRecording() removes the row and its chunks", async (t) => {
   t.is((await getRecordingChunks("rec-1")).length, 0)
   t.is((await getRecordingChunks("rec-2")).length, 1)
 })
+
+test.serial(
+  "createRecordingCopy() saves the copy with the chunks of its source",
+  async (t) => {
+    await createRecording(sampleRecording("source"))
+    await appendChunk("source", 1, new Blob(["b"]))
+    await appendChunk("source", 0, new Blob(["a"]))
+    await createRecordingCopy(
+      { ...sampleRecording("copy"), name: "Copie de Meeting" },
+      "source",
+    )
+    t.is((await getRecording("copy")).name, "Copie de Meeting")
+    const copied = await getRecordingChunks("copy")
+    t.deepEqual(await Promise.all(copied.map((blob) => blob.text())), [
+      "a",
+      "b",
+    ])
+    t.is((await getRecordingChunks("source")).length, 2)
+  },
+)
+
+test.serial(
+  "deleteRecording() of a copy leaves the chunks of its source",
+  async (t) => {
+    await createRecording(sampleRecording("source"))
+    await appendChunk("source", 0, new Blob(["a"]))
+    await createRecordingCopy(sampleRecording("copy"), "source")
+    await deleteRecording("copy")
+    t.is((await getRecordingChunks("source")).length, 1)
+    t.deepEqual(await getRecordingChunks("copy"), [])
+  },
+)

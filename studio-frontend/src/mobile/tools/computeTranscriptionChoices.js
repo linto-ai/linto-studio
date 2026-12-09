@@ -12,7 +12,7 @@ import { DEFAULT_MEMBERS_RIGHT } from "../const/defaultMembersRight.js"
  * @param {object|null} saved - readTranscriptionPreferences()
  * @param {string} locale - app locale, e.g. "fr-FR"
  * @param {object[]} [collections] - the organization's voiceprint collections
- * @returns {{ serviceName: string|null, language: string, diarization: boolean, voiceCollections: string[], membersRight: number, folderId: string|null }}
+ * @returns {import("../types/transcriptionChoices.ts").TranscriptionChoices}
  */
 export function computeTranscriptionChoices(
   services,
@@ -31,6 +31,7 @@ export function computeTranscriptionChoices(
       ? saved.language
       : (appLanguage ?? languages[0]),
     diarization: saved?.diarization ?? true,
+    speakerCount: saved?.speakerCount ?? 0,
     // Not restored from storage: a deleted collection would be sent.
     voiceCollections: computeDefaultCollectionIds(collections),
     membersRight: saved?.membersRight ?? DEFAULT_MEMBERS_RIGHT,
