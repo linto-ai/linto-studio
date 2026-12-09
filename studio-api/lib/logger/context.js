@@ -490,7 +490,7 @@ class LoggerContext {
     if (!transcriberProfile?.config) return {}
 
     // Copy config but exclude sensitive 'key' and redundant 'availableTranslations' fields
-    const { key, availableTranslations, ...safeConfig } =
+    const { key, availableTranslations, backends, ...safeConfig } =
       transcriberProfile.config
     return safeConfig
   }
