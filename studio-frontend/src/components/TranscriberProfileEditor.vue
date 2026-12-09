@@ -57,6 +57,10 @@
           ref="editorPlain" />
       </Panel>
     </div>
+
+    <NotificationBanner variant="error" v-if="error">
+      {{ $t("backoffice.transcriber_profile_detail.api_error") }} {{ error }}
+    </NotificationBanner>
   </div>
 </template>
 
@@ -83,6 +87,10 @@ export default {
     organizationId: {
       type: String,
       required: false,
+    },
+    error: {
+      type: String,
+      default: null,
     },
   },
   data() {

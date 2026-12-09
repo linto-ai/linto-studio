@@ -658,7 +658,8 @@
       "google_model_label": "Recognition model",
       "google_project_id_label": "Project ID (optional)",
       "google_project_id_placeholder": "Defaults to the service account's project_id",
-      "backends_title": "Backends"
+      "backends_title": "Backends",
+      "api_error": "The profile was not saved:"
     },
     "transcriber_profile_list": {
       "title": "Transcriber Profiles",

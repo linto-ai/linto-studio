@@ -659,7 +659,8 @@
       "google_model_label": "Modèle de reconnaissance",
       "google_project_id_label": "ID du projet (optionnel)",
       "google_project_id_placeholder": "Par défaut, le project_id du compte de service",
-      "backends_title": "Backends"
+      "backends_title": "Backends",
+      "api_error": "Le profil n'a pas été enregistré :"
     },
     "transcriber_profile_list": {
       "title": "Profils de transcription",

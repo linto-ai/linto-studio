@@ -4,6 +4,7 @@
       <TranscriberProfileEditor
         ref="editor"
         :transcriberProfile="transcriberProfile"
+        :error="apiError"
         @input="updateProfile"
         @files-changed="onFilesChanged"
         class="flex1" />
@@ -52,6 +53,7 @@ export default {
       transcriberProfileOriginal: null,
       transcriberProfile: null,
       transcriberProfileId: this.$route.params.transcriberProfileId,
+      apiError: null,
       amazonFiles: {
         certificate: null,
         privateKey: null,
@@ -84,6 +86,7 @@ export default {
       this.loading = false
     },
     async reset() {
+      this.apiError = null
       this.transcriberProfile = structuredClone(this.transcriberProfileOriginal)
       this.amazonFiles = { certificate: null, privateKey: null }
       await this.$nextTick()
@@ -91,6 +94,7 @@ export default {
     },
     async save() {
       this.loading = true
+      this.apiError = null
       let req
 
       if (this.transcriberProfile.config.type === "amazon") {
@@ -117,6 +121,7 @@ export default {
         this.transcriberProfileOriginal = structuredClone(req.data)
         this.amazonFiles = { certificate: null, privateKey: null }
       } else {
+        this.apiError = req.error?.response?.data?.error || req.message
         bus.$emit("app_notif", {
           status: "error",
           message: this.$t("backoffice.transcriber_profile_detail.notif_error"),

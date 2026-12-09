@@ -52,6 +52,7 @@
         ref="editor"
         @input="updateTranscriberProfile"
         @files-changed="onFilesChanged"
+        :error="apiError"
         :organizationId="selectedOrganizationId"
         :transcriberProfile="transcriberProfile" />
     </div>
@@ -130,6 +131,7 @@ export default {
       ],
       transcriberProfile: structuredClone(TRANSCRIBER_PROFILES_TEMPLATES.linto),
       transcriberProfileOriginal: null,
+      apiError: null,
       amazonFiles: {
         certificate: null,
         privateKey: null,
@@ -247,6 +249,7 @@ export default {
     },
     async save() {
       this.loading = true
+      this.apiError = null
       let res
 
       const payload = {
@@ -269,6 +272,7 @@ export default {
         })
         this.$emit("on-confirm", res)
       } else {
+        this.apiError = res.error?.response?.data?.error || res.message
         bus.$emit("app_notif", {
           status: "error",
           message: this.$t("modal_transcriber_profile.notif_error"),
