@@ -11,7 +11,7 @@
   "home": {
     "record_title": "Record",
     "record_subtitle": "Transcribed once you stop",
-    "media_title": "My media",
+    "media_title": "Online media",
     "media_subtitle": "Browse, read, edit",
     "live_title": "Transcribe live",
     "live_subtitle": "Live captions and translation",
@@ -227,7 +227,7 @@
     "no_translation": "None",
     "no_translation_available": "This profile offers no translation.",
     "keep_audio": "Keep the audio",
-    "keep_audio_hint": "To listen to the session again from My media.",
+    "keep_audio_hint": "To listen to the session again from Online media.",
     "diarization": "Live speaker separation",
     "offline": "Live needs the network.",
     "screen_note": "The screen stays on during the live.",

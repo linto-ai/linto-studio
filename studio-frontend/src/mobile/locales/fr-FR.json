@@ -11,7 +11,7 @@
   "home": {
     "record_title": "Enregistrer",
     "record_subtitle": "Transcription après l'enregistrement",
-    "media_title": "Mes médias",
+    "media_title": "Médias en ligne",
     "media_subtitle": "Retrouver, lire, corriger",
     "live_title": "Transcrire en direct",
     "live_subtitle": "Sous-titres et traduction en temps réel",
@@ -227,7 +227,7 @@
     "no_translation": "Aucune",
     "no_translation_available": "Ce profil ne propose pas de traduction.",
     "keep_audio": "Conserver l'audio",
-    "keep_audio_hint": "Pour réécouter la session depuis Mes médias.",
+    "keep_audio_hint": "Pour réécouter la session depuis Médias en ligne.",
     "diarization": "Séparation des locuteurs en direct",
     "offline": "Le direct a besoin du réseau.",
     "screen_note": "L'écran reste allumé pendant le direct.",
