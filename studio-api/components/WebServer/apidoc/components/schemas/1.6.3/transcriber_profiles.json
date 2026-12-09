@@ -118,6 +118,9 @@
       "endpoint": {
         "type": "string"
       },
+      "backends": {
+        "$ref": "#/components/schemas/TranscriberProfileBackends"
+      },
       "certificate": {
         "type": "string",
         "format": "binary",
@@ -157,6 +160,38 @@
         "required": ["type", "name", "description", "languages", "endpoint"]
       }
     ]
+  },
+  "TranscriberProfileBackends": {
+    "type": "array",
+    "nullable": true,
+    "description": "voxstral and openai_streaming only. Several addresses of the same engine, in order: a stream goes to the first one that has room. The root endpoint stays required. The API merges the config on update: send an empty array or null to remove the list.",
+    "items": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$",
+          "description": "Unique in the profile"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Simultaneous streams. Without it, the backend is unlimited"
+        },
+        "model": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "description": "If present, equals the profile type"
+        }
+      },
+      "required": ["name", "endpoint"],
+      "additionalProperties": false
+    }
   },
   "TranscriberProfileUpdateRequest": {
     "type": "object",
@@ -220,6 +255,9 @@
       },
       "endpoint": {
         "type": "string"
+      },
+      "backends": {
+        "$ref": "#/components/schemas/TranscriberProfileBackends"
       },
       "certificate": {
         "type": "string",
