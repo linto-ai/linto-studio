@@ -272,6 +272,7 @@ export async function apiCreateConversation(
     serviceName,
     transcriptionConfig,
     speakerIdentificationCollections,
+    hotwordDictionaries,
     lang,
     endpoint,
     tracks,
@@ -304,6 +305,13 @@ export async function apiCreateConversation(
       formData.append(
         "speakerIdentificationCollections",
         JSON.stringify(speakerIdentificationCollections),
+      )
+    }
+
+    if (Array.isArray(hotwordDictionaries) && hotwordDictionaries.length > 0) {
+      formData.append(
+        "hotwordDictionaries",
+        JSON.stringify(hotwordDictionaries),
       )
     }
 

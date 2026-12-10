@@ -150,6 +150,23 @@
       </SummaryRow>
 
       <SummaryRow
+        v-if="draft.source === 'file' && hotwordDictionaries.length > 0"
+        icon="book-open"
+        :label="$t('transcription_create.summary.hotword_dictionaries')">
+        <PopoverList
+          selection
+          multiple
+          fullWidth
+          :selectAll="false"
+          :items="dictionaryItems"
+          :value="draft.hotwordDictionaryIds"
+          :ariaLabel="$t('transcription_create.summary.hotword_dictionaries')"
+          :placeholder="$t('transcription_create.summary.no_dictionary')"
+          :disabled="sending"
+          @input="$emit('change', { hotwordDictionaryIds: $event })" />
+      </SummaryRow>
+
+      <SummaryRow
         icon="share-network"
         :label="$t('transcription_create.summary.sharing')">
         <SummarySelect
@@ -270,6 +287,8 @@ export default {
     // Seconds by file id. null when unknown or not read yet.
     fileDurations: { type: Object, required: true },
     catalog: { type: Object, required: true },
+    // The organization's ones, offered for a file
+    hotwordDictionaries: { type: Array, required: true },
     // { profile, service }, see computeDraftEngines
     engines: { type: Object, required: true },
     // See reconcileDraft
@@ -371,6 +390,12 @@ export default {
           collection.type === COLLECTION_TYPE.ORGANIZATION
             ? this.$t("speaker_diarization.organization_collection_description")
             : collection.description,
+      }))
+    },
+    dictionaryItems() {
+      return this.hotwordDictionaries.map(({ _id, name }) => ({
+        id: _id,
+        name,
       }))
     },
     rightItems() {

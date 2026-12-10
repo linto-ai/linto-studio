@@ -24,6 +24,7 @@
     :files="files"
     :fileDurations="fileDurations"
     :catalog="catalog"
+    :hotwordDictionaries="hotwordDictionaries"
     :engines="engines"
     :notices="notices"
     :speakerOptions="speakerOptions"
@@ -135,6 +136,7 @@ export default {
     ...mapGetters("organizations", {
       organizationId: "getCurrentOrganizationScope",
       voiceprintCollections: "getVoiceprintCollections",
+      hotwordDictionaries: "getHotwordDictionaries",
     }),
     organizationSecurityLevel() {
       const organization = this.$store.getters[
@@ -299,6 +301,7 @@ export default {
   },
   async created() {
     this.$store.dispatch("folders/fetchFolders")
+    this.$store.dispatch("organizations/loadHotwordDictionaries")
     // The session source depends on the org's plan and live on its balance.
     if (this.isSaas) {
       await Promise.all([

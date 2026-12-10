@@ -23,6 +23,7 @@
           :services="services"
           :voice-collections="voiceCollections"
           :voice-identification-capable="voiceIdentificationCapable"
+          :hotword-dictionaries="hotwordDictionaries"
           :organization-id="organizationId"
           @input="updateChoices" />
         <ToggleRow
@@ -72,6 +73,7 @@ import UploadableOrganizationPicker from "@/mobile/components/record/send/Upload
 import { loadTranscriptionServices } from "@/mobile/services/transcription/loadTranscriptionServices.js"
 import { loadTranscriptionCredit } from "@/mobile/services/billing/loadTranscriptionCredit.js"
 import { loadVoiceCollections } from "@/mobile/services/voices/loadVoiceCollections.js"
+import { apiGetHotwordDictionaries } from "@/api/studio-api/hotwordDictionary.js"
 import {
   readTranscriptionPreferences,
   saveTranscriptionPreferences,
@@ -112,11 +114,12 @@ export default {
   data() {
     return {
       services: [],
-      // TranscriptionChoices, voice collections and minutes of the
-      // organization loadedOrganizationId; the form waits while another
-      // one loads, so nothing of one organization is sent to another.
+      // TranscriptionChoices, voice collections, dictionaries and minutes
+      // of the organization loadedOrganizationId; the form waits while
+      // another one loads, so nothing of one organization is sent to another.
       choices: null,
       voiceCollections: [],
+      hotwordDictionaries: [],
       credit: null,
       loadedOrganizationId: null,
       keepAudio: true,
@@ -263,18 +266,21 @@ export default {
     }
   },
   methods: {
-    // The organization's voices, remembered choices and minutes. Answers
-    // for an organization the user left meanwhile are dropped.
+    // The organization's voices, dictionaries, remembered choices and
+    // minutes. Answers for an organization the user left meanwhile are
+    // dropped.
     async prepareOrganization() {
       const organizationId = this.organizationId
-      const [collections, credit] = await Promise.all([
+      const [collections, dictionaries, credit] = await Promise.all([
         this.speakerIdentificationEnabled
           ? loadVoiceCollections(organizationId)
           : [],
+        apiGetHotwordDictionaries(organizationId),
         loadTranscriptionCredit(this.$store, organizationId),
       ])
       if (organizationId !== this.organizationId) return
       this.voiceCollections = collections
+      this.hotwordDictionaries = dictionaries
       this.credit = credit
       this.choices = computeTranscriptionChoices(
         this.services,
