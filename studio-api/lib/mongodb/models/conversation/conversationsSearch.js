@@ -3,7 +3,7 @@ const debug = require("debug")(
   "linto:lib:mongodb:models:search:conversations",
 )
 
-class ConvoModel extends MongoModel {
+class ConversationsSearchModel extends MongoModel {
   constructor() {
     super("conversations")
   }
@@ -44,4 +44,4 @@ class ConvoModel extends MongoModel {
   }
 }
 
-module.exports = new ConvoModel()
+module.exports = new ConversationsSearchModel()

@@ -28,7 +28,7 @@ module.exports = {
   users: require("./user/users.js"),
   voiceSamples: require("./speaker/voiceSamples.js"),
   search: {
-    conversations: require("./search/conversations.js"),
-    tags: require("./search/tags.js"),
+    conversations: require("./conversation/conversationsSearch.js"),
+    tags: require("./taxonomy/tagsSearch.js"),
   },
 }

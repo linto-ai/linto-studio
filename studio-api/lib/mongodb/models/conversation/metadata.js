@@ -5,9 +5,9 @@ const MongoModel = require(`../../model`)
 
 const moment = require("moment")
 
-class TagModel extends MongoModel {
+class MetadataModel extends MongoModel {
   constructor() {
-    super("metadata") // define name of 'users' collection elsewhere?
+    super("metadata")
   }
 
   async create(payload) {
@@ -92,4 +92,4 @@ class TagModel extends MongoModel {
   }
 }
 
-module.exports = new TagModel()
+module.exports = new MetadataModel()

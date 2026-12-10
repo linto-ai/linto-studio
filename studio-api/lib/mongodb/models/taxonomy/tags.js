@@ -11,7 +11,7 @@ const moment = require("moment")
 
 class TagModel extends MongoModel {
   constructor() {
-    super("tags") // define name of 'users' collection elsewhere?
+    super("tags")
   }
 
   /**

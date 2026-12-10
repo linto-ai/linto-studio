@@ -6,9 +6,9 @@ const MongoModel = require(`../../model`)
 const favorites_projection = { favorites: 1 }
 
 // Manage user favorites conversations
-class UsersModel extends MongoModel {
+class FavoritesModel extends MongoModel {
   constructor() {
-    super("users") // define name of 'users' collection elsewhere?
+    super("users")
   }
 
   async add(id, convId) {
@@ -59,4 +59,4 @@ class UsersModel extends MongoModel {
   }
 }
 
-module.exports = new UsersModel()
+module.exports = new FavoritesModel()

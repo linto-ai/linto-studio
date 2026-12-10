@@ -3,9 +3,9 @@ const debug = require("debug")(
 )
 const MongoModel = require(`../../model`)
 
-class TagModel extends MongoModel {
+class TagsSearchModel extends MongoModel {
   constructor() {
-    super("tags") // define name of 'users' collection elsewhere?
+    super("tags")
   }
 
   async getByIds(idList, orgaId) {
@@ -93,4 +93,4 @@ class TagModel extends MongoModel {
   }
 }
 
-module.exports = new TagModel()
+module.exports = new TagsSearchModel()

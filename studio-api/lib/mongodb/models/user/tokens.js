@@ -14,7 +14,7 @@ function getExpiresIn(defaultValue = "14d") {
 
 class TokenModel extends MongoModel {
   constructor() {
-    super("tokens") // define name of 'users' collection elsewhere?
+    super("tokens")
   }
 
   async insert(user_id, salt, expires_in) {

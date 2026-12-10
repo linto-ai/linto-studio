@@ -6,7 +6,7 @@ const { regexContains } = require(`${process.cwd()}/lib/utility/escapeRegex`)
 
 class SessionData extends MongoModel {
   constructor() {
-    super("sessionData") // define name of 'users' collection elsewhere?
+    super("sessionData")
   }
 
   async create(payload) {

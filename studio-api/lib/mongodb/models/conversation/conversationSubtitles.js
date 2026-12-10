@@ -3,9 +3,9 @@ const MongoModel = require(`../../model`)
 
 const moment = require("moment")
 
-class SubtitleModel extends MongoModel {
+class ConversationSubtitlesModel extends MongoModel {
   constructor() {
-    super("conversation_subtitles") // define name of 'users' collection elsewhere?
+    super("conversation_subtitles")
   }
 
   async create(payload) {
@@ -171,4 +171,4 @@ class SubtitleModel extends MongoModel {
   }
 }
 
-module.exports = new SubtitleModel()
+module.exports = new ConversationSubtitlesModel()

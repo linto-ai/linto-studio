@@ -74,7 +74,7 @@ function generateAuthLink(email, validity = VALIDITY_DATE.SHORT) {
 
 class UsersModel extends MongoModel {
   constructor() {
-    super("users") // define name of 'users' collection elsewhere?
+    super("users")
   }
 
   async createSuperAdmin(user) {
