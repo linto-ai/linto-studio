@@ -1,4 +1,4 @@
-const MongoModel = require("../model")
+const MongoModel = require("../../model")
 
 class KpiSession extends MongoModel {
   constructor() {

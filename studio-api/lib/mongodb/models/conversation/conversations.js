@@ -1,5 +1,5 @@
-const MongoModel = require(`../model`)
-const MongoDriver = require(`../driver`)
+const MongoModel = require(`../../model`)
+const MongoDriver = require(`../../driver`)
 const debug = require("debug")("linto:lib:mongodb:models:conversations")
 const { calculateObjectSize } = require("bson")
 
@@ -11,7 +11,7 @@ const PART_STATES = require(`${process.cwd()}/lib/dao/conversation/partStates`)
 const MEDIA_RETENTION = require(
   `${process.cwd()}/lib/dao/organization/mediaRetention`,
 )
-const organizationsModel = require(`./organizations`)
+const organizationsModel = require(`../organization/organizations`)
 const LISTED = require(`${process.cwd()}/lib/dao/conversation/listed`)
 const { regexContains } = require(`${process.cwd()}/lib/utility/escapeRegex`)
 

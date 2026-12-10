@@ -1,5 +1,5 @@
 const debug = require("debug")("linto:lib:mongodb:models:categories")
-const MongoModel = require(`../model`)
+const MongoModel = require(`../../model`)
 
 const moment = require("moment")
 const TYPE = require(`${process.cwd()}/lib/dao/organization/categoryType`)

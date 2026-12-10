@@ -1,7 +1,7 @@
 const debug = require("debug")(
   "linto:lib:mongodb:models:sessionData",
 )
-const MongoModel = require(`../model`)
+const MongoModel = require(`../../model`)
 const { regexContains } = require(`${process.cwd()}/lib/utility/escapeRegex`)
 
 class SessionData extends MongoModel {

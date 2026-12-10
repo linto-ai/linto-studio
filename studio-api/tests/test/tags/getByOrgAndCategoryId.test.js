@@ -31,7 +31,7 @@ const mockTags = [
   { _id: tagId3, name: "Tag3", organizationId: orgId, categoryId: catId },
 ]
 
-const tagsModel = require(`${process.cwd()}/lib/mongodb/models/tags`)
+const tagsModel = require(`${process.cwd()}/lib/mongodb/models/taxonomy/tags`)
 
 describe("TagModel.getByOrgAndCategoryId", () => {
   beforeEach(() => {

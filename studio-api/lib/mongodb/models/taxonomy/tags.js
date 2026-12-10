@@ -1,7 +1,7 @@
 const debug = require("debug")(
   "linto:lib:mongodb:models:tags",
 )
-const MongoModel = require(`../model`)
+const MongoModel = require(`../../model`)
 const COLOR = require(`${process.cwd()}/lib/dao/organization/color`)
 const DEFAULT_TAGS = require(`${process.cwd()}/config/tags`)
 const LISTED = require(`${process.cwd()}/lib/dao/conversation/listed`)
@@ -144,7 +144,7 @@ class TagModel extends MongoModel {
         matchQuery.folderId = folderId
       }
 
-      const MongoDriver = require("../driver")
+      const MongoDriver = require("../../driver")
       const counts = await MongoDriver.constructor.db
         .collection("conversations")
         .aggregate([

@@ -1,4 +1,4 @@
-const MongoModel = require(`../model`)
+const MongoModel = require(`../../model`)
 const moment = require("moment")
 const { escapeRegex } = require(`${process.cwd()}/lib/utility/escapeRegex`)
 const { SYNC_STATE } = require(

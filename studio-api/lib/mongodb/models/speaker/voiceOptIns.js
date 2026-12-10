@@ -1,4 +1,4 @@
-const MongoModel = require(`../model`)
+const MongoModel = require(`../../model`)
 const moment = require("moment")
 
 class VoiceOptInModel extends MongoModel {

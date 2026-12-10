@@ -1,4 +1,4 @@
-const MongoModel = require(`../model`)
+const MongoModel = require(`../../model`)
 const { SPEAKER_TYPE } = require(
   `${process.cwd()}/lib/dao/speakerIdentification/naming`,
 )

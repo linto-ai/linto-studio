@@ -12,10 +12,10 @@ const { regexContains, escapeRegex } = require(
 const DEFAULT_PERMISSION = require(
   `${process.cwd()}/lib/dao/organization/permissions`,
 ).getDefaultPermissions()
-const MongoModel = require(`../model`)
+const MongoModel = require(`../../model`)
 
-const categoriesModel = require(`./categories`)
-const tagsModel = require(`./tags`)
+const categoriesModel = require(`../taxonomy/categories`)
+const tagsModel = require(`../taxonomy/tags`)
 
 const moment = require("moment")
 

@@ -44,7 +44,7 @@ describe("ConversationExportModel V2", () => {
   beforeEach(() => {
     jest.clearAllMocks()
     jest.resetModules()
-    model = require(`${process.cwd()}/lib/mongodb/models/conversationExport`)
+    model = require(`${process.cwd()}/lib/mongodb/models/conversation/conversationExport`)
   })
 
   describe("create", () => {

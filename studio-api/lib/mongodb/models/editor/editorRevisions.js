@@ -1,5 +1,5 @@
-const MongoModel = require(`../model`)
-const MongoDriver = require(`../driver`)
+const MongoModel = require(`../../model`)
+const MongoDriver = require(`../../driver`)
 
 // Undo window, enforced by the revisions_expiration TTL index.
 const REVISION_TTL_MS = 1000 * 60 * 60

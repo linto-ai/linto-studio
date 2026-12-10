@@ -1,7 +1,7 @@
 const debug = require("debug")(
   "linto:lib:mongodb:models:tokens",
 )
-const MongoModel = require(`../model`)
+const MongoModel = require(`../../model`)
 const ms = require("ms")
 
 function getExpiresIn(defaultValue = "14d") {

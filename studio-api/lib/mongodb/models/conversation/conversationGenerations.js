@@ -1,7 +1,7 @@
 const debug = require("debug")(
   "linto:lib:mongodb:models:conversationGenerations",
 )
-const MongoModel = require(`../model`)
+const MongoModel = require(`../../model`)
 const { v4: uuidv4 } = require("uuid")
 const moment = require("moment")
 

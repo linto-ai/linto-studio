@@ -1,7 +1,7 @@
 const debug = require("debug")(
   "linto:lib:mongodb:models:chatMessages",
 )
-const MongoModel = require(`../model`)
+const MongoModel = require(`../../model`)
 
 /**
  * ChatMessage Model

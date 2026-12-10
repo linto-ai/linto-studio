@@ -1,4 +1,4 @@
-const MongoModel = require("../model")
+const MongoModel = require("../../model")
 
 const VIEWER_THRESHOLD_SECONDS = 300
 const ONE_YEAR_MS = 1000 * 60 * 60 * 24 * 365

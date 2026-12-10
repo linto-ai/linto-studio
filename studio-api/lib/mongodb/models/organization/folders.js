@@ -1,5 +1,5 @@
 const debug = require("debug")("linto:lib:mongodb:models:folders")
-const MongoModel = require(`../model`)
+const MongoModel = require(`../../model`)
 const moment = require("moment")
 const LISTED = require(`${process.cwd()}/lib/dao/conversation/listed`)
 
@@ -130,7 +130,7 @@ class FolderModel extends MongoModel {
         { $group: { _id: "$folderId", count: { $sum: 1 } } },
       ]
 
-      const MongoDriver = require("../driver")
+      const MongoDriver = require("../../driver")
       const result = await MongoDriver.constructor.db
         .collection("conversations")
         .aggregate(pipeline)

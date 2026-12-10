@@ -1,4 +1,4 @@
-const MongoModel = require(`../model`)
+const MongoModel = require(`../../model`)
 const moment = require("moment")
 const { VOICE_SAMPLE_TYPE } = require(
   `${process.cwd()}/components/WebServer/controllers/files/store`,

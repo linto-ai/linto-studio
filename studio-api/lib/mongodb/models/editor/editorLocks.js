@@ -1,5 +1,5 @@
-const MongoModel = require(`../model`)
-const MongoDriver = require(`../driver`)
+const MongoModel = require(`../../model`)
+const MongoDriver = require(`../../driver`)
 
 /**
  * Per-turn edit locks, one document per held lock keyed { translationId,
