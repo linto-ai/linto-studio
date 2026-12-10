@@ -1,5 +1,4 @@
 const MongoModel = require(`../../model`)
-const MongoDriver = require(`../../driver`)
 
 const moment = require("moment")
 
@@ -14,7 +13,7 @@ class ConversationEditorModel extends MongoModel {
    * conversationId. Missing field means 0. Throws on DB error.
    */
   async getFamilyEditorVersions(conversationId) {
-    const collection = MongoDriver.constructor.db.collection(this.collection)
+    const collection = this.getCollection()
     const projection = { editorVersion: 1, "type.child_conversations": 1 }
 
     const parent = await collection.findOne(
@@ -73,17 +72,15 @@ class ConversationEditorModel extends MongoModel {
     if (stime !== undefined) set["text.$.stime"] = stime
     if (etime !== undefined) set["text.$.etime"] = etime
 
-    const result = await MongoDriver.constructor.db
-      .collection(this.collection)
-      .findOneAndUpdate(
-        { _id: this.getObjectId(conversationId), "text.turn_id": turnId },
-        { $set: set, $inc: { editorVersion: 1 } },
-        {
-          returnDocument: "after",
-          projection: { editorVersion: 1 },
-          includeResultMetadata: false,
-        },
-      )
+    const result = await this.getCollection().findOneAndUpdate(
+      { _id: this.getObjectId(conversationId), "text.turn_id": turnId },
+      { $set: set, $inc: { editorVersion: 1 } },
+      {
+        returnDocument: "after",
+        projection: { editorVersion: 1 },
+        includeResultMetadata: false,
+      },
+    )
     return result ? { version: result.editorVersion, lastUpdate } : null
   }
 
@@ -95,46 +92,44 @@ class ConversationEditorModel extends MongoModel {
    */
   async splitEditorTurn(conversationId, turnId, leftTurn, rightTurn) {
     const lastUpdate = moment().format()
-    const result = await MongoDriver.constructor.db
-      .collection(this.collection)
-      .findOneAndUpdate(
-        { _id: this.getObjectId(conversationId), "text.turn_id": turnId },
-        [
-          {
-            $set: {
-              text: {
-                $let: {
-                  vars: { idx: { $indexOfArray: ["$text.turn_id", turnId] } },
-                  in: {
-                    $concatArrays: [
-                      { $slice: ["$text", "$$idx"] },
-                      // $literal: transcribed text can start with "$", store
-                      // it verbatim.
-                      { $literal: [leftTurn, rightTurn] },
-                      // Position past the end yields []; $size keeps the
-                      // count argument positive.
-                      {
-                        $slice: [
-                          "$text",
-                          { $add: ["$$idx", 1] },
-                          { $size: "$text" },
-                        ],
-                      },
-                    ],
-                  },
+    const result = await this.getCollection().findOneAndUpdate(
+      { _id: this.getObjectId(conversationId), "text.turn_id": turnId },
+      [
+        {
+          $set: {
+            text: {
+              $let: {
+                vars: { idx: { $indexOfArray: ["$text.turn_id", turnId] } },
+                in: {
+                  $concatArrays: [
+                    { $slice: ["$text", "$$idx"] },
+                    // $literal: transcribed text can start with "$", store
+                    // it verbatim.
+                    { $literal: [leftTurn, rightTurn] },
+                    // Position past the end yields []; $size keeps the
+                    // count argument positive.
+                    {
+                      $slice: [
+                        "$text",
+                        { $add: ["$$idx", 1] },
+                        { $size: "$text" },
+                      ],
+                    },
+                  ],
                 },
               },
-              editorVersion: { $add: [{ $ifNull: ["$editorVersion", 0] }, 1] },
-              last_update: lastUpdate,
             },
+            editorVersion: { $add: [{ $ifNull: ["$editorVersion", 0] }, 1] },
+            last_update: lastUpdate,
           },
-        ],
-        {
-          returnDocument: "after",
-          projection: { editorVersion: 1 },
-          includeResultMetadata: false,
         },
-      )
+      ],
+      {
+        returnDocument: "after",
+        projection: { editorVersion: 1 },
+        includeResultMetadata: false,
+      },
+    )
     return result ? { version: result.editorVersion, lastUpdate } : null
   }
 
@@ -167,48 +162,46 @@ class ConversationEditorModel extends MongoModel {
         },
       },
     }
-    const result = await MongoDriver.constructor.db
-      .collection(this.collection)
-      .findOneAndUpdate(
-        { _id: this.getObjectId(conversationId), $expr: adjacencyExpr },
-        [
-          {
-            $set: {
-              text: {
-                $let: {
-                  vars: {
-                    idx: { $indexOfArray: ["$text.turn_id", firstTurnId] },
-                  },
-                  in: {
-                    $concatArrays: [
-                      { $slice: ["$text", "$$idx"] },
-                      // $literal: transcribed text can start with "$", store
-                      // it verbatim.
-                      { $literal: [mergedTurn] },
-                      // Position past the end yields []; $size keeps the
-                      // count argument positive.
-                      {
-                        $slice: [
-                          "$text",
-                          { $add: ["$$idx", 2] },
-                          { $size: "$text" },
-                        ],
-                      },
-                    ],
-                  },
+    const result = await this.getCollection().findOneAndUpdate(
+      { _id: this.getObjectId(conversationId), $expr: adjacencyExpr },
+      [
+        {
+          $set: {
+            text: {
+              $let: {
+                vars: {
+                  idx: { $indexOfArray: ["$text.turn_id", firstTurnId] },
+                },
+                in: {
+                  $concatArrays: [
+                    { $slice: ["$text", "$$idx"] },
+                    // $literal: transcribed text can start with "$", store
+                    // it verbatim.
+                    { $literal: [mergedTurn] },
+                    // Position past the end yields []; $size keeps the
+                    // count argument positive.
+                    {
+                      $slice: [
+                        "$text",
+                        { $add: ["$$idx", 2] },
+                        { $size: "$text" },
+                      ],
+                    },
+                  ],
                 },
               },
-              editorVersion: { $add: [{ $ifNull: ["$editorVersion", 0] }, 1] },
-              last_update: lastUpdate,
             },
+            editorVersion: { $add: [{ $ifNull: ["$editorVersion", 0] }, 1] },
+            last_update: lastUpdate,
           },
-        ],
-        {
-          returnDocument: "after",
-          projection: { editorVersion: 1 },
-          includeResultMetadata: false,
         },
-      )
+      ],
+      {
+        returnDocument: "after",
+        projection: { editorVersion: 1 },
+        includeResultMetadata: false,
+      },
+    )
     return result ? { version: result.editorVersion, lastUpdate } : null
   }
 
@@ -231,78 +224,76 @@ class ConversationEditorModel extends MongoModel {
    */
   async updateEditorTurnSpeaker(conversationId, turnId, speaker) {
     const lastUpdate = moment().format()
-    const before = await MongoDriver.constructor.db
-      .collection(this.collection)
-      .findOneAndUpdate(
-        { _id: this.getObjectId(conversationId), "text.turn_id": turnId },
-        [
-          {
-            $set: {
-              text: {
-                $map: {
-                  input: "$text",
-                  as: "t",
-                  in: {
-                    $cond: [
-                      { $eq: ["$$t.turn_id", turnId] },
-                      {
-                        $mergeObjects: [
-                          "$$t",
-                          // $literal: never evaluate the injected id.
-                          { $literal: { speaker_id: speaker.speaker_id } },
-                        ],
-                      },
-                      "$$t",
-                    ],
-                  },
-                },
-              },
-            },
-          },
-          {
-            // Runs on the updated text: ensure the new speaker, then keep
-            // only referenced speakers.
-            $set: {
-              speakers: {
-                $filter: {
-                  input: {
-                    $concatArrays: [
-                      { $ifNull: ["$speakers", []] },
-                      {
-                        $cond: [
-                          {
-                            $in: [
-                              speaker.speaker_id,
-                              { $ifNull: ["$speakers.speaker_id", []] },
-                            ],
-                          },
-                          [],
-                          // $literal: speaker_name is user input, store it
-                          // verbatim.
-                          { $literal: [speaker] },
-                        ],
-                      },
-                    ],
-                  },
-                  as: "s",
-                  cond: { $in: ["$$s.speaker_id", "$text.speaker_id"] },
-                },
-              },
-            },
-          },
-          {
-            $set: {
-              editorVersion: { $add: [{ $ifNull: ["$editorVersion", 0] }, 1] },
-              last_update: lastUpdate,
-            },
-          },
-        ],
+    const before = await this.getCollection().findOneAndUpdate(
+      { _id: this.getObjectId(conversationId), "text.turn_id": turnId },
+      [
         {
-          returnDocument: "before",
-          projection: { editorVersion: 1, text: 1, speakers: 1, undoHead: 1 },
-          includeResultMetadata: false,
+          $set: {
+            text: {
+              $map: {
+                input: "$text",
+                as: "t",
+                in: {
+                  $cond: [
+                    { $eq: ["$$t.turn_id", turnId] },
+                    {
+                      $mergeObjects: [
+                        "$$t",
+                        // $literal: never evaluate the injected id.
+                        { $literal: { speaker_id: speaker.speaker_id } },
+                      ],
+                    },
+                    "$$t",
+                  ],
+                },
+              },
+            },
+          },
         },
-      )
+        {
+          // Runs on the updated text: ensure the new speaker, then keep
+          // only referenced speakers.
+          $set: {
+            speakers: {
+              $filter: {
+                input: {
+                  $concatArrays: [
+                    { $ifNull: ["$speakers", []] },
+                    {
+                      $cond: [
+                        {
+                          $in: [
+                            speaker.speaker_id,
+                            { $ifNull: ["$speakers.speaker_id", []] },
+                          ],
+                        },
+                        [],
+                        // $literal: speaker_name is user input, store it
+                        // verbatim.
+                        { $literal: [speaker] },
+                      ],
+                    },
+                  ],
+                },
+                as: "s",
+                cond: { $in: ["$$s.speaker_id", "$text.speaker_id"] },
+              },
+            },
+          },
+        },
+        {
+          $set: {
+            editorVersion: { $add: [{ $ifNull: ["$editorVersion", 0] }, 1] },
+            last_update: lastUpdate,
+          },
+        },
+      ],
+      {
+        returnDocument: "before",
+        projection: { editorVersion: 1, text: 1, speakers: 1, undoHead: 1 },
+        includeResultMetadata: false,
+      },
+    )
     if (!before) return null
     const previousSpeakerId = (before.text || []).find(
       (t) => t.turn_id === turnId,
@@ -329,51 +320,49 @@ class ConversationEditorModel extends MongoModel {
    */
   async deleteEditorTurn(conversationId, turnId) {
     const lastUpdate = moment().format()
-    const result = await MongoDriver.constructor.db
-      .collection(this.collection)
-      .findOneAndUpdate(
+    const result = await this.getCollection().findOneAndUpdate(
+      {
+        _id: this.getObjectId(conversationId),
+        "text.turn_id": turnId,
+        "text.1": { $exists: true },
+      },
+      [
         {
-          _id: this.getObjectId(conversationId),
-          "text.turn_id": turnId,
-          "text.1": { $exists: true },
-        },
-        [
-          {
-            $set: {
-              text: {
-                $filter: {
-                  input: "$text",
-                  as: "t",
-                  cond: { $ne: ["$$t.turn_id", turnId] },
-                },
+          $set: {
+            text: {
+              $filter: {
+                input: "$text",
+                as: "t",
+                cond: { $ne: ["$$t.turn_id", turnId] },
               },
             },
           },
-          {
-            // Runs on the UPDATED text: drop speakers referencing nothing.
-            $set: {
-              speakers: {
-                $filter: {
-                  input: { $ifNull: ["$speakers", []] },
-                  as: "s",
-                  cond: { $in: ["$$s.speaker_id", "$text.speaker_id"] },
-                },
+        },
+        {
+          // Runs on the UPDATED text: drop speakers referencing nothing.
+          $set: {
+            speakers: {
+              $filter: {
+                input: { $ifNull: ["$speakers", []] },
+                as: "s",
+                cond: { $in: ["$$s.speaker_id", "$text.speaker_id"] },
               },
             },
           },
-          {
-            $set: {
-              editorVersion: { $add: [{ $ifNull: ["$editorVersion", 0] }, 1] },
-              last_update: lastUpdate,
-            },
-          },
-        ],
-        {
-          returnDocument: "after",
-          projection: { editorVersion: 1 },
-          includeResultMetadata: false,
         },
-      )
+        {
+          $set: {
+            editorVersion: { $add: [{ $ifNull: ["$editorVersion", 0] }, 1] },
+            last_update: lastUpdate,
+          },
+        },
+      ],
+      {
+        returnDocument: "after",
+        projection: { editorVersion: 1 },
+        includeResultMetadata: false,
+      },
+    )
     return result ? { version: result.editorVersion, lastUpdate } : null
   }
 
@@ -394,30 +383,28 @@ class ConversationEditorModel extends MongoModel {
    */
   async renameEditorSpeaker(conversationId, speakerId, name, defined) {
     const lastUpdate = moment().format()
-    const before = await MongoDriver.constructor.db
-      .collection(this.collection)
-      .findOneAndUpdate(
-        {
-          _id: this.getObjectId(conversationId),
-          "speakers.speaker_id": speakerId,
+    const before = await this.getCollection().findOneAndUpdate(
+      {
+        _id: this.getObjectId(conversationId),
+        "speakers.speaker_id": speakerId,
+      },
+      {
+        $set: {
+          "speakers.$.speaker_name": name,
+          "speakers.$.defined": defined,
+          last_update: lastUpdate,
         },
-        {
-          $set: {
-            "speakers.$.speaker_name": name,
-            "speakers.$.defined": defined,
-            last_update: lastUpdate,
-          },
-          $inc: { editorVersion: 1 },
-        },
-        {
-          returnDocument: "before",
-          // Positional projection: "speakers.$" resolves against the query
-          // filter above, so it still targets the matched element in the
-          // pre-image even though we're asking for "before".
-          projection: { editorVersion: 1, "speakers.$": 1, undoHead: 1 },
-          includeResultMetadata: false,
-        },
-      )
+        $inc: { editorVersion: 1 },
+      },
+      {
+        returnDocument: "before",
+        // Positional projection: "speakers.$" resolves against the query
+        // filter above, so it still targets the matched element in the
+        // pre-image even though we're asking for "before".
+        projection: { editorVersion: 1, "speakers.$": 1, undoHead: 1 },
+        includeResultMetadata: false,
+      },
+    )
     if (!before) return null
     return {
       version: (before.editorVersion ?? 0) + 1,
@@ -440,12 +427,10 @@ class ConversationEditorModel extends MongoModel {
    * @returns {Promise<boolean>} true when the swap happened.
    */
   async swapConversationUndoHead(conversationId, currentHead, newHead) {
-    const result = await MongoDriver.constructor.db
-      .collection(this.collection)
-      .updateOne(
-        { _id: this.getObjectId(conversationId), undoHead: currentHead },
-        { $set: { undoHead: newHead } },
-      )
+    const result = await this.getCollection().updateOne(
+      { _id: this.getObjectId(conversationId), undoHead: currentHead },
+      { $set: { undoHead: newHead } },
+    )
     return result.matchedCount === 1
   }
 
@@ -464,69 +449,69 @@ class ConversationEditorModel extends MongoModel {
    */
   async replaceEditorSpeaker(conversationId, fromSpeakerId, toSpeakerId) {
     const lastUpdate = moment().format()
-    const before = await MongoDriver.constructor.db
-      .collection(this.collection)
-      .findOneAndUpdate(
-        {
-          _id: this.getObjectId(conversationId),
-          $and: [
-            { speakers: { $elemMatch: { speaker_id: fromSpeakerId } } },
-            { speakers: { $elemMatch: { speaker_id: toSpeakerId } } },
-          ],
-        },
-        [
-          {
-            $set: {
-              text: {
-                $map: {
-                  input: "$text",
-                  as: "t",
-                  in: {
-                    $cond: [
-                      { $eq: ["$$t.speaker_id", fromSpeakerId] },
-                      {
-                        $mergeObjects: [
-                          "$$t",
-                          // $literal: never evaluate the injected id.
-                          { $literal: { speaker_id: toSpeakerId } },
-                        ],
-                      },
-                      "$$t",
-                    ],
-                  },
-                },
-              },
-            },
-          },
-          {
-            $set: {
-              speakers: {
-                $filter: {
-                  input: { $ifNull: ["$speakers", []] },
-                  as: "s",
-                  cond: { $ne: ["$$s.speaker_id", fromSpeakerId] },
-                },
-              },
-            },
-          },
-          {
-            $set: {
-              editorVersion: { $add: [{ $ifNull: ["$editorVersion", 0] }, 1] },
-              last_update: lastUpdate,
-            },
-          },
+    const before = await this.getCollection().findOneAndUpdate(
+      {
+        _id: this.getObjectId(conversationId),
+        $and: [
+          { speakers: { $elemMatch: { speaker_id: fromSpeakerId } } },
+          { speakers: { $elemMatch: { speaker_id: toSpeakerId } } },
         ],
+      },
+      [
         {
-          returnDocument: "before",
-          projection: { editorVersion: 1, text: 1, speakers: 1, undoHead: 1 },
-          includeResultMetadata: false,
+          $set: {
+            text: {
+              $map: {
+                input: "$text",
+                as: "t",
+                in: {
+                  $cond: [
+                    { $eq: ["$$t.speaker_id", fromSpeakerId] },
+                    {
+                      $mergeObjects: [
+                        "$$t",
+                        // $literal: never evaluate the injected id.
+                        { $literal: { speaker_id: toSpeakerId } },
+                      ],
+                    },
+                    "$$t",
+                  ],
+                },
+              },
+            },
+          },
         },
-      )
+        {
+          $set: {
+            speakers: {
+              $filter: {
+                input: { $ifNull: ["$speakers", []] },
+                as: "s",
+                cond: { $ne: ["$$s.speaker_id", fromSpeakerId] },
+              },
+            },
+          },
+        },
+        {
+          $set: {
+            editorVersion: { $add: [{ $ifNull: ["$editorVersion", 0] }, 1] },
+            last_update: lastUpdate,
+          },
+        },
+      ],
+      {
+        returnDocument: "before",
+        projection: { editorVersion: 1, text: 1, speakers: 1, undoHead: 1 },
+        includeResultMetadata: false,
+      },
+    )
     if (!before) return null
     return {
       version: (before.editorVersion ?? 0) + 1,
       lastUpdate,
-      fromSpeaker: (before.speakers || []).find((s) => s.speaker_id === fromSpeakerId),
+      fromSpeaker: (before.speakers || []).find(
+        (s) => s.speaker_id === fromSpeakerId,
+      ),
       turnIds: (before.text || [])
         .filter((t) => t.speaker_id === fromSpeakerId)
         .map((t) => t.turn_id),
@@ -545,68 +530,71 @@ class ConversationEditorModel extends MongoModel {
    * (defensive no-op against a duplicate apply).
    * @returns {Promise<{version:number, lastUpdate:string}|null>}
    */
-  async restoreReplacedSpeaker(conversationId, fromSpeaker, toSpeakerId, turnIds) {
+  async restoreReplacedSpeaker(
+    conversationId,
+    fromSpeaker,
+    toSpeakerId,
+    turnIds,
+  ) {
     const lastUpdate = moment().format()
-    const result = await MongoDriver.constructor.db
-      .collection(this.collection)
-      .findOneAndUpdate(
+    const result = await this.getCollection().findOneAndUpdate(
+      {
+        _id: this.getObjectId(conversationId),
+        "speakers.speaker_id": { $ne: fromSpeaker.speaker_id },
+      },
+      [
         {
-          _id: this.getObjectId(conversationId),
-          "speakers.speaker_id": { $ne: fromSpeaker.speaker_id },
-        },
-        [
-          {
-            $set: {
-              text: {
-                $map: {
-                  input: "$text",
-                  as: "t",
-                  in: {
-                    $cond: [
-                      {
-                        $and: [
-                          { $eq: ["$$t.speaker_id", toSpeakerId] },
-                          { $in: ["$$t.turn_id", turnIds] },
-                        ],
-                      },
-                      {
-                        $mergeObjects: [
-                          "$$t",
-                          // $literal: never evaluate the injected id.
-                          { $literal: { speaker_id: fromSpeaker.speaker_id } },
-                        ],
-                      },
-                      "$$t",
-                    ],
-                  },
+          $set: {
+            text: {
+              $map: {
+                input: "$text",
+                as: "t",
+                in: {
+                  $cond: [
+                    {
+                      $and: [
+                        { $eq: ["$$t.speaker_id", toSpeakerId] },
+                        { $in: ["$$t.turn_id", turnIds] },
+                      ],
+                    },
+                    {
+                      $mergeObjects: [
+                        "$$t",
+                        // $literal: never evaluate the injected id.
+                        { $literal: { speaker_id: fromSpeaker.speaker_id } },
+                      ],
+                    },
+                    "$$t",
+                  ],
                 },
               },
             },
           },
-          {
-            $set: {
-              speakers: {
-                $concatArrays: [
-                  { $ifNull: ["$speakers", []] },
-                  // $literal: speaker_name is user input, store it verbatim.
-                  { $literal: [fromSpeaker] },
-                ],
-              },
-            },
-          },
-          {
-            $set: {
-              editorVersion: { $add: [{ $ifNull: ["$editorVersion", 0] }, 1] },
-              last_update: lastUpdate,
-            },
-          },
-        ],
-        {
-          returnDocument: "after",
-          projection: { editorVersion: 1 },
-          includeResultMetadata: false,
         },
-      )
+        {
+          $set: {
+            speakers: {
+              $concatArrays: [
+                { $ifNull: ["$speakers", []] },
+                // $literal: speaker_name is user input, store it verbatim.
+                { $literal: [fromSpeaker] },
+              ],
+            },
+          },
+        },
+        {
+          $set: {
+            editorVersion: { $add: [{ $ifNull: ["$editorVersion", 0] }, 1] },
+            last_update: lastUpdate,
+          },
+        },
+      ],
+      {
+        returnDocument: "after",
+        projection: { editorVersion: 1 },
+        includeResultMetadata: false,
+      },
+    )
     return result ? { version: result.editorVersion, lastUpdate } : null
   }
 }

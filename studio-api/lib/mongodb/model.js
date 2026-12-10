@@ -1,6 +1,4 @@
-const debug = require("debug")(
-  "linto:lib:mongodb:model",
-)
+const debug = require("debug")("linto:lib:mongodb:model")
 
 const MongoDriver = require(`./driver`)
 
@@ -11,6 +9,10 @@ const { MongoError } = require(
 class MongoModel {
   constructor(collection) {
     this.collection = collection
+  }
+
+  getCollection() {
+    return MongoDriver.constructor.db.collection(this.collection)
   }
 
   getObjectId(id) {
@@ -49,7 +51,7 @@ class MongoModel {
         }
       }
 
-      const collection = MongoDriver.constructor.db.collection(this.collection)
+      const collection = this.getCollection()
       let cursor = collection.find(query)
 
       if (projection) cursor = cursor.project(projection)
@@ -103,7 +105,7 @@ class MongoModel {
         },
       ]
 
-      const collection = MongoDriver.constructor.db.collection(this.collection)
+      const collection = this.getCollection()
       const result = await collection.aggregate(aggregationPipeline).toArray()
 
       if (result[0].totalCount.length === 0) {
@@ -123,7 +125,7 @@ class MongoModel {
   // Insert/Create ONE
   async mongoInsert(document) {
     try {
-      const collection = MongoDriver.constructor.db.collection(this.collection)
+      const collection = this.getCollection()
       const result = await collection.insertOne(document)
       // Assuming `this.db` is your MongoDB database instance and `this.collection` is the target collection name
 
@@ -154,7 +156,7 @@ class MongoModel {
   // Insert/Create MANY
   async mongoInsertMany(documents) {
     try {
-      const collection = MongoDriver.constructor.db.collection(this.collection)
+      const collection = this.getCollection()
       const result = await collection.insertMany(documents)
       return result
     } catch (error) {
@@ -179,9 +181,9 @@ class MongoModel {
     }
 
     try {
-      const result = await MongoDriver.constructor.db
-        .collection(this.collection)
-        .updateOne(query, { $set: values })
+      const result = await this.getCollection().updateOne(query, {
+        $set: values,
+      })
       return result
     } catch (error) {
       debug("mongoUpdate error:", error)
@@ -198,9 +200,11 @@ class MongoModel {
     payload[operator] = values
 
     try {
-      const result = await MongoDriver.constructor.db
-        .collection(this.collection)
-        .updateOne(query, payload, filters)
+      const result = await this.getCollection().updateOne(
+        query,
+        payload,
+        filters,
+      )
       return result
     } catch (error) {
       debug("mongoUpdateOne error:", error)
@@ -210,9 +214,7 @@ class MongoModel {
 
   async mongoBulkWrite(operations, options = {}) {
     try {
-      const result = await MongoDriver.constructor.db
-        .collection(this.collection)
-        .bulkWrite(operations, options)
+      const result = await this.getCollection().bulkWrite(operations, options)
       return result
     } catch (error) {
       debug("mongoBulkWrite error:", error)
@@ -227,9 +229,7 @@ class MongoModel {
           ? { [operatorOrValues]: values }
           : { $set: operatorOrValues }
 
-      const result = await MongoDriver.constructor.db
-        .collection(this.collection)
-        .updateMany(query, update)
+      const result = await this.getCollection().updateMany(query, update)
 
       return result
     } catch (error) {
@@ -240,9 +240,7 @@ class MongoModel {
 
   async mongoDelete(query) {
     try {
-      const result = await MongoDriver.constructor.db
-        .collection(this.collection)
-        .deleteOne(query)
+      const result = await this.getCollection().deleteOne(query)
       return result
     } catch (error) {
       debug("mongoDelete error:", error)
@@ -252,9 +250,7 @@ class MongoModel {
 
   async mongoDeleteMany(query) {
     try {
-      const result = await MongoDriver.constructor.db
-        .collection(this.collection)
-        .deleteMany(query)
+      const result = await this.getCollection().deleteMany(query)
       return result
     } catch (error) {
       debug("mongoDeleteMany error:", error)
@@ -264,10 +260,7 @@ class MongoModel {
 
   async mongoAggregate(pipeline) {
     try {
-      const result = await MongoDriver.constructor.db
-        .collection(this.collection)
-        .aggregate(pipeline)
-        .toArray()
+      const result = await this.getCollection().aggregate(pipeline).toArray()
       return result
     } catch (error) {
       debug("mongoAggregate error:", error)
@@ -277,9 +270,7 @@ class MongoModel {
 
   async mongoDistinct(field, filter = {}) {
     try {
-      const result = await MongoDriver.constructor.db
-        .collection(this.collection)
-        .distinct(field, filter)
+      const result = await this.getCollection().distinct(field, filter)
 
       return result
     } catch (error) {

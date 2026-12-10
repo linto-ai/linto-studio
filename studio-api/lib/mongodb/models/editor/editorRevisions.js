@@ -1,5 +1,4 @@
 const MongoModel = require(`../../model`)
-const MongoDriver = require(`../../driver`)
 
 // Undo window, enforced by the revisions_expiration TTL index.
 const REVISION_TTL_MS = 1000 * 60 * 60
@@ -21,10 +20,6 @@ const REVISION_TTL_MS = 1000 * 60 * 60
 class EditorRevisionsModel extends MongoModel {
   constructor() {
     super("editorRevisions")
-  }
-
-  getCollection() {
-    return MongoDriver.constructor.db.collection(this.collection)
   }
 
   /**

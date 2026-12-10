@@ -1,5 +1,4 @@
 const MongoModel = require(`../../model`)
-const MongoDriver = require(`../../driver`)
 
 /**
  * Per-turn edit locks, one document per held lock keyed { translationId,
@@ -17,10 +16,6 @@ const LOCK_TTL_MS = 45000
 class EditorLocksModel extends MongoModel {
   constructor() {
     super("editorLocks")
-  }
-
-  getCollection() {
-    return MongoDriver.constructor.db.collection(this.collection)
   }
 
   /**

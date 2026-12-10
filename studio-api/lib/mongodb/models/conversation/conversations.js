@@ -1,5 +1,4 @@
 const MongoModel = require(`../../model`)
-const MongoDriver = require(`../../driver`)
 const debug = require("debug")("linto:lib:mongodb:models:conversations")
 const { calculateObjectSize } = require("bson")
 
@@ -479,9 +478,7 @@ class ConvoModel extends MongoModel {
         }
       }
 
-      return await MongoDriver.constructor.db
-        .collection(this.collection)
-        .updateOne(query, update)
+      return await this.getCollection().updateOne(query, update)
     } catch (error) {
       console.error(error)
       return error
@@ -517,16 +514,14 @@ class ConvoModel extends MongoModel {
           $elemMatch: { id: partId, filepath: { $exists: true } },
         },
       }
-      return await MongoDriver.constructor.db
-        .collection(this.collection)
-        .updateOne(query, {
-          $set: {
-            "metadata.audio": metadata.audio,
-            "metadata.file": metadata.file,
-            last_update: moment().format(),
-          },
-          $unset: { "jobs.transcription.parts.$.filepath": "" },
-        })
+      return await this.getCollection().updateOne(query, {
+        $set: {
+          "metadata.audio": metadata.audio,
+          "metadata.file": metadata.file,
+          last_update: moment().format(),
+        },
+        $unset: { "jobs.transcription.parts.$.filepath": "" },
+      })
     } catch (error) {
       console.error(error)
       return error
@@ -540,11 +535,9 @@ class ConvoModel extends MongoModel {
       }
       const dateTime = moment().format()
 
-      return await MongoDriver.constructor.db
-        .collection(this.collection)
-        .updateOne(query, {
-          $set: { text: [...text], last_update: dateTime },
-        })
+      return await this.getCollection().updateOne(query, {
+        $set: { text: [...text], last_update: dateTime },
+      })
     } catch (error) {
       console.error(error)
       return error

@@ -1,10 +1,8 @@
-const debug = require("debug")(
-  "linto:lib:mongodb:models:tags",
-)
+const debug = require("debug")("linto:lib:mongodb:models:tags")
 const MongoModel = require(`../../model`)
 const COLOR = require(`${process.cwd()}/lib/dao/organization/color`)
 const DEFAULT_TAGS = require(`${process.cwd()}/config/tags`)
-const LISTED = require(`${process.cwd()}/lib/dao/conversation/listed`)
+const conversationsSearchModel = require(`../conversation/conversationsSearch`)
 const { regexContains } = require(`${process.cwd()}/lib/utility/escapeRegex`)
 
 const moment = require("moment")
@@ -26,7 +24,10 @@ class TagModel extends MongoModel {
     const defaultsTags = [
       ...DEFAULT_TAGS,
       ...(process.env.DEFAULT_TAGS
-        ? process.env.DEFAULT_TAGS.split(",").map((name) => ({ name: name.trim(), emoji: null }))
+        ? process.env.DEFAULT_TAGS.split(",").map((name) => ({
+            name: name.trim(),
+            emoji: null,
+          }))
         : []),
     ]
 
@@ -133,38 +134,11 @@ class TagModel extends MongoModel {
 
       const tagIdStrings = tags.map((t) => t._id.toString())
 
-      const matchQuery = {
-        "organization.organizationId": organizationId.toString(),
-        tags: { $in: tagIdStrings },
-        ...LISTED,
-      }
-      if (folderId === "null" || folderId === null) {
-        matchQuery.folderId = null
-      } else if (folderId) {
-        matchQuery.folderId = folderId
-      }
-
-      const MongoDriver = require("../../driver")
-      const counts = await MongoDriver.constructor.db
-        .collection("conversations")
-        .aggregate([
-          {
-            $match: matchQuery,
-          },
-          { $unwind: "$tags" },
-          {
-            $match: {
-              tags: { $in: tagIdStrings },
-            },
-          },
-          {
-            $group: {
-              _id: "$tags",
-              count: { $sum: 1 },
-            },
-          },
-        ])
-        .toArray()
+      const counts = await conversationsSearchModel.countByTagIds(
+        tagIdStrings,
+        organizationId,
+        folderId,
+      )
 
       const countMap = new Map(counts.map((c) => [c._id, c.count]))
 

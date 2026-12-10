@@ -1,7 +1,7 @@
 const debug = require("debug")("linto:lib:mongodb:models:folders")
 const MongoModel = require(`../../model`)
 const moment = require("moment")
-const LISTED = require(`${process.cwd()}/lib/dao/conversation/listed`)
+const conversationsSearchModel = require(`../conversation/conversationsSearch`)
 
 class FolderModel extends MongoModel {
   constructor() {
@@ -95,46 +95,19 @@ class FolderModel extends MongoModel {
     return descendants
   }
 
-  async countConversationsByFolderIds(folderIds, organizationId, userId, userRole) {
+  async countConversationsByFolderIds(
+    folderIds,
+    organizationId,
+    userId,
+    userRole,
+  ) {
     try {
-      const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
-
-      const matchStage = {
-        folderId: { $in: folderIds },
-        "organization.organizationId": organizationId,
-        ...LISTED,
-      }
-
-      if (userRole < ROLES.MAINTAINER) {
-        matchStage.$or = [
-          {
-            "organization.customRights": {
-              $elemMatch: {
-                userId: userId,
-                right: { $bitsAnySet: 1 },
-              },
-            },
-          },
-          {
-            "organization.customRights": {
-              $not: { $elemMatch: { userId: userId } },
-            },
-            "organization.membersRight": { $bitsAnySet: 1 },
-          },
-          { owner: userId },
-        ]
-      }
-
-      const pipeline = [
-        { $match: matchStage },
-        { $group: { _id: "$folderId", count: { $sum: 1 } } },
-      ]
-
-      const MongoDriver = require("../../driver")
-      const result = await MongoDriver.constructor.db
-        .collection("conversations")
-        .aggregate(pipeline)
-        .toArray()
+      const result = await conversationsSearchModel.countByFolderIds(
+        folderIds,
+        organizationId,
+        userId,
+        userRole,
+      )
 
       const counts = {}
       result.forEach((r) => {
