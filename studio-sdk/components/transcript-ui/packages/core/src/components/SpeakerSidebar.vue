@@ -188,9 +188,9 @@ function onSelectVersion(versionNumber: number): void {
       </div>
     </section>
     <!-- Subtitles are a desktop surface: Layout only mounts the banner above
-         the breakpoint. On a phone the whole section is inert — including the
-         font size and watermark controls, which hang off the switch above
-         them — and the fullscreen view is opened by the host instead. -->
+         the breakpoint. The font size serves both the banner and the fullscreen
+         view, so it stays enabled with the banner off. On a phone the whole
+         section is inert and the fullscreen view is opened by the host. -->
     <section v-if="core.subtitle && !isMobile" class="sidebar-section">
       <h2 class="sidebar-title">{{ t("sidebar.subtitle") }}</h2>
       <div class="subtitle-toggle">
@@ -202,8 +202,7 @@ function onSelectVersion(versionNumber: number): void {
         :label="t('subtitle.fontSize')"
         :min="20"
         :max="80"
-        :step="2"
-        :disabled="!core.subtitle.isVisible.value" />
+        :step="2" />
       <div
         v-if="core.subtitle.watermark && !core.subtitle.watermark.readonly"
         class="subtitle-toggle">
