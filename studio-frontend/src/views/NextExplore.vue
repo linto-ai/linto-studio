@@ -8,9 +8,37 @@
       enable-pagination
       class="relative"
       @load-more="handleLoadMore">
-      <template #empty v-if="processing || showProcessingHint">
+      <template #before v-if="trash">
+        <NotificationBanner variant="info" icon="info" align="start">
+          {{ $t("media_explorer.trash.hint") }}
+          <template #actions v-if="canEmptyTrash">
+            <Modal
+              :title="$t('media_explorer.trash.empty_button')"
+              size="sm"
+              withActionDelete
+              :withActionApply="false"
+              :textActionDelete="$t('media_explorer.trash.empty_button')"
+              @delete="emptyTrash">
+              <template #trigger="{ open }">
+                <Button
+                  @click="open"
+                  :label="$t('media_explorer.trash.empty_button')"
+                  size="sm"
+                  intent="destructive"
+                  icon="trash"
+                  variant="secondary" />
+              </template>
+              <p>{{ $t("media_explorer.trash.empty_warning") }}</p>
+            </Modal>
+          </template>
+        </NotificationBanner>
+      </template>
+      <template #empty v-if="trash || processing || showProcessingHint">
+        <div v-if="trash" class="explore-next__empty">
+          {{ $t("media_explorer.trash.empty") }}
+        </div>
         <div
-          v-if="processing"
+          v-else-if="processing"
           class="explore-next__empty flex col align-center gap-small">
           <span>{{ $t("media_explorer.all_processed") }}</span>
           <router-link class="underline" :to="mediasRoute">
@@ -38,6 +66,8 @@ import { mapGetters } from "vuex"
 
 import LayoutV2 from "@/layouts/v2-layout.vue"
 import MediaExplorer from "@/components/MediaExplorer.vue"
+import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
+import Modal from "@/components/molecules/Modal.vue"
 import { bus } from "@/main"
 
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
@@ -54,12 +84,15 @@ export default {
   components: {
     LayoutV2,
     MediaExplorer,
+    NotificationBanner,
+    Modal,
   },
   mixins: [orgaRoleMixin, convRoleMixin, mediaScopeMixin],
   props: {
     userInfo: { type: Object, required: true },
     currentOrganizationScope: { type: String, required: true },
     processing: { type: Boolean, default: false },
+    trash: { type: Boolean, default: false },
   },
   data() {
     return {
@@ -85,14 +118,24 @@ export default {
       return this.$store.getters[`${this.storeScope}/getSortOrder`]
     },
     ...mapGetters("system", { pageIsLoading: "isLoading" }),
+    ...mapGetters("organizations", ["isImpersonatingCurrentOrganization"]),
+    canEmptyTrash() {
+      return this.medias.length > 0 && !this.isImpersonatingCurrentOrganization
+    },
     // Organization inbox or one of its folders, as opposed to a search, the
-    // processing tab, favorites or shared.
+    // processing tab, the trash, favorites or shared.
     browsingOrgFolders() {
       return (
         this.getCurrentScope === "organization" &&
         !this.processing &&
+        !this.trash &&
         !this.hasActiveSearch
       )
+    },
+    filterStatus() {
+      if (this.trash) return "trash"
+      if (this.processing) return "processing"
+      return "done"
     },
     // Medias still transcribing live in the processing tab: say so instead of
     // leaving an inbox or folder looking empty.
@@ -167,7 +210,7 @@ export default {
       if (!silent) this.loading = true
       this.$store.dispatch(
         "organizations/setCurrentFilterStatus",
-        this.processing ? "processing" : "done",
+        this.filterStatus,
       )
       try {
         await this.$store.dispatch(`${this.storeScope}/load`, {
@@ -185,6 +228,9 @@ export default {
           this.$store.dispatch("system/setIsLoading", false)
         }
       }
+    },
+    emptyTrash() {
+      return this.$store.dispatch(`${this.storeScope}/emptyTrash`)
     },
     // The last media of the processing tab just finished: its sidebar entry
     // disappears too, so the user is told and sent back to the medias.

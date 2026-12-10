@@ -1,5 +1,5 @@
-// A media gets its deletion date when it is created, from the retention of
-// its organization. Once the date is over it is deleted with its audio.
+// A media gets its date when it is created, from the retention of its
+// organization. Once the date is over it is in the trash.
 
 jest.mock("debug", () => () => () => {})
 
@@ -51,14 +51,14 @@ beforeEach(() => {
 })
 
 describe("conversations.create", () => {
-  test("stamps the deletion date from the retention of the organization", async () => {
+  test("stamps the date from the retention of the organization", async () => {
     const created = await create(conversation())
 
     expect(organizations.getMediaRetention).toHaveBeenCalledWith("org-1")
     expect(created.expiresAt).toBe(moment().add(6, "month").format())
   })
 
-  test("without retention the media has no deletion date", async () => {
+  test("without retention the media has no date", async () => {
     organizations.getMediaRetention.mockResolvedValue(null)
 
     const created = await create(conversation())
@@ -98,22 +98,6 @@ describe("conversations.create", () => {
 
     expect(result).toBeInstanceOf(Error)
     expect(conversations.mongoInsert).not.toHaveBeenCalled()
-  })
-})
-
-describe("conversations.listExpired", () => {
-  test("asks for the media whose date is over, without their text", async () => {
-    conversations.mongoRequest = jest.fn(async () => [])
-
-    await conversations.listExpired(100)
-
-    const [query, options] = conversations.mongoRequest.mock.calls[0]
-    expect(query).toEqual({ expiresAt: { $lte: moment().format() } })
-    expect(options).toEqual({
-      projection: { text: 0 },
-      sort: { expiresAt: 1 },
-      limit: 100,
-    })
   })
 })
 

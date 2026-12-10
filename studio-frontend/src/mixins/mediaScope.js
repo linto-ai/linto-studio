@@ -26,6 +26,10 @@ export const mediaScopeMixin = {
     hasActiveSearch() {
       return !!this.searchValue || this.selectedTagsIds.length > 0
     },
+    // The medias listed are those of the trash
+    isTrashScope() {
+      return this.getCurrentFilterStatus === "trash"
+    },
     processingCount() {
       return (
         this.$store.getters[
@@ -51,6 +55,17 @@ export const mediaScopeMixin = {
       return this.$store.dispatch(`${this.storeScope}/deleteMedias`, {
         ids: ids,
       })
+    },
+    restoreMedias(ids) {
+      return this.$store.dispatch(`${this.storeScope}/restoreMedias`, {
+        ids: ids,
+      })
+    },
+    deleteMediasPermanently(ids) {
+      return this.$store.dispatch(
+        `${this.storeScope}/deleteMediasPermanently`,
+        { ids: ids },
+      )
     },
     toggleSelectedTag(tag) {
       return this.$store.dispatch(

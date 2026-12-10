@@ -27,6 +27,13 @@
           :selectedFolderId="null"
           @select="openLiveProduct" />
         <FolderTreeNode
+          v-if="showTrash"
+          :folder="trashFolder"
+          :virtual="true"
+          icon="trash"
+          :selectedFolderId="isTrashActive ? 'trash' : null"
+          @select="handleTrashClick" />
+        <FolderTreeNode
           v-if="processingCount > 0"
           :folder="processingFolder"
           :virtual="true"
@@ -67,6 +74,7 @@
 <script>
 import { mediaScopeMixin } from "@/mixins/mediaScope"
 import { getEnv } from "@/tools/getEnv"
+import { bus } from "@/main"
 import FolderTree from "@/components/FolderTree.vue"
 import FolderTreeNode from "@/components/FolderTreeNode.vue"
 import MediaExplorerMenuLabels from "@/components/MediaExplorerMenuLabels.vue"
@@ -129,12 +137,32 @@ export default {
     isProcessingActive() {
       return this.$route.name === "explore-processing"
     },
+    isTrashActive() {
+      return this.$route.name === "explore-trash"
+    },
+    trashFolder() {
+      return { _id: "trash", name: this.$t("navigation.tabs.trash") }
+    },
+    trashCount() {
+      return (
+        this.$store.getters[
+          `${this.getCurrentOrganizationScope}/trash/conversations/statusCount`
+        ] || 0
+      )
+    },
+    // An empty trash is hidden, unless it is the page being shown
+    showTrash() {
+      return this.trashCount > 0 || this.isTrashActive
+    },
     isExplorePage() {
       return this.$route.name?.startsWith("explore")
     },
     showTagLabels() {
       return (
-        this.isExplorePage && !this.leavingExplore && !this.isProcessingActive
+        this.isExplorePage &&
+        !this.leavingExplore &&
+        !this.isProcessingActive &&
+        !this.isTrashActive
       )
     },
     processingFolder() {
@@ -153,6 +181,7 @@ export default {
         this.$store.dispatch(
           `${orgId}/processing/conversations/loadStatusCount`,
         )
+        this.loadTrashCount()
       },
     },
     // Changes pushed during a websocket outage are lost: reload the count.
@@ -160,9 +189,22 @@ export default {
       const orgId = this.getCurrentOrganizationScope
       if (!orgId) return
       this.$store.dispatch(`${orgId}/processing/conversations/loadStatusCount`)
+      this.loadTrashCount()
     },
   },
+  mounted() {
+    // A media deleted, restored or deleted for good changes the trash
+    bus.$on("medias/delete", this.loadTrashCount)
+  },
+  beforeDestroy() {
+    bus.$off("medias/delete", this.loadTrashCount)
+  },
   methods: {
+    loadTrashCount() {
+      const orgId = this.getCurrentOrganizationScope
+      if (!orgId) return
+      this.$store.dispatch(`${orgId}/trash/conversations/loadStatusCount`)
+    },
     handleInboxClick() {
       this.clearSearch()
       this.selectFolder(undefined)
@@ -200,6 +242,13 @@ export default {
       this.clearSearch()
       this.$router.push({
         name: "explore-processing",
+        params: { organizationId: this.getCurrentOrganizationScope },
+      })
+    },
+    handleTrashClick() {
+      this.clearSearch()
+      this.$router.push({
+        name: "explore-trash",
         params: { organizationId: this.getCurrentOrganizationScope },
       })
     },

@@ -209,7 +209,7 @@ async function deleteConversationFromOrganization(req, res, next) {
     )
 
     for (let conv of conversations.list) {
-      await orgaUtility.deleteConversationCascade(conv)
+      await orgaUtility.trashConversation(conv)
 
       if (this?.app?.components?.IoHandler) {
         this.app.components.IoHandler.emit(

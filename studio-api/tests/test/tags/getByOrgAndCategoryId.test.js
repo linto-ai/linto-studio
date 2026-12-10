@@ -111,6 +111,7 @@ describe("TagModel.getByOrgAndCategoryId", () => {
             $in: mockTags.map((t) => t._id.toString()),
           },
           deleteOnFetch: { $ne: true },
+          expiresAt: { $not: { $lte: expect.any(String) } },
         },
       })
 

@@ -15,7 +15,28 @@
         :all-medias="medias"
         :selected-media-ids.sync="selectedMediaIds">
         <template #actions>
-          <IsMobile>
+          <template v-if="isTrashScope">
+            <div
+              class="flex gap-small"
+              v-if="
+                selectedMedias.length > 0 && !isImpersonatingCurrentOrganization
+              ">
+              <Button
+                @click="restoreMedias(selectedMediaIds)"
+                :label="$t('media_explorer.trash.restore')"
+                size="sm"
+                icon="arrow-counter-clockwise"
+                variant="secondary" />
+              <Button
+                @click="showDeleteModal = true"
+                :label="$t('media_explorer.trash.delete')"
+                size="sm"
+                intent="destructive"
+                icon="trash"
+                variant="secondary" />
+            </div>
+          </template>
+          <IsMobile v-else>
             <div
               class="flex gap-small"
               v-if="
@@ -82,7 +103,11 @@
         <IsMobile>
           <template #desktop>
             <MediaExplorerRightPanel
-              v-if="selectedMedias.length > 0 && currentOrganizationScope"
+              v-if="
+                selectedMedias.length > 0 &&
+                currentOrganizationScope &&
+                !isTrashScope
+              "
               :currentOrganizationScope="currentOrganizationScope"
               :selected-medias="selectedMedias"
               :selected-media-ids.sync="selectedMediaIds"

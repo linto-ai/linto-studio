@@ -1,6 +1,6 @@
 const { callBackoffice } = require("../lib/callStudioApi")
 
-// studio-api answers once every expired media is handled
+// studio-api answers once every media over its time in the trash is handled
 const TIMEOUT_MS = 10 * 60 * 1000
 
 async function deleteExpiredMedia({ apiUrl, apiKey }) {

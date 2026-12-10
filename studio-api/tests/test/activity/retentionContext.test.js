@@ -1,4 +1,5 @@
-// Activity log entry of a media deleted because its retention is over.
+// Activity log entry of a media deleted for good once its days in the trash
+// are over.
 
 jest.mock("debug", () => () => () => {})
 jest.mock(`${process.cwd()}/lib/utility/axios`, () => ({}))
@@ -40,7 +41,7 @@ describe("createRetentionContext", () => {
       scope: "resource",
       activity: "retention",
       message:
-        "Media conv-1 deleted: retention over since 2020-01-01T00:00:00+00:00",
+        "Media conv-1 deleted: in the trash since 2020-01-01T00:00:00+00:00",
       user: { id: "tasks-key" },
       organization: { id: "org-1", info: { name: "Organization" } },
       retention: {

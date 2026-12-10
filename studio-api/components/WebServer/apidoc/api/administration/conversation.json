@@ -2,8 +2,8 @@
   "/api/administration/conversations/expired": {
     "delete": {
       "tags": ["administration conversations"],
-      "summary": "Delete the conversations whose retention is over",
-      "description": "Deletes every conversation whose expiresAt date is over, with its audio, its children and its subtitles. Each deletion is written to the activity log of its organization. Meant to be called on a schedule by the studio-tasks service, with a platform API key. A conversation that could not be deleted is counted in failed and tried again at the next call.",
+      "summary": "Delete for good the conversations whose time in the trash is over",
+      "description": "A conversation is in the trash from its expiresAt date on, whether a user deleted it or its retention ended. This route deletes every conversation that has been there for more than MEDIA_TRASH_RETENTION_DAYS days (7 by default), with its audio, its children and its subtitles. Each deletion is written to the activity log of its organization. Meant to be called on a schedule by the studio-tasks service, with a platform API key. A conversation that could not be deleted is counted in failed and tried again at the next call.",
       "parameters": [
         {
           "$ref": "#/components/parameters/UserScope"
@@ -26,7 +26,7 @@
                   },
                   "failed": {
                     "type": "integer",
-                    "description": "Number of expired conversations that could not be deleted"
+                    "description": "Number of conversations over their time in the trash that could not be deleted"
                   }
                 }
               }

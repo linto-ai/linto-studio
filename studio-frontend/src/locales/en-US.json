@@ -698,7 +698,8 @@
     "transcriberProfiles": "Transcriber Profiles",
     "users": "Users",
     "userSettings": "Profile settings",
-    "processing": "Processing"
+    "processing": "Processing",
+    "trash": "Trash"
   },
   "conversation": {
     "acoustic": {
@@ -730,8 +731,13 @@
     "creation_success_message": "Media successfully imported",
     "delete_modal_multiple": {
       "button": "Delete one media | Delete {count} media",
-      "content": "Are you sure you want to delete permanently one media | Are you sure you want to delete permanently {count} media ?",
+      "content": "The media will be moved to the trash, where it can be restored until it is deleted for good. | The {count} selected media will be moved to the trash, where they can be restored until they are deleted for good.",
       "title": "Delete one media | Delete {count} media"
+    },
+    "delete_modal_trash": {
+      "button": "Delete for good",
+      "content": "The media will be deleted for good and can no longer be restored. | The {count} selected media will be deleted for good and can no longer be restored.",
+      "title": "Delete a media for good | Delete {count} media for good"
     },
     "delete_modal_multiple_empty": {
       "button": "ok",
@@ -1345,6 +1351,20 @@
     "back_to_medias": "Back to media",
     "error_fetching": "Error fetching media",
     "error_deleting": "Error deleting media",
+    "trash": {
+      "hint": "The media of the trash can be restored until they are deleted for good.",
+      "empty": "The trash is empty",
+      "deleted_on": "Deleted for good on {date}",
+      "restore": "Restore",
+      "restored": "Media restored | {count} media restored",
+      "error_restoring": "Error restoring media",
+      "delete": "Delete for good",
+      "deleted": "Media deleted for good | {count} media deleted for good",
+      "empty_button": "Empty the trash",
+      "empty_warning": "Every media of the trash will be deleted for good and can no longer be restored.",
+      "emptied": "Trash emptied",
+      "error_emptying": "Some media of the trash could not be deleted"
+    },
     "source": {
       "media": "Source: audio file",
       "live": "Source: live"
@@ -1379,12 +1399,12 @@
       "description": "Description",
       "description_updated": "Description updated",
       "expiration": {
-        "label": "Automatic deletion on this date",
+        "label": "Moved to the trash automatically on this date",
         "never": "Never",
         "hint_none": "Without a date, the media is kept indefinitely.",
-        "remove": "Remove the deletion date",
-        "updated": "Deletion date updated",
-        "removed": "The media will no longer be deleted automatically"
+        "remove": "Remove the date",
+        "updated": "Date updated",
+        "removed": "The media will no longer be moved to the trash automatically"
       },
       "duration": "Duration",
       "created": "Created",
@@ -1523,7 +1543,8 @@
       "shared": "Shared with me",
       "tags": "Topics",
       "folders": "Folders",
-      "processing": "Processing"
+      "processing": "Processing",
+      "trash": "Trash"
     }
   },
   "no_orga": {
@@ -1678,10 +1699,10 @@
     },
     "media_retention": {
       "title": "Media retention",
-      "subtitle": "Applies to new media. The media already created keep their deletion date.",
-      "enabled_label": "Delete automatically",
-      "duration_label": "Delete after",
-      "deletion_date": "Counted from the creation: a media created today will be deleted on {date}.",
+      "subtitle": "Applies to new media. The media already created keep their date. A media whose date is over goes to the trash, before being deleted for good.",
+      "enabled_label": "Move to the trash automatically",
+      "duration_label": "Move to the trash after",
+      "deletion_date": "Counted from the creation: a media created today will be moved to the trash on {date}.",
       "value_error": "Enter a whole number from 1 to {max}"
     },
     "personal_space_name": "My space: {name}",
