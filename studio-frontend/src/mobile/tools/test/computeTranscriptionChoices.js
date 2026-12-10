@@ -25,6 +25,7 @@ test("computeTranscriptionChoices() restores the remembered service and language
     diarization: false,
     speakerCount: 3,
     voiceCollections: [],
+    hotwordDictionaries: [],
     membersRight: 3,
     folderId: "f1",
   })

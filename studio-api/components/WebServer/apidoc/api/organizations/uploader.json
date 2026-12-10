@@ -38,6 +38,10 @@
                 "transcriptionConfig": {
                   "$ref": "#/components/schemas/TranscriptionConfig"
                 },
+                "hotwordDictionaries": {
+                  "type": "string",
+                  "description": "JSON array of hotword dictionary ids of the organization. Their words are sent to the transcription as its hotwords. The conversation keeps each dictionary as it was then in metadata.transcription.hotwordDictionaries: [{ name, words }]"
+                },
                 "description": {
                   "type": "string",
                   "description": "Description of the conversation"

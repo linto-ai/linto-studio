@@ -9,15 +9,20 @@ export interface TranscriptionChoices {
   speakerCount: number
   // Voice collection ids to recognize enrolled speakers with.
   voiceCollections: string[]
+  // Hotword dictionary ids whose words the transcription must favour.
+  hotwordDictionaries: string[]
   membersRight: number
   // null: the organization's inbox.
   folderId: string | null
 }
 
 // What is remembered per organization on this phone (see
-// api/localStorage/transcriptionPreferences.js). Voice collections are
-// left out: a deleted one would be sent.
-export type RememberedChoices = Omit<TranscriptionChoices, "voiceCollections">
+// api/localStorage/transcriptionPreferences.js). Voice collections and
+// dictionaries are left out: a deleted one would be sent.
+export type RememberedChoices = Omit<
+  TranscriptionChoices,
+  "voiceCollections" | "hotwordDictionaries"
+>
 
 // One entry of GET /services, as far as the mobile app reads it.
 export interface TranscriptionService {

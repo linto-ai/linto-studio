@@ -24,6 +24,14 @@
             query: { template: templateDisplay.id },
           }" />
       </template>
+      <template v-if="shownDictionaries" #actions-hotwordDictionaries>
+        <Button
+          variant="secondary"
+          icon="eye"
+          size="sm"
+          :label="$t('media_explorer.panel.show_dictionaries_button')"
+          @click="showDictionaries = true" />
+      </template>
     </InfoList>
 
     <MediaSessionInfo v-if="medias.length === 1" :media="medias[0]" />
@@ -33,6 +41,20 @@
       v-model="showTemplateInfo"
       :templateId="templateDisplay.id"
       :organizationId="templateDisplay.organizationId" />
+
+    <Modal
+      v-if="shownDictionaries"
+      v-model="showDictionaries"
+      :title="$t('media_explorer.panel.dictionaries_modal_title')"
+      :withActions="false">
+      <section
+        v-for="dictionary in shownDictionaries"
+        :key="dictionary.name"
+        class="media-transcription-info__dictionary">
+        <h4>{{ dictionary.name }}</h4>
+        <p>{{ dictionary.words.join(", ") }}</p>
+      </section>
+    </Modal>
   </div>
 </template>
 
@@ -41,6 +63,7 @@ import { mapGetters } from "vuex"
 
 import Button from "@/components/atoms/Button.vue"
 import InfoList from "@/components/molecules/InfoList.vue"
+import Modal from "@/components/molecules/Modal.vue"
 import MediaSessionInfo from "./MediaSessionInfo.vue"
 import ModalSessionTemplateInfo from "./ModalSessionTemplateInfo.vue"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
@@ -63,7 +86,13 @@ function valuesEqual(a, b) {
 export default {
   name: "MediaTranscriptionInfo",
   mixins: [organizationPermissionsMixin, formatLanguageMixin],
-  components: { Button, InfoList, MediaSessionInfo, ModalSessionTemplateInfo },
+  components: {
+    Button,
+    InfoList,
+    Modal,
+    MediaSessionInfo,
+    ModalSessionTemplateInfo,
+  },
   props: {
     // One or more medias. Single media renders its values; multiple medias
     // collapse each field to a common value or the "multiple values" sentinel.
@@ -75,6 +104,7 @@ export default {
   data() {
     return {
       showTemplateInfo: false,
+      showDictionaries: false,
     }
   },
   computed: {
@@ -128,6 +158,14 @@ export default {
           get: (m) => this.formatIdentification(m),
         },
       ]
+      if (this.medias.some((m) => this.hotwordDictionaries(m))) {
+        defs.push({
+          id: "hotwordDictionaries",
+          icon: "book-open",
+          label: this.$t("transcription_create.summary.hotword_dictionaries"),
+          get: (m) => this.dictionaryNames(m),
+        })
+      }
       // Session media show the language in MediaSessionInfo.
       if (this.isSessionMedia) {
         return defs.filter((def) => def.id !== "language")
@@ -197,6 +235,11 @@ export default {
           this.currentOrganizationScope,
         multiple: false,
       }
+    },
+    // Their words are shown for one media: they may differ under a same name
+    shownDictionaries() {
+      if (this.medias.length !== 1) return null
+      return this.hotwordDictionaries(this.medias[0])
     },
     isSessionMedia() {
       return (
@@ -268,6 +311,15 @@ export default {
       // An array renders one collection per line (see InfoRow).
       return names
     },
+    // The dictionaries as they were when the transcription was started
+    hotwordDictionaries(media) {
+      return media?.metadata?.transcription?.hotwordDictionaries ?? null
+    },
+    dictionaryNames(media) {
+      const dictionaries = this.hotwordDictionaries(media)
+      if (!dictionaries) return null
+      return dictionaries.map((dictionary) => dictionary.name)
+    },
     // The config references collections by their `qdrantCollectionName`; resolve
     // it to the human collection name from the org store.
     collectionName(qdrantCollectionName) {
@@ -284,5 +336,9 @@ export default {
 .media-transcription-info {
   overflow-y: auto;
   padding: 1rem;
+}
+
+.media-transcription-info__dictionary + .media-transcription-info__dictionary {
+  margin-top: 1rem;
 }
 </style>

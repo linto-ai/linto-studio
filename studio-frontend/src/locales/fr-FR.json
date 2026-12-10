@@ -516,6 +516,7 @@
     "email_not_verified": "Votre adresse e-mail n'est pas vérifiée. Veuillez la vérifier pour accéder à l'ensemble des fonctionnalités.",
     "pending_email": "Une confirmation a été envoyée à {email}. Cette adresse remplacera l'actuelle une fois validée.",
     "speaker_identification": "Identification des locuteurs",
+    "hotword_dictionaries": "Dictionnaires",
     "sso": "Connexion SSO",
     "session_notice": "Informations des sessions",
     "speaker_recognition": "Ma signature vocale"
@@ -958,6 +959,8 @@
       "speaker_separation": "Séparation des locuteurs",
       "speaker_count": "Nombre de locuteurs",
       "speaker_identification": "Identification des locuteurs",
+      "hotword_dictionaries": "Dictionnaires",
+      "no_dictionary": "Aucun dictionnaire",
       "sharing": "Partage",
       "folder": "Dossier",
       "visio_subtitles": "Sous-titres dans la visio",
@@ -1384,6 +1387,8 @@
       "template_label": "Template de la session",
       "use_template_button": "Utiliser ce modèle",
       "show_template_button": "Voir",
+      "show_dictionaries_button": "Voir les mots",
+      "dictionaries_modal_title": "Dictionnaires de la transcription",
       "default_title": "Sans titre",
       "default_description": "Aucune description",
       "selected_count": "{count} médias sélectionnés",
@@ -2607,6 +2612,29 @@
         "upgrade": "Passer au plan supérieur"
       }
     }
+  },
+  "hotword_dictionaries": {
+    "title": "Dictionnaires",
+    "description": "Regroupez dans un dictionnaire les mots que la transcription doit reconnaître : noms propres, noms de produits, jargon. Un dictionnaire se choisit au lancement d'une transcription.",
+    "add": "Ajouter un dictionnaire",
+    "empty": "Aucun dictionnaire. Créez-en un pour l'utiliser dans vos transcriptions.",
+    "words_count": "Aucun mot | {n} mot | {n} mots",
+    "create_title": "Nouveau dictionnaire",
+    "edit_title": "Modifier le dictionnaire",
+    "delete_title": "Supprimer le dictionnaire",
+    "delete_confirm": "Supprimer le dictionnaire « {name} » ?",
+    "name": "Nom",
+    "name_placeholder": "ex. Noms de produits",
+    "description_label": "Description",
+    "words": "Mots",
+    "words_help": "Un mot ou une expression par ligne, ou séparés par des virgules.",
+    "too_long": "« {word} » dépasse {max} caractères.",
+    "save": "Enregistrer",
+    "save_success": "Dictionnaire enregistré",
+    "save_error": "Le dictionnaire n'a pas pu être enregistré",
+    "name_taken": "Un dictionnaire porte déjà ce nom",
+    "delete_success": "Dictionnaire supprimé",
+    "delete_error": "Le dictionnaire n'a pas pu être supprimé"
   },
   "speaker_diarization": {
     "title": "Identification des locuteurs",

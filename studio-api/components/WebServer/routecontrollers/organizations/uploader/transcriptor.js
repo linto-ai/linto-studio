@@ -48,6 +48,9 @@ const { applySpeakerIdentification, parseCollectionIds } = require(
 const { openToAppend } = require(
   `${process.cwd()}/components/WebServer/controllers/conversation/partial`,
 )
+const { readHotwords } = require(
+  `${process.cwd()}/components/WebServer/controllers/hotwords/injection`,
+)
 
 async function transcribeReq(req, res, next) {
   try {
@@ -147,6 +150,12 @@ async function transcribe(isSingleFile, req, res, next) {
     // server-built config into transcriptionConfig (the client never provides
     // Qdrant collection names). Returns the security headers for the gateway.
     const speakerId = await applySpeakerIdentification(req.body, orgExists[0])
+    const hotwords = await readHotwords(req.body, req.params.organizationId)
+    if (hotwords.words.length > 0) {
+      speakerId.transcriptionConfig.hotwords = hotwords.words
+    }
+    // Replaces the ids of the client by the dictionaries as they are now
+    req.body.hotwordDictionaries = hotwords.dictionaries
     req.body.transcriptionConfig = JSON.stringify(speakerId.transcriptionConfig)
     // Keep the security headers (which may carry the shared X-Speaker-Id-Token)
     // in a local variable: never stash them on req.body, where they could ride
@@ -237,6 +246,12 @@ async function createConversation(processing_job, body) {
         body.file_data,
         body.endpoint,
       )
+    }
+
+    if (body.hotwordDictionaries?.length > 0) {
+      // Kept as sent: a dictionary may change after the transcription
+      conversation.metadata.transcription.hotwordDictionaries =
+        body.hotwordDictionaries
     }
 
     if (body.partial) {

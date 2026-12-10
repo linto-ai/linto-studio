@@ -9,6 +9,7 @@ import {
   apiUpdateVoiceprintCollection,
   apiDeleteVoiceprintCollection,
 } from "@/api/studio-api/voiceprintCollection"
+import { apiGetHotwordDictionaries } from "@/api/studio-api/hotwordDictionary"
 import { indexOrganizationsRoles } from "@/tools/rights/indexOrganizationsRoles"
 import store from "@/store/index.js"
 import createMediaModule from "../modules/mediaModuleFactory"
@@ -99,6 +100,8 @@ const actions = {
       if (rootGetters["apiStatus/hasSpeakerIdentification"]) {
         dispatch("loadVoiceprintCollections")
       }
+      // Loaded by the screens reading them, which only uploaders reach
+      commit("setHotwordDictionaries", [])
     }
 
     // Clear selected tags when switching organizations
@@ -163,6 +166,15 @@ const actions = {
     const collections = await apiGetVoiceprintCollections(organizationId)
     commit("setVoiceprintCollections", collections)
     return state.voiceprintCollections
+  },
+  async loadHotwordDictionaries({ commit, state }) {
+    const organizationId = state.currentOrganizationScope
+    if (!organizationId) return
+    const dictionaries = await apiGetHotwordDictionaries(organizationId)
+    // The organization may have changed while the request was running
+    if (state.currentOrganizationScope === organizationId) {
+      commit("setHotwordDictionaries", dictionaries)
+    }
   },
   async createVoiceprintCollection({ commit, state }, payload) {
     const organizationId = state.currentOrganizationScope

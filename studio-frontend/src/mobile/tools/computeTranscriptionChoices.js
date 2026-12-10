@@ -34,6 +34,8 @@ export function computeTranscriptionChoices(
     speakerCount: saved?.speakerCount ?? 0,
     // Not restored from storage: a deleted collection would be sent.
     voiceCollections: computeDefaultCollectionIds(collections),
+    // Not restored either: a deleted dictionary would be sent.
+    hotwordDictionaries: [],
     membersRight: saved?.membersRight ?? DEFAULT_MEMBERS_RIGHT,
     folderId: saved?.folderId ?? null,
   }
