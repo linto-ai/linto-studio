@@ -1,33 +1,20 @@
 import test from "ava"
 import { buildLocalRecording } from "../buildLocalRecording.ts"
 
-const settings = {
-  transcription: {
-    serviceName: "whisper",
-    endpoint: "stt/transcribe",
-    lang: "fr-FR",
-    transcriptionConfig: {},
-    speakerIdentificationCollections: [],
-  },
-  sharing: { membersRight: 1, folderId: null },
-}
-
 function build(fields = {}) {
   return buildLocalRecording({
     id: "rec-1",
-    organizationId: "org-1",
     name: "Meeting",
     keepAudio: false,
     locale: "fr-FR",
     mimeType: "audio/webm",
     storage: { kind: "chunks" },
-    settings,
     createdAt: 42,
     ...fields,
   })
 }
 
-test("buildLocalRecording() starts with nothing recorded and nothing sent", (t) => {
+test("buildLocalRecording() starts with nothing recorded", (t) => {
   const recording = build()
   t.is(recording.status, "recording")
   t.is(recording.createdAt, 42)
@@ -42,18 +29,16 @@ test("buildLocalRecording() starts with nothing recorded and nothing sent", (t) 
     gaps: [],
     interruptedAt: null,
   })
-  t.deepEqual(recording.conversation, {
-    transcription: settings.transcription,
-    sharing: settings.sharing,
+})
+
+test("buildLocalRecording() decides nothing about the sending", (t) => {
+  t.deepEqual(build().conversation, {
+    organizationId: null,
+    transcription: null,
+    sharing: null,
     id: null,
     sentAt: null,
     sendProgress: 0,
     sendError: null,
   })
-})
-
-test("buildLocalRecording() leaves the settings to know later", (t) => {
-  const { conversation } = build({ settings: null })
-  t.is(conversation.transcription, null)
-  t.is(conversation.sharing, null)
 })

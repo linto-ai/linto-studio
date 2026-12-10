@@ -10489,6 +10489,7 @@ var LintoEditor = (function(exports) {
     "sidebar.bilingual": "Traductions croisées",
     "language.wildcard": "Multi-langue",
     "select.filter": "Rechercher…",
+    "subtitle.enterFullscreen": "Afficher en plein écran",
     "subtitle.exitFullscreen": "Quitter le plein écran",
     "subtitle.show": "Afficher les sous-titres",
     "subtitle.fontSize": "Taille de police",
@@ -10638,6 +10639,7 @@ var LintoEditor = (function(exports) {
     "sidebar.bilingual": "Cross subtitles",
     "language.wildcard": "Multilingual",
     "select.filter": "Search…",
+    "subtitle.enterFullscreen": "Show fullscreen",
     "subtitle.exitFullscreen": "Exit fullscreen",
     "subtitle.show": "Show subtitles",
     "subtitle.fontSize": "Font size",
@@ -10790,7 +10792,7 @@ var LintoEditor = (function(exports) {
   }
   const _hoisted_1$J = { class: "code-block" };
   const _hoisted_2$y = ["innerHTML"];
-  const _hoisted_3$r = { key: 1 };
+  const _hoisted_3$s = { key: 1 };
   const _sfc_main$R = /* @__PURE__ */ defineComponent({
     __name: "CodeBlock",
     props: {
@@ -10833,7 +10835,7 @@ var LintoEditor = (function(exports) {
             highlighted.value ? (openBlock(), createElementBlock("code", {
               key: 0,
               innerHTML: highlighted.value
-            }, null, 8, _hoisted_2$y)) : (openBlock(), createElementBlock("code", _hoisted_3$r, toDisplayString(__props.code), 1))
+            }, null, 8, _hoisted_2$y)) : (openBlock(), createElementBlock("code", _hoisted_3$s, toDisplayString(__props.code), 1))
           ])
         ]);
       };
@@ -10971,7 +10973,7 @@ pre[class*="language-"] {
     class: "form-field__header"
   };
   const _hoisted_2$x = ["for"];
-  const _hoisted_3$q = {
+  const _hoisted_3$r = {
     key: 0,
     class: "form-field__required",
     "aria-hidden": "true"
@@ -11107,7 +11109,7 @@ pre[class*="language-"] {
               for: id.value
             }, [
               createTextVNode(toDisplayString(__props.field.label) + " ", 1),
-              isRequired.value ? (openBlock(), createElementBlock("span", _hoisted_3$q, "*")) : createCommentVNode("", true)
+              isRequired.value ? (openBlock(), createElementBlock("span", _hoisted_3$r, "*")) : createCommentVNode("", true)
             ], 8, _hoisted_2$x),
             renderSlot(_ctx.$slots, "content-after-label", {}, void 0, true)
           ])) : createCommentVNode("", true),
@@ -22067,7 +22069,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
   }
   const _hoisted_1$F = { class: "markdown-editor" };
   const _hoisted_2$w = ["aria-label"];
-  const _hoisted_3$p = ["contenteditable"];
+  const _hoisted_3$q = ["contenteditable"];
   const _sfc_main$N = /* @__PURE__ */ defineComponent({
     __name: "MarkdownEditor",
     props: {
@@ -22410,7 +22412,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
             onPaste,
             onFocus: startSelectionListener,
             onBlur: stopSelectionListener
-          }, null, 40, _hoisted_3$p)
+          }, null, 40, _hoisted_3$q)
         ]);
       };
     }
@@ -22419,7 +22421,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
   const MarkdownEditor = /* @__PURE__ */ _export_sfc(_sfc_main$N, [["styles", [_style_0$D]], ["__scopeId", "data-v-a278828c"]]);
   const _hoisted_1$E = { class: "markdown-view" };
   const _hoisted_2$v = ["innerHTML"];
-  const _hoisted_3$o = ["innerHTML"];
+  const _hoisted_3$p = ["innerHTML"];
   const _sfc_main$M = /* @__PURE__ */ defineComponent({
     __name: "MarkdownView",
     props: {
@@ -22441,7 +22443,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
                 key: 1,
                 class: "markdown-view__table",
                 innerHTML: seg.html
-              }, null, 8, _hoisted_3$o)) : (openBlock(), createBlock(CodeBlock, {
+              }, null, 8, _hoisted_3$p)) : (openBlock(), createBlock(CodeBlock, {
                 key: 2,
                 code: seg.code,
                 lang: seg.lang,
@@ -22463,7 +22465,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
     key: 0,
     class: "transcript-ui-popover-list__divider"
   };
-  const _hoisted_3$n = { class: "transcript-ui-popover-list__footer" };
+  const _hoisted_3$o = { class: "transcript-ui-popover-list__footer" };
   const _sfc_main$L = /* @__PURE__ */ defineComponent({
     __name: "PopoverList",
     props: {
@@ -22534,7 +22536,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
                     ])) : createCommentVNode("", true),
                     _ctx.$slots.footer ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
                       __props.items.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_2$u)) : createCommentVNode("", true),
-                      createBaseVNode("div", _hoisted_3$n, [
+                      createBaseVNode("div", _hoisted_3$o, [
                         renderSlot(_ctx.$slots, "footer")
                       ])
                     ], 64)) : createCommentVNode("", true)
@@ -22552,7 +22554,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
   });
   const _hoisted_1$C = { class: "range-slider" };
   const _hoisted_2$t = { class: "range-slider__label" };
-  const _hoisted_3$m = { class: "range-slider__value" };
+  const _hoisted_3$n = { class: "range-slider__value" };
   const _hoisted_4$g = ["min", "max", "step", "value", "disabled"];
   const _sfc_main$K = /* @__PURE__ */ defineComponent({
     __name: "RangeSlider",
@@ -22575,7 +22577,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
         return openBlock(), createElementBlock("label", _hoisted_1$C, [
           createBaseVNode("span", _hoisted_2$t, [
             createTextVNode(toDisplayString(__props.label) + " ", 1),
-            createBaseVNode("span", _hoisted_3$m, toDisplayString(__props.modelValue) + toDisplayString(__props.unit), 1)
+            createBaseVNode("span", _hoisted_3$n, toDisplayString(__props.modelValue) + toDisplayString(__props.unit), 1)
           ]),
           createBaseVNode("input", {
             type: "range",
@@ -22597,7 +22599,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
     key: 0,
     class: "selectable-list-item__leading"
   };
-  const _hoisted_3$l = { class: "selectable-list-item__label" };
+  const _hoisted_3$m = { class: "selectable-list-item__label" };
   const _hoisted_4$f = {
     key: 1,
     class: "selectable-list-item__trailing"
@@ -22634,7 +22636,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
             _ctx.$slots.leading ? (openBlock(), createElementBlock("span", _hoisted_2$s, [
               renderSlot(_ctx.$slots, "leading", {}, void 0, true)
             ])) : createCommentVNode("", true),
-            createBaseVNode("span", _hoisted_3$l, [
+            createBaseVNode("span", _hoisted_3$m, [
               renderSlot(_ctx.$slots, "default", {}, () => [
                 createTextVNode(toDisplayString(__props.label), 1)
               ], true)
@@ -22671,7 +22673,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
   const SpeakerIndicator = /* @__PURE__ */ _export_sfc(_sfc_main$I, [["styles", [_style_0$z]], ["__scopeId", "data-v-324978c0"]]);
   const _hoisted_1$A = { class: "switch" };
   const _hoisted_2$r = ["id", "checked", "disabled"];
-  const _hoisted_3$k = ["for"];
+  const _hoisted_3$l = ["for"];
   const _sfc_main$H = /* @__PURE__ */ defineComponent({
     __name: "SwitchToggle",
     props: {
@@ -22695,7 +22697,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
           }, null, 40, _hoisted_2$r),
           createBaseVNode("label", { for: unref(inputId) }, [..._cache[1] || (_cache[1] = [
             createBaseVNode("div", { class: "switch-slider" }, null, -1)
-          ])], 8, _hoisted_3$k)
+          ])], 8, _hoisted_3$l)
         ]);
       };
     }
@@ -22736,7 +22738,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
     class: "document-article__toolbar",
     role: "toolbar"
   };
-  const _hoisted_3$j = { class: "document-article__toolbar-left" };
+  const _hoisted_3$k = { class: "document-article__toolbar-left" };
   const _hoisted_4$e = { class: "document-article__toolbar-center" };
   const _hoisted_5$d = { class: "document-article__toolbar-right" };
   const _hoisted_6$a = { class: "document-article__body" };
@@ -22791,7 +22793,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
           "data-status": props.status
         }, [
           _ctx.$slots["toolbar-left"] || _ctx.$slots["toolbar-center"] || _ctx.$slots["toolbar-right"] ? (openBlock(), createElementBlock("div", _hoisted_2$q, [
-            createBaseVNode("div", _hoisted_3$j, [
+            createBaseVNode("div", _hoisted_3$k, [
               renderSlot(_ctx.$slots, "toolbar-left", {}, void 0, true)
             ]),
             createBaseVNode("div", _hoisted_4$e, [
@@ -22891,7 +22893,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
     method: "dialog",
     class: "modal-dialog-header"
   };
-  const _hoisted_3$i = ["id"];
+  const _hoisted_3$j = ["id"];
   const _hoisted_4$d = ["aria-labelledby"];
   const _hoisted_5$c = {
     key: 0,
@@ -22925,7 +22927,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
             createBaseVNode("h2", {
               id: unref(titleId),
               class: "modal-dialog-title"
-            }, toDisplayString(__props.title), 9, _hoisted_3$i),
+            }, toDisplayString(__props.title), 9, _hoisted_3$j),
             createVNode(Button, {
               type: "submit",
               variant: "transparent",
@@ -22986,7 +22988,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
   });
   const _hoisted_1$w = ["aria-label"];
   const _hoisted_2$o = ["aria-selected", "aria-disabled", "disabled", "onClick"];
-  const _hoisted_3$h = { class: "tab__label" };
+  const _hoisted_3$i = { class: "tab__label" };
   const _hoisted_4$c = ["aria-selected", "aria-label"];
   const _hoisted_5$b = { class: "tab__label" };
   const _hoisted_6$9 = { class: "tab__menu-item" };
@@ -23040,7 +23042,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
                 size: 16,
                 class: "tab__icon"
               }, null, 8, ["name"])) : createCommentVNode("", true),
-              createBaseVNode("span", _hoisted_3$h, toDisplayString(tab.label), 1),
+              createBaseVNode("span", _hoisted_3$i, toDisplayString(tab.label), 1),
               tab.badge ? (openBlock(), createBlock(Badge, {
                 key: 1,
                 class: "tab__badge"
@@ -23228,7 +23230,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
   const TurnTextEditor = /* @__PURE__ */ _export_sfc(_sfc_main$A, [["styles", [_style_0$t]], ["__scopeId", "data-v-597e2575"]]);
   const _hoisted_1$u = { class: "editor-header" };
   const _hoisted_2$n = { class: "header-content" };
-  const _hoisted_3$g = { class: "header-main" };
+  const _hoisted_3$h = { class: "header-main" };
   const _hoisted_4$b = { class: "document-title" };
   const _hoisted_5$a = {
     key: 0,
@@ -23273,7 +23275,7 @@ Please report this to https://github.com/markedjs/marked.`, e2) {
         return openBlock(), createElementBlock("header", _hoisted_1$u, [
           renderSlot(_ctx.$slots, "start", {}, void 0, true),
           createBaseVNode("div", _hoisted_2$n, [
-            createBaseVNode("div", _hoisted_3$g, [
+            createBaseVNode("div", _hoisted_3$h, [
               createBaseVNode("h1", _hoisted_4$b, toDisplayString(formattedTitle.value), 1),
               metaParts.value.length ? (openBlock(), createElementBlock("div", _hoisted_5$a, [
                 (openBlock(true), createElementBlock(Fragment, null, renderList(metaParts.value, (part, i2) => {
@@ -24312,7 +24314,7 @@ ${text2}` : text2;
     key: 4,
     class: "turn-edit-actions"
   };
-  const _hoisted_3$f = ["role", "tabindex", "aria-label", "aria-disabled"];
+  const _hoisted_3$g = ["role", "tabindex", "aria-label", "aria-disabled"];
   const _hoisted_4$a = ["data-word-active"];
   const _sfc_main$u = /* @__PURE__ */ defineComponent({
     __name: "TranscriptionTurn",
@@ -24565,7 +24567,7 @@ ${text2}` : text2;
             }), 128)) : __props.turn.text ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
               createTextVNode(toDisplayString(__props.turn.text), 1)
             ], 64)) : createCommentVNode("", true)
-          ], 42, _hoisted_3$f))
+          ], 42, _hoisted_3$g))
         ], 14, _hoisted_1$p);
       };
     }
@@ -24766,7 +24768,7 @@ ${text2}` : text2;
     class: "scroll-container"
   };
   const _hoisted_2$i = { class: "turns-container" };
-  const _hoisted_3$e = {
+  const _hoisted_3$f = {
     key: 0,
     class: "history-loading",
     role: "status"
@@ -24887,7 +24889,7 @@ ${text2}` : text2;
         }, [
           createBaseVNode("div", _hoisted_1$l, [
             createBaseVNode("div", _hoisted_2$i, [
-              isLoadingHistory.value ? (openBlock(), createElementBlock("div", _hoisted_3$e, [..._cache[2] || (_cache[2] = [
+              isLoadingHistory.value ? (openBlock(), createElementBlock("div", _hoisted_3$f, [..._cache[2] || (_cache[2] = [
                 createBaseVNode("progress", null, null, -1)
               ])])) : createCommentVNode("", true),
               !hasMoreHistory.value && __props.turns.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_4$9, toDisplayString(unref(t2)("transcription.historyStart")), 1)) : createCommentVNode("", true),
@@ -24952,7 +24954,7 @@ ${text2}` : text2;
   const TranscriptionPanel = /* @__PURE__ */ _export_sfc(_sfc_main$q, [["styles", [_style_0$l]], ["__scopeId", "data-v-2325c72c"]]);
   const _hoisted_1$k = { class: "verbatim-panel" };
   const _hoisted_2$h = { class: "verbatim-panel__content" };
-  const _hoisted_3$d = { class: "verbatim-panel__header" };
+  const _hoisted_3$e = { class: "verbatim-panel__header" };
   const _hoisted_4$8 = { class: "verbatim-panel__doc-title" };
   const _hoisted_5$8 = { class: "verbatim-panel__turns" };
   const _hoisted_6$7 = { class: "verbatim-panel__turn-header" };
@@ -25023,7 +25025,7 @@ ${text2}` : text2;
             ]),
             default: withCtx(() => [
               createBaseVNode("article", _hoisted_2$h, [
-                createBaseVNode("header", _hoisted_3$d, [
+                createBaseVNode("header", _hoisted_3$e, [
                   createBaseVNode("h1", _hoisted_4$8, toDisplayString(title.value), 1)
                 ]),
                 createBaseVNode("ul", _hoisted_5$8, [
@@ -25123,7 +25125,7 @@ ${text2}` : text2;
   });
   const _hoisted_1$j = { class: "merge-dialog-title" };
   const _hoisted_2$g = { class: "merge-dialog-description" };
-  const _hoisted_3$c = { class: "merge-dialog-actions" };
+  const _hoisted_3$d = { class: "merge-dialog-actions" };
   const _sfc_main$m = /* @__PURE__ */ defineComponent({
     __name: "MergeDialog",
     props: {
@@ -25207,7 +25209,7 @@ ${text2}` : text2;
               modelValue: targetId.value,
               "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => targetId.value = $event)
             }, null, 8, ["field", "options", "modelValue"]),
-            createBaseVNode("div", _hoisted_3$c, [
+            createBaseVNode("div", _hoisted_3$d, [
               createVNode(unref(Button), {
                 variant: "tertiary",
                 type: "button",
@@ -25241,7 +25243,7 @@ ${text2}` : text2;
     key: 0,
     class: "sidebar-section sidebar-section--selector"
   };
-  const _hoisted_3$b = { class: "sidebar-title" };
+  const _hoisted_3$c = { class: "sidebar-title" };
   const _hoisted_4$7 = {
     key: 1,
     class: "sidebar-section sidebar-section--selector"
@@ -25398,7 +25400,7 @@ ${text2}` : text2;
       return (_ctx, _cache) => {
         return openBlock(), createElementBlock("aside", _hoisted_1$i, [
           __props.channels.length > 1 ? (openBlock(), createElementBlock("section", _hoisted_2$f, [
-            createBaseVNode("h2", _hoisted_3$b, toDisplayString(unref(t2)("sidebar.channel")), 1),
+            createBaseVNode("h2", _hoisted_3$c, toDisplayString(unref(t2)("sidebar.channel")), 1),
             createVNode(_sfc_main$o, {
               channels: __props.channels,
               "selected-channel-id": __props.selectedChannelId,
@@ -25450,9 +25452,8 @@ ${text2}` : text2;
               label: unref(t2)("subtitle.fontSize"),
               min: 20,
               max: 80,
-              step: 2,
-              disabled: !unref(core).subtitle.isVisible.value
-            }, null, 8, ["modelValue", "label", "disabled"]),
+              step: 2
+            }, null, 8, ["modelValue", "label"]),
             unref(core).subtitle.watermark && !unref(core).subtitle.watermark.readonly ? (openBlock(), createElementBlock("div", _hoisted_14, [
               createBaseVNode("span", _hoisted_15, toDisplayString(unref(t2)("subtitle.showWatermark")), 1),
               createVNode(unref(SwitchToggle), {
@@ -25468,7 +25469,14 @@ ${text2}` : text2;
                 "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => unref(core).subtitle.watermark.pinned.value = $event),
                 disabled: !unref(core).subtitle.isVisible.value
               }, null, 8, ["modelValue", "disabled"])
-            ])) : createCommentVNode("", true)
+            ])) : createCommentVNode("", true),
+            createVNode(unref(Button), {
+              variant: "secondary",
+              icon: "maximize",
+              block: "",
+              label: unref(t2)("subtitle.enterFullscreen"),
+              onClick: _cache[7] || (_cache[7] = ($event) => unref(core).subtitle.enterFullscreen())
+            }, null, 8, ["label"])
           ])) : createCommentVNode("", true),
           unref(core).live && unref(core).live.ttsAvailable ? (openBlock(), createElementBlock("section", _hoisted_18, [
             createBaseVNode("h2", _hoisted_19, toDisplayString(unref(t2)("sidebar.voicePlayback")), 1),
@@ -25593,15 +25601,15 @@ ${text2}` : text2;
           canEditSpeakers.value ? (openBlock(), createBlock(MergeDialog, {
             key: 8,
             open: mergeOpen.value,
-            "onUpdate:open": _cache[7] || (_cache[7] = ($event) => mergeOpen.value = $event),
+            "onUpdate:open": _cache[8] || (_cache[8] = ($event) => mergeOpen.value = $event),
             "from-speaker-id": mergeFromId.value
           }, null, 8, ["open", "from-speaker-id"])) : createCommentVNode("", true)
         ]);
       };
     }
   });
-  const _style_0$i = "\n.speaker-sidebar[data-v-3ef7ee26] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-lg);\n  padding: var(--spacing-lg);\n  border-left: 1px solid var(--color-border);\n  background-color: var(--color-surface);\n  overflow-y: auto;\n}\n.sidebar-section[data-v-3ef7ee26] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-sm);\n}\n.sidebar-title[data-v-3ef7ee26] {\n  font-size: var(--font-size-sm);\n  font-weight: 600;\n  color: var(--color-text-muted);\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n}\n.speaker-list[data-v-3ef7ee26] {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xs);\n}\n.speaker-item[data-v-3ef7ee26] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm);\n  padding: var(--spacing-sm);\n  border-radius: var(--radius-md);\n  transition: background-color var(--transition-duration);\n}\n.speaker-item[data-v-3ef7ee26]:hover {\n  background-color: var(--color-surface-hover);\n}\n.speaker-name[data-v-3ef7ee26] {\n  flex: 1;\n  font-size: var(--font-size-sm);\n  font-weight: 500;\n  color: var(--color-text-primary);\n}\n.subtitle-toggle[data-v-3ef7ee26] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: var(--spacing-sm);\n  border-radius: var(--radius-md);\n}\n.subtitle-toggle-label[data-v-3ef7ee26] {\n  font-size: var(--font-size-sm);\n  color: var(--color-text-primary);\n}\nlabel.subtitle-toggle-label[data-v-3ef7ee26] {\n  cursor: pointer;\n}\n.voice-playback-hint[data-v-3ef7ee26] {\n  padding: 0 var(--spacing-sm);\n  font-size: var(--font-size-xs);\n  color: var(--color-text-muted);\n}\n.voice-playback-hint--warning[data-v-3ef7ee26] {\n  color: var(--color-danger);\n}\n\n/* ── History (LLM generations + versions) ──────────────────────────── */\n.sidebar-section--busy[data-v-3ef7ee26] {\n  opacity: 0.6;\n  pointer-events: none;\n}\n.history-list[data-v-3ef7ee26] {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xs);\n  margin: 0;\n  padding: 0;\n}\n.history-generation[data-v-3ef7ee26] {\n  display: flex;\n  flex-direction: column;\n}\n.history-generation__status--completed[data-v-3ef7ee26] {\n  color: var(--color-success);\n}\n.history-generation__status--error[data-v-3ef7ee26] {\n  color: var(--color-danger, #d33);\n}\n.history-generation__status--processing[data-v-3ef7ee26],\n.history-generation__status--queued[data-v-3ef7ee26] {\n  color: var(--color-primary);\n}\n.history-version-list[data-v-3ef7ee26] {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin: var(--spacing-xs) 0 0 var(--spacing-md);\n  padding: 0;\n  border-left: 1px solid var(--color-border);\n}\n\n/* Nudge nested version rows off the connecting border line. */\n.history-version-list[data-v-3ef7ee26] .selectable-list-item {\n  margin-left: var(--spacing-xs);\n}\n@media (max-width: 767px) {\n.speaker-sidebar[data-v-3ef7ee26] {\n    border-left: none;\n}\n.sidebar-section--selector[data-v-3ef7ee26] {\n    display: none;\n}\n}\n";
-  const SpeakerSidebar = /* @__PURE__ */ _export_sfc(_sfc_main$l, [["styles", [_style_0$i]], ["__scopeId", "data-v-3ef7ee26"]]);
+  const _style_0$i = "\n.speaker-sidebar[data-v-98ff2d9f] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-lg);\n  padding: var(--spacing-lg);\n  border-left: 1px solid var(--color-border);\n  background-color: var(--color-surface);\n  overflow-y: auto;\n}\n.sidebar-section[data-v-98ff2d9f] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-sm);\n}\n.sidebar-title[data-v-98ff2d9f] {\n  font-size: var(--font-size-sm);\n  font-weight: 600;\n  color: var(--color-text-muted);\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n}\n.speaker-list[data-v-98ff2d9f] {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xs);\n}\n.speaker-item[data-v-98ff2d9f] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm);\n  padding: var(--spacing-sm);\n  border-radius: var(--radius-md);\n  transition: background-color var(--transition-duration);\n}\n.speaker-item[data-v-98ff2d9f]:hover {\n  background-color: var(--color-surface-hover);\n}\n.speaker-name[data-v-98ff2d9f] {\n  flex: 1;\n  font-size: var(--font-size-sm);\n  font-weight: 500;\n  color: var(--color-text-primary);\n}\n.subtitle-toggle[data-v-98ff2d9f] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: var(--spacing-sm);\n  border-radius: var(--radius-md);\n}\n.subtitle-toggle-label[data-v-98ff2d9f] {\n  font-size: var(--font-size-sm);\n  color: var(--color-text-primary);\n}\nlabel.subtitle-toggle-label[data-v-98ff2d9f] {\n  cursor: pointer;\n}\n.voice-playback-hint[data-v-98ff2d9f] {\n  padding: 0 var(--spacing-sm);\n  font-size: var(--font-size-xs);\n  color: var(--color-text-muted);\n}\n.voice-playback-hint--warning[data-v-98ff2d9f] {\n  color: var(--color-danger);\n}\n\n/* ── History (LLM generations + versions) ──────────────────────────── */\n.sidebar-section--busy[data-v-98ff2d9f] {\n  opacity: 0.6;\n  pointer-events: none;\n}\n.history-list[data-v-98ff2d9f] {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xs);\n  margin: 0;\n  padding: 0;\n}\n.history-generation[data-v-98ff2d9f] {\n  display: flex;\n  flex-direction: column;\n}\n.history-generation__status--completed[data-v-98ff2d9f] {\n  color: var(--color-success);\n}\n.history-generation__status--error[data-v-98ff2d9f] {\n  color: var(--color-danger, #d33);\n}\n.history-generation__status--processing[data-v-98ff2d9f],\n.history-generation__status--queued[data-v-98ff2d9f] {\n  color: var(--color-primary);\n}\n.history-version-list[data-v-98ff2d9f] {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin: var(--spacing-xs) 0 0 var(--spacing-md);\n  padding: 0;\n  border-left: 1px solid var(--color-border);\n}\n\n/* Nudge nested version rows off the connecting border line. */\n.history-version-list[data-v-98ff2d9f] .selectable-list-item {\n  margin-left: var(--spacing-xs);\n}\n@media (max-width: 767px) {\n.speaker-sidebar[data-v-98ff2d9f] {\n    border-left: none;\n}\n.sidebar-section--selector[data-v-98ff2d9f] {\n    display: none;\n}\n}\n";
+  const SpeakerSidebar = /* @__PURE__ */ _export_sfc(_sfc_main$l, [["styles", [_style_0$i]], ["__scopeId", "data-v-98ff2d9f"]]);
   const _sfc_main$k = /* @__PURE__ */ defineComponent({
     __name: "SidebarDrawer",
     props: {
@@ -25653,7 +25661,7 @@ ${text2}` : text2;
   });
   const _hoisted_1$h = ["aria-label"];
   const _hoisted_2$e = { class: "selection-count" };
-  const _hoisted_3$a = { class: "selection-actions" };
+  const _hoisted_3$b = { class: "selection-actions" };
   const _sfc_main$j = /* @__PURE__ */ defineComponent({
     __name: "SelectionActionBar",
     setup(__props) {
@@ -25667,7 +25675,7 @@ ${text2}` : text2;
           "aria-label": unref(t2)("selection.count")
         }, [
           createBaseVNode("span", _hoisted_2$e, toDisplayString(unref(selection).count.value) + " " + toDisplayString(unref(t2)("selection.count")), 1),
-          createBaseVNode("div", _hoisted_3$a, [
+          createBaseVNode("div", _hoisted_3$b, [
             createVNode(unref(CopyButton), {
               icon: "clipboard-type",
               "copy-fn": unref(selection).copyText,
@@ -25945,7 +25953,7 @@ ${text2}` : text2;
     role: "alert"
   };
   const _hoisted_2$b = { class: "editor-error__title" };
-  const _hoisted_3$9 = {
+  const _hoisted_3$a = {
     key: 0,
     class: "editor-error__detail"
   };
@@ -25964,7 +25972,7 @@ ${text2}` : text2;
             class: "editor-error__icon"
           }),
           createBaseVNode("p", _hoisted_2$b, toDisplayString(unref(t2)("editor.loadError")), 1),
-          __props.message ? (openBlock(), createElementBlock("p", _hoisted_3$9, toDisplayString(__props.message), 1)) : createCommentVNode("", true)
+          __props.message ? (openBlock(), createElementBlock("p", _hoisted_3$a, toDisplayString(__props.message), 1)) : createCommentVNode("", true)
         ]);
       };
     }
@@ -26871,7 +26879,7 @@ section.turn:has([data-state="open"]) {
   }
   const _hoisted_1$c = { class: "player-controls" };
   const _hoisted_2$a = { class: "controls-left" };
-  const _hoisted_3$8 = { class: "controls-time" };
+  const _hoisted_3$9 = { class: "controls-time" };
   const _hoisted_4$6 = { class: "time-display" };
   const _hoisted_5$6 = { class: "time-display" };
   const _hoisted_6$5 = { class: "controls-right" };
@@ -26945,7 +26953,7 @@ section.turn:has([data-state="open"]) {
               _: 1
             }, 8, ["aria-label", "disabled"])
           ]),
-          createBaseVNode("div", _hoisted_3$8, [
+          createBaseVNode("div", _hoisted_3$9, [
             createBaseVNode("time", _hoisted_4$6, toDisplayString(__props.currentTime), 1),
             _cache[7] || (_cache[7] = createBaseVNode("span", { class: "time-separator" }, "/", -1)),
             createBaseVNode("time", _hoisted_5$6, toDisplayString(__props.duration), 1)
@@ -29757,7 +29765,7 @@ section.turn:has([data-state="open"]) {
     "aria-hidden": "true"
   };
   const _hoisted_2$9 = ["src", "alt"];
-  const _hoisted_3$7 = { key: 1 };
+  const _hoisted_3$8 = { key: 1 };
   const _sfc_main$c = /* @__PURE__ */ defineComponent({
     __name: "SubtitleWatermark",
     props: {
@@ -29781,7 +29789,7 @@ section.turn:has([data-state="open"]) {
                     src: part.src,
                     alt: part.alt,
                     class: "watermark__img"
-                  }, null, 8, _hoisted_2$9)) : (openBlock(), createElementBlock("span", _hoisted_3$7, toDisplayString(part.value), 1))
+                  }, null, 8, _hoisted_2$9)) : (openBlock(), createElementBlock("span", _hoisted_3$8, toDisplayString(part.value), 1))
                 ], 64);
               }), 128))
             ])) : createCommentVNode("", true)
@@ -29838,7 +29846,8 @@ section.turn:has([data-state="open"]) {
     ref: "container",
     class: "subtitle-fullscreen"
   };
-  const _hoisted_2$8 = ["aria-label"];
+  const _hoisted_2$8 = { class: "subtitle-fullscreen__stage" };
+  const _hoisted_3$7 = ["aria-label"];
   const _sfc_main$a = /* @__PURE__ */ defineComponent({
     __name: "SubtitleFullscreen",
     setup(__props) {
@@ -29898,24 +29907,114 @@ section.turn:has([data-state="open"]) {
       });
       return (_ctx, _cache) => {
         return openBlock(), createElementBlock("div", _hoisted_1$9, [
-          createBaseVNode("button", {
-            class: "subtitle-fullscreen__close",
-            "aria-label": unref(t2)("subtitle.exitFullscreen"),
-            onClick: close
-          }, [
-            createVNode(unref(X$1), { size: 24 })
-          ], 8, _hoisted_2$8),
-          createBaseVNode("canvas", {
-            ref: "canvas",
-            class: normalizeClass(["subtitle-fullscreen__canvas", { "subtitle-fullscreen__canvas--shrunk": unref(watermarkVisible) }])
-          }, null, 2),
-          createVNode(SubtitleWatermark, { visible: unref(watermarkVisible) }, null, 8, ["visible"])
+          createBaseVNode("div", _hoisted_2$8, [
+            createBaseVNode("button", {
+              class: "subtitle-fullscreen__close",
+              "aria-label": unref(t2)("subtitle.exitFullscreen"),
+              onClick: close
+            }, [
+              createVNode(unref(X$1), { size: 24 })
+            ], 8, _hoisted_3$7),
+            createBaseVNode("canvas", {
+              ref: "canvas",
+              class: normalizeClass(["subtitle-fullscreen__canvas", {
+                "subtitle-fullscreen__canvas--shrunk": unref(watermarkVisible)
+              }])
+            }, null, 2),
+            createVNode(SubtitleWatermark, { visible: unref(watermarkVisible) }, null, 8, ["visible"])
+          ])
         ], 512);
       };
     }
   });
-  const _style_0$8 = "\n/* Fixed to the viewport on its own: when requestFullscreen() is refused\n   (iPhone Safari, WebViews), the view must still cover the editor instead of\n   sitting as one more flex child of the layout. */\n.subtitle-fullscreen[data-v-85e1f633] {\n  position: fixed;\n  inset: 0;\n  z-index: var(--z-fullscreen);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background-color: var(--color-black);\n}\n.transcript-ui-root .subtitle-fullscreen__close[data-v-85e1f633] {\n  /* Full reset (same convention as Button, EditableText, Tabs…): the\n     previous partial reset (border/background only) left margin, padding,\n     and appearance to whatever the host page's UA/global styles set. */\n  all: unset;\n  box-sizing: border-box;\n  position: absolute;\n  top: var(--spacing-md, 16px);\n  right: var(--spacing-md, 16px);\n  z-index: 1;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  background: rgba(255, 255, 255, 0.1);\n  color: var(--color-white);\n  border-radius: var(--radius-md, 8px);\n  cursor: pointer;\n  transition: background-color var(--transition-duration) ease;\n}\n.transcript-ui-root .subtitle-fullscreen__close[data-v-85e1f633]:hover,\n.transcript-ui-root .subtitle-fullscreen__close[data-v-85e1f633]:focus-visible {\n  background: rgba(255, 255, 255, 0.25);\n  outline: 2px solid rgba(255, 255, 255, 0.5);\n  outline-offset: 2px;\n}\n.subtitle-fullscreen__canvas[data-v-85e1f633] {\n  display: block;\n  width: 100%;\n  height: 100%;\n  transition: transform 0.4s ease;\n  transform-origin: center;\n}\n.subtitle-fullscreen__canvas--shrunk[data-v-85e1f633] {\n  transform: scale(0.85) translateY(-4%);\n}\n@media (prefers-reduced-motion: reduce) {\n.subtitle-fullscreen__close[data-v-85e1f633],\n  .subtitle-fullscreen__canvas[data-v-85e1f633] {\n    transition: none;\n}\n}\n";
-  const SubtitleFullscreen = /* @__PURE__ */ _export_sfc(_sfc_main$a, [["styles", [_style_0$8]], ["__scopeId", "data-v-85e1f633"]]);
+  const _style_0$8 = `
+/* Fixed to the viewport on its own: when requestFullscreen() is refused
+   (iPhone Safari, WebViews), the view must still cover the editor instead of
+   sitting as one more flex child of the layout. */
+.subtitle-fullscreen[data-v-243c6231] {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-fullscreen);
+  background-color: var(--color-black);
+  /* The stage sizes itself on this box (cqw/cqh): unlike vh, it excludes the
+     area under Safari's toolbars. */
+  container-type: size;
+}
+
+/* Holds everything that turns with the text. A separate element because the
+   fullscreen element itself gets transform: none !important from the UA
+   stylesheet (Android). Also the anchor of the close button and watermark. */
+.subtitle-fullscreen__stage[data-v-243c6231] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Phone left in portrait because the orientation lock failed (iPhone,
+   Firefox Android): lay the stage out landscape, then turn it a quarter, in
+   the same direction as lock("landscape"). The canvas measures its layout
+   box, which ignores transforms, so it wraps lines on the long side. Once the
+   screen really is landscape (lock succeeded, or the user turned the phone),
+   the query no longer matches and nothing turns. */
+@media (max-width: 767px) {
+@container (orientation: portrait) {
+.subtitle-fullscreen__stage[data-v-243c6231] {
+      inset: auto;
+      top: 50%;
+      left: 50%;
+      width: 100cqh;
+      height: 100cqw;
+      transform: translate(-50%, -50%) rotate(90deg);
+}
+}
+}
+.transcript-ui-root .subtitle-fullscreen__close[data-v-243c6231] {
+  /* Full reset (same convention as Button, EditableText, Tabs…): the
+     previous partial reset (border/background only) left margin, padding,
+     and appearance to whatever the host page's UA/global styles set. */
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  top: var(--spacing-md, 16px);
+  right: var(--spacing-md, 16px);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--color-white);
+  border-radius: var(--radius-md, 8px);
+  cursor: pointer;
+  transition: background-color var(--transition-duration) ease;
+}
+.transcript-ui-root .subtitle-fullscreen__close[data-v-243c6231]:hover,
+.transcript-ui-root .subtitle-fullscreen__close[data-v-243c6231]:focus-visible {
+  background: rgba(255, 255, 255, 0.25);
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.subtitle-fullscreen__canvas[data-v-243c6231] {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.4s ease;
+  transform-origin: center;
+}
+.subtitle-fullscreen__canvas--shrunk[data-v-243c6231] {
+  transform: scale(0.85) translateY(-4%);
+}
+@media (prefers-reduced-motion: reduce) {
+.subtitle-fullscreen__close[data-v-243c6231],
+  .subtitle-fullscreen__canvas[data-v-243c6231] {
+    transition: none;
+}
+}
+`;
+  const SubtitleFullscreen = /* @__PURE__ */ _export_sfc(_sfc_main$a, [["styles", [_style_0$8]], ["__scopeId", "data-v-243c6231"]]);
   function createSubtitlePlugin(options = {}) {
     return {
       name: "subtitle",

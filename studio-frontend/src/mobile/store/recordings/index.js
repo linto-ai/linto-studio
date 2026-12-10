@@ -2,11 +2,17 @@ import * as queue from "@/api/indexedDB/queue.js"
 import { sortRecordingsByDate } from "@/mobile/tools/sortRecordingsByDate.js"
 import { normalizeLoadedRecordings } from "@/mobile/tools/normalizeLoadedRecordings.ts"
 import { sumRecordingBytes } from "@/mobile/tools/sumRecordingBytes.js"
-import { RECORDING_STATUS } from "@/mobile/const/recordingStatus.js"
+import { buildRecordingCopy } from "@/mobile/tools/buildRecordingCopy.ts"
+import { generateId } from "@/tools/generateId.js"
+import {
+  RECORDING_STATUS,
+  SENDABLE_RECORDING_STATUSES,
+} from "@/mobile/const/recordingStatus.js"
 import {
   deleteRecordingAudio,
   openRecordingAudio,
   readRecordingFile,
+  saveRecordingCopy,
 } from "@/mobile/store/recordings/recordingAudio.js"
 import { recoverNativeFiles } from "@/mobile/store/recordings/recoverNativeFiles.js"
 import {
@@ -18,11 +24,12 @@ import {
 // see mobile/types/localRecording.ts). IndexedDB is the source of truth
 // (queue.js); this state is its in-memory mirror, and this module is the
 // only one writing the rows. The Record page creates a row when the
-// microphone starts, completes its audio, and hands it over with `send`;
-// from there the module sends it by itself, as soon as the network allows
-// (retryPending runs at startup, on "online", on focus). The audio stays on
-// the phone afterwards when the recording was kept, so the library links
-// it to the server side.
+// microphone starts and completes its audio; the recording then stays on
+// the phone (local) until the user sends it to an organization with
+// `send`. From there the module sends it by itself, as soon as the network
+// allows (retryPending runs at startup, on "online", on focus). The audio
+// stays on the phone afterwards when the recording was kept, so the
+// library links it to the server side.
 const state = () => ({
   items: [],
   loaded: false,
@@ -47,11 +54,7 @@ const PENDING_STATUSES = [
 const getters = {
   library: (state) =>
     sortRecordingsByDate(
-      state.items.filter(
-        (item) =>
-          item.status !== RECORDING_STATUS.RECORDING &&
-          item.status !== RECORDING_STATUS.NAMING,
-      ),
+      state.items.filter((item) => item.status !== RECORDING_STATUS.RECORDING),
     ),
   pending: (state) =>
     state.items.filter((item) => PENDING_STATUSES.includes(item.status)),
@@ -112,34 +115,55 @@ const actions = {
   async patchAudio(context, { id, audio }) {
     await saveRecordingPatch(context, id, { audio })
   },
-  // The microphone stopped: the audio is complete and waits for its name.
-  // The settings are those of the screen, kept only where the row has none
-  // yet (the page was still loading them when it started).
-  async finishRecording(context, { id, audio, settings }) {
-    const known = context.getters.byId(id)?.conversation
+  // The microphone stopped: the audio is complete, and stays on the phone
+  // until the user sends it.
+  async finishRecording(context, { id, audio }) {
     await saveRecordingPatch(context, id, {
-      status: RECORDING_STATUS.NAMING,
+      status: RECORDING_STATUS.LOCAL,
       audio,
-      conversation: {
-        transcription: known?.transcription ?? settings?.transcription ?? null,
-        sharing: known?.sharing ?? settings?.sharing ?? null,
-      },
     })
   },
 
   // -- From the user --
 
-  // The stop sheet is done with (sent or dismissed): the recording is
-  // queued with its name and sent in the background. Only a recording
-  // waiting for its name: a second call does nothing.
-  async send(context, { id, name, keepAudio }) {
-    if (context.getters.byId(id)?.status !== RECORDING_STATUS.NAMING) return
-    await saveRecordingPatch(context, id, {
-      name,
-      keepAudio,
-      status: RECORDING_STATUS.QUEUED,
-    })
-    context.dispatch("upload", id)
+  // The user sends a recording kept on the phone, with the organization
+  // and the settings (ConversationSettings) chosen for it. One never sent
+  // is sent itself; one sent already is copied first (audio included), the
+  // copy sent with its own name, and the source left as it was, still
+  // linked to its conversation. The row sent is frozen with its choices
+  // and sent in the background. Answers whether a row was queued: not for
+  // a recording that cannot be sent, nor when the copy failed (no space
+  // left). A second call for a recording sent itself does nothing; for a
+  // sent one, it makes another copy (the send page sends once).
+  async send(context, { id, name, keepAudio, organizationId, settings }) {
+    const recording = context.getters.byId(id)
+    switch (true) {
+      case !SENDABLE_RECORDING_STATUSES.includes(recording?.status):
+        return false
+      case !organizationId || !settings?.transcription:
+        console.error("a recording is sent without organization or service")
+        return false
+      case recording.status === RECORDING_STATUS.LOCAL:
+        await saveRecordingPatch(context, id, {
+          name,
+          keepAudio,
+          status: RECORDING_STATUS.QUEUED,
+          conversation: {
+            organizationId,
+            transcription: settings.transcription,
+            sharing: settings.sharing,
+          },
+        })
+        context.dispatch("upload", id)
+        return true
+      default:
+        return sendCopy(context, recording, {
+          name,
+          keepAudio,
+          organizationId,
+          settings,
+        })
+    }
   },
   async rename(context, { id, name }) {
     await saveRecordingPatch(context, id, { name })
@@ -207,6 +231,22 @@ const actions = {
   },
 }
 
+// A copy of a recording sent already, queued and sent like any other.
+async function sendCopy(context, source, choices) {
+  const copy = await saveRecordingCopy(
+    buildRecordingCopy(source, { id: generateId(), ...choices }),
+    source,
+  )
+  switch (true) {
+    case !copy:
+      return false
+    default:
+      context.commit("upsert", copy)
+      context.dispatch("upload", copy.id)
+      return true
+  }
+}
+
 // The only way a row changes: written in IndexedDB first, then mirrored.
 // Answers the row as saved, null when it no longer exists.
 async function saveRecordingPatch({ commit }, id, patch) {
@@ -250,8 +290,9 @@ async function sendAndSaveResult(context, recording, signal) {
   await saveSendResult(context, recording.id, result)
 }
 
-// What the row was frozen with; what it misses is resolved from the
-// remembered choices and saved, so the next try sends the same.
+// What the row was frozen with. A row queued by an older version of the
+// app may miss part of it: resolved from the remembered choices and saved,
+// so the next try sends the same.
 async function settingsToSend(context, recording) {
   const { transcription, sharing } = recording.conversation
   switch (true) {

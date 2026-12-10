@@ -101,28 +101,28 @@ export default {
       selectedOrganizationId: this.organizationId,
       typeItems: [
         {
-          value: "linto",
-          text: "LinTO",
+          id: "linto",
+          name: "LinTO",
           avatar: transriberImageFromtype("linto"),
         },
         {
-          value: "microsoft",
-          text: "Microsoft",
+          id: "microsoft",
+          name: "Microsoft",
           avatar: transriberImageFromtype("microsoft"),
         },
         {
-          value: "amazon",
-          text: "Amazon",
+          id: "amazon",
+          name: "Amazon",
           avatar: transriberImageFromtype("amazon"),
         },
         {
-          value: "voxstral",
-          text: "Voxstral",
+          id: "voxstral",
+          name: "Voxstral",
           avatar: transriberImageFromtype("voxstral"),
         },
         {
-          value: "google",
-          text: "Google",
+          id: "google",
+          name: "Google",
           avatar: transriberImageFromtype("google"),
         },
       ],
@@ -154,8 +154,8 @@ export default {
     organizationPinnedItems() {
       return [
         {
-          value: null,
-          text: this.$t("modal_transcriber_profile.platform_global"),
+          id: null,
+          name: this.$t("modal_transcriber_profile.platform_global"),
           icon: "globe-hemisphere-west",
         },
       ]
@@ -176,8 +176,8 @@ export default {
     },
     securityLevelItems() {
       return SECURITY_LEVELS_LIST((key) => this.$t(key)).map((level) => ({
-        value: level.value,
-        text: level.txt,
+        id: level.value,
+        name: level.txt,
         icon: SECURITY_LEVEL_ICONS[level.value],
         iconWeight: "regular",
       }))

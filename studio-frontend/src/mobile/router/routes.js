@@ -28,6 +28,15 @@ export const MOBILE_ROUTES = [
     component: () => import("@/mobile/views/Record.vue"),
   },
   {
+    // Query, optional: organization (id) and right (members right), from
+    // the stop sheet or a recording's sheet in the library; without them,
+    // the default organization and its remembered right.
+    path: "/record/:recordingId/send",
+    name: "record-send",
+    meta: { upload: true },
+    component: () => import("@/mobile/views/RecordSend.vue"),
+  },
+  {
     path: "/media/:folderId?",
     name: "media",
     component: () => import("@/mobile/views/Media.vue"),

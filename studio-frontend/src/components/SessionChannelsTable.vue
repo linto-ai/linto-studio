@@ -221,8 +221,8 @@ export default {
         type: "language",
       })
       return translations
-        .map((t) => ({ id: t, text: languageNames.of(t) }))
-        .sort((a, b) => a.text.localeCompare(b.text))
+        .map((t) => ({ id: t, name: languageNames.of(t) }))
+        .sort((a, b) => a.name.localeCompare(b.name))
     },
     onTranslationsInput(channel, value) {
       channel.translations = value

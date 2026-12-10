@@ -1,10 +1,12 @@
-// What the Record page asks about the next recordings (RecordSettings),
-// flat and in the words of the screen. Turned into the request format by
+// What the user asks for when sending a recording (the send page), flat
+// and in the words of the screen. Turned into the request format by
 // computeConversationSettings.
 export interface TranscriptionChoices {
   serviceName: string | null
   language: string
   diarization: boolean
+  // Expected number of speakers; 0: found by the service.
+  speakerCount: number
   // Voice collection ids to recognize enrolled speakers with.
   voiceCollections: string[]
   membersRight: number

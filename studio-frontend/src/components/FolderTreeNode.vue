@@ -75,7 +75,6 @@
         v-if="contextMenuItems.length > 0"
         :items="contextMenuItems"
         :close-on-item-click="true"
-        :overlay="false"
         class="folder-tree-node__menu"
         @click="handleMenuAction">
         <template #trigger="{ open }">

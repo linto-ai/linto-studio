@@ -1,6 +1,7 @@
 import { openDB } from "idb"
 import { nestRecordingParts } from "./migrations/nestRecordingParts.ts"
 import { locateNativeFiles } from "./migrations/locateNativeFiles.ts"
+import { detachUnsentRecordings } from "./migrations/detachUnsentRecordings.ts"
 import { mergeRecordingPatch } from "../../mobile/tools/mergeRecordingPatch.ts"
 import { readLanguagePreference } from "../localStorage/languagePreference.js"
 
@@ -9,7 +10,12 @@ const DATABASE_NAME = "linto-mobile"
 // Each migration brings the database from its position in the list to the
 // next version: a phone opening the app runs the ones it has not run yet,
 // in order, before anything reads the database.
-const MIGRATIONS = [createStores, nestRecordings, locateRecordingFiles]
+const MIGRATIONS = [
+  createStores,
+  nestRecordings,
+  locateRecordingFiles,
+  moveOrganizationsToSending,
+]
 const DATABASE_VERSION = MIGRATIONS.length
 
 // Local store of the phone's recordings: the ones waiting to be sent and
@@ -99,10 +105,37 @@ async function locateRecordingFiles(db, transaction) {
   }
 }
 
+// Version 4: the organization chosen when sending, see
+// detachUnsentRecordings.
+async function moveOrganizationsToSending(db, transaction) {
+  let cursor = await transaction.objectStore("recordings").openCursor()
+  while (cursor) {
+    await cursor.update(detachUnsentRecordings(cursor.value))
+    cursor = await cursor.continue()
+  }
+}
+
 export async function createRecording(recording) {
   const db = await database()
   await db.put("recordings", recording)
   return recording
+}
+
+// The row of a copy (web): the chunks of the source recording are copied
+// to it in the same transaction, so a copy never exists without its audio.
+export async function createRecordingCopy(copy, sourceId) {
+  const db = await database()
+  const transaction = db.transaction(["recordings", "chunks"], "readwrite")
+  const chunks = transaction.objectStore("chunks")
+  const sourceChunks = await chunks.index("byRecording").getAll(sourceId)
+  await Promise.all(
+    sourceChunks.map(({ index, blob }) =>
+      chunks.put({ recordingId: copy.id, index, blob }),
+    ),
+  )
+  await transaction.objectStore("recordings").put(copy)
+  await transaction.done
+  return copy
 }
 
 export async function appendChunk(recordingId, index, blob) {

@@ -137,7 +137,6 @@
         v-if="actionsItems.length > 0"
         :items="actionsItems"
         :close-on-item-click="true"
-        :overlay="false"
         class="media-explorer-item__actions"
         @click="handleActionClick">
         <template #trigger="{ open }">

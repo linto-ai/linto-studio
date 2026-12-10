@@ -17,6 +17,7 @@ const choices = {
   serviceName: "whisper",
   language: "en-US",
   diarization: true,
+  speakerCount: 2,
   voiceCollections: ["c1"],
   membersRight: 3,
   folderId: "f1",
@@ -32,6 +33,7 @@ test("computeConversationSettings() turns the choices into request fields", (t) 
   t.is(transcription.endpoint, "stt/transcribe")
   t.is(transcription.lang, "en-US")
   t.true(transcription.transcriptionConfig.diarizationConfig.enableDiarization)
+  t.is(transcription.transcriptionConfig.diarizationConfig.numberOfSpeaker, 2)
   t.deepEqual(transcription.speakerIdentificationCollections, ["c1"])
   t.false("diarization" in transcription)
   t.deepEqual(sharing, { membersRight: 3, folderId: "f1" })

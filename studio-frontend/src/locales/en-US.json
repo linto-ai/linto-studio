@@ -972,7 +972,6 @@
     },
     "language": {
       "detection": "Automatic detection",
-      "selected_count": "No language selected | 1 language selected | {count} languages selected",
       "search": "Search...",
       "group_suggested": "Suggestions",
       "group_all": "All languages"
@@ -1006,7 +1005,6 @@
       "count_auto": "Auto",
       "count_fixed": "Fixed",
       "no_identification": "No identification",
-      "selected_count": "No collection selected | 1 collection selected | {count} collections selected",
       "notices": {
         "after_recording_only": "Only after the recording.",
         "during_recording_only": "Only during the recording.",
@@ -2609,8 +2607,8 @@
     "search_placeholder": "Search...",
     "no_results": "No results",
     "select_all": "Select all",
-    "selected_count": "No item selected | 1 item selected | {count} items selected",
-    "clear_selection": "Uncheck all"
+    "remove_all": "Remove all",
+    "placeholder": "Select..."
   },
   "actions": "Actions",
   "chat": {

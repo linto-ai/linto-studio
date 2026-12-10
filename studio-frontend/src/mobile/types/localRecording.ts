@@ -4,13 +4,15 @@
 // is (chunks in the `chunks` table on the web, one file in the native app).
 //
 // Life of a row: created when the microphone starts (RecordingStage,
-// buildLocalRecording), its audio completed while recording and at the
-// stop, named on the stop sheet (send), then sent and retried by the
-// mobileRecordings store alone.
+// buildLocalRecording), its audio completed while recording, kept on the
+// phone at the stop (local) until the user sends it to an organization
+// (send), then sent and retried by the mobileRecordings store alone. A
+// recording sent and kept can be sent again (send): as a copy, a row of its
+// own with its own audio, the source left as it was.
 
 export type RecordingStatus =
   | "recording"
-  | "naming"
+  | "local"
   | "queued"
   | "uploading"
   | "uploaded"
@@ -95,9 +97,11 @@ export interface SendError {
 
 // The conversation this recording becomes on the server.
 export interface ServerConversation {
-  // Frozen when the recording starts, or at its stop when not known yet
-  // (the page still loading). A transcription still null then (offline,
-  // no service) is resolved when sending, from the remembered choices.
+  // Where and how it is sent: null until the user sends it (status
+  // "local"), then frozen. A row queued by an older version of the app may
+  // still miss its transcription and sharing: resolved when sending, from
+  // the organization's remembered choices.
+  organizationId: string | null
   transcription: TranscriptionSettings | null
   sharing: SharingSettings | null
   // Once created on the server.
@@ -111,7 +115,6 @@ export interface ServerConversation {
 
 export interface LocalRecording {
   id: string
-  organizationId: string
   createdAt: number
   // App language when recorded: the default transcription language when
   // the transcription is resolved later.

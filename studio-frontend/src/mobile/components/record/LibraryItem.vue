@@ -8,17 +8,19 @@
         <span class="m-library-item__name">{{ recording.name }}</span>
         <span class="m-muted">{{ details }}</span>
         <span
+          class="m-library-item__status"
+          :class="`m-library-item__status--${status.tone}`">
+          <span class="m-library-item__status-icon">
+            <PhIcon :name="status.icon" size="xs" />
+          </span>
+          {{ statusLabel }}
+        </span>
+        <span
           v-if="errorMessage"
-          class="m-library-item__note"
-          :class="`m-library-item__note--${status.tone}`">
+          class="m-library-item__status"
+          :class="`m-library-item__status--${status.tone}`">
           {{ errorMessage }}
         </span>
-      </span>
-      <span
-        class="m-library-item__status"
-        :class="`m-library-item__status--${status.tone}`">
-        <PhIcon :name="status.icon" size="xs" />
-        {{ statusLabel }}
       </span>
       <PhIcon name="caret-right" size="sm" class="m-muted" />
     </button>
@@ -37,14 +39,18 @@ import { formatFileSize } from "@/mobile/tools/formatFileSize.js"
 import { formatMediaDate } from "@/mobile/tools/formatMediaDate.js"
 import { describeRecordingStatus } from "@/mobile/tools/describeRecordingStatus.js"
 
+// One recording on the phone: its name, when and how long, and where it
+// stands (only here, being sent to an organization, also online there).
 export default {
   name: "LibraryItem",
   components: { PhIcon },
   props: {
     recording: { type: Object, required: true },
+    // Name of the organization it is sent to; empty while unsent.
+    organizationName: { type: String, default: "" },
     online: { type: Boolean, default: true },
-    // Transcription minutes available and when the quota renews, for a
-    // recording waiting for them
+    // Transcription minutes left in that organization and when its quota
+    // renews, for a recording waiting for them
     creditMinutes: { type: Number, default: null },
     creditResetAt: { type: String, default: null },
   },
@@ -68,6 +74,7 @@ export default {
     statusLabel() {
       return this.$t(this.status.label, {
         progress: this.recording.conversation.sendProgress,
+        organization: this.organizationName,
       })
     },
     errorMessage() {
@@ -125,43 +132,32 @@ export default {
   white-space: nowrap;
 }
 
-.m-library-item__note--danger {
-  color: var(--m-danger);
-}
-
-.m-library-item__note--warning {
-  color: var(--m-warning-text);
-}
-
-.m-library-item__note--info {
-  color: var(--m-info);
-}
-
+/* Info and success colors are too light for small text: they tint the
+   icon only, the text stays muted. */
 .m-library-item__status {
-  flex: none;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--m-space-1);
-  padding: 2px var(--m-space-2);
-  border-radius: var(--m-radius-round);
-  font-size: 11px;
-  font-weight: 600;
-  background: var(--m-info-soft);
+  color: var(--m-text-muted);
+}
+
+.m-library-item__status-icon {
+  display: inline-flex;
+}
+
+.m-library-item__status--info .m-library-item__status-icon {
   color: var(--m-info);
 }
 
-.m-library-item__status--success {
-  background: var(--m-primary-soft);
+.m-library-item__status--success .m-library-item__status-icon {
   color: var(--m-primary);
 }
 
 .m-library-item__status--warning {
-  background: var(--m-warning-soft);
   color: var(--m-warning-text);
 }
 
 .m-library-item__status--danger {
-  background: var(--m-danger-soft);
   color: var(--m-danger);
 }
 

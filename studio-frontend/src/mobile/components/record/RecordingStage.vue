@@ -24,6 +24,7 @@
         "
         @click="togglePause" />
       <p class="m-muted m-recording-stage__hint">
+        <PhIcon name="lock-simple" size="xs" />
         {{ $t("mobile.record.local_only") }}
       </p>
       <slot />
@@ -32,6 +33,7 @@
 </template>
 
 <script>
+import PhIcon from "@/components/atoms/PhIcon.vue"
 import RecordButton from "@/mobile/components/record/RecordButton.vue"
 import RecordTimer from "@/mobile/components/record/RecordTimer.vue"
 import LevelMeter from "@/mobile/components/record/LevelMeter.vue"
@@ -57,10 +59,9 @@ const ROW_SAVE_TIMEOUT_MS = 10_000
 
 // The recording in progress on the Record page: microphone, timer, level,
 // pause, notices, wake lock, interruptions. The page never sees the
-// recorder: it hands over the microphone and the settings to freeze on the
-// recording, and hears the state ("state-change": idle, starting,
-// recording, paused, denied, blocked) and the id of a stopped recording
-// ("stopped"). The recording's row (mobileRecordings) is created when the
+// recorder: it hands over the microphone, and hears the state
+// ("state-change": idle, starting, recording, paused, denied, blocked) and
+// the id of a stopped recording ("stopped"). The recording's row (mobileRecordings) is created when the
 // microphone starts and completed along the way.
 //
 // A web page cannot record in the background: iOS mutes the microphone as
@@ -80,13 +81,16 @@ const ROW_SAVE_TIMEOUT_MS = 10_000
 // page then opens its stop sheet); while the microphone starts, it waits.
 export default {
   name: "RecordingStage",
-  components: { RecordButton, RecordTimer, LevelMeter, RecordingNotice },
+  components: {
+    PhIcon,
+    RecordButton,
+    RecordTimer,
+    LevelMeter,
+    RecordingNotice,
+  },
   props: {
     // Audio input picked by the user; null for the default one.
     microphoneId: { type: String, default: null },
-    // Frozen on the recording when it starts (or at its stop, for what was
-    // still unknown): ConversationSettings, null while the page loads.
-    conversationSettings: { type: Object, default: null },
   },
   data() {
     return {
@@ -247,8 +251,6 @@ export default {
         "mobileRecordings/create",
         buildLocalRecording({
           id,
-          organizationId:
-            this.$store.getters["organizations/getCurrentOrganizationScope"],
           name: buildRecordingName(
             new Date(),
             this.$i18n.locale,
@@ -258,7 +260,6 @@ export default {
           locale: this.$i18n.locale,
           mimeType,
           storage,
-          settings: this.conversationSettings,
           createdAt: Date.now(),
         }),
       )
@@ -352,7 +353,6 @@ export default {
           gaps: [...this.session.gaps],
           ...recorderPatch,
         },
-        settings: this.conversationSettings,
       })
       this.session.pauseReason = null
       this.changeState("idle")
