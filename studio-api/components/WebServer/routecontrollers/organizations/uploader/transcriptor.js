@@ -49,7 +49,7 @@ const { openToAppend } = require(
   `${process.cwd()}/components/WebServer/controllers/conversation/partial`,
 )
 const { readHotwords } = require(
-  `${process.cwd()}/components/WebServer/controllers/hotwords/injection`,
+  `${process.cwd()}/components/WebServer/controllers/hotwordDictionary/selection`,
 )
 
 async function transcribeReq(req, res, next) {
@@ -154,8 +154,6 @@ async function transcribe(isSingleFile, req, res, next) {
     if (hotwords.words.length > 0) {
       speakerId.transcriptionConfig.hotwords = hotwords.words
     }
-    // Replaces the ids of the client by the dictionaries as they are now
-    req.body.hotwordDictionaries = hotwords.dictionaries
     req.body.transcriptionConfig = JSON.stringify(speakerId.transcriptionConfig)
     // Keep the security headers (which may carry the shared X-Speaker-Id-Token)
     // in a local variable: never stash them on req.body, where they could ride
@@ -194,7 +192,11 @@ async function transcribe(isSingleFile, req, res, next) {
 
     let conversation
     try {
-      conversation = await createConversation(processingJob, req.body)
+      conversation = await createConversation(
+        processingJob,
+        req.body,
+        hotwords.dictionaries,
+      )
     } catch (err) {
       deleteFile(file_data.storageFilePath)
       throw err
@@ -224,7 +226,7 @@ async function transcribe(isSingleFile, req, res, next) {
   }
 }
 
-async function createConversation(processing_job, body) {
+async function createConversation(processing_job, body, hotwordDictionaries) {
   if (processing_job && processing_job.jobid) {
     let job = {
       type: "transcription",
@@ -248,10 +250,10 @@ async function createConversation(processing_job, body) {
       )
     }
 
-    if (body.hotwordDictionaries?.length > 0) {
-      // Kept as sent: a dictionary may change after the transcription
+    if (hotwordDictionaries.length > 0) {
+      // Snapshot: a dictionary may change after the transcription
       conversation.metadata.transcription.hotwordDictionaries =
-        body.hotwordDictionaries
+        hotwordDictionaries
     }
 
     if (body.partial) {

@@ -4,7 +4,7 @@ const mockModel = {
 jest.mock(`${process.cwd()}/lib/mongodb/models`, () => mockModel)
 
 const { readHotwords } = require(
-  `${process.cwd()}/components/WebServer/controllers/hotwords/injection`,
+  `${process.cwd()}/components/WebServer/controllers/hotwordDictionary/selection`,
 )
 
 const ORG_ID = "0123456789abcdef01234567"

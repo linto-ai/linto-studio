@@ -6,6 +6,7 @@ const {
 } = require(
   `${process.cwd()}/components/WebServer/error/exception/hotwordDictionary`,
 )
+const { throwIfError } = require(`${process.cwd()}/lib/utility/throwIfError`)
 const { sanitizeWords, MAX_WORD_LENGTH } = require(
   `${process.cwd()}/lib/dao/hotwordDictionary/words`,
 )
@@ -50,9 +51,11 @@ async function findDictionary(req) {
 }
 
 async function refuseNameTaken(organizationId, name, exceptId = null) {
-  const sameName = await model.hotwordDictionaries.getByOrganizationIdAndName(
-    organizationId,
-    name,
+  const sameName = throwIfError(
+    await model.hotwordDictionaries.getByOrganizationIdAndName(
+      organizationId,
+      name,
+    ),
   )
   const isTaken = sameName.some(
     (dictionary) => dictionary._id.toString() !== exceptId,
@@ -66,8 +69,10 @@ async function refuseNameTaken(organizationId, name, exceptId = null) {
 
 async function getHotwordDictionaries(req, res, next) {
   try {
-    const dictionaries = await model.hotwordDictionaries.getByOrganizationId(
-      req.params.organizationId,
+    const dictionaries = throwIfError(
+      await model.hotwordDictionaries.getByOrganizationId(
+        req.params.organizationId,
+      ),
     )
     res.status(200).send(dictionaries)
   } catch (err) {
@@ -123,7 +128,7 @@ async function updateHotwordDictionary(req, res, next) {
       changes.words = readWords(req.body.words)
     }
 
-    await model.hotwordDictionaries.update(changes)
+    throwIfError(await model.hotwordDictionaries.update(changes))
     const updated = await findDictionary(req)
     res.status(200).send(updated)
   } catch (err) {
