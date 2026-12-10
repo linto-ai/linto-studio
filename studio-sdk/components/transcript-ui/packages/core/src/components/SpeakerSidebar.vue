@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SpeakerIndicator, SwitchToggle, EditableText, SelectableListItem, EditorIcon, RangeSlider, SpeakerMenu } from "@linto-ai/transcript-ui-ui"
+import { Button, SpeakerIndicator, SwitchToggle, EditableText, SelectableListItem, EditorIcon, RangeSlider, SpeakerMenu } from "@linto-ai/transcript-ui-ui"
 import { computed, ref, useId } from "vue"
 import ChannelSelector from "./ChannelSelector.vue"
 import TranslationSelector from "./TranslationSelector.vue"
@@ -188,9 +188,9 @@ function onSelectVersion(versionNumber: number): void {
       </div>
     </section>
     <!-- Subtitles are a desktop surface: Layout only mounts the banner above
-         the breakpoint, and the fullscreen view is opened by the host, not
-         from here. On a phone the whole section is inert — including the font
-         size and watermark controls, which hang off the switch above them. -->
+         the breakpoint. On a phone the whole section is inert — including the
+         font size and watermark controls, which hang off the switch above
+         them — and the fullscreen view is opened by the host instead. -->
     <section v-if="core.subtitle && !isMobile" class="sidebar-section">
       <h2 class="sidebar-title">{{ t("sidebar.subtitle") }}</h2>
       <div class="subtitle-toggle">
@@ -228,6 +228,14 @@ function onSelectVersion(versionNumber: number): void {
           v-model="core.subtitle.watermark.pinned.value"
           :disabled="!core.subtitle.isVisible.value" />
       </div>
+      <!-- Independent of the banner switch: the fullscreen view opens with
+           the banner on or off. -->
+      <Button
+        variant="secondary"
+        icon="maximize"
+        block
+        :label="t('subtitle.enterFullscreen')"
+        @click="core.subtitle.enterFullscreen()" />
     </section>
     <section v-if="core.live && core.live.ttsAvailable" class="sidebar-section">
       <h2 class="sidebar-title">{{ t("sidebar.voicePlayback") }}</h2>

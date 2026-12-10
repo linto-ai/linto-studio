@@ -77,17 +77,21 @@ onUnmounted(() => {
 
 <template>
   <div ref="container" class="subtitle-fullscreen">
-    <button
-      class="subtitle-fullscreen__close"
-      :aria-label="t('subtitle.exitFullscreen')"
-      @click="close">
-      <X :size="24" />
-    </button>
-    <canvas
-      ref="canvas"
-      class="subtitle-fullscreen__canvas"
-      :class="{ 'subtitle-fullscreen__canvas--shrunk': watermarkVisible }"></canvas>
-    <SubtitleWatermark :visible="watermarkVisible" />
+    <div class="subtitle-fullscreen__stage">
+      <button
+        class="subtitle-fullscreen__close"
+        :aria-label="t('subtitle.exitFullscreen')"
+        @click="close">
+        <X :size="24" />
+      </button>
+      <canvas
+        ref="canvas"
+        class="subtitle-fullscreen__canvas"
+        :class="{
+          'subtitle-fullscreen__canvas--shrunk': watermarkVisible,
+        }"></canvas>
+      <SubtitleWatermark :visible="watermarkVisible" />
+    </div>
   </div>
 </template>
 
@@ -99,10 +103,40 @@ onUnmounted(() => {
   position: fixed;
   inset: 0;
   z-index: var(--z-fullscreen);
+  background-color: var(--color-black);
+  /* The stage sizes itself on this box (cqw/cqh): unlike vh, it excludes the
+     area under Safari's toolbars. */
+  container-type: size;
+}
+
+/* Holds everything that turns with the text. A separate element because the
+   fullscreen element itself gets transform: none !important from the UA
+   stylesheet (Android). Also the anchor of the close button and watermark. */
+.subtitle-fullscreen__stage {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-black);
+}
+
+/* Phone left in portrait because the orientation lock failed (iPhone,
+   Firefox Android): lay the stage out landscape, then turn it a quarter, in
+   the same direction as lock("landscape"). The canvas measures its layout
+   box, which ignores transforms, so it wraps lines on the long side. Once the
+   screen really is landscape (lock succeeded, or the user turned the phone),
+   the query no longer matches and nothing turns. */
+@media (max-width: 767px) {
+  @container (orientation: portrait) {
+    .subtitle-fullscreen__stage {
+      inset: auto;
+      top: 50%;
+      left: 50%;
+      width: 100cqh;
+      height: 100cqw;
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+  }
 }
 
 .transcript-ui-root .subtitle-fullscreen__close {

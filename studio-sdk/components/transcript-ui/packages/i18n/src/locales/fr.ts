@@ -37,6 +37,7 @@ const fr = {
   "sidebar.bilingual": "Traductions croisées",
   "language.wildcard": "Multi-langue",
   "select.filter": "Rechercher…",
+  "subtitle.enterFullscreen": "Afficher en plein écran",
   "subtitle.exitFullscreen": "Quitter le plein écran",
   "subtitle.show": "Afficher les sous-titres",
   "subtitle.fontSize": "Taille de police",

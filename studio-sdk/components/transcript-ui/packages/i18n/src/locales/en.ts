@@ -39,6 +39,7 @@ const en: Record<keyof typeof fr, string> = {
   'sidebar.bilingual': 'Cross subtitles',
   'language.wildcard': 'Multilingual',
   'select.filter': 'Search…',
+  'subtitle.enterFullscreen': 'Show fullscreen',
   'subtitle.exitFullscreen': 'Exit fullscreen',
   'subtitle.show': 'Show subtitles',
   'subtitle.fontSize': 'Font size',
