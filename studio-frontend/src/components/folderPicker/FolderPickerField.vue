@@ -18,8 +18,26 @@
         {{ $t("folders.picker.browse") }}
       </span>
     </component>
+    <BareModal
+      v-if="isPickerOpen && folders"
+      :value="true"
+      :aria-label="title"
+      size="lg"
+      cancel-on-escape
+      @input="isPickerOpen = false">
+      <template #content>
+        <FolderPicker
+          :folders="folders"
+          :folder-id="value"
+          :loading="loading"
+          :title="title"
+          :confirm-label="confirmLabel"
+          @select="select"
+          @cancel="isPickerOpen = false" />
+      </template>
+    </BareModal>
     <FolderPickerModal
-      v-if="isPickerOpen"
+      v-else-if="isPickerOpen"
       :folder-id="value"
       :title="title"
       :confirm-label="confirmLabel"
@@ -30,13 +48,15 @@
 
 <script>
 import { mapGetters } from "vuex"
+import BareModal from "@/components/molecules/BareModal.vue"
+import FolderPicker from "./FolderPicker.vue"
 import FolderPickerModal from "./FolderPickerModal.vue"
 
 // A form field holding a folder id (null = "Médias"), the size of a select:
 // the folder, and "Parcourir…" to open the picker and change it.
 export default {
   name: "FolderPickerField",
-  components: { FolderPickerModal },
+  components: { BareModal, FolderPicker, FolderPickerModal },
   props: {
     value: { type: String, default: null },
     // The items are spread over several folders: the field says so, and
@@ -46,6 +66,11 @@ export default {
     // (folderName) => label of the confirm button
     confirmLabel: { type: Function, required: true },
     readonly: { type: Boolean, default: false },
+    // Folders of another organization than the current one: the field and
+    // its picker read them instead of the folders store.
+    folders: { type: Array, default: null },
+    // Whether these folders are being loaded
+    loading: { type: Boolean, default: false },
   },
   data() {
     return {
@@ -57,6 +82,10 @@ export default {
       getFolderById: "getFolderById",
       isLoadingFolders: "getLoading",
     }),
+    isLoading() {
+      if (this.folders) return this.loading
+      return this.isLoadingFolders
+    },
     // What the field shows: several folders, "Médias" (null), the folder,
     // a spinner while the folders load, or a folder not found (deleted, or
     // private and not shared with the user).
@@ -73,9 +102,9 @@ export default {
           name: this.$t("folders.uncategorized"),
         }
       }
-      const folder = this.getFolderById(this.value)
+      const folder = this.findFolder(this.value)
       if (folder) return { icon: "folder", name: folder.name }
-      if (this.isLoadingFolders) {
+      if (this.isLoading) {
         return {
           icon: "circle-notch",
           name: this.$t("common.loading"),
@@ -89,12 +118,19 @@ export default {
     },
   },
   methods: {
+    findFolder(folderId) {
+      if (this.folders) {
+        return this.folders.find((folder) => folder._id === folderId)
+      }
+      return this.getFolderById(folderId)
+    },
     openPicker() {
       this.isPickerOpen = true
     },
     select(folderId) {
       this.$emit("input", folderId)
       this.$emit("change", folderId)
+      this.isPickerOpen = false
     },
   },
 }

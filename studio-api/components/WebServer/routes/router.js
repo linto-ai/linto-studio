@@ -75,6 +75,7 @@ const disableAuthIfDev = (route) => {
     route.requireOrganizationAdminAccess = false
     route.requireOrganizationGuestAccess = false
     route.requireOrganizationMaintainerAccess = false
+    route.requireOrganizationMaintainerOrConversationOwnerAccess = false
     route.requireOrganizationMemberAccess = false
     route.requireOrganizationUploaderAccess = false
     route.requireReadTaxonomyAccess = false
@@ -130,6 +131,10 @@ const loadMiddlewares = (route) => {
     middlewares.push(organization_middlewares.asAdminAccess)
   if (route.requireOrganizationMaintainerAccess)
     middlewares.push(organization_middlewares.asMaintainerAccess)
+  if (route.requireOrganizationMaintainerOrConversationOwnerAccess)
+    middlewares.push(
+      organization_middlewares.asMaintainerOrConversationOwnerAccess,
+    )
   if (route.requireOrganizationMeetingManagerAccess)
     middlewares.push(organization_middlewares.asMeetingManagerAccess)
   if (route.requireOrganizationQuickMeetingAccess)

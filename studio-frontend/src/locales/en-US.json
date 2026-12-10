@@ -2395,7 +2395,29 @@
     "column_user": "User",
     "column_status": "Status",
     "column_right": "Right",
-    "column_actions": ""
+    "column_actions": "",
+    "transfer": {
+      "change_owner": "Change owner",
+      "move": "Move to an organization",
+      "several_owners": "The selected media have different owners.",
+      "change_owner_title": "Change the owner of the media | Change the owner of {count} media",
+      "new_owner_label": "New owner",
+      "owner_placeholder": "Choose a member",
+      "owner_changed": "The owner has been changed",
+      "move_title": "Move the media to another organization | Move {count} media to another organization",
+      "organization_label": "Target organization",
+      "organization_placeholder": "Choose an organization",
+      "no_organization": "You are not a member of any other organization where you can add media.",
+      "folder_label": "Target folder",
+      "folder_title": "Choose the target folder",
+      "members_right_label": "Right of the organization members",
+      "private_folder_hint": "This folder is private: only its members will have access to the media.",
+      "owner_label": "Owner in the target organization",
+      "move_warning": "The media will be moved to the selected organization and will no longer be visible to the current members.",
+      "move_action": "Move",
+      "moved": "The media has been moved | The {count} media have been moved",
+      "error": "The transfer failed"
+    }
   },
   "tags": {
     "add_tag_to_conversation": "Add tag",

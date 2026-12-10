@@ -1,4 +1,62 @@
 {
+  "/api/organizations/{organizationId}/conversations/transfer": {
+    "post": {
+      "tags": ["organizations maintainers"],
+      "summary": "Change the owner of a list of conversations, or move them to another organization",
+      "description": "Allowed to the maintainers of the organization and to the owner of every listed conversation; the conversations must belong to the organization. With organizationId the conversations move to that organization, where the caller must be at least uploader: their tags are dropped, individual rights are kept, as custom rights for the members of the target organization and as shares for the other users, and a private folder imposes its own rights.",
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OrganizationId"
+        }
+      ],
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "conversationIds": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                },
+                "ownerId": {
+                  "type": "string",
+                  "description": "New owner, a member of the organization of the conversations (of the target organization on a move, where it defaults to the caller)"
+                },
+                "organizationId": {
+                  "type": "string",
+                  "description": "Target organization of a move"
+                },
+                "folderId": {
+                  "type": "string",
+                  "description": "Folder of the target organization, its root when omitted"
+                },
+                "membersRight": {
+                  "type": "integer",
+                  "description": "Right of the members of the target organization, unchanged when omitted"
+                }
+              },
+              "required": ["conversationIds"]
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "OK"
+        },
+        "400": {
+          "$ref": "#/components/responses/BadRequest"
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "404": {
+          "$ref": "#/components/responses/NotFound"
+        }
+      }
+    }
+  },
   "/api/organizations/{organizationId}/users": {
     "post": {
       "tags": ["organizations maintainers"],

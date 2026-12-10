@@ -758,4 +758,6 @@ module.exports = {
   moveConversation,
   listFolderConversations,
   uncategorizeConversations,
+  getRequiredFolder,
+  checkFolderAccess,
 }

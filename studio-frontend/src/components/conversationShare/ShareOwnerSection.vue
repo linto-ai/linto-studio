@@ -1,14 +1,31 @@
 <template>
   <section class="share-owner">
-    <ShareSectionHeader
-      icon="crown"
-      :title="$t('share_menu.owner_label')"
-      :count="1" />
+    <ShareSectionHeader icon="crown" :title="$t('share_menu.owner_label')">
+      <template v-if="canTransfer" #actions>
+        <Button
+          variant="secondary"
+          size="sm"
+          icon="user-switch"
+          :title="$t('share_menu.transfer.change_owner')"
+          :aria-label="$t('share_menu.transfer.change_owner')"
+          @click="$emit('change-owner')" />
+        <Button
+          variant="secondary"
+          size="sm"
+          icon="buildings"
+          :title="$t('share_menu.transfer.move')"
+          :aria-label="$t('share_menu.transfer.move')"
+          @click="$emit('move')" />
+      </template>
+    </ShareSectionHeader>
 
-    <div class="share-owner__row">
+    <div v-if="ownerId" class="share-owner__row">
       <UserInfoInline :user="owner" :user-id="ownerId" :role="owner?.role" />
       <RightSelect :value="FULL_RIGHTS" readonly />
     </div>
+    <p v-else class="share-owner__several">
+      {{ $t("share_menu.transfer.several_owners") }}
+    </p>
   </section>
 </template>
 
@@ -26,9 +43,11 @@ export default {
   name: "ShareOwnerSection",
   components: { UserInfoInline, ShareSectionHeader, RightSelect },
   props: {
-    ownerId: { type: String, required: true },
+    // null: the selected media have different owners
+    ownerId: { type: String, default: null },
     // Optional: UserInfoInline fetches the user itself when missing.
     owner: { type: Object, default: null },
+    canTransfer: { type: Boolean, default: false },
   },
   data() {
     return { FULL_RIGHTS }
@@ -52,6 +71,11 @@ export default {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+  }
+
+  &__several {
+    margin: 0;
+    color: var(--text-secondary);
   }
 }
 </style>

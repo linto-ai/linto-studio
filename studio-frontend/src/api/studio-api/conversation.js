@@ -698,3 +698,14 @@ export async function apiGetConversationChild(conversationId, fields, notif) {
 
   return res?.data ?? []
 }
+
+// New owner (ownerId) inside the organization, or move to another one
+// (organizationId, with ownerId, folderId and membersRight there)
+export async function apiTransferConversations(organizationId, payload, notif) {
+  return await sendRequest(
+    `${BASE_API}/organizations/${organizationId}/conversations/transfer`,
+    { method: "post" },
+    payload,
+    notif,
+  )
+}

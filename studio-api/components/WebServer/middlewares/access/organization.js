@@ -60,6 +60,17 @@ module.exports = {
       ROLES.MAINTAINER,
     )
   },
+  asMaintainerOrConversationOwnerAccess: async (req, res, next) => {
+    if (await isSystemAdmin(req)) return next()
+    if (await isOwner(req, req.params.organizationId)) return next()
+    await access(
+      req,
+      next,
+      req.params.organizationId,
+      req.payload.data.userId,
+      ROLES.MAINTAINER,
+    )
+  },
   asMeetingManagerAccess: async (req, res, next) => {
     if (await platformAccess.isSessionOperator(req)) return next()
     await access(
@@ -153,6 +164,25 @@ async function permissionAccess(req, res, next, access) {
       ),
     )
   else next()
+}
+
+// Owner of every requested conversation, all in the organization
+async function isOwner(req, organizationId) {
+  let convIds = req.body?.conversationIds
+  if (req.params.conversationId) convIds = [req.params.conversationId]
+  if (!Array.isArray(convIds) || convIds.length === 0) return false
+  const conversations = await model.conversations.getConvsListByIds(convIds, {
+    owner: 1,
+    organization: 1,
+  })
+  // The model returns its error: no ownership, the role decides
+  if (!Array.isArray(conversations)) return false
+  if (conversations.length !== new Set(convIds).size) return false
+  return conversations.every(
+    (conv) =>
+      conv.owner === req.payload.data.userId &&
+      conv.organization.organizationId === organizationId,
+  )
 }
 
 async function access(req, next, organizationId, userId, right) {
