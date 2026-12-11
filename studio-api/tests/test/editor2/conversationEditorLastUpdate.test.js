@@ -19,7 +19,7 @@ jest.mock(`${process.cwd()}/lib/mongodb/driver`, () => ({
 }))
 
 const conversationEditor = require(
-  `${process.cwd()}/lib/mongodb/models/conversationEditor`,
+  `${process.cwd()}/lib/mongodb/models/editor/conversationEditor`,
 )
 
 beforeEach(() => {

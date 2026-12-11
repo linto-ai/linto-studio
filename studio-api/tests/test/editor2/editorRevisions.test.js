@@ -21,7 +21,7 @@ jest.mock(`${process.cwd()}/lib/mongodb/driver`, () => ({
 }))
 
 const editorRevisions = require(
-  `${process.cwd()}/lib/mongodb/models/editorRevisions`,
+  `${process.cwd()}/lib/mongodb/models/editor/editorRevisions`,
 )
 
 beforeEach(() => {

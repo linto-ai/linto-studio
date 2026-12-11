@@ -10,7 +10,7 @@ jest.mock(`${process.cwd()}/lib/mongodb/driver`, () => ({
   constructor: { db: { collection: () => mockCollection } },
 }))
 
-const editorLocks = require(`${process.cwd()}/lib/mongodb/models/editorLocks`)
+const editorLocks = require(`${process.cwd()}/lib/mongodb/models/editor/editorLocks`)
 
 const LOCK_INPUT = {
   parentId: "conv-1",
