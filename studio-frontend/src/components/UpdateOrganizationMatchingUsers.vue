@@ -25,7 +25,6 @@
 import { bus } from "@/main.js"
 
 import { formsMixin } from "@/mixins/forms.js"
-import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { platformRoleMixin } from "@/mixins/platformRole.js"
 
 import { testMatchingEmail } from "@/tools/fields/testMatchingEmail"
@@ -39,7 +38,7 @@ import FormInput from "@/components/molecules/FormInput.vue"
 import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
 export default {
-  mixins: [formsMixin, orgaRoleMixin, platformRoleMixin],
+  mixins: [formsMixin, platformRoleMixin],
   props: {
     currentOrganization: {
       type: Object,

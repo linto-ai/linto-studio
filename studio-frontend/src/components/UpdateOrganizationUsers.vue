@@ -171,6 +171,8 @@
 <script>
 import { mapGetters } from "vuex"
 import { bus } from "@/main.js"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { platformRoleMixin } from "@/mixins/platformRole.js"
 import { ORGANIZATION_ROLES } from "@/const/organizationRoles.js"
@@ -270,27 +272,29 @@ export default {
     },
   },
   computed: {
-    ...mapGetters("billing", [
-      "can",
-      "isPerSeat",
-      "isUnmetered",
-      "seats",
-      "usage",
-      "usageByMember",
-      "currentPlan",
-      "subscription",
-    ]),
-    ...mapGetters("organizations", {
-      currentOrganizationScopeId: "getCurrentOrganizationScope",
-    }),
     ...mapGetters("apiStatus", ["isSaas"]),
     organizationId() {
       return this.currentOrganization._id
     },
-    // The billing store holds the viewer's own organization: reading it for
-    // another organization (backoffice) would show the wrong figures.
+    // The organization of the prop: the backoffice inspects others
+    org() {
+      return createOrganizationStoreAccessor(this.$store, this.organizationId)
+    },
+    ...mapOrgGetters({
+      can: { name: "billing/can", fallback: () => false },
+      isPerSeat: { name: "billing/isPerSeat", fallback: false },
+      isUnmetered: { name: "billing/isUnmetered", fallback: false },
+      seats: { name: "billing/seats", fallback: 1 },
+      usage: { name: "billing/usage", fallback: null },
+      usageByMember: { name: "billing/usageByMember", fallback: null },
+      currentPlan: { name: "billing/currentPlan", fallback: null },
+      subscription: { name: "billing/subscription", fallback: null },
+    }),
+    // Outside the backoffice the organization is the user's own, whose
+    // billing module the app loads (MenuOrgSwitcher): one inspected in the
+    // backoffice is read apart, orgUsage.
     isOwnOrganization() {
-      return this.organizationId === this.currentOrganizationScopeId
+      return !this.isBackofficePage
     },
     // Seats cap the collaborators (role >= uploader) of a per-seat plan; a comp
     // or managed organization is never capped.
@@ -536,12 +540,17 @@ export default {
     loadUsage() {
       if (this.isSaas && this.isBackofficePage) this.loadOrgUsage()
       if (!this.isOwnOrganization) return
-      this.$store.dispatch("billing/fetchUsageByMember", this.organizationId)
+      this.loadOrganizationBilling("billing/fetchUsageByMember")
       // Admin-only route: it carries the billing period the seat price is
       // prorated against.
       if (this.isAdmin && !this.isBackofficePage) {
-        this.$store.dispatch("billing/fetchSubscriptions", this.organizationId)
+        this.loadOrganizationBilling("billing/fetchSubscriptions")
       }
+    },
+    loadOrganizationBilling(name) {
+      this.org
+        .dispatch(name)
+        .catch((error) => console.error(`Billing ${name} failed`, error))
     },
     async loadOrgUsage() {
       this.orgUsage = (await apiGetUsage(this.organizationId)) || null
@@ -706,16 +715,25 @@ export default {
     },
     dispatchOrganization() {
       bus.$emit("user_orga_update")
-      if (this.isOwnOrganization)
-        this.$store.dispatch("organizations/refreshCurrentOrganization")
+      // Its module, when it has one (one inspected in the backoffice may
+      // not): the app reads the saved values from there
+      const organizationStore = createOrganizationStoreAccessor(
+        this.$store,
+        this.currentOrganization._id,
+      )
+      if (organizationStore.isRegistered())
+        organizationStore.dispatch("refresh")
     },
     // Same gating detail sendRequest dispatches on a 403 SAAS_FEATURE_LOCKED:
     // opens the onboarding/upgrade wizard (OnboardingWizard.vue, App.vue).
     lockedInvite() {
       this.$store.dispatch("billing/openUpgradeModal", {
-        code: "SAAS_FEATURE_LOCKED",
-        reason: "feature_disabled",
-        capability: "collaboration",
+        organizationId: this.organizationId,
+        reason: {
+          code: "SAAS_FEATURE_LOCKED",
+          reason: "feature_disabled",
+          capability: "collaboration",
+        },
       })
     },
   },

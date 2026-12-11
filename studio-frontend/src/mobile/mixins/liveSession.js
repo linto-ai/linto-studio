@@ -34,8 +34,10 @@ export const liveSessionMixin = {
     isVisio() {
       return this.quickSessionBot !== null
     },
+    // The quick session's own organization: it may run in another
+    // organization than the workspace shown.
     organizationId() {
-      return this.$store.getters["organizations/getCurrentOrganizationScope"]
+      return this.session?.organizationId ?? null
     },
     // The organization liveCreditMixin buys live minutes for
     liveOrganizationId() {

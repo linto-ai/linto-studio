@@ -87,9 +87,6 @@ export default {
   },
 
   computed: {
-    currentOrganization() {
-      return this.$store.getters["organizations/getCurrentOrganization"]
-    },
     isAuthenticated: function () {
       return this.$store.getters["auth/isLoggedIn"]
     },

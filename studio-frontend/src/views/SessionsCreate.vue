@@ -13,6 +13,7 @@
 <script>
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 
 import {
   apiGetSessionTemplates,
@@ -23,7 +24,7 @@ import LayoutV2 from "@/layouts/v2-layout.vue"
 import SessionCreateContent from "@/components/SessionCreateContent.vue"
 
 export default {
-  mixins: [orgaRoleMixin, organizationPermissionsMixin],
+  mixins: [orgaRoleMixin, organizationPermissionsMixin, organizationStoreMixin],
   props: {
     currentOrganizationScope: {
       type: String,
@@ -41,10 +42,11 @@ export default {
     // In SaaS the session permission depends on the org's plan: know it before
     // deciding whether the page is accessible.
     if (this.$store.getters["apiStatus/isSaas"]) {
-      await this.$store.dispatch(
-        "billing/fetchUsage",
-        this.currentOrganizationScope,
-      )
+      await this.org
+        .dispatch("billing/fetchUsage")
+        .catch((error) =>
+          console.error("Organization usage load failed", error),
+        )
     }
     if (!this.canCreateSession) {
       this.$router.push({ name: "not_found" })
@@ -61,9 +63,7 @@ export default {
   },
   computed: {
     canCreateSession() {
-      return (
-        this.isAtLeastMeetingManager && this.canSessionInCurrentOrganization
-      )
+      return this.isAtLeastMeetingManager && this.canSessionInOrganization
     },
     preloadTemplateId() {
       return this.$route.query.template ?? null

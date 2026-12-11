@@ -352,15 +352,18 @@
     <div class="flex col gap-tiny">
       <span>value: {{ storeFolderId }}</span>
       <FolderPickerField
+        :organization-id="demoOrganizationId"
         v-model="storeFolderId"
         title="Enregistrer « demo.m4a » dans…"
         :confirm-label="(name) => `Enregistrer dans « ${name} »`" />
       <FolderPickerField
+        :organization-id="demoOrganizationId"
         :value="null"
         mixed
         title="Déplacer 3 médias vers…"
         :confirm-label="(name) => `Déplacer dans « ${name} »`" />
       <FolderPickerField
+        :organization-id="demoOrganizationId"
         :value="storeFolderId"
         readonly
         title="Lecture seule"
@@ -709,6 +712,12 @@ export default {
         },
       ],
     }
+  },
+  computed: {
+    // A page without an organization in its URL: the default one
+    demoOrganizationId() {
+      return this.$store.getters["organizations/getDefaultOrganizationId"]
+    },
   },
   mounted() {},
   methods: {

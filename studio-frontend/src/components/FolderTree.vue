@@ -48,8 +48,13 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
+import { mapOrgActions } from "@/tools/store/mapOrgActions.js"
+import { getStoreModuleState } from "@/tools/store/getStoreModuleState.js"
+import { computeMediaListStoreType } from "@/tools/store/computeMediaListStoreType.js"
+import { NO_FOLDERS } from "@/const/folderStore.js"
 import FolderTreeNode from "./FolderTreeNode.vue"
 import FolderAccessModal from "./FolderAccessModal.vue"
 import FormInput from "@/components/molecules/FormInput.vue"
@@ -57,7 +62,7 @@ import FormInput from "@/components/molecules/FormInput.vue"
 
 export default {
   name: "FolderTree",
-  mixins: [orgaRoleMixin],
+  mixins: [orgaRoleMixin, organizationStoreMixin],
   components: { FolderTreeNode, FolderAccessModal, FormInput },
   data() {
     return {
@@ -71,10 +76,12 @@ export default {
     }
   },
   watch: {
-    getCurrentOrganizationScope(newOrgId, oldOrgId) {
-      if (newOrgId && newOrgId !== oldOrgId) {
-        this.fetchFolders()
-      }
+    // On mount and on every organization change
+    loadableOrganizationId: {
+      immediate: true,
+      handler(organizationId) {
+        if (organizationId) this.loadFolders()
+      },
     },
     showCreateInput(val) {
       if (!val) {
@@ -82,15 +89,29 @@ export default {
       }
     },
   },
-  mounted() {
-    this.fetchFolders()
-  },
   computed: {
-    ...mapGetters("folders", {
-      folderTree: "getFolderTree",
-      foldersLoading: "getLoading",
+    // The menu also shows on user settings, whose URL has no organization:
+    // the default one there
+    organizationId() {
+      return (
+        this.$route.params.organizationId ??
+        this.$store.getters["organizations/getDefaultOrganizationId"]
+      )
+    },
+    // Module of the media list shown, its search and tags filter the tree
+    mediaListStoreType() {
+      return computeMediaListStoreType(
+        this.organizationId,
+        this.$store.getters["organizations/getCurrentMediaList"],
+      )
+    },
+    // Set once the organization's module is there to load into
+    loadableOrganizationId() {
+      return this.org.isRegistered() ? this.organizationId : null
+    },
+    ...mapOrgGetters({
+      folderTree: { name: "folders/getFolderTree", fallback: NO_FOLDERS },
     }),
-    ...mapGetters("organizations", ["getCurrentOrganizationScope"]),
     // Fake folder for the trailing "+" row (rendered via FolderTreeNode,
     // virtual mode) — _id never matches a real selectedFolderId, so it's
     // never shown as active.
@@ -98,33 +119,47 @@ export default {
       return { _id: "__create__", name: this.$t("folders.create") }
     },
     selectedFolderId() {
-      const storeScope = this.$store.getters["organizations/getStoreScope"]
-      if (storeScope) {
-        const hasSearch = this.$store.getters[`${storeScope}/search`]
-        const hasTags =
-          (this.$store.state[storeScope]?.selectedTagIds ?? []).length > 0
-        if (hasSearch || hasTags) return "__search__"
-      }
+      const storeScope = this.mediaListStoreType
+      const hasSearch = this.$store.getters[`${storeScope}/search`]
+      const hasTags =
+        (
+          getStoreModuleState(this.$store.state, storeScope)?.selectedTagIds ??
+          []
+        ).length > 0
+      if (hasSearch || hasTags) return "__search__"
       return this.$route.params.folderId
     },
     currentUserRole() {
-      return this.$store.getters["organizations/getUserRoleInOrganization"] || 0
+      return (
+        this.$store.getters["organizations/getRoleInOrganization"](
+          this.organizationId,
+        ) || 0
+      )
     },
     currentUserId() {
       return this.$store.getters["user/getUserId"] || ""
     },
   },
   methods: {
-    ...mapActions("folders", ["fetchFolders"]),
+    ...mapOrgActions({ fetchFolders: "folders/fetchFolders" }),
+    async loadFolders() {
+      try {
+        await this.fetchFolders()
+      } catch (error) {
+        console.error("cannot load the folders", error)
+      }
+    },
     toggleCreate() {
       this.showCreateInput = !this.showCreateInput
     },
     clearSearch() {
-      const storeScope = this.$store.getters["organizations/getStoreScope"]
-      if (!storeScope) return
+      const storeScope = this.mediaListStoreType
       const hasSearch = !!this.$store.getters[`${storeScope}/search`]
       const hasTags =
-        (this.$store.state[storeScope]?.selectedTagIds ?? []).length > 0
+        (
+          getStoreModuleState(this.$store.state, storeScope)?.selectedTagIds ??
+          []
+        ).length > 0
       if (!hasSearch && !hasTags) return
       this.$store.dispatch(`${storeScope}/setSearchQuery`, "")
       this.$store.dispatch(`${storeScope}/clearSelectedTagIds`)
@@ -139,7 +174,7 @@ export default {
       this.$router.push({
         name: "explore",
         params: {
-          organizationId: this.getCurrentOrganizationScope,
+          organizationId: this.organizationId,
           folderId,
         },
       })
@@ -153,7 +188,7 @@ export default {
       }
       this._creating = true
       try {
-        await this.$store.dispatch("folders/createFolder", { name })
+        await this.org.dispatch("folders/createFolder", { name })
         this.newFolderName = ""
         this.createField.error = null
         this.showCreateInput = false
@@ -167,22 +202,22 @@ export default {
       this.showCreateInput = false
     },
     async handleRename({ folderId, name }) {
-      await this.$store.dispatch("folders/updateFolder", {
+      await this.org.dispatch("folders/updateFolder", {
         folderId,
         payload: { name },
       })
     },
     async handleDelete(folderId) {
-      await this.$store.dispatch("folders/deleteFolder", folderId)
+      await this.org.dispatch("folders/deleteFolder", folderId)
       if (this.$route.params.folderId === folderId) {
         this.$router.push({
           name: "explore",
-          params: { organizationId: this.getCurrentOrganizationScope },
+          params: { organizationId: this.organizationId },
         })
       }
     },
     async handleCreateChild({ parentId, name }) {
-      await this.$store.dispatch("folders/createFolder", {
+      await this.org.dispatch("folders/createFolder", {
         name,
         parentId,
       })
@@ -191,24 +226,22 @@ export default {
       this.accessFolder = folder
     },
     async refreshAfterDrop() {
-      await this.$store.dispatch("folders/fetchFolders")
+      await this.fetchFolders()
     },
     async handleDropMedia({ folderId, conversationIds }) {
       try {
-        await this.$store.dispatch("folders/moveConversationsToFolder", {
+        await this.org.dispatch("folders/moveConversationsToFolder", {
           folderId,
           conversationIds,
         })
         await this.refreshAfterDrop()
-        const storeScope = this.$store.getters["organizations/getStoreScope"]
-        if (storeScope) {
-          // Remove moved medias from current list instead of full reload
-          const currentFolderId = this.$route.params.folderId
-          if (folderId !== currentFolderId) {
-            this.$store.commit(`${storeScope}/deleteMedias`, conversationIds)
-          }
-          this.$store.commit(`${storeScope}/clearSelectedMedias`)
+        const storeScope = this.mediaListStoreType
+        // Remove moved medias from current list instead of full reload
+        const currentFolderId = this.$route.params.folderId
+        if (folderId !== currentFolderId) {
+          this.$store.commit(`${storeScope}/deleteMedias`, conversationIds)
         }
+        this.$store.commit(`${storeScope}/clearSelectedMedias`)
       } catch (error) {
         console.error("Error moving conversations to folder:", error)
       }

@@ -1,22 +1,12 @@
 <template>
   <div id="app">
     <div id="app-view" class="flex col flex1">
-      <!-- <keep-alive>
-        <router-view
-          v-if="isAuthenticated"
-          name="AppHeader"
-          :currentOrganizationScope="currentOrganizationScope"
-          :userInfo="user"
-          :userOrganizations="userOrganizations"
-          :currentOrganization="currentOrganization"></router-view> 
-      </keep-alive> -->
       <div class="app-view-content flex col flex1">
         <router-view
           :key="$route.name"
           :userInfo="user"
           :userOrganizations="userOrganizations"
-          :currentOrganizationScope="currentOrganizationScope"
-          :currentOrganization="currentOrganization" />
+          :currentOrganizationScope="routeOrganizationId" />
       </div>
       <AppSettingsModal />
       <OnboardingWizard />
@@ -72,9 +62,9 @@ export default {
     ...mapGetters("system", { isLoading: "isLoading" }),
     ...mapGetters("organizations", {
       userOrganizations: "getOrganizationsAsArray",
-      currentOrganization: "getCurrentOrganization",
     }),
-    currentOrganizationScope: function () {
+    // Passed to the pages as their currentOrganizationScope prop
+    routeOrganizationId() {
       return this.$route.params.organizationId
     },
     isPublicPage: function () {
@@ -83,11 +73,19 @@ export default {
     isAuthenticated: function () {
       return this.$store.getters["auth/isLoggedIn"]
     },
-    // The scope set by the router, without the default organization fallback
-    // of getCurrentOrganizationScope: subscribing to it first, while the
-    // route's organization is still loading, would watch a stale org.
+    // The page's organization, else the default one (user settings). A
+    // backoffice route's organizationId is an inspected organization, not
+    // one of the user's. None before the first navigation is confirmed: the
+    // default organization would be watched for a moment.
     sessionsOrganizationId() {
-      return this.$store.state.organizations.currentOrganizationScope
+      if (this.$route.matched.length === 0) return null
+      const pageOrganizationId = this.$route.meta?.backoffice
+        ? undefined
+        : this.$route.params.organizationId
+      return (
+        pageOrganizationId ??
+        this.$store.getters["organizations/getDefaultOrganizationId"]
+      )
     },
   },
   beforeCreate() {
@@ -133,7 +131,7 @@ export default {
   },
   watch: {
     // One feed of the organization sessions for the whole app, following
-    // the current organization: pages read the sessions store and never
+    // the page's organization: pages read the sessions store and never
     // subscribe themselves (public links use their own connection).
     sessionsOrganizationId: {
       handler(organizationId) {

@@ -18,9 +18,7 @@
           <template v-if="isTrashScope">
             <div
               class="flex gap-small"
-              v-if="
-                selectedMedias.length > 0 && !isImpersonatingCurrentOrganization
-              ">
+              v-if="selectedMedias.length > 0 && !isImpersonating">
               <Button
                 @click="restoreMedias(selectedMediaIds)"
                 :label="$t('media_explorer.trash.restore')"
@@ -39,12 +37,10 @@
           <IsMobile v-else>
             <div
               class="flex gap-small"
-              v-if="
-                selectedMedias.length > 0 && !isImpersonatingCurrentOrganization
-              ">
+              v-if="selectedMedias.length > 0 && !isImpersonating">
               <ConversationShareMultiple
                 :selectedConversations="selectedMedias"
-                :currentOrganizationScope="currentOrganizationScope"
+                :currentOrganizationScope="organizationId"
                 :userInfo="userInfo"
                 @unselect="unselectMedias" />
               <Button
@@ -104,11 +100,9 @@
           <template #desktop>
             <MediaExplorerRightPanel
               v-if="
-                selectedMedias.length > 0 &&
-                currentOrganizationScope &&
-                !isTrashScope
+                selectedMedias.length > 0 && organizationId && !isTrashScope
               "
-              :currentOrganizationScope="currentOrganizationScope"
+              :currentOrganizationScope="organizationId"
               :selected-medias="selectedMedias"
               :selected-media-ids.sync="selectedMediaIds"
               :active-tab.sync="panelActiveTab"
@@ -130,6 +124,8 @@
 import { mapGetters } from "vuex"
 
 import { mediaScopeMixin } from "@/mixins/mediaScope"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgActions } from "@/tools/store/mapOrgActions.js"
 
 import MediaExplorerHeader from "@/components/MediaExplorerHeader.vue"
 import MediaExplorerItem from "@/components/MediaExplorerItem.vue"
@@ -141,7 +137,7 @@ import Loading from "@/components/atoms/Loading.vue"
 import IsMobile from "@/components/atoms/IsMobile.vue"
 
 export default {
-  mixins: [mediaScopeMixin],
+  mixins: [mediaScopeMixin, organizationStoreMixin],
   name: "MediaExplorer",
   components: {
     MediaExplorerHeader,
@@ -172,13 +168,9 @@ export default {
     },
   },
   computed: {
-    ...mapGetters("tags", ["getExploreSelectedTags"]),
     ...mapGetters("user", { userInfo: "getUserInfos" }),
-    ...mapGetters("organizations", {
-      currentOrganizationScope: "getCurrentOrganizationScope",
-    }),
     ...mapGetters("system", { pageIsLoading: "isLoading" }),
-    ...mapGetters("organizations", ["isImpersonatingCurrentOrganization"]),
+    ...mapGetters("organizations", ["isImpersonating"]),
     selectedMedias() {
       return this.medias.filter((m) => this.selectedMediaIds.includes(m._id))
     },
@@ -206,7 +198,7 @@ export default {
       )
     },
     hasMore() {
-      return this.$store.state[this.storeScope].pagination.hasMore
+      return this.mediaListState?.pagination.hasMore ?? false
     },
   },
   data() {
@@ -221,17 +213,23 @@ export default {
       panelTabOverride: null,
     }
   },
-  mounted() {
-    // Lazily load M2M-augmented users so the owner of a media created by
-    // an API key (e.g. an automated Meet transcription) can be resolved
-    // with its real name and avatar instead of falling back to
-    // "Private user" + the default picture.
-    this.$store.dispatch("organizations/loadCurrentOrganizationAllUsers")
-  },
   beforeDestroy() {
     this.cleanupObserver()
   },
   watch: {
+    // Lazily load the users with the API keys so the owner of a media
+    // created by an API key (e.g. an automated Meet transcription) shows
+    // its real name and avatar instead of "Private user". Per
+    // organization: the explorer stays mounted when it changes.
+    organizationId: {
+      handler(organizationId) {
+        if (!organizationId) return
+        this.loadOrganizationAllUsers().catch((error) =>
+          console.error("Organization users load failed", error),
+        )
+      },
+      immediate: true,
+    },
     selectedMediaIds() {
       this.panelActiveTab = this.panelTabOverride ?? "overview"
       this.panelTabOverride = null
@@ -283,6 +281,7 @@ export default {
     },
   },
   methods: {
+    ...mapOrgActions({ loadOrganizationAllUsers: "members/loadAllUsers" }),
     handleShareAction(mediaId) {
       this.panelTabOverride = "share"
       this.selectedMediaIds = [mediaId]

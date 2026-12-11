@@ -6,7 +6,9 @@ const STORAGE_PREFIX = "mobile.transcriptionCredit."
 /**
  * An organization's transcription minutes, for the send screens and the
  * recordings waiting for minutes: any organization, not only the current
- * one, so the billing store (the current organization's) is left alone.
+ * one. Read apart from the organizations' store modules: the pickers list
+ * every organization, and registering a module for each would load its
+ * detail too, for a mere figure kept on the phone.
  * Read from the server and remembered on the phone; when the server cannot be read
  * (offline), the remembered value comes back with `cached: true` and the
  * time it was read. Null outside the cloud, when nothing is counted, or

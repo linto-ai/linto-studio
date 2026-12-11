@@ -48,14 +48,13 @@
           <div
             class="modal-switch-org__list__item__name flex flex1"
             :class="{
-              current:
-                currentOrganization && org._id === currentOrganization._id,
+              current: org._id === currentOrganizationId,
             }">
             <div class="modal-switch-org__list__item__name__text flex1">
               {{ org.displayName }}
             </div>
             <!-- <div
-              v-if="currentOrganization && org._id === currentOrganization._id"
+              v-if="org._id === currentOrganizationId"
               class="modal-switch-org__list__item__name__current">
               {{ $t("modal_switch_org.current") }}
             </div> -->
@@ -104,6 +103,11 @@ export default {
       type: Boolean,
       required: true,
     },
+    // Organization shown as the current one, none in the backoffice
+    currentOrganizationId: {
+      type: String,
+      default: null,
+    },
   },
   data() {
     return {
@@ -113,7 +117,6 @@ export default {
   },
   computed: {
     ...mapGetters("organizations", {
-      currentOrganization: "getCurrentOrganization",
       organizations: "getOrganizationsWithUserContext",
     }),
     ...mapGetters("user", {

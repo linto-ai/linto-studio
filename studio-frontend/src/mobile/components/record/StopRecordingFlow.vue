@@ -103,7 +103,7 @@ export default {
     defaultOrganizationId() {
       return pickDefaultSendOrganization(
         this.organizations,
-        this.$store.getters["organizations/getCurrentOrganizationScope"],
+        this.$store.getters["mobileWorkspace/activeOrganizationId"],
       )
     },
     showOrganizationPicker() {

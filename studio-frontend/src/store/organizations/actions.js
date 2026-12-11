@@ -1,119 +1,107 @@
 import {
-  apiGetOrganizationById,
   apiGetUserOrganizations,
   apiDeleteOrganisation,
 } from "@/api/studio-api/organisation"
-import {
-  apiGetVoiceprintCollections,
-  apiCreateVoiceprintCollection,
-  apiUpdateVoiceprintCollection,
-  apiDeleteVoiceprintCollection,
-} from "@/api/studio-api/voiceprintCollection"
-import { indexOrganizationsRoles } from "@/tools/rights/indexOrganizationsRoles"
 import store from "@/store/index.js"
-import createMediaModule from "../modules/mediaModuleFactory"
-import createTrashModule from "../modules/trashModuleFactory"
-import { setCookie } from "@/tools/auth/setCookie"
+import { createOrganizationModule } from "@/store/org/createOrganizationModule"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor"
+import { computeOrganizationModulePath } from "@/tools/store/computeOrganizationModulePath"
 import { setImpersonatedOrgId } from "@/tools/backoffice/setImpersonatedOrgId.js"
 import { clearImpersonatedOrgId } from "@/tools/backoffice/clearImpersonatedOrgId.js"
 
+// One in-flight detail load per organization: the guard, a background
+// refresh and the mobile app may ask for the same organization at once
+const organizationLoads = new Map()
+
+// Last organization ensured, only to tell an organization change (voiceprint
+// reload) from a navigation inside the same organization. Not a current
+// organization: nothing else reads it.
+let lastEnsuredOrganizationId = null
+
+// Store module of an organization, every sub-module included (media lists,
+// folders...). Registered once and in one call, never unregistered: each
+// registration rebuilds every getter.
+function registerOrganizationModule(organizationId) {
+  const modulePath = computeOrganizationModulePath(organizationId)
+  if (!store.hasModule(modulePath)) {
+    store.registerModule(modulePath, createOrganizationModule(organizationId))
+  }
+}
+
+// Resolves to whether the detail was loaded, never rejects
+function loadOrganizationOnce(organizationId) {
+  if (!organizationLoads.has(organizationId)) {
+    const load = createOrganizationStoreAccessor(store, organizationId)
+      .dispatch("load")
+      .catch((error) => {
+        console.error(`Organization ${organizationId} load failed`, error)
+        return false
+      })
+      .finally(() => organizationLoads.delete(organizationId))
+    organizationLoads.set(organizationId, load)
+  }
+  return organizationLoads.get(organizationId)
+}
+
 const actions = {
-  async fetchOrganizations({ commit, rootGetters }) {
+  async fetchOrganizations({ commit }) {
     const getOrganizations = await apiGetUserOrganizations()
     if (getOrganizations.status === "success") {
       commit("setOrganizationsFromList", getOrganizations.data)
-      let indexedOrganizations = indexOrganizationsRoles(
-        getOrganizations.data,
-        rootGetters["user/getUserId"],
-      )
-      commit("setRolesInOrganizations", indexedOrganizations)
     }
     return getOrganizations
   },
-  // The settings modal reads currentOrganization.users: reload it after a
-  // member change so the list survives a tab switch
-  async refreshCurrentOrganization({ commit, state }) {
-    if (!state.currentOrganizationScope) return
-    const organization = await apiGetOrganizationById(
-      state.currentOrganizationScope,
+  // Makes an organization's store ready for its pages: registers its
+  // modules and loads its detail. Awaited by the router guard; on a revisit
+  // it resolves at once with the cached detail and refreshes it in the
+  // background. Resolves to whether the detail is available.
+  async ensureOrganization({ dispatch, rootGetters }, organizationId) {
+    if (!organizationId) return false
+    const organizationStore = createOrganizationStoreAccessor(
+      store,
+      organizationId,
     )
-    if (organization) commit("setCurrentOrganization", organization)
+    const isFirstEnsure = !organizationStore.isRegistered()
+    registerOrganizationModule(organizationId)
+    // Members or API keys added since the last navigation show up at the
+    // next load of the list, the cached one staying shown meanwhile
+    organizationStore.commit("members/markAllUsersStale")
+    // Voiceprint collections are reference data read by the settings and
+    // the media-creation service picker: reloaded when entering an
+    // organization, the cached list staying shown meanwhile (collections may
+    // have been added from another tab). Fire-and-forget; skipped when
+    // speaker identification is disabled.
+    const isOrganizationChange =
+      isFirstEnsure || lastEnsuredOrganizationId !== organizationId
+    lastEnsuredOrganizationId = organizationId
+    if (
+      isOrganizationChange &&
+      rootGetters["apiStatus/hasSpeakerIdentification"]
+    ) {
+      organizationStore
+        .dispatch("voiceprints/reload")
+        .catch((error) =>
+          console.error("Voiceprint collections load failed", error),
+        )
+    }
+    if (!organizationStore.isReady()) {
+      return loadOrganizationOnce(organizationId)
+    }
+    // Fire-and-forget: never rejects
+    dispatch("refreshOrganization", organizationId)
+    return true
+  },
+  // Reloads an organization's detail (deduplicated with a load in flight)
+  refreshOrganization(context, organizationId) {
+    return loadOrganizationOnce(organizationId)
   },
   async createOrganization({ commit }, payload) {},
-  async updateOrganization({ commit }, id, payload) {},
   async deleteOrganization({ commit }, id) {
     let req = await apiDeleteOrganisation(id)
     if (req.status === "success") {
       commit("deleteOrganization", id)
     }
     return req
-  },
-  async setCurrentOrganizationScope(
-    { commit, dispatch, state, rootGetters },
-    organizationId,
-  ) {
-    // This action also runs on same-org navigations (router guard), so guard
-    // org-scoped reference data on an actual org change.
-    const orgChanged = state.currentOrganizationScope !== organizationId
-    let organization = await apiGetOrganizationById(organizationId)
-
-    const scope = `organizations/${organizationId}/conversations`
-
-    // Keep the admin's own default organization untouched while impersonating
-    if (!state.impersonatedOrganizationId) {
-      setCookie("organizationScope", organizationId, 365)
-    }
-
-    if (!store.hasModule(`${organizationId}/done/conversations`)) {
-      store.registerModule(
-        `${organizationId}/done/conversations`,
-        createMediaModule(scope, "done"),
-      )
-    }
-
-    if (!store.hasModule(`${organizationId}/processing/conversations`)) {
-      store.registerModule(
-        `${organizationId}/processing/conversations`,
-        createMediaModule(scope, "processing"),
-      )
-    }
-
-    if (!store.hasModule(`${organizationId}/error/conversations`)) {
-      store.registerModule(
-        `${organizationId}/error/conversations`,
-        createMediaModule(scope, "error"),
-      )
-    }
-
-    if (!store.hasModule(`${organizationId}/trash/conversations`)) {
-      store.registerModule(
-        `${organizationId}/trash/conversations`,
-        createTrashModule(organizationId),
-      )
-    }
-
-    commit("setCurrentOrganization", organization)
-    commit("setCurrentOrganizationScope", organizationId)
-    // Reset the M2M-augmented cache: it belongs to the previous org.
-    commit("setCurrentOrganizationAllUsers", [])
-
-    if (orgChanged) {
-      // Voiceprint collections are org-scoped reference data: drop the previous
-      // org's list and eagerly reload it once so the whole app (settings UI +
-      // media-creation service picker) can just read the store. Fire-and-forget
-      // to avoid blocking navigation; gated by the feature flag to skip the
-      // request entirely when speaker identification is disabled.
-      commit("setVoiceprintCollections", [])
-      if (rootGetters["apiStatus/hasSpeakerIdentification"]) {
-        dispatch("loadVoiceprintCollections")
-      }
-    }
-
-    // Clear selected tags when switching organizations
-    await dispatch("tags/clearExploreSelectedTags", null, { root: true })
-  },
-  async setCurrentFilterStatus({ commit }, status) {
-    commit("setCurrentFilterStatus", status)
   },
   startImpersonation({ commit }, organizationId) {
     setImpersonatedOrgId(organizationId)
@@ -122,97 +110,6 @@ const actions = {
   stopImpersonation({ commit }) {
     clearImpersonatedOrgId()
     commit("setImpersonatedOrganizationId", null)
-  },
-  /**
-   * Load the current organization with M2M users (API keys) included in
-   * the users array. Stored separately from currentOrganization to avoid
-   * leaking API keys into UIs that only want human members.
-   *
-   * Idempotent: subsequent calls reuse the cached value unless forceRefresh.
-   */
-  async loadCurrentOrganizationAllUsers(
-    { commit, state },
-    { forceRefresh = false } = {},
-  ) {
-    const organizationId = state.currentOrganizationScope
-    if (!organizationId) return []
-    if (
-      !forceRefresh &&
-      state.currentOrganizationAllUsers &&
-      state.currentOrganizationAllUsers.length > 0
-    ) {
-      return state.currentOrganizationAllUsers
-    }
-    const organization = await apiGetOrganizationById(organizationId, null, {
-      includeM2m: true,
-    })
-    const users = organization?.users ?? []
-    commit("setCurrentOrganizationAllUsers", users)
-    return users
-  },
-  /**
-   * Load the speaker-identification voiceprint collections for the current
-   * org. Shared between the settings management UI and the media-creation
-   * service picker.
-   *
-   * Idempotent: subsequent calls reuse the cached list unless forceRefresh.
-   * Note: an org with zero collections re-fetches every call (empty list is
-   * indistinguishable from "not loaded yet") — matches loadCurrentOrganizationAllUsers.
-   */
-  async loadVoiceprintCollections(
-    { commit, state },
-    { forceRefresh = false } = {},
-  ) {
-    const organizationId = state.currentOrganizationScope
-    if (!organizationId) return []
-    if (!forceRefresh && state.voiceprintCollections.length > 0) {
-      return state.voiceprintCollections
-    }
-    const collections = await apiGetVoiceprintCollections(organizationId)
-    commit("setVoiceprintCollections", collections)
-    return state.voiceprintCollections
-  },
-  async createVoiceprintCollection({ commit, state }, payload) {
-    const organizationId = state.currentOrganizationScope
-    const collection = await apiCreateVoiceprintCollection(
-      organizationId,
-      payload,
-    )
-    commit("updateOrCreateVoiceprintCollection", collection)
-    return collection
-  },
-  async updateVoiceprintCollection(
-    { commit, state },
-    { collectionId, payload },
-  ) {
-    const organizationId = state.currentOrganizationScope
-    const res = await apiUpdateVoiceprintCollection(
-      organizationId,
-      collectionId,
-      payload,
-    )
-    if (res.status === "success") {
-      const existing = state.voiceprintCollections.find(
-        (c) => c._id === collectionId,
-      )
-      commit("updateOrCreateVoiceprintCollection", {
-        ...(existing || {}),
-        ...payload,
-        _id: collectionId,
-      })
-    }
-    return res
-  },
-  async deleteVoiceprintCollection({ commit, state }, collectionId) {
-    const organizationId = state.currentOrganizationScope
-    const res = await apiDeleteVoiceprintCollection(
-      organizationId,
-      collectionId,
-    )
-    if (res.status === "success") {
-      commit("removeVoiceprintCollection", collectionId)
-    }
-    return res
   },
 }
 

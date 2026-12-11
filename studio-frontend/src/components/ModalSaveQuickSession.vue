@@ -55,9 +55,6 @@ export default {
   },
   computed: {
     ...mapGetters("quickSession", ["quickSession"]),
-    ...mapGetters("organizations", {
-      currentOrganizationScope: "getCurrentOrganizationScope",
-    }),
     isOpen: {
       get() {
         return this.value

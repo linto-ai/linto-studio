@@ -15,15 +15,23 @@
 <script>
 import { mapGetters } from "vuex"
 import { userName } from "@/tools/user/userName.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 
 export default {
+  mixins: [organizationStoreMixin],
   computed: {
     ...mapGetters("system", ["isImpersonatingUser"]),
     ...mapGetters("user", { userInfos: "getUserInfos" }),
     ...mapGetters("organizations", {
       impersonatedOrganizationId: "impersonatedOrganizationId",
-      currentOrganization: "getCurrentOrganization",
-      organizationName: "getCurrentOrganizationDisplayName",
+    }),
+    // The banner names the organization viewed as, whatever the page
+    organizationId() {
+      return this.impersonatedOrganizationId
+    },
+    ...mapOrgGetters({
+      organizationName: { name: "displayName", fallback: "" },
     }),
     bannerText() {
       if (this.isImpersonatingUser) {

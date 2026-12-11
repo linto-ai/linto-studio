@@ -87,6 +87,7 @@
         @reconfigure="showMicrophoneSetup = true" />
       <PackPurchaseModal
         v-model="isLivePackPurchaseOpen"
+        :organizationId="session.organizationId"
         kind="live"
         @cancel="cancelLivePackPurchase" />
       <Modal

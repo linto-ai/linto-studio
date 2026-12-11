@@ -29,8 +29,9 @@ export const livePrepareMixin = {
   computed: {
     // The user's quick session, whatever its organization or source
     ...mapGetters("quickSession", { runningSession: "runningQuickSession" }),
+    // A new live starts in the active workspace
     liveOrganizationId() {
-      return this.$store.getters["organizations/getCurrentOrganizationScope"]
+      return this.$store.getters["mobileWorkspace/activeOrganizationId"]
     },
     profile() {
       return this.profiles.find((item) => item.id === this.profileId) ?? null

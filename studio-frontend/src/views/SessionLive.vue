@@ -94,7 +94,11 @@
         @viewport-change="editorIsMobile = $event"
         @sidebar-open="editorSidebarOpen = $event" />
 
-      <PackPurchaseModal v-model="isLivePackPurchaseOpen" kind="live" />
+      <PackPurchaseModal
+        v-if="sessionLoaded"
+        v-model="isLivePackPurchaseOpen"
+        :organizationId="sessionOrganizationId"
+        kind="live" />
 
       <Modal
         v-if="!isTerminated"

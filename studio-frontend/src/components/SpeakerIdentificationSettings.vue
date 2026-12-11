@@ -188,7 +188,9 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
+import { mapOrgActions } from "@/tools/store/mapOrgActions.js"
 import Button from "@/components/atoms/Button.vue"
 import SwitchInput from "@/components/atoms/SwitchInput.vue"
 import FormRadio from "@/components/molecules/FormRadio.vue"
@@ -236,13 +238,18 @@ export default {
     }
   },
   computed: {
-    ...mapGetters("organizations", {
-      currentOrganizationDisplayName: "getCurrentOrganizationDisplayName",
-      collections: "getVoiceprintCollections",
+    // The organization of the prop, shown by the settings modal: not
+    // necessarily the route's, so no organizationStoreMixin here
+    org() {
+      return createOrganizationStoreAccessor(this.$store, this.organizationId)
+    },
+    ...mapOrgGetters({
+      organizationDisplayName: { name: "displayName", fallback: "" },
+      collections: { name: "voiceprints/collections", fallback: [] },
     }),
     orgName() {
       return (
-        this.currentOrganizationDisplayName ||
+        this.organizationDisplayName ||
         this.$t("speaker_diarization.gdpr_your_org")
       )
     },
@@ -300,14 +307,21 @@ export default {
       if (newVal === null && oldVal !== null) {
         this.selectedMemberId = null
         this.selectedMemberName = ""
-        this.fetchCollections()
+        this.reloadCollections()
       }
     },
   },
   mounted() {
-    this.fetchCollections()
+    this.loadCollections()
   },
   methods: {
+    ...mapOrgActions({
+      loadVoiceprintCollections: "voiceprints/load",
+      reloadVoiceprintCollections: "voiceprints/reload",
+      createVoiceprintCollection: "voiceprints/createCollection",
+      updateVoiceprintCollection: "voiceprints/updateCollection",
+      deleteVoiceprintCollection: "voiceprints/deleteCollection",
+    }),
     acknowledgeResponsibility() {
       this.acknowledged = true
     },
@@ -322,12 +336,19 @@ export default {
     isEmbeddingsCollection(collection) {
       return collection.storageMode === STORAGE_MODE.EMBEDDINGS
     },
-    async fetchCollections() {
-      // Only the collection list lives here; per-collection stats are loaded
-      // by each DiarizationCollectionCard so they stream in independently.
+    // Only the collection list lives here; per-collection stats are loaded
+    // by each DiarizationCollectionCard so they stream in independently.
+    loadCollections() {
+      return this.showCollectionsLoading(this.loadVoiceprintCollections())
+    },
+    // After a change made here or in a collection's detail
+    reloadCollections() {
+      return this.showCollectionsLoading(this.reloadVoiceprintCollections())
+    },
+    async showCollectionsLoading(collectionsLoad) {
       this.loading = true
       try {
-        await this.$store.dispatch("organizations/loadVoiceprintCollections")
+        await collectionsLoad
       } catch (err) {
         this.$store.dispatch("system/addNotification", {
           message: this.$t("speaker_diarization.fetch_error"),
@@ -347,10 +368,7 @@ export default {
     },
     async createCollection() {
       try {
-        await this.$store.dispatch(
-          "organizations/createVoiceprintCollection",
-          this.newCollection,
-        )
+        await this.createVoiceprintCollection(this.newCollection)
         this.$store.dispatch("system/addNotification", {
           message: this.$t("speaker_diarization.created_success"),
           type: "success",
@@ -362,7 +380,7 @@ export default {
           storageMode: STORAGE_MODE.AUDIO,
         }
         this.showCreateModal = false
-        this.fetchCollections()
+        this.reloadCollections()
       } catch (err) {
         this.$store.dispatch("system/addNotification", {
           message: err.message || this.$t("speaker_diarization.created_error"),
@@ -381,16 +399,13 @@ export default {
     },
     async saveEdit() {
       try {
-        const res = await this.$store.dispatch(
-          "organizations/updateVoiceprintCollection",
-          {
-            collectionId: this.editCollection._id,
-            payload: {
-              name: this.editCollection.name,
-              description: this.editCollection.description,
-            },
+        const res = await this.updateVoiceprintCollection({
+          collectionId: this.editCollection._id,
+          payload: {
+            name: this.editCollection.name,
+            description: this.editCollection.description,
           },
-        )
+        })
         if (res.status === "success") {
           this.$store.dispatch("system/addNotification", {
             message: this.$t("speaker_diarization.updated_success"),
@@ -398,7 +413,7 @@ export default {
             timeout: 5000,
           })
           this.showEditModal = false
-          this.fetchCollections()
+          this.reloadCollections()
         }
       } catch (err) {
         this.$store.dispatch("system/addNotification", {
@@ -416,8 +431,7 @@ export default {
       if (!this.deletingCollection) return
 
       try {
-        const res = await this.$store.dispatch(
-          "organizations/deleteVoiceprintCollection",
+        const res = await this.deleteVoiceprintCollection(
           this.deletingCollection._id,
         )
         if (res.status === "success") {

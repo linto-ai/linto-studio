@@ -30,6 +30,8 @@
   </section>
 </template>
 <script>
+import { ensureOrganizationStore } from "@/store/org/ensureOrganizationStore.js"
+
 const POLL_INTERVAL_MS = 2000
 const POLL_MAX_ATTEMPTS = 15
 
@@ -117,12 +119,19 @@ export default {
         this.organizationId,
       )
     },
+    // Read into the organization's module, which the app shows next
     async isPlanActive() {
-      const usage = await this.$store.dispatch(
-        "billing/fetchUsage",
-        this.organizationId,
-      )
-      return usage?.planKey === this.planKey
+      try {
+        const organizationStore = await ensureOrganizationStore(
+          this.$store,
+          this.organizationId,
+        )
+        const usage = await organizationStore.dispatch("billing/fetchUsage")
+        return usage?.planKey === this.planKey
+      } catch (error) {
+        console.error("Plan activation check failed", error)
+        return false
+      }
     },
   },
 }

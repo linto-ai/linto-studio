@@ -13,7 +13,7 @@
              organization's session permission: without it, the entry stays
              visible with a lock and leads to the live product page. -->
         <FolderTreeNode
-          v-if="sessionEnable && canSessionInCurrentOrganization"
+          v-if="sessionEnable && canSessionInOrganization"
           :folder="sessionsFolder"
           :virtual="true"
           icon="broadcast"
@@ -79,10 +79,15 @@ import FolderTree from "@/components/FolderTree.vue"
 import FolderTreeNode from "@/components/FolderTreeNode.vue"
 import MediaExplorerMenuLabels from "@/components/MediaExplorerMenuLabels.vue"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 
 export default {
   name: "MediaExplorerMenu",
-  mixins: [mediaScopeMixin, organizationPermissionsMixin],
+  mixins: [
+    mediaScopeMixin,
+    organizationPermissionsMixin,
+    organizationStoreMixin,
+  ],
   components: {
     FolderTree,
     FolderTreeNode,
@@ -94,6 +99,14 @@ export default {
     }
   },
   computed: {
+    // The menu also shows on user settings, whose URL has no organization:
+    // the default one there
+    organizationId() {
+      return (
+        this.$route.params.organizationId ??
+        this.$store.getters["organizations/getDefaultOrganizationId"]
+      )
+    },
     sessionEnable() {
       return this.$store.getters["apiStatus/hasSession"]
     },
@@ -144,11 +157,7 @@ export default {
       return { _id: "trash", name: this.$t("navigation.tabs.trash") }
     },
     trashCount() {
-      return (
-        this.$store.getters[
-          `${this.getCurrentOrganizationScope}/trash/conversations/statusCount`
-        ] || 0
-      )
+      return this.org.get("media/trash/statusCount", 0)
     },
     // An empty trash is hidden, unless it is the page being shown
     showTrash() {
@@ -174,23 +183,12 @@ export default {
     },
   },
   watch: {
-    getCurrentOrganizationScope: {
+    organizationId: {
       immediate: true,
-      handler(orgId) {
-        if (!orgId) return
-        this.$store.dispatch(
-          `${orgId}/processing/conversations/loadStatusCount`,
-        )
-        this.loadTrashCount()
-      },
+      handler: "loadCounts",
     },
     // Changes pushed during a websocket outage are lost: reload the count.
-    "$apiEventWS.state.reconnectionCount"() {
-      const orgId = this.getCurrentOrganizationScope
-      if (!orgId) return
-      this.$store.dispatch(`${orgId}/processing/conversations/loadStatusCount`)
-      this.loadTrashCount()
-    },
+    "$apiEventWS.state.reconnectionCount": "loadCounts",
   },
   mounted() {
     // A media deleted, restored or deleted for good changes the trash
@@ -200,10 +198,21 @@ export default {
     bus.$off("medias/delete", this.loadTrashCount)
   },
   methods: {
+    loadCounts() {
+      this.loadProcessingCount()
+      this.loadTrashCount()
+    },
+    loadProcessingCount() {
+      if (!this.organizationId) return
+      this.org
+        .dispatch("media/processing/loadStatusCount")
+        .catch((error) => console.error("Processing count load failed", error))
+    },
     loadTrashCount() {
-      const orgId = this.getCurrentOrganizationScope
-      if (!orgId) return
-      this.$store.dispatch(`${orgId}/trash/conversations/loadStatusCount`)
+      if (!this.organizationId) return
+      this.org
+        .dispatch("media/trash/loadStatusCount")
+        .catch((error) => console.error("Trash count load failed", error))
     },
     handleInboxClick() {
       this.clearSearch()
@@ -215,7 +224,7 @@ export default {
       this.$router
         .push({
           name: "sessionsList",
-          params: { organizationId: this.getCurrentOrganizationScope },
+          params: { organizationId: this.organizationId },
         })
         .catch(() => {
           this.leavingExplore = false
@@ -228,28 +237,28 @@ export default {
       this.clearSearch()
       this.$router.push({
         name: "explore-favorites",
-        params: { organizationId: this.getCurrentOrganizationScope },
+        params: { organizationId: this.organizationId },
       })
     },
     handleSharedClick() {
       this.clearSearch()
       this.$router.push({
         name: "explore-shared",
-        params: { organizationId: this.getCurrentOrganizationScope },
+        params: { organizationId: this.organizationId },
       })
     },
     handleProcessingClick() {
       this.clearSearch()
       this.$router.push({
         name: "explore-processing",
-        params: { organizationId: this.getCurrentOrganizationScope },
+        params: { organizationId: this.organizationId },
       })
     },
     handleTrashClick() {
       this.clearSearch()
       this.$router.push({
         name: "explore-trash",
-        params: { organizationId: this.getCurrentOrganizationScope },
+        params: { organizationId: this.organizationId },
       })
     },
     selectFolder(folderId) {
@@ -257,7 +266,7 @@ export default {
         .push({
           name: "explore",
           params: {
-            organizationId: this.getCurrentOrganizationScope,
+            organizationId: this.organizationId,
             folderId,
           },
         })
@@ -265,12 +274,13 @@ export default {
     },
     async handleInboxDrop({ conversationIds }) {
       if (!conversationIds || conversationIds.length === 0) return
+      // The dropped medias come from the page's list
       try {
-        await this.$store.dispatch("folders/uncategorizeConversations", {
+        await this.org.dispatch("folders/uncategorizeConversations", {
           conversationIds,
         })
         this.selectFolder(undefined)
-        await this.$store.dispatch("folders/fetchFolders")
+        await this.org.dispatch("folders/fetchFolders")
       } catch (error) {
         console.error("Error uncategorizing conversations:", error)
       }

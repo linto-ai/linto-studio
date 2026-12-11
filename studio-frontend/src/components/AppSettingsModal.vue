@@ -55,7 +55,7 @@
               </a>
             </li> -->
           </ul>
-          <template v-if="!isImpersonatingCurrentOrganization">
+          <template v-if="!isImpersonating">
             <h4 class="section-caption">{{ orgaName }}</h4>
 
             <ul>
@@ -163,9 +163,11 @@
         <UserSettingsPreferences />
       </div>
 
-      <template v-if="!isImpersonatingCurrentOrganization">
+      <!-- The organization's detail may still be loading (an organization
+           whose module was just registered) -->
+      <template v-if="!isImpersonating && currentOrganization">
         <div v-if="selectedTab === 'tags'" class="app-settings__section">
-          <TagManagement />
+          <TagManagement :organizationId="organizationId" />
         </div>
         <div
           v-if="selectedTab === 'organization-information'"
@@ -199,7 +201,10 @@
         <div
           v-if="selectedTab === 'sso' && isAdmin"
           class="app-settings__section flex col">
-          <HasEntitlement capability="sso.custom" lockedPlaceholder>
+          <HasEntitlement
+            capability="sso.custom"
+            :organizationId="organizationId"
+            lockedPlaceholder>
             <UpdateOrganizationSso :currentOrganization="currentOrganization" />
           </HasEntitlement>
         </div>
@@ -217,9 +222,11 @@
            it, who gets an explanation instead of an empty pane. -->
       <is-cloud>
         <div v-if="selectedTab === 'billing'" class="app-settings__section">
-          <OrganizationSettingsBilling
-            v-if="canSeeBilling"
-            :currentOrganization="currentOrganization" />
+          <template v-if="canSeeBilling">
+            <OrganizationSettingsBilling
+              v-if="currentOrganization"
+              :currentOrganization="currentOrganization" />
+          </template>
           <p v-else class="app-settings__notice">
             {{ $t("billing.settings.admin_only") }}
           </p>
@@ -235,11 +242,15 @@
 </template>
 
 <script>
+import { computePageOrganizationId } from "@/tools/store/computePageOrganizationId.js"
 import { mapGetters } from "vuex"
 import { apiSendVerificationLink } from "@/api/studio-api/user.js"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { platformRoleMixin } from "@/mixins/platformRole.js"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
+import { ensureOrganizationStore } from "@/store/org/ensureOrganizationStore.js"
 
 import UserSettingsPersonal from "@/components/UserSettingsPersonal.vue"
 import UserSettingsPassword from "@/components/UserSettingsPassword.vue"
@@ -266,7 +277,12 @@ import OrganizationSettingsBilling from "@/components-cloud/OrganizationSettings
 
 export default {
   name: "AppSettingsModal",
-  mixins: [orgaRoleMixin, platformRoleMixin, organizationPermissionsMixin],
+  mixins: [
+    orgaRoleMixin,
+    platformRoleMixin,
+    organizationPermissionsMixin,
+    organizationStoreMixin,
+  ],
   components: {
     UserSettingsPersonal,
     UserSettingsPassword,
@@ -313,18 +329,27 @@ export default {
       user: "user/getUserInfos",
       isAuthenticated: "user/isAuthenticated",
     }),
-    ...mapGetters("organizations", {
-      currentOrganization: "getCurrentOrganization",
-      organizationId: "getCurrentOrganizationScope",
-      orgaName: "getCurrentOrganizationDisplayName",
+    // Outside the router view and opened from org-less pages too (user
+    // settings): the default organization there
+    organizationId() {
+      return computePageOrganizationId(
+        this.$route,
+        this.$store.getters["organizations/getDefaultOrganizationId"],
+      )
+    },
+    ...mapOrgGetters({
+      currentOrganization: { name: "organization", fallback: null },
+      orgaName: { name: "displayName", fallback: "" },
     }),
     ...mapGetters("system", ["isMobile"]),
-    ...mapGetters("organizations", ["isImpersonatingCurrentOrganization"]),
+    // The router stops impersonating on leaving the impersonated
+    // organization (another organization, the backoffice)
+    ...mapGetters("organizations", ["isImpersonating"]),
     ...mapGetters("apiStatus", ["hasSession", "hasSpeakerIdentification"]),
     // Billing is the org's Stripe account: its admins only, and not while
     // impersonating (the whole org block is hidden then).
     canSeeBilling() {
-      return this.isAdmin && !this.isImpersonatingCurrentOrganization
+      return this.isAdmin && !this.isImpersonating
     },
     // Same rule as the API: a maintainer or an admin of an organization with
     // the session permission. Not gated by the SaaS plan: a compliance text,
@@ -350,6 +375,10 @@ export default {
     requestedTab() {
       return this.$store.state.settings.requestedTab
     },
+    // The organization whose settings are shown, null while closed
+    openedOrganizationId() {
+      return this.isModalOpen ? this.organizationId : null
+    },
     userName() {
       return this.user.firstname + " " + this.user.lastname
     },
@@ -361,6 +390,17 @@ export default {
     },
   },
   watch: {
+    // On user settings the default organization may have no module yet:
+    // its settings read it
+    openedOrganizationId: {
+      handler(organizationId) {
+        if (!organizationId) return
+        ensureOrganizationStore(this.$store, organizationId).catch((error) =>
+          console.error("Organization load failed", error),
+        )
+      },
+      immediate: true,
+    },
     // Reacts whether the modal was closed or already open, so a shortcut
     // like the billing one still lands on the right tab either way.
     // Immediate: on a full page load (e.g. back from Stripe with

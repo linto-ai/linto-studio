@@ -9,6 +9,7 @@ import { ORGANIZATION_ROLES } from "@/const/organizationRoles"
 import { generateId } from "@/tools/generateId"
 import { isMediaFromOtherOrganization } from "@/tools/isMediaFromOtherOrganization"
 import { apiGetConversationById } from "@/api/studio-api/conversation.js"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
 
 const socketioUrl = API_ENDPOINTS.socketOrigin
 const socketioPath = API_ENDPOINTS.socketPath
@@ -106,6 +107,7 @@ export default class ApiEventWebSocket {
         this.setStatus(WEBSOCKET_STATUS.CONNECTED)
         if (this.hasConnectedOnce) this.state.reconnectionCount++
         this.hasConnectedOnce = true
+        // Not tied to an organization: each folder event names its own
         this.subscribeFolderUpdate()
 
         // Room membership does not survive a reconnection: re-watch the
@@ -534,10 +536,10 @@ export default class ApiEventWebSocket {
     this.socket.emit("watch_organization_media", organizationId)
 
     this.socket.on("conversation_deleted", ({ id: mediaId, status }) => {
-      const statusFormatted =
+      const mediaList =
         status === "done" || status === "error" ? status : "processing"
-      store.dispatch(
-        `${organizationId}/${statusFormatted}/conversations/deleteMedias`,
+      this.p_findOrganizationStore(organizationId)?.dispatch(
+        `media/${mediaList}/deleteMedias`,
         { ids: [mediaId], callApi: false },
       )
       this.p_refreshProcessingCount(organizationId)
@@ -548,10 +550,10 @@ export default class ApiEventWebSocket {
     this.socket.on("conversation_created", (media) => {
       debugWSMedia("conversation_created", media)
       if (isMediaFromOtherOrganization(media, organizationId)) return
-      const status =
+      const mediaList =
         media.jobs?.transcription?.state === "done" ? "done" : "processing"
-      store.dispatch(
-        `${organizationId}/${status}/conversations/prependMedias`,
+      this.p_findOrganizationStore(organizationId)?.dispatch(
+        `media/${mediaList}/prependMedias`,
         [media],
       )
       this.p_refreshProcessingCount(organizationId)
@@ -564,8 +566,8 @@ export default class ApiEventWebSocket {
           "Updating media job",
           structuredClone(media?.jobs?.transcription),
         )
-        store.dispatch(
-          `${organizationId}/processing/conversations/updateMedia`,
+        this.p_findOrganizationStore(organizationId)?.dispatch(
+          "media/processing/updateMedia",
           { mediaId: media._id, media: { jobs: media.jobs }, patch: true },
         )
       }
@@ -586,9 +588,10 @@ export default class ApiEventWebSocket {
       if (!media?._id || isMediaFromOtherOrganization(media, organizationId)) {
         return
       }
-      store.dispatch(`${organizationId}/done/conversations/prependMedias`, [
-        media,
-      ])
+      this.p_findOrganizationStore(organizationId)?.dispatch(
+        "media/done/prependMedias",
+        [media],
+      )
     })
 
     this.socket.on("conversation_processing_error", (mediaId) => {
@@ -599,10 +602,11 @@ export default class ApiEventWebSocket {
 
   // Returns the media when it was in the loaded processing list.
   p_removeProcessingMedia(organizationId, mediaId) {
-    const scope = `${organizationId}/processing/conversations`
-    const processingMedia = store.getters[`${scope}/getMediaById`](mediaId)
+    const organizationStore = this.p_findOrganizationStore(organizationId)
+    const getMediaById = organizationStore?.get("media/processing/getMediaById")
+    const processingMedia = getMediaById?.(mediaId)
     if (processingMedia) {
-      store.dispatch(`${scope}/deleteMedias`, {
+      organizationStore.dispatch("media/processing/deleteMedias", {
         ids: [mediaId],
         callApi: false,
       })
@@ -617,42 +621,64 @@ export default class ApiEventWebSocket {
   p_refreshProcessingCount(organizationId) {
     clearTimeout(this.processingCountTimer)
     this.processingCountTimer = setTimeout(() => {
-      store.dispatch(
-        `${organizationId}/processing/conversations/loadStatusCount`,
+      this.p_findOrganizationStore(organizationId)?.dispatch(
+        "media/processing/loadStatusCount",
       )
     }, PROCESSING_COUNT_DELAY_MS)
   }
 
-  subscribeFolderUpdate(organizationId) {
+  // Folder events name their organization: each lands in that
+  // organization's folders module, whatever page is shown. An organization
+  // never visited has no module and nothing to update.
+  subscribeFolderUpdate() {
     if (!this.socket) return
     this.unSubscribeFolderUpdate()
 
     this.socket.on("folder_created", (folder) => {
-      if (!this._canAccessFolder(folder)) return
-      const existing = store.getters["folders/getFolderById"](folder._id)
-      if (existing) return
-      store.commit("folders/addFolder", { ...folder, conversationCount: 0 })
+      const organizationStore = this.p_findOrganizationStore(
+        folder.organizationId,
+      )
+      if (!organizationStore || !this.p_canAccessFolder(folder)) return
+      if (organizationStore.get("folders/getFolderById")(folder._id)) return
+      organizationStore.commit("folders/addFolder", {
+        ...folder,
+        conversationCount: 0,
+      })
     })
 
     this.socket.on("folder_updated", (folder) => {
-      const existing = store.getters["folders/getFolderById"](folder._id)
-      if (this._canAccessFolder(folder)) {
+      const organizationStore = this.p_findOrganizationStore(
+        folder.organizationId,
+      )
+      if (!organizationStore) return
+      const existing = organizationStore.get("folders/getFolderById")(
+        folder._id,
+      )
+      if (this.p_canAccessFolder(folder)) {
         if (existing) {
-          store.commit("folders/updateFolder", folder)
+          organizationStore.commit("folders/updateFolder", folder)
         } else {
-          store.commit("folders/addFolder", { ...folder, conversationCount: 0 })
+          organizationStore.commit("folders/addFolder", {
+            ...folder,
+            conversationCount: 0,
+          })
         }
       } else if (existing) {
-        store.commit("folders/removeFolder", folder._id)
+        organizationStore.commit("folders/removeFolder", folder._id)
       }
     })
 
-    this.socket.on("folder_deleted", ({ _id }) => {
-      store.commit("folders/removeFolder", _id)
+    this.socket.on("folder_deleted", ({ _id, organizationId }) => {
+      this.p_findOrganizationStore(organizationId)?.commit(
+        "folders/removeFolder",
+        _id,
+      )
     })
 
-    this.socket.on("folders_refresh", () => {
-      store.dispatch("folders/fetchFolders")
+    this.socket.on("folders_refresh", (payload) => {
+      this.p_findOrganizationStore(payload?.organizationId)
+        ?.dispatch("folders/fetchFolders")
+        .catch((error) => console.error("Folders refresh failed", error))
     })
 
     this.socket.on("conversation_folder_changed", (payload) => {
@@ -669,10 +695,22 @@ export default class ApiEventWebSocket {
     this.socket.off("conversation_folder_changed")
   }
 
-  _canAccessFolder(folder) {
+  // The store of an organization whose module is registered, else null
+  p_findOrganizationStore(organizationId) {
+    if (!organizationId) return null
+    const organizationStore = createOrganizationStoreAccessor(
+      store,
+      organizationId,
+    )
+    return organizationStore.isRegistered() ? organizationStore : null
+  }
+
+  p_canAccessFolder(folder) {
     if (folder.visibility !== "private") return true
     const userId = store.getters["user/getUserId"]
-    const userRole = store.getters["organizations/getUserRoleInOrganization"]
+    const userRole = store.getters["organizations/getRoleInOrganization"](
+      folder.organizationId,
+    )
     if (userRole >= ORGANIZATION_ROLES.MAINTAINER) return true
     if (folder.owner === userId) return true
     return (folder.members || []).some((m) => m.userId === userId)

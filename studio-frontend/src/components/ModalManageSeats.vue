@@ -85,6 +85,7 @@
 </template>
 
 <script>
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
 import { computeProratedSeatPrice } from "@/tools/seats/computeProratedSeatPrice.js"
 import { formatCurrencyAmount } from "@/tools/formatCurrencyAmount"
 import { generateId } from "@/tools/generateId.js"
@@ -199,10 +200,15 @@ export default {
     async apply() {
       this.running = true
       this.failed = false
-      const subscription = await this.$store.dispatch("billing/changeSeats", {
-        orgId: this.organizationId,
-        seats: this.seats,
-      })
+      const subscription = await createOrganizationStoreAccessor(
+        this.$store,
+        this.organizationId,
+      )
+        .dispatch("billing/changeSeats", { seats: this.seats })
+        .catch((error) => {
+          console.error("Seat change failed", error)
+          return null
+        })
       this.running = false
       if (!subscription) {
         this.failed = true

@@ -58,6 +58,7 @@
       <ShareSearchResults
         v-if="searchValue.trim().length > 0"
         :searchValue="searchValue"
+        :organizationUsers="orgUsers"
         :sharedUsers="sharedUsers"
         :ownerId="ownerId"
         :defaultRight="defaultRight"
@@ -104,8 +105,10 @@ import { getUserRightFromConversation } from "@/tools/rights/getUserRightFromCon
 import { indexConversationRightByUsers } from "@/tools/rights/indexConversationRightByUsers.js"
 import { computeCommonOwnerId } from "@/tools/computeCommonOwnerId.js"
 
-import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { convRoleMixin } from "@/mixins/convRole.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
+import { computeMediaListStoreType } from "@/tools/store/computeMediaListStoreType.js"
 import { ORGANIZATION_ROLES } from "@/const/organizationRoles.js"
 
 import Loading from "@/components/atoms/Loading.vue"
@@ -131,7 +134,7 @@ export default {
     ShareExternalSection,
     ShareSearchResults,
   },
-  mixins: [orgaRoleMixin, convRoleMixin],
+  mixins: [convRoleMixin, organizationStoreMixin],
   props: {
     selectedConversations: { type: [Array, Map], required: true },
     currentOrganizationScope: { type: String, required: true },
@@ -147,10 +150,18 @@ export default {
   },
   computed: {
     ...mapGetters("user", { userId: "getUserId" }),
-    ...mapGetters("organizations", {
-      orgUsers: "getCurrentOrganizationUsers",
-      storeScope: "getStoreScope",
-    }),
+    // The organization the parent shares in
+    organizationId() {
+      return this.currentOrganizationScope
+    },
+    // Module of the media list the conversations are picked from
+    storeScope() {
+      return computeMediaListStoreType(
+        this.organizationId,
+        this.$store.getters["organizations/getCurrentMediaList"],
+      )
+    },
+    ...mapOrgGetters({ orgUsers: { name: "members/users", fallback: [] } }),
     orgUserRoleById() {
       return new Map(this.orgUsers.map((u) => [u._id, u.role]))
     },
@@ -266,10 +277,15 @@ export default {
         (c) => !this.conversationCanBeShared(c),
       )
     },
+    // A maintainer of the conversation's own organization shares it whatever
+    // its rights: favorites and shared lists mix organizations
     conversationCanBeShared(conversation) {
+      const role = this.$store.getters["organizations/getRoleInOrganization"](
+        conversation.organization?.organizationId ?? this.organizationId,
+      )
       return (
         this.hasShareRight(this.selfRight(conversation)) ||
-        this.isAtLeastMaintainer
+        role >= ORGANIZATION_ROLES.MAINTAINER
       )
     },
     selfRight(conversation) {

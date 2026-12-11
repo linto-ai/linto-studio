@@ -50,6 +50,7 @@
               mode="tags"
               :tags="getTags"
               :selectedTagsIds="selectedMediaTags.map((t) => t._id)"
+              :find-tag="getTagById"
               :readonly="readOnly"
               @create="handleCreateTag"
               @remove="handleRemoveTag"
@@ -70,9 +71,10 @@
         </div>
 
         <!-- Media folder -->
-        <div class="media-section" v-if="getCurrentScope === 'organization'">
+        <div class="media-section" v-if="isOrganizationMediaList">
           <h4 class="section-title field-label">{{ $t("folders.folder") }}</h4>
           <FolderPickerField
+            :organization-id="organizationId"
             :value="reactiveSelectedMedia?.folderId || null"
             :readonly="readOnly || isProcessing"
             :title="folderPickerTitle"
@@ -138,7 +140,7 @@
               }}
             </Button>
             <Button
-              v-if="!isImpersonatingCurrentOrganization"
+              v-if="!isImpersonating"
               @click="handleDuplicate"
               :loading="duplicateLoading"
               :disabled="isProcessing"
@@ -161,9 +163,7 @@
           </div>
         </div>
 
-        <div
-          class="media-section"
-          v-if="!readOnly && getCurrentScope == 'organization'">
+        <div class="media-section" v-if="!readOnly && isOrganizationMediaList">
           <h4 class="section-title field-label">
             {{ $t("media_explorer.panel.danger_zone") }}
           </h4>
@@ -197,6 +197,7 @@ import Button from "@/components/atoms/Button.vue"
 import Tooltip from "@/components/atoms/Tooltip.vue"
 import ModalDeleteConversations from "./ModalDeleteConversations.vue"
 import { mediaExplorerRightPanelMixin } from "@/mixins/mediaExplorerRightPanel.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 import FormInput from "@/components/molecules/FormInput.vue"
 import EMPTY_FIELD from "@/const/emptyField"
 import FolderPickerField from "@/components/folderPicker/FolderPickerField.vue"
@@ -207,7 +208,11 @@ import { mapGetters } from "vuex"
 
 export default {
   name: "MediaExplorerRightPanelItem",
-  mixins: [mediaExplorerRightPanelMixin, mediaScopeMixin],
+  mixins: [
+    mediaExplorerRightPanelMixin,
+    mediaScopeMixin,
+    organizationStoreMixin,
+  ],
   components: {
     InputSelector,
     ChipTag,
@@ -255,15 +260,31 @@ export default {
     }
   },
   computed: {
+    // The media's organization: the folders it can move to
+    organizationId() {
+      return (
+        this.selectedMedia?.organization?.organizationId ??
+        this.$route.params.organizationId
+      )
+    },
+    // A media opens under its organization when the user belongs to it;
+    // one shared from another organization opens under the page's (the
+    // guard sends an organization the user is not in to the default one)
+    linkOrganizationId() {
+      return this.$store.getters["organizations/isInOrganization"](
+        this.organizationId,
+      )
+        ? this.organizationId
+        : this.$route.params.organizationId
+    },
     folderPickerTitle() {
       return this.$tc("folders.picker.move_title", 1, {
         name: this.reactiveSelectedMedia?.name,
       })
     },
     ...mapGetters("organizations", [
-      "getCurrentScope",
-      "getCurrentOrganization",
-      "isImpersonatingCurrentOrganization",
+      "isOrganizationMediaList",
+      "isImpersonating",
     ]),
     reactiveSelectedMedia() {
       return this.selectedMedia
@@ -273,7 +294,7 @@ export default {
         name: "conversations transcription",
         params: {
           conversationId: this.reactiveSelectedMedia?._id,
-          organizationId: this.getCurrentOrganization?._id,
+          organizationId: this.linkOrganizationId,
         },
       }
     },
@@ -282,7 +303,7 @@ export default {
         name: "conversations subtitles",
         params: {
           conversationId: this.reactiveSelectedMedia?._id,
-          organizationId: this.getCurrentOrganization?._id,
+          organizationId: this.linkOrganizationId,
         },
       }
     },

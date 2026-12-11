@@ -1,25 +1,16 @@
 import { getImpersonatedOrgId } from "@/tools/backoffice/getImpersonatedOrgId.js"
+import { getCookie } from "@/tools/auth/getCookie"
 
 const state = {
   organizations: {}, // key: organizationId, value: organization
-  currentOrganizationScope: null, // orgaId
   // organization viewed read-only by an admin, null when not impersonating
   impersonatedOrganizationId: getImpersonatedOrgId(),
-  rolesInOrganizations: {}, // {organizationId: {myrole: number, users: {userId: {role: number}}}, otherOrgaId: {...}}
-  currentOrganization: null,
-  currentScope: null, // "organization" or "favorites" or "shared"
-  currentFilterStatus: "done", // done, processing, error, trash
-  // Full member list including M2M users (API keys). Loaded lazily when a
-  // consumer needs to resolve a media/conversation owner that may be an
-  // API key. Kept separate from currentOrganization.users so that human
-  // member listings (pickers, invitation UIs) stay unaffected.
-  currentOrganizationAllUsers: [],
-  // Speaker-identification voiceprint collections for the current org.
-  // Loaded lazily and shared between the management UI (settings) and the
-  // media-creation service picker. Only the collection list lives here;
-  // per-collection drill-down (labels, samples, signatures) stays local to
-  // the components that need it. Reset on org change.
-  voiceprintCollections: [],
+  // Last organization visited on desktop, kept in a cookie across sessions:
+  // read once here, then committed with the cookie (a cookie is not reactive)
+  lastVisitedOrganizationId: getCookie("organizationScope") ?? null,
+  // Media list shown, set by the router: one of ORGANIZATION_MEDIA_LISTS
+  // ("done" is the inbox and the folders) or USER_MEDIA_LISTS
+  currentMediaList: "done",
 }
 
 export default state

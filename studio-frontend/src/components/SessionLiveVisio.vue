@@ -50,7 +50,10 @@
         @viewport-change="editorIsMobile = $event"
         @sidebar-open="editorSidebarOpen = $event" />
       <VisioPlaceholder v-else />
-      <PackPurchaseModal v-model="isLivePackPurchaseOpen" kind="live" />
+      <PackPurchaseModal
+        v-model="isLivePackPurchaseOpen"
+        :organizationId="session.organizationId"
+        kind="live" />
     </div>
   </V2Layout>
 </template>

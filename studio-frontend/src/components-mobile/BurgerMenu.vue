@@ -6,9 +6,7 @@
     </div>
 
     <div class="burger-menu__body">
-      <MediaExplorerMenu
-        v-if="!backoffice && isAuthenticated"
-        :organizationId="currentOrganization._id" />
+      <MediaExplorerMenu v-if="!backoffice && isAuthenticated" />
 
       <BackofficeSidebar v-if="backoffice" />
 
@@ -19,9 +17,7 @@
     <div class="burger-menu__footer-section">
       <ButtonRoller
         v-if="
-          !backoffice &&
-          isAtLeastUploader &&
-          canStartConversationInCurrentOrganization
+          !backoffice && isAtLeastUploader && canStartConversationInOrganization
         "
         size="lg"
         @click="startConversation"
@@ -30,7 +26,9 @@
         class="start-button" />
 
       <IsCloud v-if="isAuthenticated && !backoffice">
-        <LockedOrganizationFooter v-if="isOrganizationLocked" />
+        <LockedOrganizationFooter
+          v-if="isOrganizationLocked"
+          :organizationId="organizationId" />
         <SaasUsageFooter v-else />
       </IsCloud>
     </div>
@@ -44,6 +42,8 @@ import MenuOrgSwitcher from "@/components/MenuOrgSwitcher.vue"
 import IsCloud from "@/components/atoms/IsCloud.vue"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 import { userName } from "@/tools/user/userName.js"
 
 import MediaExplorerMenu from "@/components/MediaExplorerMenu.vue"
@@ -53,7 +53,7 @@ import SaasUsageFooter from "@/components-cloud/SaasUsageFooter.vue"
 import LockedOrganizationFooter from "@/components-cloud/LockedOrganizationFooter.vue"
 
 export default {
-  mixins: [orgaRoleMixin, organizationPermissionsMixin],
+  mixins: [orgaRoleMixin, organizationPermissionsMixin, organizationStoreMixin],
   props: {
     backoffice: {
       type: Boolean,
@@ -72,7 +72,7 @@ export default {
     handleOpenOrganization() {
       this.$router.push({
         name: "organization",
-        params: { organizationId: this.currentOrganizationScope },
+        params: { organizationId: this.organizationId },
       })
     },
     startConversation() {
@@ -82,14 +82,22 @@ export default {
   computed: {
     ...mapGetters("organizations", {
       organizations: "getOrganizations",
-      currentOrganization: "getCurrentOrganization",
-      currentOrganizationScope: "getCurrentOrganizationScope",
     }),
     ...mapGetters("user", {
       userInfo: "getUserInfos",
       isAuthenticated: "isAuthenticated",
     }),
-    ...mapGetters("billing", { isOrganizationLocked: "locked" }),
+    // The menu shows on org-less pages too (user settings): the default
+    // organization there
+    organizationId() {
+      return (
+        this.$route.params.organizationId ??
+        this.$store.getters["organizations/getDefaultOrganizationId"]
+      )
+    },
+    ...mapOrgGetters({
+      isOrganizationLocked: { name: "billing/locked", fallback: false },
+    }),
     organizationsList() {
       return Object.values(this.organizations)
     },

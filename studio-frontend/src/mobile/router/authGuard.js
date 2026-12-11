@@ -2,12 +2,13 @@ import { ensureSession } from "@/mobile/services/session/ensureSession.js"
 import store from "@/mobile/store.js"
 import { canStartLive } from "@/mobile/tools/canStartLive.js"
 import { canUploadMedia } from "@/mobile/tools/canUploadMedia.js"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
 import { API_UNREACHABLE_ROUTE } from "@/const/apiUnreachableRoute.js"
 import { buildApiUnreachableRoute } from "@/tools/buildApiUnreachableRoute.js"
 
 // Single navigation guard of the mobile router: the API must answer (login
 // included), public pages pass, private pages need a valid cookie and a
-// loaded user + organization scope. Any failure ends on a page (login, API
+// loaded user + active workspace. Any failure ends on a page (login, API
 // unreachable or not-found), never on a blank screen.
 export async function authGuard(to, from, next) {
   try {
@@ -52,12 +53,14 @@ function loginRoute(to) {
   return { name: "login", query: { next: to.fullPath } }
 }
 
-// The home screen links these pages only when the current organization and
-// the user's role allow them; a bookmark or the history must not bypass it.
+// The home screen links these pages only when the active workspace and the
+// user's role there allow them; a bookmark or the history must not bypass
+// it.
 function hasOrganizationRights(to) {
-  const permissions =
-    store.getters["organizations/getCurrentOrganization"]?.permissions
-  const role = store.getters["organizations/getUserRoleInOrganization"]
+  const organizationId = computeRightsOrganizationId(to)
+  const permissions = readOrganization(organizationId)?.permissions
+  const role =
+    store.getters["organizations/getRoleInOrganization"](organizationId)
   if (to.meta?.upload) {
     return canUploadMedia(permissions, role)
   }
@@ -66,4 +69,32 @@ function hasOrganizationRights(to) {
     return sessionsEnabled && canStartLive(permissions, role)
   }
   return true
+}
+
+// The send page checks the organization it sends to when the user can still
+// upload there; otherwise (rights lost, not a member) the page falls back on
+// a sendable organization itself, so the workspace is checked
+function computeRightsOrganizationId(to) {
+  const sentTo = to.query.organization
+  const canSendTo =
+    sentTo &&
+    store.getters["organizations/isInOrganization"](sentTo) &&
+    canUploadMedia(
+      readOrganization(sentTo)?.permissions,
+      store.getters["organizations/getRoleInOrganization"](sentTo),
+    )
+  return canSendTo
+    ? sentTo
+    : store.getters["mobileWorkspace/activeOrganizationId"]
+}
+
+// Its module's detail (freshest), else its entry of the user's list: an
+// organization sent to may have no module yet
+function readOrganization(organizationId) {
+  return (
+    createOrganizationStoreAccessor(store, organizationId).get(
+      "organization",
+      null,
+    ) ?? store.getters["organizations/getOrganizationById"](organizationId)
+  )
 }

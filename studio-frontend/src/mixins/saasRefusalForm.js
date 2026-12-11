@@ -1,4 +1,5 @@
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 import { computeSaasRefusal } from "@/tools/billing/computeSaasRefusal"
 import { formatFullDate } from "@/tools/date/formatFullDate"
 
@@ -6,8 +7,10 @@ import { formatFullDate } from "@/tools/date/formatFullDate"
 // the form, and what to show for it (SaasRefusalMessage above the submit row,
 // SaasRefusalAction beside the submit button). While a purchase can lift the
 // refusal, it becomes the primary action and the submit button steps back.
+// The plan read is the one of the form's organization (organizationId, see
+// organizationStoreMixin).
 export const saasRefusalFormMixin = {
-  mixins: [orgaRoleMixin],
+  mixins: [orgaRoleMixin, organizationStoreMixin],
   data() {
     return {
       // Response body of the refused request, null when nothing is refused
@@ -20,9 +23,8 @@ export const saasRefusalFormMixin = {
         isAdmin: this.isAdmin,
         // Premium, the one self-serve upgrade, is sold to personal orgs only
         canBuyPlan:
-          this.$store.getters["billing/isFree"] &&
-          this.$store.getters["organizations/getCurrentOrganization"]
-            ?.personal === true,
+          this.org.get("billing/isFree", false) &&
+          this.org.get("organization")?.personal === true,
         fileName: this.saasRefusalFileName,
         importResetLabel: this.saasRefusalResetLabel,
       })
@@ -41,9 +43,9 @@ export const saasRefusalFormMixin = {
       return null
     },
     saasRefusalResetLabel() {
-      const meter = this.$store.getters["billing/meters"].find(
-        (m) => m.key === "import.minutes",
-      )
+      const meter = this.org
+        .get("billing/meters", [])
+        .find((m) => m.key === "import.minutes")
       return meter?.resetAt
         ? formatFullDate(meter.resetAt, this.$i18n.locale)
         : null

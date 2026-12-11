@@ -156,8 +156,6 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex"
-
 export default {
   name: "InputSelector",
   components: {},
@@ -197,6 +195,12 @@ export default {
     selectedTagsIds: {
       type: Array,
       default: () => [],
+    },
+    // (tagId) => tag, for selected tags missing from `tags` (another
+    // organization's); a lookup in `tags` by default
+    findTag: {
+      type: Function,
+      default: null,
     },
     allowCreate: {
       type: Boolean,
@@ -288,9 +292,10 @@ export default {
       )
     },
     selectedTags() {
-      return this.selectedTagsIds.map(this.getTagById)
+      return this.selectedTagsIds
+        .map((tagId) => this.findSelectedTag(tagId))
+        .filter((tag) => tag !== undefined)
     },
-    ...mapGetters("tags", ["getTags", "getTagById"]),
   },
   watch: {
     value(newVal) {
@@ -359,6 +364,10 @@ export default {
   },
 
   methods: {
+    findSelectedTag(tagId) {
+      if (this.findTag) return this.findTag(tagId)
+      return this.tags.find((tag) => tag._id === tagId)
+    },
     handleContainerClick() {
       if (!this.disabled && !this.readonly) {
         this.open()

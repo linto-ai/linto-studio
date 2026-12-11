@@ -45,7 +45,7 @@
       :organizations="organizations"
       :current-id="organizationId"
       :favorite-id="favoriteOrganizationId"
-      @select="selectOrganization"
+      @select="selectWorkspace"
       @toggle-favorite="toggleFavoriteOrganization" />
     <AccountSheet
       v-model="accountOpen"
@@ -114,13 +114,13 @@ export default {
     // they are missing.
     uploadAllowed() {
       return canUploadMedia(
-        this.currentOrganization?.permissions,
+        this.workspaceOrganization?.permissions,
         this.organizationRole,
       )
     },
     liveAllowed() {
       return canStartLive(
-        this.currentOrganization?.permissions,
+        this.workspaceOrganization?.permissions,
         this.organizationRole,
       )
     },
@@ -135,11 +135,10 @@ export default {
     },
   },
   methods: {
-    ...mapActions("organizations", ["setCurrentOrganizationScope"]),
     ...mapActions("user", ["toggleFavoriteOrganization"]),
-    async selectOrganization(organizationId) {
+    async selectWorkspace(organizationId) {
       this.organizationsOpen = false
-      await this.setCurrentOrganizationScope(organizationId)
+      await this.$store.dispatch("mobileWorkspace/select", organizationId)
     },
     openOrganizationsFromAccount() {
       this.accountOpen = false

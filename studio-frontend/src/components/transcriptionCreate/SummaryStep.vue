@@ -165,6 +165,7 @@
         icon="folder"
         :label="$t('transcription_create.summary.folder')">
         <FolderPickerField
+          :organization-id="organizationId"
           :value="draft.folderId"
           :readonly="sending"
           :title="folderPickerTitle"
@@ -282,6 +283,8 @@ export default {
     sourceIcon: { type: String, required: true },
     offlineEngineLabel: { type: String, required: true },
     isFolderPrivate: { type: Boolean, default: false },
+    // Where the media is created: its folders are offered
+    organizationId: { type: String, required: true },
     sending: { type: Boolean, default: false },
     // { index, total, percent } while files are being sent
     uploadProgress: { type: Object, default: null },

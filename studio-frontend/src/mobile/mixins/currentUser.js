@@ -3,16 +3,18 @@ import { userName } from "@/tools/user/userName"
 import { computeInitials } from "@/mobile/tools/computeInitials.js"
 import { orgDisplayName } from "@/tools/user/orgDisplayName"
 import { getOrganizationRoleKey } from "@/mobile/tools/getOrganizationRoleKey.js"
+import { workspaceOrganizationMixin } from "@/mobile/mixins/workspaceOrganization.js"
 
-// Everything a mobile page needs to display "who am I, in which org".
+// Everything a mobile page needs to display "who am I, in which org" (the
+// active workspace, organizationId by workspaceOrganizationMixin).
 // Keeps the store access in one place instead of every view.
 export const currentUserMixin = {
+  mixins: [workspaceOrganizationMixin],
   computed: {
     ...mapGetters("user", { userInfos: "getUserInfos", userId: "getUserId" }),
-    ...mapGetters("organizations", {
-      currentOrganization: "getCurrentOrganization",
-      organizationId: "getCurrentOrganizationScope",
-      organizationRole: "getUserRoleInOrganization",
+    ...mapGetters("mobileWorkspace", {
+      workspaceOrganization: "activeOrganization",
+      organizationRole: "activeRole",
     }),
     userName() {
       return userName(this.userInfos)
@@ -24,7 +26,7 @@ export const currentUserMixin = {
       return computeInitials(this.userName)
     },
     organizationName() {
-      return orgDisplayName(this.currentOrganization, this.userId)
+      return orgDisplayName(this.workspaceOrganization, this.userId)
     },
     roleLabel() {
       const key = getOrganizationRoleKey(this.organizationRole)

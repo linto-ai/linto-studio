@@ -172,6 +172,11 @@ export default {
     }
   },
   computed: {
+    // The session's organization, whose live credit runs (it may differ from
+    // the page's: a quick session runs in its own organization)
+    organizationId() {
+      return this.session.organizationId
+    },
     // The editor only knows bare languages: "en", not the app's "en-US".
     editorLocale() {
       return computeLanguageCode(this.$i18n.locale)

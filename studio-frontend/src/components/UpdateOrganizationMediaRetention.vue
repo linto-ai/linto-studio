@@ -24,8 +24,8 @@
   </SettingsSection>
 </template>
 <script>
-import { mapGetters } from "vuex"
 import { bus } from "@/main.js"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
 
 import { formsMixin } from "@/mixins/forms.js"
 
@@ -76,9 +76,6 @@ export default {
     this.resetField()
   },
   computed: {
-    ...mapGetters("organizations", {
-      currentOrganizationScopeId: "getCurrentOrganizationScope",
-    }),
     savedDuration() {
       return mediaRetentionToDuration(this.currentOrganization.mediaRetention)
     },
@@ -133,8 +130,14 @@ export default {
     },
     dispatchOrganization() {
       bus.$emit("user_orga_update")
-      if (this.currentOrganization._id === this.currentOrganizationScopeId)
-        this.$store.dispatch("organizations/refreshCurrentOrganization")
+      // Its module, when it has one (one inspected in the backoffice may
+      // not): the app reads the saved values from there
+      const organizationStore = createOrganizationStoreAccessor(
+        this.$store,
+        this.currentOrganization._id,
+      )
+      if (organizationStore.isRegistered())
+        organizationStore.dispatch("refresh")
     },
   },
   components: {

@@ -28,10 +28,13 @@
 <script>
 import { Fragment } from "vue-fragment"
 import { mapGetters, mapActions } from "vuex"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
 
-// Render the default slot only when the current plan grants `capability`.
-// In non-cloud modes (premise / self-hosted) nothing is gated, so it always
-// renders. Locked fallback, in order of precedence:
+// Render the default slot only when the plan of `organizationId` grants
+// `capability`. In non-cloud modes (premise / self-hosted) nothing is gated,
+// so it always renders; neither for an organization without a store module
+// (a conversation shared from an organization the user is not in): the app
+// knows nothing of its plan, the server still decides. Locked fallback, in order of precedence:
 //   #locked slot     — caller-defined replacement (e.g. a locked button/menu
 //                       entry standing in for the real one); receives the
 //                       cheapest plan that grants the capability as `plan`
@@ -45,20 +48,34 @@ export default {
   components: { Fragment },
   props: {
     capability: { type: String, required: true },
+    // Organization whose plan decides (the conversation's, the settings'),
+    // null while unknown
+    organizationId: { type: String, default: null },
     lockedPlaceholder: { type: Boolean, default: false },
   },
   computed: {
-    ...mapGetters("billing", ["can", "plans", "planFor"]),
+    ...mapGetters("billing", ["plans", "planFor"]),
     ...mapGetters("apiStatus", ["isSaas"]),
+    org() {
+      return createOrganizationStoreAccessor(this.$store, this.organizationId)
+    },
     allowed() {
-      if (!this.isSaas) return true
-      return this.can(this.capability)
+      if (!this.isSaas || !this.org.isRegistered()) return true
+      return this.org.get("billing/can")(this.capability)
     },
     lockedPlan() {
       return this.planFor(this.capability)
     },
   },
   watch: {
+    // Only the current organization's plan is loaded by the menu: another
+    // one would be judged on the catalog alone, as a free plan
+    organizationId: {
+      immediate: true,
+      handler() {
+        this.ensureUsageLoaded()
+      },
+    },
     // Fetch the catalog once, only when it's actually needed to name the
     // plan behind a lock (mirrors OnboardingWizard's own lazy load).
     allowed: {
@@ -74,13 +91,25 @@ export default {
       if (this.plans.length) return
       this.fetchPlans()
     },
+    ensureUsageLoaded() {
+      if (!this.isSaas || !this.org.isRegistered()) return
+      if (this.org.get("billing/usage")) return
+      this.org
+        .dispatch("billing/fetchUsage")
+        .catch((error) =>
+          console.error("Organization usage load failed", error),
+        )
+    },
     // Same gating detail sendRequest dispatches on a 403 SAAS_FEATURE_LOCKED:
     // opens the onboarding/upgrade wizard (OnboardingWizard.vue, App.vue).
     showUpgrade() {
       this.openUpgradeModal({
-        code: "SAAS_FEATURE_LOCKED",
-        reason: "feature_disabled",
-        capability: this.capability,
+        organizationId: this.organizationId,
+        reason: {
+          code: "SAAS_FEATURE_LOCKED",
+          reason: "feature_disabled",
+          capability: this.capability,
+        },
       })
     },
   },

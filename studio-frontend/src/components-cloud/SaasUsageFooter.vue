@@ -11,7 +11,7 @@
         v-if="!isPaid"
         type="button"
         class="saas-usage-footer__upgrade"
-        @click="openUpgradeModal()">
+        @click="openUpgradeModal({ organizationId })">
         {{ $t("billing.footer.upgrade_cta") }}
       </button>
     </div>
@@ -53,11 +53,13 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex"
+import { mapActions } from "vuex"
 
 import BalanceBar from "@/components/atoms/BalanceBar.vue"
 import PhIcon from "@/components/atoms/PhIcon.vue"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 import { computePackLook } from "@/tools/billing/pack/computePackLook"
 import { computePackPalette } from "@/tools/billing/pack/computePackPalette"
 import { formatMinutesDuration } from "@/tools/formatMinutesDuration.js"
@@ -65,16 +67,27 @@ import { formatDateDayMonth } from "@/tools/date/formatDateDayMonth.js"
 
 export default {
   name: "SaasUsageFooter",
-  mixins: [orgaRoleMixin],
+  mixins: [orgaRoleMixin, organizationStoreMixin],
   components: { BalanceBar, PhIcon },
   computed: {
-    ...mapGetters("billing", [
-      "isPaid",
-      "isUnmetered",
-      "planLabel",
-      "primaryMeter",
-      "transcriptionPackUsage",
-    ]),
+    // A menu footer, shown on org-less pages too (user settings): the
+    // default organization there
+    organizationId() {
+      return (
+        this.$route.params.organizationId ??
+        this.$store.getters["organizations/getDefaultOrganizationId"]
+      )
+    },
+    ...mapOrgGetters({
+      isPaid: { name: "billing/isPaid", fallback: false },
+      isUnmetered: { name: "billing/isUnmetered", fallback: false },
+      planLabel: { name: "billing/planLabel", fallback: "" },
+      primaryMeter: { name: "billing/primaryMeter", fallback: null },
+      transcriptionPackUsage: {
+        name: "billing/transcriptionPackUsage",
+        fallback: null,
+      },
+    }),
     // What was taken from the packs once the quota was spent counts in
     // `used` too: the plan line stops at its own limit
     planUsed() {

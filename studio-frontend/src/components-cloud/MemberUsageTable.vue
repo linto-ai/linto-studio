@@ -52,27 +52,36 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex"
 import UserInfoInline from "@/components/molecules/UserInfoInline.vue"
 import { isCollaboratorRole } from "@/tools/seats/isCollaboratorRole.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
+import { mapOrgActions } from "@/tools/store/mapOrgActions.js"
 
 export default {
   name: "MemberUsageTable",
   components: { UserInfoInline },
+  mixins: [organizationStoreMixin],
   computed: {
-    ...mapGetters("billing", ["usageByMember", "planLabel"]),
-    ...mapGetters("organizations", {
-      currentOrganization: "getCurrentOrganization",
-      allUsers: "getCurrentOrganizationAllUsers",
-      currentOrgScope: "getCurrentOrganizationScope",
+    // A billing settings table, like the settings modal opened from
+    // org-less pages too (user settings): the default organization there
+    organizationId() {
+      return (
+        this.$route.params.organizationId ??
+        this.$store.getters["organizations/getDefaultOrganizationId"]
+      )
+    },
+    ...mapOrgGetters({
+      usageByMember: { name: "billing/usageByMember", fallback: null },
+      planLabel: { name: "billing/planLabel", fallback: "" },
+      members: { name: "members/users", fallback: [] },
+      allUsers: { name: "members/allUsers", fallback: [] },
     }),
 
     rows() {
-      const members =
-        (this.currentOrganization && this.currentOrganization.users) || []
       const usage = (this.usageByMember && this.usageByMember.members) || {}
       const all = this.allUsers || []
-      return members.map((m) => {
+      return this.members.map((m) => {
         const u = usage[m.userId] || {}
         return {
           userId: m.userId,
@@ -93,7 +102,7 @@ export default {
     },
   },
   watch: {
-    currentOrgScope() {
+    organizationId() {
       this.load()
     },
   },
@@ -101,12 +110,18 @@ export default {
     this.load()
   },
   methods: {
-    ...mapActions("billing", ["fetchUsageByMember"]),
-    ...mapActions("organizations", ["loadCurrentOrganizationAllUsers"]),
+    ...mapOrgActions({
+      fetchUsageByMember: "billing/fetchUsageByMember",
+      loadOrganizationAllUsers: "members/loadAllUsers",
+    }),
     load() {
-      if (!this.currentOrgScope) return
-      this.fetchUsageByMember(this.currentOrgScope)
-      this.loadCurrentOrganizationAllUsers()
+      if (!this.organizationId) return
+      this.fetchUsageByMember().catch((error) =>
+        console.error("Member usage load failed", error),
+      )
+      this.loadOrganizationAllUsers().catch((error) =>
+        console.error("Organization users load failed", error),
+      )
     },
     fmtMinutes(min) {
       min = Math.round(min || 0)

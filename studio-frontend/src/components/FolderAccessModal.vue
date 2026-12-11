@@ -86,10 +86,12 @@ import UserInfoInline from "@/components/molecules/UserInfoInline.vue"
 import FolderRightSelector from "@/components/molecules/FolderRightSelector.vue"
 import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
 import SegmentedControl from "@/components/molecules/SegmentedControl.vue"
-import { mapGetters } from "vuex"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 
 export default {
   name: "FolderAccessModal",
+  mixins: [organizationStoreMixin],
   components: {
     Modal,
     GenericTable,
@@ -113,20 +115,20 @@ export default {
     }
   },
   computed: {
-    ...mapGetters("organizations", {
-      orgUsers: "getCurrentOrganizationUsers",
-    }),
+    // The folder's organization
+    organizationId() {
+      return this.folder.organizationId
+    },
+    ...mapOrgGetters({ orgUsers: { name: "members/users", fallback: [] } }),
     parentIsPrivate() {
       if (!this.folder.parentId) return false
-      const parent = this.$store.getters["folders/getFolderById"](
-        this.folder.parentId,
-      )
+      const parent = this.findFolder(this.folder.parentId)
       return parent && parent.visibility === "private"
     },
     hasPrivateAncestor() {
       let currentId = this.folder.parentId
       while (currentId) {
-        const parent = this.$store.getters["folders/getFolderById"](currentId)
+        const parent = this.findFolder(currentId)
         if (!parent) break
         if (parent.visibility === "private") return true
         currentId = parent.parentId
@@ -166,6 +168,9 @@ export default {
     },
   },
   methods: {
+    findFolder(folderId) {
+      return this.org.get("folders/getFolderById")?.(folderId)
+    },
     getMemberRight(userId) {
       const member = this.selectedMembers.find((m) => m.userId === userId)
       return member ? member.right : 0
@@ -198,10 +203,19 @@ export default {
       const force = this.showForceOption && this.forcePublic
 
       this.saving = true
-      const saved = await this.$store.dispatch(
-        "folders/updateFolderVisibility",
-        { folderId: this.folder._id, visibility, members, force },
-      )
+      // false when the store notified a failure; the catch only covers an
+      // organization module not registered (dispatch rejects)
+      const saved = await this.org
+        .dispatch("folders/updateFolderVisibility", {
+          folderId: this.folder._id,
+          visibility,
+          members,
+          force,
+        })
+        .catch((error) => {
+          console.error("cannot update the folder access", error)
+          return false
+        })
       this.saving = false
       // On failure the store notifies and the modal stays open with the edits
       if (saved) this.$emit("input", false)

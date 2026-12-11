@@ -30,23 +30,27 @@
 
     <ModalSwitchOrg
       v-model="modalOrgSelector"
+      :currentOrganizationId="organizationId"
       @close="modalOrgSelector = false" />
   </div>
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex"
+import { mapGetters } from "vuex"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import UserAvatar from "@/components/atoms/UserAvatar.vue"
 import Chip from "@/components/atoms/Chip.vue"
 import IsCloud from "@/components/atoms/IsCloud.vue"
 import ModalSwitchOrg from "@/components/ModalSwitchOrg.vue"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgActions } from "@/tools/store/mapOrgActions.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 // Button is registered globally by the atoms plugin (components/atoms/index.js).
 
 export default {
   name: "MenuOrgSwitcher",
   components: { UserAvatar, Chip, IsCloud, ModalSwitchOrg },
-  mixins: [orgaRoleMixin],
+  mixins: [orgaRoleMixin, organizationStoreMixin],
   data() {
     return {
       modalOrgSelector: false,
@@ -54,13 +58,22 @@ export default {
   },
   computed: {
     ...mapGetters("user", { userInfo: "getUserInfos" }),
-    ...mapGetters("organizations", {
-      currentOrganization: "getCurrentOrganization",
-      currentOrgScope: "getCurrentOrganizationScope",
-      orgName: "getCurrentOrganizationDisplayName",
+    // The menu shows on org-less pages too (user settings): the default
+    // organization there
+    organizationId() {
+      return (
+        this.$route.params.organizationId ??
+        this.$store.getters["organizations/getDefaultOrganizationId"]
+      )
+    },
+    ...mapOrgGetters({
+      orgName: { name: "displayName", fallback: "" },
+      planLabel: { name: "billing/planLabel", fallback: "" },
+      isFree: { name: "billing/isFree", fallback: true },
+      isUnmetered: { name: "billing/isUnmetered", fallback: false },
+      // A locked org has no plan to show: it reads as Free but is not
+      locked: { name: "billing/locked", fallback: false },
     }),
-    // A locked org has no plan to show: it reads as Free but is not
-    ...mapGetters("billing", ["planLabel", "isFree", "isUnmetered", "locked"]),
     // Same check as IsCloud.vue/HasEntitlement.vue: avoids a wasted
     // /cloud/plans call on self-hosted deployments.
     isCloudMode() {
@@ -70,7 +83,7 @@ export default {
   watch: {
     // The plan chip needs the billing catalog + this org's usage; nothing else
     // fetches it now that SaasUsageFooter is gone from the menu footer.
-    currentOrgScope() {
+    organizationId() {
       this.loadBilling()
     },
   },
@@ -78,10 +91,12 @@ export default {
     this.loadBilling()
   },
   methods: {
-    ...mapActions("billing", ["refresh"]),
+    ...mapOrgActions({ refreshBilling: "billing/refresh" }),
     loadBilling() {
-      if (this.isCloudMode && this.currentOrgScope)
-        this.refresh(this.currentOrgScope)
+      if (!this.isCloudMode || !this.organizationId) return
+      this.refreshBilling().catch((error) =>
+        console.error("Organization billing load failed", error),
+      )
     },
     openSettingsModal() {
       this.$store.dispatch("settings/setModalOpen", true)

@@ -1,24 +1,42 @@
+import { computePageOrganizationId } from "@/tools/store/computePageOrganizationId.js"
 import { mapGetters } from "vuex"
 import { apiDuplicateConversation } from "@/api/studio-api/conversation"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
+import { getStoreModuleState } from "@/tools/store/getStoreModuleState.js"
+import { computeMediaListStoreType } from "@/tools/store/computeMediaListStoreType.js"
 
 export const mediaScopeMixin = {
   computed: {
+    // Organization of the media list shown: the page's, or the default one
+    // on user settings (the sidebar showing the list lives there too). Not
+    // the host's organizationId: items and panels override it with their
+    // media's organization.
+    mediaListOrganizationId() {
+      return computePageOrganizationId(
+        this.$route,
+        this.$store.getters["organizations/getDefaultOrganizationId"],
+      )
+    },
+    // Namespace of the store module of the media list shown
     storeScope() {
-      return this.getStoreScope
+      return computeMediaListStoreType(
+        this.mediaListOrganizationId,
+        this.getCurrentMediaList,
+      )
     },
     ...mapGetters("organizations", [
-      "getCurrentScope",
-      "getCurrentOrganizationScope",
-      "getCurrentFilterStatus",
-      "getStoreScope",
+      "isOrganizationMediaList",
+      "getCurrentMediaList",
     ]),
+    // State of the media list shown, undefined until its module is there
+    mediaListState() {
+      return getStoreModuleState(this.$store.state, this.storeScope)
+    },
     isSelectAll() {
-      const value =
-        this.$store.state[this.storeScope]?.autoselectMedias ?? false
-      return value
+      return this.mediaListState?.autoselectMedias ?? false
     },
     selectedTagsIds() {
-      return this.$store.state[this.storeScope]?.selectedTagIds ?? []
+      return this.mediaListState?.selectedTagIds ?? []
     },
     searchValue() {
       return this.$store.getters[`${this.storeScope}/search`]
@@ -28,14 +46,13 @@ export const mediaScopeMixin = {
     },
     // The medias listed are those of the trash
     isTrashScope() {
-      return this.getCurrentFilterStatus === "trash"
+      return this.getCurrentMediaList === "trash"
     },
     processingCount() {
-      return (
-        this.$store.getters[
-          `${this.getCurrentOrganizationScope}/processing/conversations/statusCount`
-        ] || 0
-      )
+      return createOrganizationStoreAccessor(
+        this.$store,
+        this.mediaListOrganizationId,
+      ).get("media/processing/statusCount", 0)
     },
   },
   methods: {

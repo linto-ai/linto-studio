@@ -1,7 +1,7 @@
 // Every route is private unless it carries meta.public. Routes carrying
-// meta.upload or meta.live also need those rights in the current
-// organization. The guard (authGuard.js) reads these flags; views never check
-// access themselves.
+// meta.upload or meta.live also need those rights in the active workspace
+// (record-send: in the organization of its query when given). The guard
+// (authGuard.js) reads these flags; views never check access themselves.
 export const MOBILE_ROUTES = [
   {
     path: "/",

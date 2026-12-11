@@ -34,6 +34,7 @@
             v-model="search"
             :selectedTagsIds="selectedTagsIds"
             :tags="getTags"
+            :find-tag="findTag"
             :allow-create="false"
             :close-on-select="true"
             id="search"
@@ -72,10 +73,11 @@
 
 <script>
 import { mediaScopeMixin } from "@/mixins/mediaScope"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 import Checkbox from "@/components/atoms/Checkbox.vue"
 
 export default {
-  mixins: [mediaScopeMixin],
+  mixins: [mediaScopeMixin, organizationStoreMixin],
   name: "MediaExplorerHeader",
   components: {
     Checkbox,
@@ -104,10 +106,11 @@ export default {
     },
   },
   computed: {
+    allTags() {
+      return this.org.get("tags/allTags", [])
+    },
     getTags() {
-      return this.$store.getters["tags/getAllTags"].filter(
-        (tag) => tag.mediaCount > 0,
-      )
+      return this.allTags.filter((tag) => tag.mediaCount > 0)
     },
     isAllSelected: {
       get() {
@@ -159,6 +162,14 @@ export default {
     },
   },
   methods: {
+    // A tag picked in the favorites or shared menu may be another
+    // organization's
+    findTag(tagId) {
+      return (
+        this.allTags.find((tag) => tag._id === tagId) ??
+        this.$store.getters["tags/getCrossOrganizationTagById"](tagId)
+      )
+    },
     handleSearch(searchQuery = null) {
       // Use parameter if provided, otherwise use internal search value
       const formattedSearch =

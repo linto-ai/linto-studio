@@ -117,6 +117,8 @@ export default {
     changeLanguage: setLanguage,
     optOut: optOutOfMobileApp,
     async logout() {
+      // While the user is still known: their remembered workspace goes too
+      await this.$store.dispatch("mobileWorkspace/forgetUser")
       await this.$store.dispatch("auth/logout")
       window.location.href = `${MOBILE_BASE}login`
     },

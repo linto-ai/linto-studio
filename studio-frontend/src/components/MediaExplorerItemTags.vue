@@ -30,11 +30,11 @@
 </template>
 
 <script>
-import { mapState } from "vuex"
 import { mediaScopeMixin } from "@/mixins/mediaScope"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 
 export default {
-  mixins: [mediaScopeMixin],
+  mixins: [mediaScopeMixin, organizationStoreMixin],
   name: "MediaExplorerItemTags",
   components: {},
   props: {
@@ -86,15 +86,23 @@ export default {
       // Tooltip for the "+N" pill
       return this.hiddenTags.map((t) => t.name).join(", ")
     },
-    ...mapState("tags", {
-      tags: (state) => state.tags,
-    }),
+    // The media's organization (favorites and shared mix several), the
+    // page's for a media without it
+    organizationId() {
+      return (
+        this.media.organization?.organizationId ??
+        this.$route.params.organizationId
+      )
+    },
+    organizationTags() {
+      return this.org.get("tags/tags", [])
+    },
     mediatags() {
       if (!this.media || !this.media.tags) {
         return []
       }
       return this.media.tags
-        .map((tagId) => this.$store.getters["tags/getTagById"](tagId))
+        .map((tagId) => this.findTag(tagId))
         .filter((t) => t !== undefined)
     },
     mediatagsIds() {
@@ -102,6 +110,14 @@ export default {
     },
   },
   methods: {
+    // Tags of an organization not loaded yet (a favorite of another
+    // organization) come from the favorites and shared lists
+    findTag(tagId) {
+      return (
+        this.organizationTags.find((tag) => tag._id === tagId) ??
+        this.$store.getters["tags/getCrossOrganizationTagById"](tagId)
+      )
+    },
     getTagTooltip(tag) {
       return tag.name
     },

@@ -80,7 +80,7 @@
 </template>
 
 <script>
-import { mapState } from "vuex"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
 import Alert from "@/components/atoms/Alert.vue"
 import ChipTag from "@/components/atoms/ChipTag.vue"
 import ColorPicker from "@/components/molecules/ColorPicker.vue"
@@ -93,10 +93,22 @@ export default {
     TagManagementDescriptionLine,
     EmojiPicker,
   },
+  props: {
+    // Null before any organization is selected (an admin without any)
+    organizationId: {
+      type: String,
+      default: null,
+    },
+  },
   computed: {
-    ...mapState("tags", {
-      tags: (state) => structuredClone(state.tags),
-    }),
+    // The organization of the prop, shown by the settings modal: not
+    // necessarily the route's, so no organizationStoreMixin here
+    org() {
+      return createOrganizationStoreAccessor(this.$store, this.organizationId)
+    },
+    tags() {
+      return structuredClone(this.org.get("tags/tags", []))
+    },
     isOpen: {
       get() {
         return this.value
@@ -128,7 +140,7 @@ export default {
       if (this.loading) return
       try {
         this.loading = true
-        await this.$store.dispatch("tags/createTag", tag)
+        await this.org.dispatch("tags/createTag", tag)
         this.$emit("submit", tag)
       } catch (error) {
         console.error("Error creating tag", error)
@@ -175,7 +187,7 @@ export default {
       if (!this.modalTagEdit) return
       try {
         this.loading = true
-        await this.$store.dispatch("tags/updateTag", {
+        await this.org.dispatch("tags/updateTag", {
           ...this.modalTagEdit,
           _id: this.modalTagEdit._id,
         })
@@ -189,7 +201,7 @@ export default {
     async onTagDelete(tag) {
       try {
         this.loading = true
-        await this.$store.dispatch("tags/deleteTag", tag)
+        await this.org.dispatch("tags/deleteTag", tag)
       } catch (error) {
         console.error("Error deleting tag", error)
         // Re-throw the error to prevent the UI from thinking the deletion was successful

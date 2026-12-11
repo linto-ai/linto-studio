@@ -7,13 +7,78 @@ const organizations = [
   { _id: "other", personal: true, owner: "someone" },
 ]
 
+test("pickDefaultOrganization() prefers the remembered organization", (t) => {
+  t.is(
+    pickDefaultOrganization(organizations, {
+      userId: "me",
+      rememberedId: "other",
+      favoriteId: "team",
+    }),
+    "other",
+  )
+})
+
+test("pickDefaultOrganization() ignores a remembered organization the user left", (t) => {
+  t.is(
+    pickDefaultOrganization(organizations, {
+      userId: "me",
+      rememberedId: "gone",
+      favoriteId: "team",
+    }),
+    "team",
+  )
+  t.is(
+    pickDefaultOrganization(organizations, {
+      userId: "me",
+      rememberedId: "gone",
+      favoriteId: null,
+    }),
+    "mine",
+  )
+})
+
 test("pickDefaultOrganization() prefers the favorite, then the personal space", (t) => {
-  t.is(pickDefaultOrganization(organizations, "me", "team"), "team")
-  t.is(pickDefaultOrganization(organizations, "me", "gone"), "mine")
-  t.is(pickDefaultOrganization(organizations, "me", null), "mine")
+  t.is(
+    pickDefaultOrganization(organizations, {
+      userId: "me",
+      rememberedId: null,
+      favoriteId: "team",
+    }),
+    "team",
+  )
+  t.is(
+    pickDefaultOrganization(organizations, {
+      userId: "me",
+      rememberedId: null,
+      favoriteId: "gone",
+    }),
+    "mine",
+  )
+  t.is(
+    pickDefaultOrganization(organizations, {
+      userId: "me",
+      rememberedId: null,
+      favoriteId: null,
+    }),
+    "mine",
+  )
 })
 
 test("pickDefaultOrganization() falls back to the first organization", (t) => {
-  t.is(pickDefaultOrganization([organizations[0]], "me", null), "team")
-  t.is(pickDefaultOrganization([], "me", null), null)
+  t.is(
+    pickDefaultOrganization([organizations[0]], {
+      userId: "me",
+      rememberedId: null,
+      favoriteId: null,
+    }),
+    "team",
+  )
+  t.is(
+    pickDefaultOrganization([], {
+      userId: "me",
+      rememberedId: "team",
+      favoriteId: null,
+    }),
+    null,
+  )
 })

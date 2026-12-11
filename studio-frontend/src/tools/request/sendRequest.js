@@ -97,7 +97,19 @@ export async function sendRequest(
       !INLINE_REFUSAL_CAPABILITIES.includes(error.response.data.capability) &&
       !isBackOfficePage
     ) {
-      store.dispatch("billing/openUpgradeModal", payload)
+      // On the organization of the page that sent it. Read from the route the
+      // router records on `document` (as for the backoffice check above):
+      // importing the router here would close a cycle (router → store → api
+      // → sendRequest) and pull the desktop router into the mobile bundle.
+      // The page shown (set once a navigation is confirmed), not a navigation
+      // still in flight or aborted
+      const organizationId =
+        document?.currentRoute?.params?.organizationId ??
+        store.getters["organizations/getDefaultOrganizationId"]
+      store.dispatch("billing/openUpgradeModal", {
+        organizationId,
+        reason: payload,
+      })
     }
     if (notif) {
       bus.$emit("app_notif", {

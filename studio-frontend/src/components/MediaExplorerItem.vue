@@ -29,7 +29,7 @@
             class="media-explorer-item__checkbox" />
         </div>
         <FavoriteStar
-          v-if="!isImpersonatingCurrentOrganization && !isTrashScope"
+          v-if="!isImpersonating && !isTrashScope"
           :value="isFavorite"
           :title="$t('media_explorer.favorite')"
           @input="toggleFavorite" />
@@ -90,7 +90,7 @@
                 name: 'conversations transcription',
                 params: {
                   conversationId: reactiveMedia._id,
-                  organizationId: currentOrganization._id,
+                  organizationId: linkOrganizationId,
                 },
                 query: searchValue ? { search: searchValue } : {},
               }"
@@ -127,7 +127,6 @@
 
       <MediaExplorerItemTags
         class="media-explorer-item__tags media-explorer-item__tags--right"
-        :mediatags="mediatags"
         :media="reactiveMedia"
         :max-visible="maxVisibleTags"
         :mobile-view="false" />
@@ -156,7 +155,6 @@
     </div>
     <MediaExplorerItemTags
       class="media-explorer-item__tags media-explorer-item__tags--bottom"
-      :mediatags="mediatags"
       :media="reactiveMedia"
       :max-visible="maxVisibleTags"
       :mobile-view="false" />
@@ -173,6 +171,9 @@
 import { mapGetters } from "vuex"
 import { mediaScopeMixin } from "@/mixins/mediaScope"
 import { mediaProgressMixin } from "@/mixins/mediaProgress"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 
 import MediaExplorerItemTags from "@/components/MediaExplorerItemTags.vue"
 import ModalDeleteConversations from "@/components/ModalDeleteConversations.vue"
@@ -190,7 +191,7 @@ import MediaExplorerChipStatus from "./MediaExplorerChipStatus.vue"
 import SecurityLevelIndicator from "@/components/SecurityLevelIndicator.vue"
 
 export default {
-  mixins: [mediaScopeMixin, mediaProgressMixin],
+  mixins: [mediaScopeMixin, mediaProgressMixin, organizationStoreMixin],
   name: "MediaExplorerItem",
   components: {
     TimeDuration,
@@ -229,12 +230,11 @@ export default {
     }
   },
   computed: {
-    ...mapGetters("organizations", {
-      currentOrganizationUsers: "getCurrentOrganizationUsers",
-      currentOrganizationAllUsers: "getCurrentOrganizationAllUsers",
-      currentOrganization: "getCurrentOrganization",
+    ...mapOrgGetters({
+      organizationUsers: { name: "members/users", fallback: [] },
+      organizationAllUsers: { name: "members/allUsers", fallback: [] },
     }),
-    ...mapGetters("organizations", ["isImpersonatingCurrentOrganization"]),
+    ...mapGetters("organizations", ["isImpersonating"]),
 
     enableSecurityLevel() {
       return getEnv("VUE_APP_ENABLE_SECURITY_LEVEL") === "true"
@@ -265,7 +265,7 @@ export default {
     },
     // A media only leaves the trash restored, or deleted for good
     trashActionsItems() {
-      if (this.isImpersonatingCurrentOrganization) return []
+      if (this.isImpersonating) return []
 
       return [
         {
@@ -302,14 +302,14 @@ export default {
           name: "conversations transcription",
           params: {
             conversationId: this.reactiveMedia._id,
-            organizationId: this.organizationId,
+            organizationId: this.linkOrganizationId,
           },
           query: this.searchValue ? { search: this.searchValue } : {},
         },
         disabled: this.status !== "done",
       }
 
-      if (this.isImpersonatingCurrentOrganization) {
+      if (this.isImpersonating) {
         return [detailsItem, transcriptionItem]
       }
 
@@ -325,7 +325,7 @@ export default {
             name: "conversations subtitles",
             params: {
               conversationId: this.reactiveMedia._id,
-              organizationId: this.organizationId,
+              organizationId: this.linkOrganizationId,
             },
             query: this.searchValue ? { search: this.searchValue } : {},
           },
@@ -352,14 +352,6 @@ export default {
         },
       ]
     },
-    mediatags() {
-      if (!this.media || !this.media.tags) {
-        return []
-      }
-      return this.media.tags.map((t) =>
-        this.$store.getters["tags/getTagById"](t),
-      )
-    },
     title() {
       return this.media.name
     },
@@ -370,8 +362,30 @@ export default {
         return null
       }
     },
+    // The media's own organization (favorites mix several), the page's for
+    // a media without it
     organizationId() {
-      return this.currentOrganization._id
+      return (
+        this.media.organization?.organizationId ??
+        this.$route.params.organizationId
+      )
+    },
+    // Members of the page's organization, whose module is loaded
+    pageOrganizationUsers() {
+      return createOrganizationStoreAccessor(
+        this.$store,
+        this.$route.params.organizationId,
+      ).get("members/users", [])
+    },
+    // A media opens under its organization when the user belongs to it;
+    // one shared from another organization opens under the page's (the
+    // guard sends an organization the user is not in to the default one)
+    linkOrganizationId() {
+      return this.$store.getters["organizations/isInOrganization"](
+        this.organizationId,
+      )
+        ? this.organizationId
+        : this.$route.params.organizationId
     },
     convOwner() {
       if (this.media.sharedBy) {
@@ -386,12 +400,15 @@ export default {
 
       // Look up the owner in the M2M-augmented list first so an API key
       // (used by automated services like meeting recorders) shows its real
-      // name and avatar. Fall back to the regular members list when the
-      // augmented one has not been loaded yet.
-      const augmented = this.currentOrganizationAllUsers
-      const fallback = this.currentOrganizationUsers
-      const userList = augmented.length > 0 ? augmented : fallback
-      const owner = userList.find((u) => u._id == this.media.owner)
+      // name and avatar. Fall back to the members of the organization's
+      // detail: the augmented list may not be loaded, or predate the member.
+      // Last, the page organization's members: in favorites, the media's
+      // organization may not be loaded yet, and its owner is often a member
+      // of both.
+      const owner =
+        this.organizationAllUsers.find((u) => u._id == this.media.owner) ??
+        this.organizationUsers.find((u) => u._id == this.media.owner) ??
+        this.pageOrganizationUsers.find((u) => u._id == this.media.owner)
       if (owner) {
         return {
           fullName: userName(owner),

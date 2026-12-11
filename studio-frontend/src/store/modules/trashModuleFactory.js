@@ -5,6 +5,7 @@ import {
   apiEmptyTrash,
 } from "@/api/studio-api/conversation"
 import i18n from "@/i18n"
+import { computeOrganizationStoreType } from "@/tools/store/computeOrganizationStoreType.js"
 
 function notify(dispatch, type, message) {
   dispatch("system/addNotification", { type, message }, { root: true })
@@ -14,10 +15,11 @@ function notify(dispatch, type, message) {
 // it: a media is restored, or deleted for good
 export default function createTrashModule(organizationId) {
   // Every media of the trash, whatever its transcription state
-  const mediaModule = createMediaModule(
-    `organizations/${organizationId}/trash`,
-    null,
-  )
+  const mediaModule = createMediaModule({
+    organizationId,
+    apiScope: `organizations/${organizationId}/trash`,
+    status: null,
+  })
 
   return {
     ...mediaModule,
@@ -36,8 +38,12 @@ export default function createTrashModule(organizationId) {
 
         commit("deleteMedias", ids)
         commit("clearSelectedMedias")
-        // The medias are back in their folders
-        dispatch("folders/fetchFolders", null, { root: true })
+        // The medias are back in the folders of the organization
+        dispatch(
+          computeOrganizationStoreType(organizationId, "folders/fetchFolders"),
+          null,
+          { root: true },
+        ).catch((error) => console.error("Folders reload failed", error))
         notify(
           dispatch,
           "success",

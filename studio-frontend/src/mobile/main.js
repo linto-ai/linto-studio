@@ -53,7 +53,8 @@ listenForBackButton(router)
 listenForSsoReturn(router)
 stopLeftoverNativeRecording()
 watchAuthInOtherTabs(() => store.getters["auth/current"])
-// Uploads need the organization scope: wait for the first guarded navigation.
+// Uploads need the session (user, organizations): wait for the first guarded
+// navigation.
 router.onReady(() => startUploadResumption())
 
 new Vue({

@@ -21,7 +21,9 @@
     </div>
 
     <div v-else class="templates-grid">
-      <HasEntitlement capability="publication.custom_templates">
+      <HasEntitlement
+        capability="publication.custom_templates"
+        :organizationId="organizationId">
         <PublicationCreateTemplateCard @select="showCreateForm = true" />
         <template #locked="{ plan, showUpgrade }">
           <PublicationCreateTemplateCard
@@ -70,7 +72,9 @@
           :label="$t('common.cancel')" />
       </template>
       <template #actions-right>
-        <HasEntitlement capability="publication.docx_export">
+        <HasEntitlement
+          capability="publication.docx_export"
+          :organizationId="organizationId">
           <Button
             variant="secondary"
             @click="downloadFromPreview('docx')"
@@ -289,8 +293,9 @@ export default {
     },
     // Maintainers and admins share templates with the whole organization
     canManageOrganization() {
-      const role =
-        this.$store.getters["organizations/getUserRoleInOrganization"]
+      const role = this.$store.getters["organizations/getRoleInOrganization"](
+        this.organizationId,
+      )
       return role >= ORGANIZATION_ROLES.MAINTAINER
     },
     baseTemplates() {

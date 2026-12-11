@@ -23,8 +23,8 @@ export const sessionMixin = {
   mixins: [sessionModelMixin],
   /*
   ### Orga id props
-  - `currentOrganizationScope` is the current orgaId from the store (may be null in annonymous mode)
-  - `organizationId` is the ID from the URL (normally it's identical to currentOrganizationScope, the router must ensure this)
+  - `currentOrganizationScope` is the route's orgaId, passed by App.vue (may be null in annonymous mode)
+  - `organizationId` is the ID from the URL (the same value, passed by the router)
   - there is also `sessionOrganizationId` from the sessionModelMixin which is the orgaId of the session. 
     this value is undefined until the session is loaded (this.sessionLoaded === true)
 

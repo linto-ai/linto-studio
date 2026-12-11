@@ -60,8 +60,6 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex"
-
 import { apiSearchUser } from "@/api/studio-api/user.js"
 import { debounceMixin } from "@/mixins/debounce.js"
 
@@ -90,6 +88,8 @@ export default {
   },
   props: {
     searchValue: { type: String, required: true },
+    // Members of the organization shared in: their role and membership
+    organizationUsers: { type: Array, default: () => [] },
     sharedUsers: { type: Array, default: () => [] },
     ownerId: { type: String, default: null },
     defaultRight: { type: Number, required: true },
@@ -103,9 +103,6 @@ export default {
     }
   },
   computed: {
-    ...mapGetters("organizations", {
-      orgUsers: "getCurrentOrganizationUsers",
-    }),
     trimmedSearch() {
       return this.searchValue.trim()
     },
@@ -117,10 +114,10 @@ export default {
       return isValidEmail(this.trimmedSearch)
     },
     orgUserIds() {
-      return new Set(this.orgUsers.map((u) => u._id))
+      return new Set(this.organizationUsers.map((u) => u._id))
     },
     orgUserRoleById() {
-      return new Map(this.orgUsers.map((u) => [u._id, u.role]))
+      return new Map(this.organizationUsers.map((u) => [u._id, u.role]))
     },
     sharedById() {
       return new Map(this.sharedUsers.map((u) => [u._id, u]))

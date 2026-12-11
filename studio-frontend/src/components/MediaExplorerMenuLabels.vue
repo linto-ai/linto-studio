@@ -25,9 +25,10 @@
 <script>
 import { mapGetters } from "vuex"
 import { mediaScopeMixin } from "@/mixins/mediaScope"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 
 export default {
-  mixins: [mediaScopeMixin],
+  mixins: [mediaScopeMixin, organizationStoreMixin],
   name: "MediaExplorerMenuLabels",
   watch: {
     "$route.name"(newRouteName, oldRouteName) {
@@ -43,8 +44,10 @@ export default {
     this.fetchTags()
   },
   computed: {
+    orgTags() {
+      return this.org.get("tags/tags", [])
+    },
     ...mapGetters("tags", {
-      orgTags: "getTags",
       sharedTags: "getSharedTags",
       favoritesTags: "getFavoritesTags",
     }),
@@ -63,7 +66,7 @@ export default {
       return !!this.searchValue
     },
     sidebarFilterTagIds() {
-      return this.$store.state[this.storeScope]?.sidebarFilterTagIds ?? []
+      return this.mediaListState?.sidebarFilterTagIds ?? []
     },
     effectiveFolderId() {
       if (this.searchActive) return undefined // Show all org tags during text search
@@ -106,9 +109,9 @@ export default {
       ) {
         this.$store.dispatch("tags/fetchSharedTags")
       } else {
-        this.$store.dispatch("tags/fetchTags", {
-          folderId: this.effectiveFolderId,
-        })
+        this.org
+          .dispatch("tags/fetchTags", { folderId: this.effectiveFolderId })
+          .catch((error) => console.error("Tags fetch failed", error))
       }
     },
   },

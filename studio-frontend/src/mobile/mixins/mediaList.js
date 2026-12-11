@@ -4,26 +4,26 @@ import {
   watchOrganizationMedia,
   stopWatchingMedia,
 } from "@/mobile/services/realtime/mediaUpdates.js"
+import { workspaceOrganizationMixin } from "@/mobile/mixins/workspaceOrganization.js"
 
-// Media list of the current organization, for one status ("done" or
-// "processing"). Reads the shared media store modules registered by
-// organizations/setCurrentOrganizationScope; realtime updates land there.
+// Media list of the active workspace, for one status ("done" or
+// "processing"). Reads the media lists of the organization's store module
+// (org/<organizationId>/media/<status>); realtime updates land there.
 export const mediaListMixin = {
+  mixins: [workspaceOrganizationMixin],
   data() {
     return { status: "done", query: "", loading: false, loadingMore: false }
   },
   computed: {
-    organizationId() {
-      return this.$store.getters["organizations/getCurrentOrganizationScope"]
-    },
-    storeScope() {
-      return `${this.organizationId}/${this.status}/conversations`
+    // Media list of the organization's module, relative to it
+    mediaListName() {
+      return `media/${this.status}`
     },
     medias() {
-      return this.$store.getters[`${this.storeScope}/all`] ?? []
+      return this.org.get(`${this.mediaListName}/all`, [])
     },
     hasMore() {
-      return this.$store.getters[`${this.storeScope}/hasMore`] ?? false
+      return this.org.get(`${this.mediaListName}/hasMore`, false)
     },
     reconnectionCount() {
       return realtimeState().reconnectionCount
@@ -61,20 +61,24 @@ export const mediaListMixin = {
     },
     async reloadMedias() {
       this.loading = true
-      this.$store.commit(`${this.storeScope}/setSearchQuery`, this.query)
-      this.$store.commit(`${this.storeScope}/setSortField`, "created")
-      this.$store.commit(`${this.storeScope}/setSortOrder`, -1)
-      await this.$store.dispatch(`${this.storeScope}/load`, {
-        folderId: this.listFolderId(),
-      })
+      this.org.commit(`${this.mediaListName}/setSearchQuery`, this.query)
+      this.org.commit(`${this.mediaListName}/setSortField`, "created")
+      this.org.commit(`${this.mediaListName}/setSortOrder`, -1)
+      await this.org
+        .dispatch(`${this.mediaListName}/load`, {
+          folderId: this.listFolderId(),
+        })
+        .catch((error) => console.error("Media list load failed", error))
       this.loading = false
     },
     async loadMore() {
       if (this.loadingMore || !this.hasMore) return
       this.loadingMore = true
-      await this.$store.dispatch(`${this.storeScope}/loadNextPage`, {
-        folderId: this.listFolderId(),
-      })
+      await this.org
+        .dispatch(`${this.mediaListName}/loadNextPage`, {
+          folderId: this.listFolderId(),
+        })
+        .catch((error) => console.error("Media list load failed", error))
       this.loadingMore = false
     },
     searchMedias(query) {
@@ -83,9 +87,9 @@ export const mediaListMixin = {
       this.searchTimer = setTimeout(this.reloadMedias, 300)
     },
     async deleteMedia(media) {
-      await this.$store.dispatch(`${this.storeScope}/deleteMedias`, {
-        ids: [media._id],
-      })
+      await this.org
+        .dispatch(`${this.mediaListName}/deleteMedias`, { ids: [media._id] })
+        .catch((error) => console.error("Media delete failed", error))
     },
   },
 }

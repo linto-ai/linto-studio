@@ -105,11 +105,6 @@
       "count": 1
     }
   },
-  "src/components/FolderSelector.vue": {
-    "vue/no-reserved-component-names": {
-      "count": 1
-    }
-  },
   "src/components/FolderTreeNode.vue": {
     "vue/no-unused-vars": {
       "count": 1
@@ -566,16 +561,6 @@
       "count": 1
     }
   },
-  "src/components/UpdateOrganizationForm.vue": {
-    "vue/no-unused-components": {
-      "count": 2
-    }
-  },
-  "src/components/UpdateOrganizationPermissions.vue": {
-    "vue/no-unused-components": {
-      "count": 1
-    }
-  },
   "src/components/UpdateOrganizationSecurityLevel.vue": {
     "vue/no-reserved-component-names": {
       "count": 1
@@ -944,11 +929,6 @@
       "count": 1
     }
   },
-  "src/mixins/orgaRole.js": {
-    "no-unused-vars": {
-      "count": 1
-    }
-  },
   "src/mixins/platformRole.js": {
     "no-unused-vars": {
       "count": 1
@@ -994,22 +974,17 @@
   },
   "src/services/websocket/ApiEventWebSocket.js": {
     "no-unused-vars": {
-      "count": 2
-    }
-  },
-  "src/store/folders/index.js": {
-    "no-unused-vars": {
-      "count": 2
+      "count": 1
     }
   },
   "src/store/modules/mediaModuleFactory.js": {
     "no-unused-vars": {
-      "count": 3
+      "count": 1
     }
   },
   "src/store/organizations/actions.js": {
     "no-unused-vars": {
-      "count": 5
+      "count": 2
     }
   },
   "src/store/quickSession/index.js": {
@@ -1025,11 +1000,6 @@
   "src/store/system/index.js": {
     "no-unused-vars": {
       "count": 1
-    }
-  },
-  "src/store/tags/index.js": {
-    "no-unused-vars": {
-      "count": 12
     }
   },
   "src/store/user/actions.js": {

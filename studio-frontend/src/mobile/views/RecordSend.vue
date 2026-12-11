@@ -257,7 +257,7 @@ export default {
         this.chooseOrganization(
           pickDefaultSendOrganization(
             this.organizations,
-            this.$store.getters["organizations/getCurrentOrganizationScope"],
+            this.$store.getters["mobileWorkspace/activeOrganizationId"],
           ),
         )
     }

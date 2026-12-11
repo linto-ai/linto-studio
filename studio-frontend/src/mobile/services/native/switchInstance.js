@@ -33,11 +33,13 @@ export async function countUnsentRecordings() {
   return store.getters["mobileRecordings/unsentCount"]
 }
 
-// The queue and the session belong to the instance being left: both are
-// cleared, then the app reloads on the new instance's login page.
+// The queue, the remembered workspaces and the session belong to the
+// instance being left: all are cleared, then the app reloads on the new
+// instance's login page.
 export async function switchInstance(instance) {
   await loadRecordings()
   await store.dispatch("mobileRecordings/removeAll")
+  await store.dispatch("mobileWorkspace/forgetInstance")
   await store.dispatch("auth/logout")
   saveInstance(instance)
   window.location.replace(`${MOBILE_BASE}login`)

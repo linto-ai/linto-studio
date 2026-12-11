@@ -80,6 +80,7 @@
           mode="tags"
           :tags="getTags"
           :selectedTagsIds="selectedTagsIds"
+          :find-tag="getTagById"
           @create="handleCreateAndAddTag"
           @add="handleAddTagToAll"
           @remove="handleRemoveTagFromAll"
@@ -96,11 +97,10 @@
     </div>
 
     <!-- Bulk move to folder -->
-    <div
-      class="media-section"
-      v-if="!readOnly && getCurrentScope == 'organization'">
+    <div class="media-section" v-if="!readOnly && isOrganizationMediaList">
       <h4 class="section-title field-label">{{ $t("folders.folder") }}</h4>
       <FolderPickerField
+        :organization-id="organizationId"
         :value="commonFolderId"
         :mixed="isInSeveralFolders"
         :readonly="hasProcessingMedia"
@@ -109,9 +109,7 @@
         @change="handleBulkFolderChange" />
     </div>
 
-    <div
-      class="media-section"
-      v-if="!readOnly && getCurrentScope == 'organization'">
+    <div class="media-section" v-if="!readOnly && isOrganizationMediaList">
       <h4 class="section-title field-label">
         {{ $t("media_explorer.panel.danger_zone") }}
       </h4>
@@ -144,12 +142,17 @@ import InputSelector from "@/components/atoms/InputSelector.vue"
 import Tooltip from "@/components/atoms/Tooltip.vue"
 import ModalDeleteConversations from "./ModalDeleteConversations.vue"
 import { mediaExplorerRightPanelMixin } from "@/mixins/mediaExplorerRightPanel.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 import FolderPickerField from "@/components/folderPicker/FolderPickerField.vue"
 import { computePluralChoice } from "@/tools/computePluralChoice.js"
 
 export default {
   name: "MediaExplorerRightPanelMulti",
-  mixins: [mediaExplorerRightPanelMixin, mediaScopeMixin],
+  mixins: [
+    mediaExplorerRightPanelMixin,
+    mediaScopeMixin,
+    organizationStoreMixin,
+  ],
   components: {
     InputSelector,
     Tooltip,
@@ -197,8 +200,7 @@ export default {
     },
     ...mapGetters("user", { userInfo: "getUserInfos" }),
     ...mapGetters("organizations", {
-      currentOrganizationScope: "getCurrentOrganizationScope",
-      getCurrentScope: "getCurrentScope",
+      isOrganizationMediaList: "isOrganizationMediaList",
     }),
     hasProcessingMedia() {
       return this.selectedMedias.some((m) => {

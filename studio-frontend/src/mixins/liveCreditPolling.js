@@ -1,3 +1,6 @@
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { ensureOrganizationStore } from "@/store/org/ensureOrganizationStore.js"
+
 const POLL_INTERVAL_MS = 60 * 1000
 
 // Keeps the org's live credit fresh while a live is displayed, so the view
@@ -5,26 +8,36 @@ const POLL_INTERVAL_MS = 60 * 1000
 // source is a usage fetch every minute (the server debits once a minute);
 // a pushed event can replace it later without touching the consumers, which
 // only read `liveCredit`.
-// Expects the host component to have `session`, `isFromPublicLink` and
-// `currentOrganizationScope` props.
+// The credit is the session's organization's: the host overrides
+// `organizationId` (organizationStoreMixin) with it. Expects the host
+// component to have `session` and `isFromPublicLink` props.
 export const liveCreditPollingMixin = {
+  mixins: [organizationStoreMixin],
   computed: {
-    // Only the org's own members watch its credit: a public viewer, or a
-    // viewer whose store holds another org's usage, would see a wrong figure.
-    // Only a microphone or visio session ("user" visibility) spends live
-    // credit, the Sessions mode never does (SPEC-SAAS §1.2).
+    // Only the org's own members watch its credit: a public viewer has no
+    // access to it. Only a microphone or visio session ("user" visibility)
+    // spends live credit, the Sessions mode never does (SPEC-SAAS §1.2).
     isLiveCreditWatched() {
       return (
         this.$store.getters["apiStatus/isSaas"] &&
         !this.isFromPublicLink &&
-        !!this.currentOrganizationScope &&
+        this.isLiveCreditOrganizationMember &&
         this.session?.visibility === "user"
+      )
+    },
+    // One of the user's organizations, or the impersonated one (its module
+    // is registered by the router)
+    isLiveCreditOrganizationMember() {
+      return (
+        this.$store.getters["organizations/isInOrganization"](
+          this.organizationId,
+        ) || this.org.isRegistered()
       )
     },
     // live block of the org usage summary, null when not watched.
     liveCredit() {
       if (!this.isLiveCreditWatched) return null
-      return this.$store.getters["billing/live"]
+      return this.org.get("billing/live", null)
     },
   },
   created() {
@@ -50,8 +63,17 @@ export const liveCreditPollingMixin = {
       clearInterval(this.liveCreditTimer)
       this.liveCreditTimer = null
     },
-    refreshLiveCredit() {
-      this.$store.dispatch("billing/fetchUsage", this.currentOrganizationScope)
+    // The session may run in an organization none of whose pages was visited
+    async refreshLiveCredit() {
+      try {
+        const organizationStore = await ensureOrganizationStore(
+          this.$store,
+          this.organizationId,
+        )
+        await organizationStore.dispatch("billing/fetchUsage")
+      } catch (error) {
+        console.error("Live credit refresh failed", error)
+      }
     },
   },
 }

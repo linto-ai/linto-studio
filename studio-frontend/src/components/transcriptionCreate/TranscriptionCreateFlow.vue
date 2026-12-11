@@ -32,6 +32,7 @@
     :sourceIcon="sourceIcon"
     :offlineEngineLabel="offlineEngineLabel"
     :isFolderPrivate="isFolderPrivate"
+    :organizationId="organizationId"
     :sending="sending"
     :uploadProgress="uploadProgress"
     :error="error"
@@ -42,15 +43,19 @@
     @close="close" />
 </template>
 <script>
+import { computePageOrganizationId } from "@/tools/store/computePageOrganizationId.js"
 import { mapGetters } from "vuex"
 import { bus } from "@/tools/eventBus.js"
 
 import { DEFAULT_SECURITY_LEVEL } from "@/const/securityLevels"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
+import { ensureOrganizationStore } from "@/store/org/ensureOrganizationStore.js"
 import { AUTO_LANGUAGE } from "@/const/transcriptionCreate.js"
 import { livePackPurchaseMixin } from "@/mixins/livePackPurchase.js"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
 import { saasRefusalFormMixin } from "@/mixins/saasRefusalForm.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 import { loadCatalog } from "@/services/transcriptionCreate/loadCatalog.js"
 import {
   startMicrophoneSession,
@@ -125,17 +130,35 @@ export default {
     }
   },
   computed: {
-    ...mapGetters("billing", ["isLiveCreditExhausted"]),
     ...mapGetters("quickSession", ["runningQuickSession"]),
     ...mapGetters("apiStatus", [
       "isSaas",
       "hasSession",
       "hasSpeakerIdentification",
     ]),
-    ...mapGetters("organizations", {
-      organizationId: "getCurrentOrganizationScope",
-      voiceprintCollections: "getVoiceprintCollections",
+    // A global modal, opened from org-less pages too (user settings): the
+    // default organization there (`org` comes from organizationStoreMixin,
+    // through the billing mixins)
+    organizationId() {
+      return computePageOrganizationId(
+        this.$route,
+        this.$store.getters["organizations/getDefaultOrganizationId"],
+      )
+    },
+    ...mapOrgGetters({
+      isLiveCreditExhausted: {
+        name: "billing/isLiveCreditExhausted",
+        fallback: false,
+      },
+      usage: { name: "billing/usage", fallback: null },
+      creditLots: { name: "billing/creditLots", fallback: null },
     }),
+    voiceprintCollections() {
+      return createOrganizationStoreAccessor(
+        this.$store,
+        this.organizationId,
+      ).get("voiceprints/collections", [])
+    },
     organizationSecurityLevel() {
       const organization = this.$store.getters[
         "organizations/getOrganizationById"
@@ -157,27 +180,27 @@ export default {
     },
     sources() {
       return [
-        { name: "file", allowed: this.canUploadInCurrentOrganization },
+        { name: "file", allowed: this.canUploadInOrganization },
         {
           name: "microphone",
           allowed:
             this.isSessionEnabled &&
             this.isAtLeastQuickMeeting &&
-            this.canMicrophoneInCurrentOrganization,
+            this.canMicrophoneInOrganization,
         },
         {
           name: "visio",
           allowed:
             this.isSessionEnabled &&
             this.isAtLeastQuickMeeting &&
-            this.canBotInCurrentOrganization,
+            this.canBotInOrganization,
         },
         {
           name: "session",
           allowed:
             this.isSessionEnabled &&
             this.isAtLeastMeetingManager &&
-            this.canSessionInCurrentOrganization,
+            this.canSessionInOrganization,
         },
       ]
         .filter((source) => source.allowed)
@@ -227,8 +250,8 @@ export default {
     },
     transcriptionRefusal() {
       return computeTranscriptionRefusal({
-        usage: this.$store.getters["billing/usage"],
-        lots: this.$store.state.billing.creditLots,
+        usage: this.usage,
+        lots: this.creditLots,
       })
     },
     isTranscriptionExhausted() {
@@ -241,8 +264,8 @@ export default {
     },
     uploadRefusal() {
       return computeTranscriptionRefusal({
-        usage: this.$store.getters["billing/usage"],
-        lots: this.$store.state.billing.creditLots,
+        usage: this.usage,
+        lots: this.creditLots,
         requiredMinutes: this.filesMinutes.minutes,
       })
     },
@@ -281,9 +304,10 @@ export default {
       return this.files.length > 1 ? this.files[0].value : null
     },
     isFolderPrivate() {
-      const folder = this.$store.getters["folders/getFolderById"](
-        this.draft.folderId,
-      )
+      const folder = createOrganizationStoreAccessor(
+        this.$store,
+        this.organizationId,
+      ).get("folders/getFolderById")?.(this.draft.folderId)
       return folder?.visibility === "private"
     },
   },
@@ -298,14 +322,18 @@ export default {
     voiceprintCollections: "reconcileWithCatalog",
   },
   async created() {
-    this.$store.dispatch("folders/fetchFolders")
+    // Opened from user settings, the default organization may have no
+    // module yet
+    const organizationStore = await ensureOrganizationStore(
+      this.$store,
+      this.organizationId,
+    )
+    // The folders the media can go to, read by the summary's folder field
+    organizationStore
+      .dispatch("folders/fetchFolders")
+      .catch((error) => console.error("cannot load the folders", error))
     // The session source depends on the org's plan and live on its balance.
-    if (this.isSaas) {
-      await Promise.all([
-        this.$store.dispatch("billing/fetchUsage", this.organizationId),
-        this.$store.dispatch("billing/fetchCreditLots", this.organizationId),
-      ])
-    }
+    await this.refreshUsage()
     const { profiles, services, hasAnyProfile } = await loadCatalog(
       this.organizationId,
     )
@@ -524,10 +552,16 @@ export default {
     },
     // The sidebar gauges and the next refusal read the quota and the packs
     // from the store: keep them in step with what was just used or refused.
-    refreshUsage() {
+    async refreshUsage() {
       if (!this.isSaas) return
-      this.$store.dispatch("billing/fetchUsage", this.organizationId)
-      this.$store.dispatch("billing/fetchCreditLots", this.organizationId)
+      try {
+        await Promise.all([
+          this.org.dispatch("billing/fetchUsage"),
+          this.org.dispatch("billing/fetchCreditLots"),
+        ])
+      } catch (error) {
+        console.error("Organization usage load failed", error)
+      }
     },
   },
 }

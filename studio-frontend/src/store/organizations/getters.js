@@ -1,6 +1,6 @@
-import { getCookie } from "@/tools/auth/getCookie"
 import { getUserRoleInOrganization } from "@/tools/rights/getUserRoleInOrganization"
 import { orgDisplayName } from "@/tools/user/orgDisplayName"
+import { ORGANIZATION_MEDIA_LISTS } from "@/const/mediaLists"
 const getters = {
   getOrganizations(state) {
     return state.organizations
@@ -8,31 +8,29 @@ const getters = {
   impersonatedOrganizationId(state) {
     return state.impersonatedOrganizationId
   },
-  isImpersonatingCurrentOrganization(state) {
-    return (
-      !!state.impersonatedOrganizationId &&
-      state.impersonatedOrganizationId === state.currentOrganizationScope
-    )
+  // The router stops the impersonation when leaving the impersonated
+  // organization: while it is set, the pages shown are that organization's
+  // (or org-less ones)
+  isImpersonating(state) {
+    return !!state.impersonatedOrganizationId
   },
   getOrganizationById: (state) => (id) => {
     return state.organizations[id]
   },
+  // While impersonating, the impersonated organization: the pages without
+  // organization (user settings) stay on it
   getDefaultOrganizationId(state, getters, rootState, rootGetters) {
+    if (state.impersonatedOrganizationId) {
+      return state.impersonatedOrganizationId
+    }
     const favoriteOrgId = rootGetters["user/getFavoriteOrganizationId"]
     if (favoriteOrgId && state.organizations[favoriteOrgId]) {
       return favoriteOrgId
     }
 
-    if (
-      state.currentOrganizationScope &&
-      state.organizations[state.currentOrganizationScope]
-    ) {
-      return state.currentOrganizationScope
-    }
-
-    const cookie = getCookie("organizationScope")
-    if (cookie && state.organizations[cookie]) {
-      return cookie
+    const lastVisited = state.lastVisitedOrganizationId
+    if (lastVisited && state.organizations[lastVisited]) {
+      return lastVisited
     }
 
     return Object.values(state.organizations)?.[0]?._id || null
@@ -58,54 +56,26 @@ const getters = {
   getOrganizationLength(state) {
     return Object.keys(state.organizations).length
   },
-  getCurrentOrganizationScope(state, getters) {
-    return state.currentOrganizationScope ?? getters.getDefaultOrganizationId
-  },
-  getCurrentOrganization(state) {
-    return state.currentOrganization
-  },
-  getCurrentOrganizationUsers(state) {
-    return state.currentOrganization?.users ?? []
-  },
-  // Members + M2M (API keys). Populated lazily by
-  // `loadCurrentOrganizationAllUsers`. Use this getter for owner lookups
-  // (a media owner can be an API key). Do NOT use it for member listings
-  // or invitation pickers — `getCurrentOrganizationUsers` excludes M2M.
-  getCurrentOrganizationAllUsers(state) {
-    return state.currentOrganizationAllUsers ?? []
-  },
-  // Speaker-identification voiceprint collections for the current org.
-  // Populated lazily by `loadVoiceprintCollections`.
-  getVoiceprintCollections(state) {
-    return state.voiceprintCollections ?? []
-  },
-  getUserRoleInOrganization: (state, getters, rootState, rootGetters) => {
-    let organization = getters.getCurrentOrganization
-    const userId = rootGetters["user/getUserId"]
-    return getUserRoleInOrganization(organization, userId)
-  },
-  getCurrentOrganizationDisplayName(state, getters, rootState, rootGetters) {
-    const userId = rootGetters["user/getUserId"]
-    return orgDisplayName(getters.getCurrentOrganization, userId)
-  },
+  // Role of the user in any organization: from the organization list, or
+  // for the impersonated one (absent from the list) from its module's detail
+  getRoleInOrganization:
+    (state, getters, rootState, rootGetters) => (organizationId) => {
+      const organization =
+        getters.getOrganizationById(organizationId) ??
+        rootState.org?.[organizationId]?.organization
+      return getUserRoleInOrganization(
+        organization,
+        rootGetters["user/getUserId"],
+      )
+    },
   isInOrganization: (state) => (organizationId) => {
-    return state.rolesInOrganizations.has(organizationId)
+    return state.organizations[organizationId] !== undefined
   },
-  getCurrentScope: (state) => {
-    return state.currentScope
+  getCurrentMediaList: (state) => {
+    return state.currentMediaList
   },
-  getCurrentFilterStatus: (state) => {
-    return state.currentFilterStatus
-  },
-  getStoreScope: (state) => {
-    const currentScope = state.currentScope
-    const orgaScope = state.currentOrganizationScope
-    const filterStatus = state.currentFilterStatus
-
-    return (
-      currentScope.replace("organization", orgaScope + "/" + filterStatus) +
-      "/conversations"
-    )
+  isOrganizationMediaList: (state) => {
+    return ORGANIZATION_MEDIA_LISTS.includes(state.currentMediaList)
   },
 }
 

@@ -35,8 +35,8 @@
   </SettingsSection>
 </template>
 <script>
-import { mapGetters } from "vuex"
 import { bus } from "@/main.js"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
 
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
@@ -109,9 +109,11 @@ export default {
     this.resetFields()
   },
   computed: {
-    ...mapGetters("organizations", {
-      currentOrganizationScopeId: "getCurrentOrganizationScope",
-    }),
+    // The organization of the prop, for orgaRoleMixin: the settings modal's,
+    // or one inspected in the backoffice, never the route's or the default
+    organizationId() {
+      return this.currentOrganization._id
+    },
     speakerIdentificationEnabled() {
       return this.$store.getters["apiStatus/hasSpeakerIdentification"]
     },
@@ -180,8 +182,14 @@ export default {
     // The saved permissions come back through the refreshed organization
     dispatchOrganization() {
       bus.$emit("user_orga_update")
-      if (this.currentOrganization._id === this.currentOrganizationScopeId)
-        this.$store.dispatch("organizations/refreshCurrentOrganization")
+      // Its module, when it has one (one inspected in the backoffice may
+      // not): the app reads the saved values from there
+      const organizationStore = createOrganizationStoreAccessor(
+        this.$store,
+        this.currentOrganization._id,
+      )
+      if (organizationStore.isRegistered())
+        organizationStore.dispatch("refresh")
     },
   },
   components: { FormCheckbox, SettingsSection },

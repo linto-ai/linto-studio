@@ -23,7 +23,7 @@
     "choose": "Choisir une organisation",
     "set_favorite": "Définir comme organisation favorite",
     "unset_favorite": "Retirer des favorites",
-    "favorite_hint": "L'application s'ouvre sur l'organisation favorite, sinon sur Mon espace."
+    "favorite_hint": "L'application s'ouvre sur la dernière organisation choisie, sinon sur la favorite, sinon sur Mon espace."
   },
   "account": {
     "title": "Compte",

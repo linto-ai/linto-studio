@@ -1,20 +1,25 @@
 import { DEFAULT_SECURITY_LEVEL } from "@/const/securityLevels"
+import { computeComponentOrganizationId } from "@/tools/store/computeComponentOrganizationId.js"
 
 /**
- * Exposes the security-level floor enforced by the current organization.
+ * Exposes the security-level floor enforced by the host's organization: its
+ * `organizationId` when it has one, else the route's, else the default one.
  *
- * Host component must provide a `currentOrganizationScope` (organization id)
- * and a local `securityLevel` (the level selected for the conversation/session).
+ * Host component must provide a local `securityLevel` (the level selected
+ * for the conversation/session).
  * `effectiveSecurityLevel` is the stricter of the organization floor and the
  * selected level, and should be used to filter the listed transcriber profiles
  * and transcription/LLM services.
  */
 export const organizationSecurityLevelMixin = {
   computed: {
+    securityLevelOrganizationId() {
+      return computeComponentOrganizationId(this)
+    },
     organizationSecurityLevel() {
       const organization = this.$store.getters[
         "organizations/getOrganizationById"
-      ](this.currentOrganizationScope)
+      ](this.securityLevelOrganizationId)
       return organization?.securityLevel ?? DEFAULT_SECURITY_LEVEL
     },
     effectiveSecurityLevel() {

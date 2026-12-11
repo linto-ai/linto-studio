@@ -12,7 +12,7 @@
     type="button"
     variant="primary"
     icon="sparkle"
-    @click="openUpgradeModal(errorData)">
+    @click="openUpgradeModal({ reason: errorData })">
     {{ $t("billing.upgrade_cta") }}
   </Button>
 </template>

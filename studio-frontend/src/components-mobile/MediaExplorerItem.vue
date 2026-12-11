@@ -70,8 +70,10 @@
 </template>
 
 <script>
-import { mapMutations, mapGetters } from "vuex"
+import { mapMutations } from "vuex"
 import { mediaScopeMixin } from "@/mixins/mediaScope"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 
 import MediaExplorerItemTags from "@/components/MediaExplorerItemTags.vue"
 import TimeDuration from "@/components/atoms/TimeDuration.vue"
@@ -84,7 +86,7 @@ import { userName } from "@/tools/user/userName"
 import ModalDeleteConversations from "@/components/ModalDeleteConversations.vue"
 
 export default {
-  mixins: [mediaScopeMixin],
+  mixins: [mediaScopeMixin, organizationStoreMixin],
   name: "MediaExplorerItemMobile",
   components: {
     UserAvatar,
@@ -107,10 +109,9 @@ export default {
     }
   },
   computed: {
-    ...mapGetters("organizations", {
-      currentOrganizationUsers: "getCurrentOrganizationUsers",
-      currentOrganizationAllUsers: "getCurrentOrganizationAllUsers",
-      currentOrganization: "getCurrentOrganization",
+    ...mapOrgGetters({
+      organizationUsers: { name: "members/users", fallback: [] },
+      organizationAllUsers: { name: "members/allUsers", fallback: [] },
     }),
     title() {
       return this.media.title || this.media.name
@@ -121,8 +122,13 @@ export default {
       }
       return null
     },
+    // The media's own organization (favorites mix several), the page's for
+    // a media without it
     organizationId() {
-      return this.currentOrganization._id
+      return (
+        this.media.organization?.organizationId ??
+        this.$route.params.organizationId
+      )
     },
     convOwner() {
       if (this.media.sharedBy) {
@@ -135,11 +141,11 @@ export default {
 
       // Look up the owner in the M2M-augmented list first so an API key
       // (e.g. an automated transcription service) shows its real name and
-      // avatar. Fall back to the members list before it is loaded.
-      const augmented = this.currentOrganizationAllUsers
-      const fallback = this.currentOrganizationUsers
-      const userList = augmented.length > 0 ? augmented : fallback
-      const owner = userList.find((u) => u._id == this.media.owner)
+      // avatar. Fall back to the members of the organization's detail: the
+      // augmented list may not be loaded, or predate the member.
+      const owner =
+        this.organizationAllUsers.find((u) => u._id == this.media.owner) ??
+        this.organizationUsers.find((u) => u._id == this.media.owner)
       if (owner) {
         return {
           fullName: userName(owner),

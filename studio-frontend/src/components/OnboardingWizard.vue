@@ -54,6 +54,7 @@
   </IsCloud>
 </template>
 <script>
+import { computePageOrganizationId } from "@/tools/store/computePageOrganizationId.js"
 import { mapGetters, mapActions } from "vuex"
 import IsCloud from "@/components/atoms/IsCloud.vue"
 import BareModal from "@/components/molecules/BareModal.vue"
@@ -70,12 +71,16 @@ import { apiCreateCheckout } from "@/api/studio-api/cloud.js"
 import { computeCheckoutReturnUrl } from "@/tools/billing/computeCheckoutReturnUrl"
 import { computeReactivationDefaults } from "@/tools/billing/computeReactivationDefaults"
 import { leavePageFor } from "@/tools/leavePageFor"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
+import { mapOrgActions } from "@/tools/store/mapOrgActions.js"
 
 const CHECKOUT_INTERVAL = { monthly: "month", annual: "year" }
 const EMPTY_ORGANIZATION_DRAFT = { organizationName: "", seats: null }
 
 export default {
   name: "OnboardingWizard",
+  mixins: [organizationStoreMixin],
   components: {
     IsCloud,
     BareModal,
@@ -108,19 +113,27 @@ export default {
     ...mapGetters("user", ["needsOnboarding", "getUserId"]),
     ...mapGetters("billing", [
       "plans",
-      "subscriptions",
       "upgradeModalOpen",
       "upgradePlanKey",
       "reactivationRequested",
     ]),
-    ...mapGetters("organizations", [
-      "getOrganizationsAsArray",
-      "getCurrentOrganizationScope",
-      "getCurrentOrganizationUsers",
-      "getCurrentOrganizationAllUsers",
-    ]),
-    ...mapGetters("organizations", {
-      currentOrganizationName: "getCurrentOrganizationDisplayName",
+    ...mapGetters("organizations", ["getOrganizationsAsArray"]),
+    // Outside the router view: the organization it was opened for, else
+    // the page's (the default one on org-less pages, such as user settings)
+    organizationId() {
+      return (
+        this.$store.state.billing.upgradeOrganizationId ??
+        computePageOrganizationId(
+          this.$route,
+          this.$store.getters["organizations/getDefaultOrganizationId"],
+        )
+      )
+    },
+    ...mapOrgGetters({
+      subscriptions: { name: "billing/subscriptions", fallback: [] },
+      currentOrganizationName: { name: "displayName", fallback: "" },
+      organizationUsers: { name: "members/users", fallback: [] },
+      organizationAllUsers: { name: "members/allUsers", fallback: [] },
     }),
     ...mapGetters("system", { appLoading: "isLoading" }),
     // Shown for a brand-new account (server truth, can't be dismissed) or
@@ -163,9 +176,9 @@ export default {
     // The API counts API keys as collaborators too: the full list once loaded
     // (billing/openReactivationModal), the human members until then
     reactivationMembers() {
-      return this.getCurrentOrganizationAllUsers.length
-        ? this.getCurrentOrganizationAllUsers
-        : this.getCurrentOrganizationUsers
+      return this.organizationAllUsers.length
+        ? this.organizationAllUsers
+        : this.organizationUsers
     },
     // A Business org bought with its plan shows up once paid; any other
     // checkout switches an existing org to the plan.
@@ -198,7 +211,7 @@ export default {
   methods: {
     ...mapActions("billing", ["openUpgradeModal", "closeUpgradeModal"]),
     ...mapActions("user", ["dismissOnboarding"]),
-    ...mapActions("organizations", ["loadCurrentOrganizationAllUsers"]),
+    ...mapOrgActions({ reloadOrganizationAllUsers: "members/reloadAllUsers" }),
     clearCheckoutDraft,
     selectPlan(planKey) {
       this.selectedPlan = planKey
@@ -223,7 +236,7 @@ export default {
       this.selectPlan(planKey)
       this.step = planKey === "business" ? "organization" : "plan"
     },
-    // The current org lost Business (billing/locked): buy it back for that
+    // The org lost Business (billing/locked): buy it back for that
     // same org, on the seats and the period it had.
     openReactivation() {
       this.selectPlan("business")
@@ -236,12 +249,11 @@ export default {
       this.checkoutError = ""
       this.step = "plan"
     },
-    // Premium goes to the organization the wizard was opened from; the API
+    // Premium goes to the organization the wizard was opened for; the API
     // refuses a team organization (plan_requires_personal_organization). On a
     // brand-new account there is no current org yet: the personal one.
     checkoutCurrentOrganization() {
-      const organizationId =
-        this.getCurrentOrganizationScope || this.personalOrganizationId
+      const organizationId = this.organizationId || this.personalOrganizationId
       if (!organizationId) {
         this.checkoutError = this.$t("onboarding.checkout.errors.default")
         return
@@ -258,7 +270,7 @@ export default {
     checkoutReactivation(seats) {
       this.reactivationSeats = seats
       this.startCheckout({
-        organizationId: this.getCurrentOrganizationScope,
+        organizationId: this.organizationId,
         seats,
       })
     },
@@ -311,6 +323,15 @@ export default {
         ...EMPTY_ORGANIZATION_DRAFT,
       }
       this.reactivationSeats = draft.reactivationSeats ?? null
+      // Back on the organization the checkout was for (a new Business org is
+      // none yet: the current one). Opened without a reason, the wizard
+      // points at it at once, before the reload below reads it.
+      this.openUpgradeModal({
+        organizationId:
+          this.checkoutStep === "organization"
+            ? null
+            : this.checkoutOrganizationId,
+      })
       if (status === "success") {
         this.step = "payment"
         // Onboarding ends on a paid plan only: a canceled checkout brings the
@@ -320,12 +341,12 @@ export default {
         clearCheckoutDraft()
         this.step = this.checkoutStep
         // The page reloaded: the seat floor counts API keys once loaded again
-        if (this.checkoutStep === "reactivation") {
-          this.loadCurrentOrganizationAllUsers({ forceRefresh: true })
+        // (organization not ensured yet: the human members meanwhile)
+        if (this.checkoutStep === "reactivation" && this.org.isRegistered()) {
+          this.reloadOrganizationAllUsers()
         }
         this.checkoutError = this.$t("onboarding.checkout.canceled")
       }
-      this.openUpgradeModal()
     },
     openOrganization(organizationId) {
       this.isOpen = false

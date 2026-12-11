@@ -2,6 +2,7 @@ import Vue from "vue"
 import Router from "vue-router"
 
 import store from "@/store/index.js"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
 import { apiGetUserRightFromConversation } from "@/api/studio-api/conversation"
 import PUBLIC_ROUTES from "../const/publicRoutes"
 import { customDebug } from "@/tools/customDebug.js"
@@ -15,6 +16,7 @@ import i18n from "@/i18n"
 import { isUnreachableResult } from "@/tools/request/isUnreachableResult.js"
 import { API_UNREACHABLE_ROUTE } from "@/const/apiUnreachableRoute.js"
 import { buildApiUnreachableRoute } from "@/tools/buildApiUnreachableRoute.js"
+import { setCookie } from "@/tools/auth/setCookie"
 
 const defaultComponents = {}
 
@@ -52,14 +54,35 @@ function notifyCreditsCheckoutReturn(status) {
   }
 }
 
-function handleGenericScope(to) {
-  if (to.meta.favorites) {
-    store.commit("organizations/setScope", "favorites")
-  } else if (to.meta.shared) {
-    store.commit("organizations/setScope", "shared")
-  } else {
-    store.commit("organizations/setScope", "organization")
+// Pages other than the explorer default to the organization medias
+function setMediaListFromRoute(to) {
+  store.commit("organizations/setCurrentMediaList", to.meta.mediaList || "done")
+}
+
+// The organization a navigation shows: the route's, or on org-less pages
+// (user settings, backoffice) the default one, which the menus and global
+// modals read there. The guard ensures it and fetches its tags. A backoffice
+// route's organizationId is an inspected organization, never ensured.
+function resolveNavigationOrganizationId(to) {
+  if (to.meta?.userPage || to.meta?.backoffice) {
+    return store.getters["organizations/getDefaultOrganizationId"]
   }
+  return to.params.organizationId
+}
+
+// Tags of the organization a navigation shows: the folder's (with their
+// media counts) and all of them for the explorer's filter. Nothing without
+// an organization module (a user without organization).
+function fetchOrganizationTags(organizationId, folderId) {
+  const organizationStore = createOrganizationStoreAccessor(
+    store,
+    organizationId,
+  )
+  if (!organizationStore.isRegistered()) return Promise.resolve()
+  return Promise.all([
+    organizationStore.dispatch("tags/fetchTags", { folderId }),
+    organizationStore.dispatch("tags/fetchAllTags"),
+  ])
 }
 
 // Retrying from the "API unreachable" page while the API is still down
@@ -138,10 +161,9 @@ const authGuards = {
       ) {
         // the impersonated org is absent from the user's organization list
         await store.dispatch(
-          "organizations/setCurrentOrganizationScope",
+          "organizations/ensureOrganization",
           impersonatedOrganizationId,
         )
-        handleGenericScope(to)
         return { redirect: false }
       }
 
@@ -163,19 +185,27 @@ const authGuards = {
           },
         }
       } else {
+        // Last visited organization, the default of org-less pages. Desktop
+        // only (the mobile app has its own workspace), and the admin's own
+        // default stays untouched while impersonating.
+        if (!impersonatedOrganizationId) {
+          setCookie("organizationScope", to.params.organizationId, 365)
+          store.commit(
+            "organizations/setLastVisitedOrganizationId",
+            to.params.organizationId,
+          )
+        }
         await store.dispatch(
-          "organizations/setCurrentOrganizationScope",
+          "organizations/ensureOrganization",
           to.params.organizationId,
         )
-        handleGenericScope(to)
         return { redirect: false }
       }
     } else {
-      store.dispatch(
-        "organizations/setCurrentOrganizationScope",
-        impersonatedOrganizationId || defaultOrganizationId,
+      await store.dispatch(
+        "organizations/ensureOrganization",
+        resolveNavigationOrganizationId(to),
       )
-      handleGenericScope(to)
       return { redirect: false }
     }
   },
@@ -592,8 +622,12 @@ let router = new Router({
         },
       },
     },
+    // Favorites and shared list medias of every organization; the one in
+    // the URL is the sidebar's (folders, settings). Optional like the other
+    // pages: an old /interface/favorites bookmark lands on the default
+    // organization (handleOrganizationScope).
     {
-      path: "/interface/favorites",
+      path: "/interface/:organizationId?/favorites",
       name: "explore-favorites",
       components: {
         default: () => import("../views/NextExplore.vue"),
@@ -601,7 +635,6 @@ let router = new Router({
       },
       props: {
         ...defaultProps,
-        default: { favorites: true },
       },
       meta: {
         mainListingPage: true,
@@ -611,11 +644,11 @@ let router = new Router({
           showInBreadcrumb: true,
           isRoot: true,
         },
-        favorites: true,
+        mediaList: "favorites",
       },
     },
     {
-      path: "/interface/shared",
+      path: "/interface/:organizationId?/shared",
       name: "explore-shared",
       components: {
         default: () => import("../views/NextExplore.vue"),
@@ -623,7 +656,6 @@ let router = new Router({
       },
       props: {
         ...defaultProps,
-        default: { shared: true },
       },
       meta: {
         mainListingPage: true,
@@ -633,7 +665,7 @@ let router = new Router({
           showInBreadcrumb: true,
           isRoot: true,
         },
-        shared: true,
+        mediaList: "shared",
       },
     },
     {
@@ -655,6 +687,7 @@ let router = new Router({
           showInBreadcrumb: true,
           isRoot: true,
         },
+        mediaList: "processing",
       },
     },
     {
@@ -676,6 +709,7 @@ let router = new Router({
           showInBreadcrumb: true,
           isRoot: true,
         },
+        mediaList: "trash",
       },
     },
     {
@@ -887,6 +921,11 @@ let router = new Router({
 })
 
 router.afterEach((to, from) => {
+  // The page shown, read by sendRequest (which cannot import the router)
+  document.currentRoute = to
+  // Here rather than in the guard: the media list changes with the route,
+  // not while the previous page is still shown
+  setMediaListFromRoute(to)
   store.dispatch("transcriptionCreate/openRequestedModal")
   if (!to?.meta?.mainListingPage) {
     // for media listing, loader is stopped by the page when all requests are done
@@ -912,11 +951,10 @@ router.beforeEach(async (to, from, next) => {
       from.params.organizationId === to.params.organizationId &&
       from.params.folderId !== to.params.folderId
     ) {
-      const tagFolderId = to.params.folderId ?? null
-      await Promise.all([
-        store.dispatch("tags/fetchTags", { folderId: tagFolderId }),
-        store.dispatch("tags/fetchAllTags"),
-      ])
+      await fetchOrganizationTags(
+        to.params.organizationId,
+        to.params.folderId ?? null,
+      )
       //store.dispatch("system/setIsLoading", false)
       routerDebug("Short-circuit folder navigation")
       return next()
@@ -1099,10 +1137,10 @@ router.beforeEach(async (to, from, next) => {
     // Fetch tags scoped to the target folder + all org tags for header selector
     const tagFolderId =
       to.params.folderId || (to.name === "explore" ? null : undefined)
-    await Promise.all([
-      store.dispatch("tags/fetchTags", { folderId: tagFolderId }),
-      store.dispatch("tags/fetchAllTags"),
-    ])
+    await fetchOrganizationTags(
+      resolveNavigationOrganizationId(to),
+      tagFolderId,
+    )
     routerDebug("Tags fetched")
 
     if (to.name === "explore-favorites") {

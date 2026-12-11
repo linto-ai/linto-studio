@@ -22,18 +22,25 @@
 </template>
 
 <script>
-import { mapGetters, mapState } from "vuex"
+import { mapGetters } from "vuex"
 import BareModal from "@/components/molecules/BareModal.vue"
 import { ORGANIZATION_ROLES } from "@/const/organizationRoles"
+import { NO_FOLDERS } from "@/const/folderStore.js"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
+import { mapOrgActions } from "@/tools/store/mapOrgActions.js"
 import RIGHTS from "@/const/userRights"
 import FolderPicker from "./FolderPicker.vue"
 
-// The folder picker in a dialog, fed by the folders store. Mount it with
-// v-if when it opens: each opening reloads the folders and starts afresh.
+// The folder picker in a dialog, fed by the folders store of the given
+// organization (the items' one, given by the parent: a media may belong to
+// another organization than the page). Mount it with v-if when it opens:
+// each opening reloads the folders and starts afresh.
 export default {
   name: "FolderPickerModal",
   components: { BareModal, FolderPicker },
   props: {
+    organizationId: { type: String, required: true },
     // Where browsing starts, usually the item's folder (null = root)
     folderId: { type: String, default: null },
     title: { type: String, required: true },
@@ -46,19 +53,35 @@ export default {
     }
   },
   computed: {
-    ...mapState("folders", ["folders"]),
-    ...mapGetters("folders", { recentFolderIds: "getRecentFolderIds" }),
-    ...mapGetters("organizations", { userRole: "getUserRoleInOrganization" }),
+    org() {
+      return createOrganizationStoreAccessor(this.$store, this.organizationId)
+    },
+    ...mapOrgGetters({
+      folders: { name: "folders/getFolders", fallback: NO_FOLDERS },
+      recentFolderIds: {
+        name: "folders/getRecentFolderIds",
+        fallback: NO_FOLDERS,
+      },
+    }),
+    userRole() {
+      return this.$store.getters["organizations/getRoleInOrganization"](
+        this.organizationId,
+      )
+    },
     ...mapGetters("user", { userId: "getUserId" }),
   },
   mounted() {
     this.loadFolders()
   },
   methods: {
+    ...mapOrgActions({
+      fetchFolders: "folders/fetchFolders",
+      fetchRecentFolders: "folders/fetchRecentFolders",
+      rememberRecentFolder: "folders/rememberRecentFolder",
+    }),
     async loadFolders() {
-      this.$store.dispatch("folders/fetchRecentFolders")
       try {
-        await this.$store.dispatch("folders/fetchFolders")
+        await Promise.all([this.fetchRecentFolders(), this.fetchFolders()])
         await this.waitForFoldersFetch()
       } catch (error) {
         console.error("cannot load the folders of the picker", error)
@@ -72,8 +95,11 @@ export default {
     // fetchFolders returns at once when a fetch is already running (it only
     // queues a refresh): wait until the store is done loading.
     waitForFoldersFetch() {
-      const isLoading = (state, getters) => getters["folders/getLoading"]
-      if (!isLoading(this.$store.state, this.$store.getters)) return
+      const org = this.org
+      function isLoading() {
+        return org.get("folders/getLoading", false)
+      }
+      if (!isLoading()) return
       return new Promise((resolve) => {
         const stopWatching = this.$store.watch(isLoading, (loading) => {
           if (loading) return
@@ -95,7 +121,7 @@ export default {
     // The store notifies success and failure.
     async createFolder({ name, parentId }) {
       try {
-        return await this.$store.dispatch("folders/createFolder", {
+        return await this.org.dispatch("folders/createFolder", {
           name,
           parentId,
         })
@@ -104,7 +130,9 @@ export default {
       }
     },
     select(folderId) {
-      this.$store.dispatch("folders/rememberRecentFolder", folderId)
+      this.rememberRecentFolder(folderId).catch((error) =>
+        console.error("cannot remember the folder", error),
+      )
       this.$emit("select", folderId)
       this.$emit("close")
     },

@@ -1,74 +1,43 @@
+import Vue from "vue"
+import { ORGANIZATION_MEDIA_LISTS, USER_MEDIA_LISTS } from "@/const/mediaLists"
+
 const mutations = {
+  setLastVisitedOrganizationId(state, organizationId) {
+    state.lastVisitedOrganizationId = organizationId
+  },
+  // Updated in place: this runs on every navigation, and replacing the map
+  // would wake every reader of any organization
   setOrganizationsFromList(state, organizationsList) {
-    let organizations = {}
-    organizationsList.forEach((organization) => {
-      organizations[organization._id] = organization
-    })
-    state.organizations = organizations
-  },
-  updateOrganization(state, id, organization) {
-    state.organizations[id] = organization
-  },
-  setRolesInOrganizations(state, indexedOrganizations) {
-    state.rolesInOrganizations = indexedOrganizations
-  },
-  setCurrentOrganizationScope(state, organizationId) {
-    state.currentOrganizationScope = organizationId
+    const listedIds = new Set(organizationsList.map((org) => org._id))
+    for (const organizationId of Object.keys(state.organizations)) {
+      if (!listedIds.has(organizationId)) {
+        Vue.delete(state.organizations, organizationId)
+      }
+    }
+    for (const organization of organizationsList) {
+      // JSON from the API: same content, same serialization
+      const isUnchanged =
+        JSON.stringify(state.organizations[organization._id]) ===
+        JSON.stringify(organization)
+      if (!isUnchanged) {
+        Vue.set(state.organizations, organization._id, organization)
+      }
+    }
   },
   setImpersonatedOrganizationId(state, organizationId) {
     state.impersonatedOrganizationId = organizationId
   },
-  setCurrentOrganization(state, organization) {
-    state.currentOrganization = organization
-  },
-  setCurrentOrganizationAllUsers(state, users) {
-    state.currentOrganizationAllUsers = Array.isArray(users) ? users : []
-  },
-  setVoiceprintCollections(state, collections) {
-    state.voiceprintCollections = Array.isArray(collections) ? collections : []
-  },
-  updateOrCreateVoiceprintCollection(state, collection) {
-    if (!collection?._id) return
-    const index = state.voiceprintCollections.findIndex(
-      (c) => c._id === collection._id,
-    )
-    if (index === -1) {
-      state.voiceprintCollections.push(collection)
-    } else {
-      state.voiceprintCollections.splice(index, 1, collection)
-    }
-  },
-  removeVoiceprintCollection(state, collectionId) {
-    state.voiceprintCollections = state.voiceprintCollections.filter(
-      (c) => c._id !== collectionId,
-    )
-  },
+  // The caller leaves the deleted organization's pages (full reload)
   deleteOrganization(state, id) {
-    delete state.organizations[id]
-    state.rolesInOrganizations.delete(id)
-    const orgasIds = Object.keys(state.organizations)
-    if (orgasIds.length === 0) {
-      state.currentOrganizationScope = null
-      state.currentOrganization = null
-    } else {
-      state.currentOrganizationScope = orgasIds[0]._id
-      state.currentOrganization = state.organizations[orgasIds[0]]
-    }
+    Vue.delete(state.organizations, id)
   },
-  setScope(state, scope) {
-    if (scope === "organization" || scope === "favorites" || scope === "shared")
-      state.currentScope = scope
-    else throw "Invalid scope value"
-  },
-  setCurrentFilterStatus(state, status) {
+  setCurrentMediaList(state, mediaList) {
     if (
-      status === "done" ||
-      status === "processing" ||
-      status === "error" ||
-      status === "trash"
+      ORGANIZATION_MEDIA_LISTS.includes(mediaList) ||
+      USER_MEDIA_LISTS.includes(mediaList)
     ) {
-      state.currentFilterStatus = status
-    } else throw "Invalid filter status value"
+      state.currentMediaList = mediaList
+    } else throw "Invalid media list value"
   },
 }
 

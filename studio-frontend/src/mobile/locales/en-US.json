@@ -23,7 +23,7 @@
     "choose": "Choose an organization",
     "set_favorite": "Set as favorite organization",
     "unset_favorite": "Remove from favorites",
-    "favorite_hint": "The app opens on the favorite organization, otherwise on My space."
+    "favorite_hint": "The app opens on the last organization you chose, otherwise on the favorite one, otherwise on My space."
   },
   "account": {
     "title": "Account",

@@ -1,6 +1,7 @@
-import { mapActions, mapGetters } from "vuex"
+import { mapGetters } from "vuex"
 import i18n from "@/i18n"
 import { ORGANIZATION_ROLES } from "@/const/organizationRoles"
+import { computeComponentOrganizationId } from "@/tools/store/computeComponentOrganizationId.js"
 
 const ROLES = [
   {
@@ -40,6 +41,10 @@ const ROLES_INDEXED_BY_VALUE = ROLES.reduce((acc, role) => {
   return acc
 }, {})
 
+// The user's role in the host's organization: its organizationId (prop or
+// computed, e.g. a media's or a session's organization), else the route's,
+// else the default one. Deliberately not organizationStoreMixin: it would
+// collide with the hosts that take organizationId as a prop.
 export const orgaRoleMixin = {
   methods: {
     isInOrganization(organizationId) {
@@ -58,9 +63,16 @@ export const orgaRoleMixin = {
   },
   computed: {
     ...mapGetters("organizations", {
-      userRole: "getUserRoleInOrganization",
       userOrganizations: "getOrganizationsAsArray",
     }),
+    roleOrganizationId() {
+      return computeComponentOrganizationId(this)
+    },
+    userRole() {
+      return this.$store.getters["organizations/getRoleInOrganization"](
+        this.roleOrganizationId,
+      )
+    },
     isMember() {
       return this.userRole === ORGANIZATION_ROLES.MEMBER
     },

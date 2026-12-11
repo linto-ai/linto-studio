@@ -141,15 +141,22 @@ export default {
     notify(type, message) {
       this.$store.dispatch("system/addNotification", { type, message })
     },
+    // The role in the conversation's own organization, not the current one:
+    // a conversation shared from another organization gives no admin rights.
     isOrganizationAdmin() {
       return (
-        this.$store.getters["organizations/getUserRoleInOrganization"] ===
-        ORGANIZATION_ROLES.ADMINISTRATOR
+        this.$store.getters["organizations/getRoleInOrganization"](
+          this.organizationId,
+        ) === ORGANIZATION_ROLES.ADMINISTRATOR
       )
     },
-    // A SaaS refusal (quota, plan) offers to upgrade
+    // A SaaS refusal (quota, plan) offers to upgrade the conversation's own
+    // organization, the one whose admin rights allowed the offer
     openUpgradeModal(refusal) {
-      this.$store.dispatch("billing/openUpgradeModal", refusal)
+      this.$store.dispatch("billing/openUpgradeModal", {
+        organizationId: this.organizationId,
+        reason: refusal,
+      })
     },
     // "Download" on a report
     openPublication(request) {

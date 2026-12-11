@@ -1,4 +1,3 @@
-import { mapGetters } from "vuex"
 import {
   apiGetAudioFileFromConversation,
   apiUpdateConversation,
@@ -10,10 +9,50 @@ export const mediaExplorerRightPanelMixin = {
     readOnly() {
       return this.selectedMedias.some((m) => this.mediaRight(m._id) < 4)
     },
-    ...mapGetters("tags", ["getTags", "getTagById"]),
+    // A media of another organization than the page's (favorites, shared).
+    // The wrapping panel has no organization of its own: never.
+    isOtherOrganizationMedia() {
+      return (
+        this.organizationId !== undefined &&
+        this.organizationId !== this.$route.params.organizationId
+      )
+    },
+    // Tags of the panel's organization: `this.org`, the component's
+    // organizationStoreMixin. For another organization, its whole list: the
+    // page's folder means nothing there.
+    getTags() {
+      if (!this.org) return []
+      return this.org.get(
+        this.isOtherOrganizationMedia ? "tags/allTags" : "tags/tags",
+        [],
+      )
+    },
+  },
+  watch: {
+    organizationId: {
+      handler: "loadOtherOrganizationTags",
+      immediate: true,
+    },
   },
 
   methods: {
+    // The page's tags are fetched by the router; another organization's
+    // only when one of its media is shown
+    loadOtherOrganizationTags() {
+      if (!this.isOtherOrganizationMedia || !this.org?.isRegistered()) return
+      if (this.getTags.length > 0) return
+      this.org
+        .dispatch("tags/fetchAllTags")
+        .catch((error) => console.error("Tags load failed", error))
+    },
+    // A favorite or shared media may carry tags of another organization
+    getTagById(tagId) {
+      return (
+        this.getTags.find((tag) => tag._id === tagId) ??
+        this.$store.getters["tags/getCrossOrganizationTagById"](tagId)
+      )
+    },
+
     formatDate(dateString, options = {}) {
       if (!dateString) return ""
       const date = new Date(dateString)
@@ -76,19 +115,23 @@ export const mediaExplorerRightPanelMixin = {
 
     // Move (or uncategorize if folderId is null), then keep the medias flagged
     // moved-out (greyed) instead of removing them so an open overview stays put.
+    // Through `this.org`, the medias' organization: the component's
+    // organizationStoreMixin.
     async moveMediasToFolder(folderId, mediaIds) {
       if (!mediaIds.length) return
       if (folderId) {
-        await this.$store.dispatch("folders/moveConversationsToFolder", {
+        await this.org.dispatch("folders/moveConversationsToFolder", {
           folderId,
           conversationIds: mediaIds,
         })
       } else {
-        await this.$store.dispatch("folders/uncategorizeConversations", {
+        await this.org.dispatch("folders/uncategorizeConversations", {
           conversationIds: mediaIds,
         })
       }
-      this.$store.dispatch("folders/fetchFolders")
+      this.org
+        .dispatch("folders/fetchFolders")
+        .catch((error) => console.error("cannot reload the folders", error))
       this.$store.dispatch(`${this.storeScope}/updateMedias`, {
         mediaIds,
         media: { folderId: folderId || null, _movedOut: true },
@@ -96,15 +139,13 @@ export const mediaExplorerRightPanelMixin = {
       })
     },
 
-    // Common tag handling methods
+    // Common tag handling methods. The tag is created in the panel's
+    // organization; the media is patched in the list shown (storeScope).
     async createAndAddTag(tag, mediaId) {
-      const newTag = await this.$store.dispatch("tags/createTag", tag)
+      const newTag = await this.org.dispatch("tags/createTag", tag)
 
       if (mediaId) {
-        await this.$store.dispatch("tags/addTagToMedia", {
-          mediaId,
-          tagId: newTag._id,
-        })
+        await this.addTagToMedia(newTag, mediaId)
       }
 
       return newTag
@@ -112,6 +153,7 @@ export const mediaExplorerRightPanelMixin = {
 
     async addTagToMedia(tag, mediaId) {
       await this.$store.dispatch("tags/addTagToMedia", {
+        mediaListNamespace: this.storeScope,
         mediaId,
         tagId: tag._id,
       })
@@ -119,6 +161,7 @@ export const mediaExplorerRightPanelMixin = {
 
     async removeTagFromMedia(tag, mediaId) {
       await this.$store.dispatch("tags/removeTagFromMedia", {
+        mediaListNamespace: this.storeScope,
         mediaId,
         tagId: tag._id,
       })

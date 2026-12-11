@@ -31,7 +31,7 @@ module.exports = function () {
       conversation,
     )
     if (conversation.folderId) {
-      this.io.to(conversation.organization.organizationId).emit("folders_refresh")
+      this.notify_folders_refresh(conversation.organization.organizationId)
     }
   })
 
@@ -52,11 +52,16 @@ module.exports = function () {
   })
 
   this.on("folders_refresh", (orgaId) => {
-    this.io.to(orgaId).emit("folders_refresh")
+    this.notify_folders_refresh(orgaId)
   })
 
   this.on("conversation_folder_changed", (orgaId, payload) => {
-    this.io.to(orgaId).emit("conversation_folder_changed", payload)
+    this.io
+      .to(orgaId)
+      .emit("conversation_folder_changed", {
+        ...payload,
+        organizationId: orgaId,
+      })
   })
 
   // MQTT broker client send this event when the connection is lost

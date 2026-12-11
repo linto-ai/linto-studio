@@ -30,8 +30,6 @@
   </div>
 </template>
 <script>
-import { mapGetters } from "vuex"
-
 import LocalSwitcher from "./LocalSwitcher.vue"
 import Breadcrumb from "@/components/atoms/Breadcrumb.vue"
 import IsMobile from "./atoms/IsMobile.vue"
@@ -75,9 +73,6 @@ export default {
     })
   },
   computed: {
-    ...mapGetters("organizations", {
-      currentOrganizationScope: "getCurrentOrganizationScope",
-    }),
     hasHeaderBarSlot() {
       return !!this.$slots["header-bar"]
     },
@@ -91,7 +86,7 @@ export default {
       this.$router.push({
         name: "explore",
         query: { q: this.search },
-        params: { organizationId: this.currentOrganizationScope },
+        params: { organizationId: this.$route.params.organizationId },
       })
       return false
     },
@@ -99,7 +94,7 @@ export default {
       this.$router.push({
         name: "explore",
         query: { q: "" },
-        params: { organizationId: this.currentOrganizationScope },
+        params: { organizationId: this.$route.params.organizationId },
       })
     },
     toggleSidebar() {

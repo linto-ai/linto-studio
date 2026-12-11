@@ -1,4 +1,3 @@
-import { mapGetters } from "vuex"
 import { ORGANIZATION_ROLES } from "@/const/organizationRoles.js"
 import {
   loadConversationShare,
@@ -9,6 +8,7 @@ import {
 import { splitOrganizationMembers } from "@/mobile/tools/splitOrganizationMembers.js"
 import { describeSearchResults } from "@/mobile/tools/describeSearchResults.js"
 import { shouldOfferInvite } from "@/mobile/tools/shouldOfferInvite.js"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
 
 // Sharing state of one media (the `media` prop) and the actions of the
 // share sheet. Expects the userSearch mixin alongside (searchText, results).
@@ -27,9 +27,30 @@ export const conversationShareMixin = {
     }
   },
   computed: {
-    ...mapGetters("organizations", { orgUsers: "getCurrentOrganizationUsers" }),
+    // Members of the media's organization. The organization list carries
+    // each member's id and role; the organization's module (the
+    // impersonated one is not listed) is the fallback when that entry is
+    // missing. The organization is a prop: no organizationStoreMixin.
+    organizationUsers() {
+      const organization = this.$store.getters[
+        "organizations/getOrganizationById"
+      ](this.organizationId)
+      return (
+        organization?.users ??
+        createOrganizationStoreAccessor(this.$store, this.organizationId).get(
+          "members/users",
+          [],
+        )
+      )
+    },
+    // List entries only have userId, detail entries have both ids
     roleById() {
-      return new Map(this.orgUsers.map((user) => [user._id, user.role]))
+      return new Map(
+        this.organizationUsers.map((user) => [
+          user.userId ?? user._id,
+          user.role,
+        ]),
+      )
     },
     sections() {
       return splitOrganizationMembers(
