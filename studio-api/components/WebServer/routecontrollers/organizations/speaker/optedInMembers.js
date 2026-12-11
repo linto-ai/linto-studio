@@ -2,9 +2,9 @@ const debug = require("debug")(
   "linto:components:WebServer:routecontrollers:organization:optedInMembers",
 )
 const model = require(`${process.cwd()}/lib/mongodb/models`)
-const {
-  COLLECTION_TYPE,
-} = require(`${process.cwd()}/components/WebServer/controllers/files/store`)
+const { COLLECTION_TYPE } = require(
+  `${process.cwd()}/lib/dao/speakerIdentification/types`,
+)
 
 const {
   VoiceprintCollectionNotFound,

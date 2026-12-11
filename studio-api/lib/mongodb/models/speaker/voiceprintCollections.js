@@ -1,9 +1,7 @@
 const MongoModel = require(`../../model`)
-const {
-  COLLECTION_TYPE,
-  STORAGE_MODE,
-  SYNC_STATE,
-} = require(`${process.cwd()}/components/WebServer/controllers/files/store`)
+const { COLLECTION_TYPE, STORAGE_MODE, SYNC_STATE } = require(
+  `${process.cwd()}/lib/dao/speakerIdentification/types`,
+)
 const { qdrantCollectionName } = require(
   `${process.cwd()}/lib/dao/speakerIdentification/naming`,
 )

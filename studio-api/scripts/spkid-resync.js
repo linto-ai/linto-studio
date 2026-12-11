@@ -25,7 +25,7 @@ const {
   displayName,
 } = require(`${process.cwd()}/lib/dao/speakerIdentification/naming`)
 const { COLLECTION_TYPE } = require(
-  `${process.cwd()}/components/WebServer/controllers/files/store`,
+  `${process.cwd()}/lib/dao/speakerIdentification/types`,
 )
 
 function parseArgs(argv) {

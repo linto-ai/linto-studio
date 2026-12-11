@@ -1,7 +1,7 @@
 const MongoModel = require(`../../model`)
 const { escapeRegex } = require(`${process.cwd()}/lib/utility/escapeRegex`)
 const { SYNC_STATE } = require(
-  `${process.cwd()}/components/WebServer/controllers/files/store`,
+  `${process.cwd()}/lib/dao/speakerIdentification/types`,
 )
 
 class SpeakerLabelModel extends MongoModel {

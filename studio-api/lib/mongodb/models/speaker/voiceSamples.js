@@ -1,6 +1,6 @@
 const MongoModel = require(`../../model`)
 const { VOICE_SAMPLE_TYPE } = require(
-  `${process.cwd()}/components/WebServer/controllers/files/store`,
+  `${process.cwd()}/lib/dao/speakerIdentification/types`,
 )
 
 /**

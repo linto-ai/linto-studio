@@ -17,12 +17,12 @@ const model = require(`${process.cwd()}/lib/mongodb/models`)
 const connector = require(
   `${process.cwd()}/components/WebServer/controllers/speakerIdentification/connector`,
 )
-const {
-  resolveStoragePath,
-  cascadeDeleteSampleFiles,
-  STORAGE_MODE,
-  SYNC_STATE,
-} = require(`${process.cwd()}/components/WebServer/controllers/files/store`)
+const { resolveStoragePath, cascadeDeleteSampleFiles } = require(
+  `${process.cwd()}/components/WebServer/controllers/files/store`,
+)
+const { STORAGE_MODE, SYNC_STATE } = require(
+  `${process.cwd()}/lib/dao/speakerIdentification/types`,
+)
 const {
   SPEAKER_TYPE,
   speakerRef,

@@ -3,7 +3,7 @@ const { SPEAKER_TYPE } = require(
   `${process.cwd()}/lib/dao/speakerIdentification/naming`,
 )
 const { STORAGE_MODE } = require(
-  `${process.cwd()}/components/WebServer/controllers/files/store`,
+  `${process.cwd()}/lib/dao/speakerIdentification/types`,
 )
 
 /**
