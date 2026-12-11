@@ -1,4 +1,3 @@
-const debug = require("debug")("linto:lib:mongodb:models:organizations")
 const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
 const SECURITY_LEVELS = require(
   `${process.cwd()}/lib/dao/conversation/securityLevels`,

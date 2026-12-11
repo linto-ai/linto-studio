@@ -1,6 +1,3 @@
-const debug = require("debug")(
-  "linto:lib:mongodb:models:search:tags",
-)
 const MongoModel = require(`../../model`)
 
 class TagsSearchModel extends MongoModel {

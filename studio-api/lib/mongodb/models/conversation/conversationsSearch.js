@@ -1,8 +1,6 @@
 const MongoModel = require(`../../model`)
 const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
 const LISTED = require(`${process.cwd()}/lib/dao/conversation/listed`)
-const debug = require("debug")("linto:lib:mongodb:models:search:conversations")
-
 class ConversationsSearchModel extends MongoModel {
   constructor() {
     super("conversations")

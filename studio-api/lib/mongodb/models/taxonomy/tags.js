@@ -1,4 +1,3 @@
-const debug = require("debug")("linto:lib:mongodb:models:tags")
 const MongoModel = require(`../../model`)
 const COLOR = require(`${process.cwd()}/lib/dao/organization/color`)
 const DEFAULT_TAGS = require(`${process.cwd()}/config/tags`)

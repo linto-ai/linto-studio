@@ -1,4 +1,3 @@
-const debug = require("debug")("linto:lib:mongodb:models:folders")
 const MongoModel = require(`../../model`)
 const moment = require("moment")
 const conversationsSearchModel = require(`../conversation/conversationsSearch`)

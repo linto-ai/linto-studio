@@ -1,6 +1,3 @@
-const debug = require("debug")(
-  "linto:lib:mongodb:models:favorites",
-)
 const MongoModel = require(`../../model`)
 
 const favorites_projection = { favorites: 1 }

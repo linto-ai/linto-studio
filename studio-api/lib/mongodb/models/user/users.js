@@ -1,4 +1,3 @@
-const debug = require("debug")("linto:lib:mongodb:models:users")
 const MongoModel = require(`../../model`)
 const crypto = require("crypto")
 const randomstring = require("randomstring")

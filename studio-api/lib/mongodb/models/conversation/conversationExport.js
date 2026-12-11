@@ -1,6 +1,3 @@
-const debug = require("debug")(
-  "linto:lib:mongodb:models:conversationExport",
-)
 const MongoModel = require(`../../model`)
 
 const moment = require("moment")
