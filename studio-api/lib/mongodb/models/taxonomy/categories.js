@@ -1,6 +1,5 @@
 const MongoModel = require(`../../model`)
 
-const moment = require("moment")
 const TYPE = require(`${process.cwd()}/lib/dao/organization/categoryType`)
 const { regexContains } = require(`${process.cwd()}/lib/utility/escapeRegex`)
 
@@ -26,7 +25,7 @@ class CategoryModel extends MongoModel {
 
   async create(payload) {
     try {
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.created = dateTime
       payload.last_update = dateTime
 
@@ -138,7 +137,7 @@ class CategoryModel extends MongoModel {
       const query = {
         _id: this.getObjectId(payload._id),
       }
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.last_update = dateTime
 
       let mutableElements = payload

@@ -2,7 +2,6 @@ const MongoModel = require(`../../model`)
 const debug = require("debug")("linto:lib:mongodb:models:conversations")
 const { calculateObjectSize } = require("bson")
 
-const moment = require("moment")
 const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
 const RIGHTS = require(`${process.cwd()}/lib/dao/conversation/rights`)
 const TYPE = require(`${process.cwd()}/lib/dao/conversation/types`)
@@ -37,7 +36,7 @@ class ConvoModel extends MongoModel {
   // Media whose retention is over, the oldest first
   async listExpired(limit) {
     try {
-      const query = { expiresAt: { $lte: moment().format() } }
+      const query = { expiresAt: { $lte: this.now() } }
       return await this.mongoRequest(query, {
         projection: { text: 0 },
         sort: { expiresAt: 1 },
@@ -51,7 +50,7 @@ class ConvoModel extends MongoModel {
 
   async create(conversation) {
     try {
-      const dateTime = moment().format()
+      const dateTime = this.now()
       conversation.created = dateTime
       conversation.last_update = dateTime
       await this.stampExpiration(conversation)
@@ -93,7 +92,7 @@ class ConvoModel extends MongoModel {
       // back must not bring an old date back
       delete payload.expiresAt
 
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.last_update = dateTime
 
       delete payload._id
@@ -112,7 +111,7 @@ class ConvoModel extends MongoModel {
       const query = { _id: this.getObjectId(conversationId) }
       return await this.mongoUpdateOne(query, "$set", {
         expiresAt,
-        last_update: moment().format(),
+        last_update: this.now(),
       })
     } catch (error) {
       console.error(error)
@@ -518,7 +517,7 @@ class ConvoModel extends MongoModel {
         $set: {
           "metadata.audio": metadata.audio,
           "metadata.file": metadata.file,
-          last_update: moment().format(),
+          last_update: this.now(),
         },
         $unset: { "jobs.transcription.parts.$.filepath": "" },
       })
@@ -533,7 +532,7 @@ class ConvoModel extends MongoModel {
       const query = {
         _id: this.getObjectId(_id),
       }
-      const dateTime = moment().format()
+      const dateTime = this.now()
 
       return await this.getCollection().updateOne(query, {
         $set: { text: [...text], last_update: dateTime },

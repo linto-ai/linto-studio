@@ -1,7 +1,5 @@
 const MongoModel = require(`../../model`)
 
-const moment = require("moment")
-
 class ConversationSubtitlesModel extends MongoModel {
   constructor() {
     super("conversation_subtitles")
@@ -9,7 +7,7 @@ class ConversationSubtitlesModel extends MongoModel {
 
   async create(payload) {
     try {
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.created = dateTime
       payload.last_update = dateTime
 
@@ -26,7 +24,7 @@ class ConversationSubtitlesModel extends MongoModel {
       const query = {
         _id: this.getObjectId(payload._id),
       }
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.last_update = dateTime
 
       let mutableElements = payload

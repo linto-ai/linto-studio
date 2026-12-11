@@ -1,5 +1,4 @@
 const MongoModel = require(`../../model`)
-const moment = require("moment")
 
 const SYNC_OP = Object.freeze({
   UPSERT: "upsert",
@@ -32,7 +31,7 @@ class SpeakerIdSyncOpModel extends MongoModel {
         await this.deleteByPoint(payload.qdrantCollectionName, payload.pointId)
       }
 
-      const dateTime = moment().format()
+      const dateTime = this.now()
       const doc = {
         op: payload.op,
         qdrantCollectionName: payload.qdrantCollectionName,
@@ -57,7 +56,7 @@ class SpeakerIdSyncOpModel extends MongoModel {
   async getDue(date) {
     try {
       const query = {
-        nextRetryAt: { $lte: date || moment().format() },
+        nextRetryAt: { $lte: date || this.now() },
       }
       return await this.mongoRequest(query, {
         sort: { nextRetryAt: 1 },

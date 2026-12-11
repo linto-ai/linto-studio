@@ -4,8 +4,6 @@ const DEFAULT_TAGS = require(`${process.cwd()}/config/tags`)
 const conversationsSearchModel = require(`../conversation/conversationsSearch`)
 const { regexContains } = require(`${process.cwd()}/lib/utility/escapeRegex`)
 
-const moment = require("moment")
-
 class TagModel extends MongoModel {
   constructor() {
     super("tags")
@@ -48,7 +46,7 @@ class TagModel extends MongoModel {
 
   async create(payload) {
     try {
-      const dateTime = moment().format()
+      const dateTime = this.now()
 
       return await this.mongoInsert({
         created: dateTime,
@@ -210,7 +208,7 @@ class TagModel extends MongoModel {
       const query = {
         _id: this.getObjectId(payload._id),
       }
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.last_update = dateTime
 
       let mutableElements = payload

@@ -1,5 +1,4 @@
 const MongoModel = require(`../../model`)
-const moment = require("moment")
 const {
   COLLECTION_TYPE,
   STORAGE_MODE,
@@ -16,7 +15,7 @@ class VoiceprintCollectionModel extends MongoModel {
 
   async create(payload) {
     try {
-      const dateTime = moment().format()
+      const dateTime = this.now()
       const type = payload.type || COLLECTION_TYPE.CUSTOM
 
       // The _id is generated upfront so the Qdrant collection name can be
@@ -104,7 +103,7 @@ class VoiceprintCollectionModel extends MongoModel {
       const query = {
         _id: this.getObjectId(payload._id),
       }
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.last_update = dateTime
 
       let mutableElements = payload

@@ -16,8 +16,6 @@ const MongoModel = require(`../../model`)
 const categoriesModel = require(`../taxonomy/categories`)
 const tagsModel = require(`../taxonomy/tags`)
 
-const moment = require("moment")
-
 // sso holds the client secret: only the dedicated admin route exposes it.
 // sessionNotice is served by its own sub-resource and on the session answers.
 const public_projection = { token: 0, sso: 0, sessionNotice: 0 }
@@ -42,7 +40,7 @@ class OrganizationModel extends MongoModel {
   async create(payload) {
     try {
       payload.permissions = DEFAULT_PERMISSION // We don't allow user to set permissions orga permissions
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.created = dateTime
       payload.last_update = dateTime
       payload.personal = false
@@ -98,7 +96,7 @@ class OrganizationModel extends MongoModel {
         personal: true,
         ...oPayload,
       }
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.created = dateTime
       payload.last_update = dateTime
 
@@ -167,7 +165,7 @@ class OrganizationModel extends MongoModel {
       )
       if (result.modifiedCount !== 1) return false
       await this.mongoUpdateOne({ _id: this.getObjectId(id) }, "$set", {
-        last_update: moment().format(),
+        last_update: this.now(),
       })
       return true
     } catch (error) {
@@ -190,7 +188,7 @@ class OrganizationModel extends MongoModel {
 
   async createOrgaByAdmin(payload) {
     try {
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.created = dateTime
       payload.last_update = dateTime
       payload.securityLevel = SECURITY_LEVELS.getValueOrDefault(
@@ -213,7 +211,7 @@ class OrganizationModel extends MongoModel {
       }
       if (payload.organizationId) delete payload.organizationId
       delete payload._id
-      payload.last_update = moment().format()
+      payload.last_update = this.now()
 
       let mutableElements = payload
       return await this.mongoUpdateOne(query, operator, mutableElements)
@@ -398,7 +396,7 @@ class OrganizationModel extends MongoModel {
       delete payload.permissions
       delete payload.securityLevel // security level is backoffice-only
       delete payload._id
-      payload.last_update = moment().format()
+      payload.last_update = this.now()
 
       let mutableElements = payload
       return await this.mongoUpdateOne(query, operator, mutableElements)
@@ -491,7 +489,7 @@ class OrganizationModel extends MongoModel {
   async updateSessionNotice(id, sessionNotice) {
     return await this.mongoUpdateOne({ _id: this.getObjectId(id) }, "$set", {
       sessionNotice,
-      last_update: moment().format(),
+      last_update: this.now(),
     })
   }
 

@@ -1,5 +1,4 @@
 const MongoModel = require(`../../model`)
-const moment = require("moment")
 const { VOICE_SAMPLE_TYPE } = require(
   `${process.cwd()}/components/WebServer/controllers/files/store`,
 )
@@ -17,7 +16,7 @@ class VoiceSampleModel extends MongoModel {
 
   async create(payload) {
     try {
-      const dateTime = moment().format()
+      const dateTime = this.now()
 
       const type = payload.type || VOICE_SAMPLE_TYPE.LABEL
       if (!Object.values(VOICE_SAMPLE_TYPE).includes(type)) {

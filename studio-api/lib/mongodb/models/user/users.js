@@ -1,7 +1,6 @@
 const MongoModel = require(`../../model`)
 const crypto = require("crypto")
 const randomstring = require("randomstring")
-const moment = require("moment")
 
 const VALIDITY_DATE = require(
   `${process.cwd()}/lib/dao/validityDate/validityDate.js`,
@@ -80,7 +79,7 @@ class UsersModel extends MongoModel {
     try {
       const { salt, passwordHash } = generatePasswordHash(user.password)
       delete user.password
-      const dateTime = moment().format()
+      const dateTime = this.now()
 
       const adminPayload = {
         ...defaultUserPayload,
@@ -111,7 +110,7 @@ class UsersModel extends MongoModel {
 
   async create(payload, linkValidity) {
     try {
-      const dateTime = moment().format()
+      const dateTime = this.now()
       delete payload.password
 
       if (payload.email) payload.email = normalizeEmail(payload.email)
@@ -161,7 +160,7 @@ class UsersModel extends MongoModel {
 
   async createApiKey(payload, role = ROLE.UNDEFINED) {
     try {
-      const dateTime = moment().format()
+      const dateTime = this.now()
       const userPayload = {
         ...payload,
         created: dateTime,
@@ -184,7 +183,7 @@ class UsersModel extends MongoModel {
       const { salt, passwordHash } = generatePasswordHash(payload.password)
       delete payload.password
 
-      const dateTime = moment().format()
+      const dateTime = this.now()
 
       const userPayload = {
         ...payload,
@@ -208,7 +207,7 @@ class UsersModel extends MongoModel {
 
   async createExternal(payload, fromSso = false, linkValidity) {
     try {
-      const dateTime = moment().format()
+      const dateTime = this.now()
       delete payload.password
 
       if (payload.email) payload.email = normalizeEmail(payload.email)
@@ -388,7 +387,7 @@ class UsersModel extends MongoModel {
       _id: this.getObjectId(payload._id),
     }
     delete payload._id
-    payload.last_update = moment().format()
+    payload.last_update = this.now()
 
     if (payload.email) payload.email = normalizeEmail(payload.email)
     if (Array.isArray(payload.verifiedEmail))

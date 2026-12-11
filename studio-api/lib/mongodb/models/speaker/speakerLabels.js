@@ -1,5 +1,4 @@
 const MongoModel = require(`../../model`)
-const moment = require("moment")
 const { escapeRegex } = require(`${process.cwd()}/lib/utility/escapeRegex`)
 const { SYNC_STATE } = require(
   `${process.cwd()}/components/WebServer/controllers/files/store`,
@@ -12,7 +11,7 @@ class SpeakerLabelModel extends MongoModel {
 
   async create(payload) {
     try {
-      const dateTime = moment().format()
+      const dateTime = this.now()
 
       const doc = {
         created: dateTime,
@@ -89,7 +88,7 @@ class SpeakerLabelModel extends MongoModel {
       const query = {
         _id: this.getObjectId(payload._id),
       }
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.last_update = dateTime
 
       let mutableElements = payload

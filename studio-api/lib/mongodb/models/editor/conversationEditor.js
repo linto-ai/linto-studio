@@ -1,7 +1,5 @@
 const MongoModel = require(`../../model`)
 
-const moment = require("moment")
-
 // Editor (lock+save) write path, backed by the conversations collection.
 class ConversationEditorModel extends MongoModel {
   constructor() {
@@ -63,7 +61,7 @@ class ConversationEditorModel extends MongoModel {
     turnId,
     { segment, words, stime, etime },
   ) {
-    const lastUpdate = moment().format()
+    const lastUpdate = this.now()
     const set = {
       "text.$.segment": segment,
       "text.$.words": words,
@@ -91,7 +89,7 @@ class ConversationEditorModel extends MongoModel {
    * @returns {Promise<{version:number, lastUpdate:string}|null>}
    */
   async splitEditorTurn(conversationId, turnId, leftTurn, rightTurn) {
-    const lastUpdate = moment().format()
+    const lastUpdate = this.now()
     const result = await this.getCollection().findOneAndUpdate(
       { _id: this.getObjectId(conversationId), "text.turn_id": turnId },
       [
@@ -145,7 +143,7 @@ class ConversationEditorModel extends MongoModel {
     secondTurnId,
     mergedTurn,
   ) {
-    const lastUpdate = moment().format()
+    const lastUpdate = this.now()
     const adjacencyExpr = {
       $let: {
         vars: { idx: { $indexOfArray: ["$text.turn_id", firstTurnId] } },
@@ -223,7 +221,7 @@ class ConversationEditorModel extends MongoModel {
    * @returns {Promise<{version:number, lastUpdate:string, previousSpeaker:object|undefined, assignedSpeaker:object, undoHead:import("mongodb").ObjectId|null}|null>}
    */
   async updateEditorTurnSpeaker(conversationId, turnId, speaker) {
-    const lastUpdate = moment().format()
+    const lastUpdate = this.now()
     const before = await this.getCollection().findOneAndUpdate(
       { _id: this.getObjectId(conversationId), "text.turn_id": turnId },
       [
@@ -319,7 +317,7 @@ class ConversationEditorModel extends MongoModel {
    * @returns {Promise<{version:number, lastUpdate:string}|null>}
    */
   async deleteEditorTurn(conversationId, turnId) {
-    const lastUpdate = moment().format()
+    const lastUpdate = this.now()
     const result = await this.getCollection().findOneAndUpdate(
       {
         _id: this.getObjectId(conversationId),
@@ -382,7 +380,7 @@ class ConversationEditorModel extends MongoModel {
    *   null when the conversation or the speaker no longer exists.
    */
   async renameEditorSpeaker(conversationId, speakerId, name, defined) {
-    const lastUpdate = moment().format()
+    const lastUpdate = this.now()
     const before = await this.getCollection().findOneAndUpdate(
       {
         _id: this.getObjectId(conversationId),
@@ -448,7 +446,7 @@ class ConversationEditorModel extends MongoModel {
    * @returns {Promise<{version:number, lastUpdate:string, fromSpeaker:object, turnIds:string[], undoHead:import("mongodb").ObjectId|null}|null>}
    */
   async replaceEditorSpeaker(conversationId, fromSpeakerId, toSpeakerId) {
-    const lastUpdate = moment().format()
+    const lastUpdate = this.now()
     const before = await this.getCollection().findOneAndUpdate(
       {
         _id: this.getObjectId(conversationId),
@@ -536,7 +534,7 @@ class ConversationEditorModel extends MongoModel {
     toSpeakerId,
     turnIds,
   ) {
-    const lastUpdate = moment().format()
+    const lastUpdate = this.now()
     const result = await this.getCollection().findOneAndUpdate(
       {
         _id: this.getObjectId(conversationId),

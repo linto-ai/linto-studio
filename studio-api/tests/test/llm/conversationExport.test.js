@@ -35,6 +35,9 @@ jest.mock(`${process.cwd()}/lib/mongodb/model`, () => {
     getObjectId(id) {
       return mockGetObjectId(id)
     }
+    now() {
+      return new Date().toISOString()
+    }
   }
 })
 

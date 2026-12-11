@@ -1,7 +1,5 @@
 const MongoModel = require(`../../model`)
 
-const moment = require("moment")
-
 /**
  * ConversationExport Model
  *
@@ -57,7 +55,7 @@ class ConversationExportModel extends MongoModel {
 
   async create(payload) {
     try {
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.created = dateTime
       payload.last_update = dateTime
 
@@ -84,7 +82,7 @@ class ConversationExportModel extends MongoModel {
       const query = {
         _id: this.getObjectId(payload._id),
       }
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.last_update = dateTime
 
       let mutableElements = payload
@@ -105,7 +103,7 @@ class ConversationExportModel extends MongoModel {
         convId: payload.convId,
         format: payload.format,
       }
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.last_update = dateTime
 
       // Build update object with all V2 fields

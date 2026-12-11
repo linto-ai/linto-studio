@@ -1,5 +1,4 @@
 const MongoModel = require(`../../model`)
-const moment = require("moment")
 const conversationsSearchModel = require(`../conversation/conversationsSearch`)
 
 class FolderModel extends MongoModel {
@@ -8,7 +7,7 @@ class FolderModel extends MongoModel {
   }
 
   async create(payload) {
-    const dateTime = moment().format()
+    const dateTime = this.now()
     payload.created = dateTime
     payload.last_update = dateTime
 
@@ -124,7 +123,7 @@ class FolderModel extends MongoModel {
     const query = {
       _id: this.getObjectId(payload._id),
     }
-    const dateTime = moment().format()
+    const dateTime = this.now()
     payload.last_update = dateTime
 
     let mutableElements = { ...payload }
@@ -151,7 +150,7 @@ class FolderModel extends MongoModel {
       visibility,
       owner,
       members,
-      last_update: moment().format(),
+      last_update: this.now(),
     })
   }
 
@@ -207,7 +206,7 @@ class FolderModel extends MongoModel {
     }
     return await this.mongoUpdateMany(query, "$set", {
       parentId: newParentId,
-      last_update: moment().format(),
+      last_update: this.now(),
     })
   }
 }

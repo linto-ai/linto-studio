@@ -1,7 +1,5 @@
 const MongoModel = require(`../../model`)
 
-const moment = require("moment")
-
 class MetadataModel extends MongoModel {
   constructor() {
     super("metadata")
@@ -9,7 +7,7 @@ class MetadataModel extends MongoModel {
 
   async create(payload) {
     try {
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.created = dateTime
       payload.last_update = dateTime
 
@@ -53,7 +51,7 @@ class MetadataModel extends MongoModel {
       const query = {
         _id: this.getObjectId(payload._id),
       }
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.last_update = dateTime
 
       let mutableElements = payload

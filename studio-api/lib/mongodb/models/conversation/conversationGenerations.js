@@ -1,6 +1,5 @@
 const MongoModel = require(`../../model`)
 const { v4: uuidv4 } = require("uuid")
-const moment = require("moment")
 
 /**
  * ConversationGenerations Model
@@ -36,7 +35,7 @@ class ConversationGenerationsModel extends MongoModel {
    */
   async create(payload) {
     try {
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.generationId = payload.generationId || uuidv4()
       payload.createdAt = dateTime
       payload.updatedAt = dateTime
@@ -61,7 +60,7 @@ class ConversationGenerationsModel extends MongoModel {
       const query = {
         _id: this.getObjectId(payload._id),
       }
-      const dateTime = moment().format()
+      const dateTime = this.now()
       payload.updatedAt = dateTime
 
       let mutableElements = payload
@@ -169,7 +168,7 @@ class ConversationGenerationsModel extends MongoModel {
         serviceId: serviceId,
         jobId: jobId,
       }
-      const dateTime = moment().format()
+      const dateTime = this.now()
       const mutableElements = {
         isCurrent: false,
         updatedAt: dateTime,
@@ -196,7 +195,7 @@ class ConversationGenerationsModel extends MongoModel {
         serviceId: serviceId,
         isCurrent: true,
       }
-      const dateTime = moment().format()
+      const dateTime = this.now()
       const mutableElements = {
         isCurrent: false,
         updatedAt: dateTime,
@@ -222,7 +221,7 @@ class ConversationGenerationsModel extends MongoModel {
       const query = {
         jobId: jobId,
       }
-      const dateTime = moment().format()
+      const dateTime = this.now()
       const mutableElements = {
         status: status,
         updatedAt: dateTime,

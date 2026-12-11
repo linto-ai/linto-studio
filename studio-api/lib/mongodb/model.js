@@ -1,6 +1,7 @@
 const debug = require("debug")("linto:lib:mongodb:model")
 
 const MongoDriver = require(`./driver`)
+const moment = require("moment")
 
 const { MongoError } = require(
   `${process.cwd()}/lib/mongodb/error/customErrors`,
@@ -13,6 +14,10 @@ class MongoModel {
 
   getCollection() {
     return MongoDriver.constructor.db.collection(this.collection)
+  }
+
+  now() {
+    return moment().format()
   }
 
   getObjectId(id) {

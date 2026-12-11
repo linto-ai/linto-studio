@@ -1,5 +1,4 @@
 const MongoModel = require(`../../model`)
-const moment = require("moment")
 
 class VoiceOptInModel extends MongoModel {
   constructor() {
@@ -15,7 +14,7 @@ class VoiceOptInModel extends MongoModel {
       const values = {
         userId,
         organizationId: this.getObjectId(organizationId),
-        created: moment().format(),
+        created: this.now(),
       }
       await this.mongoUpdateOne(query, "$setOnInsert", values, { upsert: true })
       // consentVersion tracks the consent text version the user validated;
