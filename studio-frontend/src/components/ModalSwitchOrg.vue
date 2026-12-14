@@ -48,14 +48,13 @@
           <div
             class="modal-switch-org__list__item__name flex flex1"
             :class="{
-              current:
-                currentOrganization && org._id === currentOrganization._id,
+              current: org._id === currentOrganizationId,
             }">
             <div class="modal-switch-org__list__item__name__text flex1">
               {{ org.displayName }}
             </div>
             <!-- <div
-              v-if="currentOrganization && org._id === currentOrganization._id"
+              v-if="org._id === currentOrganizationId"
               class="modal-switch-org__list__item__name__current">
               {{ $t("modal_switch_org.current") }}
             </div> -->
@@ -89,7 +88,7 @@ import Modal from "@/components/molecules/Modal.vue"
 import ModalCreateOrganization from "@/components/ModalCreateOrganization.vue"
 import FavoriteStar from "@/components/atoms/FavoriteStar.vue"
 import { platformRoleMixin } from "@/mixins/platformRole.js"
-import { orgaRoleMixin } from "@/mixins/orgaRole.js"
+import { roleLabelsMixin } from "@/mixins/roleLabels.js"
 
 export default {
   name: "ModalSwitchOrg",
@@ -98,11 +97,16 @@ export default {
     ModalCreateOrganization,
     FavoriteStar,
   },
-  mixins: [platformRoleMixin, orgaRoleMixin],
+  mixins: [platformRoleMixin, roleLabelsMixin],
   props: {
     value: {
       type: Boolean,
       required: true,
+    },
+    // Organization shown as the current one, none in the backoffice
+    currentOrganizationId: {
+      type: String,
+      default: null,
     },
   },
   data() {
@@ -113,7 +117,6 @@ export default {
   },
   computed: {
     ...mapGetters("organizations", {
-      currentOrganization: "getCurrentOrganization",
       organizations: "getOrganizationsWithUserContext",
     }),
     ...mapGetters("user", {

@@ -20,6 +20,7 @@
     </component>
     <FolderPickerModal
       v-if="isPickerOpen"
+      :organization-id="organizationId"
       :folder-id="value"
       :title="title"
       :confirm-label="confirmLabel"
@@ -29,15 +30,18 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 import FolderPickerModal from "./FolderPickerModal.vue"
 
 // A form field holding a folder id (null = "Médias"), the size of a select:
-// the folder, and "Parcourir…" to open the picker and change it.
+// the folder, and "Parcourir…" to open the picker and change it. The folders
+// are those of the given organization, the items' one.
 export default {
   name: "FolderPickerField",
   components: { FolderPickerModal },
   props: {
+    organizationId: { type: String, required: true },
     value: { type: String, default: null },
     // The items are spread over several folders: the field says so, and
     // value (null then) is only where the picker starts.
@@ -53,9 +57,11 @@ export default {
     }
   },
   computed: {
-    ...mapGetters("folders", {
-      getFolderById: "getFolderById",
-      isLoadingFolders: "getLoading",
+    org() {
+      return createOrganizationStoreAccessor(this.$store, this.organizationId)
+    },
+    ...mapOrgGetters({
+      isLoadingFolders: { name: "folders/getLoading", fallback: false },
     }),
     // What the field shows: several folders, "Médias" (null), the folder,
     // a spinner while the folders load, or a folder not found (deleted, or
@@ -73,7 +79,7 @@ export default {
           name: this.$t("folders.uncategorized"),
         }
       }
-      const folder = this.getFolderById(this.value)
+      const folder = this.org.get("folders/getFolderById")?.(this.value)
       if (folder) return { icon: "folder", name: folder.name }
       if (this.isLoadingFolders) {
         return {

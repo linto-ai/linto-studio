@@ -1,3 +1,5 @@
+import { ensureOrganizationStore } from "@/store/org/ensureOrganizationStore.js"
+
 const POLL_INTERVAL_MS = 2000
 const TIMEOUT_MS = 20000
 
@@ -17,10 +19,11 @@ export async function waitForLiveCredit(
   organizationId,
   { isCredited, isCancelled },
 ) {
+  const organizationStore = await ensureOrganizationStore(store, organizationId)
   const deadline = Date.now() + TIMEOUT_MS
   while (Date.now() < deadline) {
     if (isCancelled()) return false
-    const usage = await store.dispatch("billing/fetchUsage", organizationId)
+    const usage = await organizationStore.dispatch("billing/fetchUsage")
     if (isCredited(usage?.live ?? null)) return true
     await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS))
   }

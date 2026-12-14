@@ -2,6 +2,7 @@ const debug = require("debug")("linto:lib:mongodb:models:folders")
 const MongoModel = require(`../model`)
 const moment = require("moment")
 const LISTED = require(`${process.cwd()}/lib/dao/conversation/listed`)
+const TRASH = require(`${process.cwd()}/lib/dao/conversation/trash`)
 
 class FolderModel extends MongoModel {
   constructor() {
@@ -103,6 +104,7 @@ class FolderModel extends MongoModel {
         folderId: { $in: folderIds },
         "organization.organizationId": organizationId,
         ...LISTED,
+        ...TRASH.kept(),
       }
 
       if (userRole < ROLES.MAINTAINER) {

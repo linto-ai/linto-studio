@@ -3,10 +3,7 @@
     class="v2-layout"
     :class="{ 'no-sidebar': !sidebarOpen || fullscreen || !isAuthenticated }">
     <ImpersonationBanner
-      v-if="
-        (isImpersonatingCurrentOrganization || isImpersonatingUser) &&
-        !backoffice
-      " />
+      v-if="(isImpersonating || isImpersonatingUser) && !backoffice" />
     <QuickSessionNotif v-if="quickSession && !isQuickSessionPage" />
     <div class="v2-layout__content">
       <div
@@ -97,7 +94,9 @@ export default {
       return this.$route.name === "quick session"
     },
     ...mapGetters("system", ["sidebarOpen", "isMobile", "isImpersonatingUser"]),
-    ...mapGetters("organizations", ["isImpersonatingCurrentOrganization"]),
+    // The router stops impersonating on leaving the impersonated
+    // organization (another organization, the backoffice)
+    ...mapGetters("organizations", ["isImpersonating"]),
     // A terminated quick session no longer blocks anything
     ...mapGetters("quickSession", { quickSession: "runningQuickSession" }),
   },

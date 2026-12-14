@@ -34,7 +34,7 @@ import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
 export default {
   props: {
-    currentOrganization: {
+    organization: {
       type: Object,
       required: true,
     },
@@ -60,7 +60,7 @@ export default {
     },
     // Level of the organization as saved, that the select starts from
     savedSecurityLevel() {
-      return this.currentOrganization.securityLevel ?? DEFAULT_SECURITY_LEVEL
+      return this.organization.securityLevel ?? DEFAULT_SECURITY_LEVEL
     },
     isDirty() {
       return this.securityLevel.value !== this.savedSecurityLevel
@@ -82,7 +82,7 @@ export default {
     async updateSecurityLevel() {
       this.saving = true
       const req = await apiAdminUpdateOrganisation(
-        this.currentOrganization._id,
+        this.organization._id,
         { securityLevel: this.securityLevel.value },
         { timeout: 3000, redirect: false },
       )

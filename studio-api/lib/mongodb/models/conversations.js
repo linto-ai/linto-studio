@@ -13,6 +13,7 @@ const MEDIA_RETENTION = require(
 )
 const organizationsModel = require(`./organizations`)
 const LISTED = require(`${process.cwd()}/lib/dao/conversation/listed`)
+const TRASH = require(`${process.cwd()}/lib/dao/conversation/trash`)
 const { regexContains } = require(`${process.cwd()}/lib/utility/escapeRegex`)
 
 const BSON_MAX_SIZE = 16 * 1024 * 1024
@@ -35,10 +36,10 @@ class ConvoModel extends MongoModel {
     }
   }
 
-  // Media whose retention is over, the oldest first
-  async listExpired(limit) {
+  // Media whose days in the trash are over, the oldest first
+  async listTrashExpired(limit) {
     try {
-      const query = { expiresAt: { $lte: moment().format() } }
+      const query = { expiresAt: { $lte: TRASH.purgeDate() } }
       return await this.mongoRequest(query, {
         projection: { text: 0 },
         sort: { expiresAt: 1 },
@@ -115,6 +116,36 @@ class ConvoModel extends MongoModel {
         expiresAt,
         last_update: moment().format(),
       })
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
+  // last_update is kept: a restored media comes back where it was
+  async moveToTrash(conversationId) {
+    try {
+      const query = {
+        _id: this.getObjectId(conversationId),
+        ...TRASH.kept(),
+      }
+      return await this.mongoUpdateOne(query, "$set", {
+        expiresAt: moment().format(),
+      })
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
+  // A restored media has no date anymore: it is kept until one is set again
+  async restoreFromTrash(conversationIds) {
+    try {
+      const query = {
+        _id: { $in: conversationIds.map((id) => this.getObjectId(id)) },
+        ...TRASH.trashed(),
+      }
+      return await this.mongoUpdateMany(query, "$set", { expiresAt: null })
     } catch (error) {
       console.error(error)
       return error
@@ -238,6 +269,7 @@ class ConvoModel extends MongoModel {
       const query = {
         "type.mode": TYPE.CANONICAL,
         ...LISTED,
+        ...TRASH.kept(),
         sharedWithUsers: {
           $elemMatch: {
             userId: idUser.toString(),
@@ -343,6 +375,7 @@ class ConvoModel extends MongoModel {
       const query = {
         "type.mode": TYPE.CANONICAL,
         ...LISTED,
+        ...TRASH.kept(),
         sharedWithUsers: {
           $elemMatch: {
             userId: idUser.toString(),
@@ -644,6 +677,7 @@ class ConvoModel extends MongoModel {
         },
         "type.mode": TYPE.CANONICAL,
         ...LISTED,
+        ...TRASH.kept(),
       }
 
       // The text of a conversation open to append grows while it is processing
@@ -654,13 +688,14 @@ class ConvoModel extends MongoModel {
     }
   }
 
-  // Default right is 1 (read)
+  // Default right is 1 (read). trashed lists the trash instead of the media
   async listConvFromOrga(
     organizationId,
     userId,
     userRole,
     desiredAccess = 1,
     filter,
+    trashed = false,
   ) {
     try {
       let projection = {
@@ -673,6 +708,7 @@ class ConvoModel extends MongoModel {
         "organization.organizationId": organizationId.toString(),
         "type.mode": TYPE.CANONICAL,
         ...LISTED,
+        ...TRASH.filter(trashed),
         $or: [
           {
             "organization.customRights": {
@@ -788,6 +824,7 @@ class ConvoModel extends MongoModel {
     userRole,
     desiredAccess = 1,
     filter = {},
+    trashed = false,
   ) {
     try {
       convIds = convIds.map((id) => {
@@ -801,6 +838,7 @@ class ConvoModel extends MongoModel {
         },
         "organization.organizationId": organizationId,
         "type.mode": TYPE.CANONICAL,
+        ...TRASH.filter(trashed),
         $or: [
           {
             "organization.customRights": {
@@ -891,6 +929,7 @@ class ConvoModel extends MongoModel {
         },
         "type.mode": TYPE.CANONICAL,
         ...LISTED,
+        ...TRASH.kept(),
       }
 
       /* ----------------------- SEARCH name OR text ----------------------------- */

@@ -5,7 +5,14 @@ const { createOrganization, listSelfOrganization, getOrganization } = require(
   `${process.cwd()}/components/WebServer/routecontrollers/organizations/organizations.js`,
 )
 
-const { listConversationFromOrganization, leaveSelfFromOrganization } = require(
+const {
+  listConversationFromOrganization,
+  listTrashFromOrganization,
+  restoreConversationFromOrganization,
+  deleteTrashedConversationFromOrganization,
+  emptyTrashFromOrganization,
+  leaveSelfFromOrganization,
+} = require(
   `${process.cwd()}/components/WebServer/routecontrollers/organizations/member.js`,
 )
 
@@ -99,6 +106,34 @@ module.exports = (webserver) => {
       requireAuth: true,
       requireOrganizationMemberAccess: true,
       controller: listConversationFromOrganization,
+    },
+    {
+      path: "/:organizationId/trash",
+      method: "get",
+      requireAuth: true,
+      requireOrganizationMemberAccess: true,
+      controller: listTrashFromOrganization,
+    },
+    {
+      path: "/:organizationId/trash/restore",
+      method: "post",
+      requireAuth: true,
+      requireOrganizationMemberAccess: true,
+      controller: restoreConversationFromOrganization,
+    },
+    {
+      path: "/:organizationId/trash/conversations",
+      method: "delete",
+      requireAuth: true,
+      requireOrganizationMemberAccess: true,
+      controller: deleteTrashedConversationFromOrganization,
+    },
+    {
+      path: "/:organizationId/trash",
+      method: "delete",
+      requireAuth: true,
+      requireOrganizationMemberAccess: true,
+      controller: emptyTrashFromOrganization,
     },
 
     /*Uploader right */

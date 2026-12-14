@@ -24,8 +24,8 @@
   </SettingsSection>
 </template>
 <script>
-import { mapGetters } from "vuex"
 import { bus } from "@/main.js"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
 
 import { formsMixin } from "@/mixins/forms.js"
 
@@ -52,7 +52,7 @@ const DEFAULT_DURATION = "30d"
 export default {
   mixins: [formsMixin],
   props: {
-    currentOrganization: { type: Object, required: true },
+    organization: { type: Object, required: true },
   },
   data() {
     return {
@@ -67,7 +67,7 @@ export default {
       },
       // Given back when the switch goes off then on again
       lastDuration:
-        mediaRetentionToDuration(this.currentOrganization.mediaRetention) ||
+        mediaRetentionToDuration(this.organization.mediaRetention) ||
         DEFAULT_DURATION,
       retentionSteps: Object.keys(MEDIA_RETENTION_UNITS),
     }
@@ -76,11 +76,8 @@ export default {
     this.resetField()
   },
   computed: {
-    ...mapGetters("organizations", {
-      currentOrganizationScopeId: "getCurrentOrganizationScope",
-    }),
     savedDuration() {
-      return mediaRetentionToDuration(this.currentOrganization.mediaRetention)
+      return mediaRetentionToDuration(this.organization.mediaRetention)
     },
     isDirty() {
       return this.retention.value !== this.savedDuration
@@ -124,7 +121,7 @@ export default {
 
       this.saving = true
       const req = await apiUpdateOrganisation(
-        this.currentOrganization._id,
+        this.organization._id,
         { mediaRetention: this.mediaRetention },
         { timeout: 3000, redirect: false },
       )
@@ -133,8 +130,14 @@ export default {
     },
     dispatchOrganization() {
       bus.$emit("user_orga_update")
-      if (this.currentOrganization._id === this.currentOrganizationScopeId)
-        this.$store.dispatch("organizations/refreshCurrentOrganization")
+      // Its module, when it has one (one inspected in the backoffice may
+      // not): the app reads the saved values from there
+      const organizationStore = createOrganizationStoreAccessor(
+        this.$store,
+        this.organization._id,
+      )
+      if (organizationStore.isRegistered())
+        organizationStore.dispatch("refresh")
     },
   },
   components: {

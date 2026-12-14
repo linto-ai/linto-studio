@@ -30,6 +30,7 @@ const triggers = require(
 )
 
 const RIGHT = require(`${process.cwd()}/lib/dao/conversation/rights`)
+const TYPE = require(`${process.cwd()}/lib/dao/conversation/types`)
 const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
 const USER_TYPE = require(`${process.cwd()}/lib/dao/users/types`)
 
@@ -103,6 +104,14 @@ async function deleteConversationCascade(conversation) {
   )
 
   await deleteCategoriesFromScope(conversation._id.toString())
+}
+
+// A child or a one-shot media is never listed: the trash could not show it
+async function trashConversation(conversation) {
+  if (TYPE.isChild(conversation.type?.mode) || conversation.deleteOnFetch) {
+    return await deleteConversationCascade(conversation)
+  }
+  throwIfError(await model.conversations.moveToTrash(conversation._id))
 }
 
 // Adds `email` to the organization with `role`, creating the account when
@@ -344,6 +353,7 @@ module.exports = {
   cancelBilling,
   deleteCategoriesFromScope,
   deleteConversationCascade,
+  trashConversation,
   deleteOrganizationCascade,
   inviteMemberByEmail,
   getUserConversationFromOrganization,

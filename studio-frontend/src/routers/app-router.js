@@ -2,6 +2,7 @@ import Vue from "vue"
 import Router from "vue-router"
 
 import store from "@/store/index.js"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
 import { apiGetUserRightFromConversation } from "@/api/studio-api/conversation"
 import PUBLIC_ROUTES from "../const/publicRoutes"
 import { customDebug } from "@/tools/customDebug.js"
@@ -15,6 +16,47 @@ import i18n from "@/i18n"
 import { isUnreachableResult } from "@/tools/request/isUnreachableResult.js"
 import { API_UNREACHABLE_ROUTE } from "@/const/apiUnreachableRoute.js"
 import { buildApiUnreachableRoute } from "@/tools/buildApiUnreachableRoute.js"
+import { setCookie } from "@/tools/auth/setCookie"
+import { getCookie } from "@/tools/auth/getCookie"
+import { pickDefaultOrganization } from "@/tools/organizations/pickDefaultOrganization.js"
+
+// Route conventions, read by the guards and by code outside the pages.
+//
+// Reserved params: code outside the page reads them, never give them another
+// meaning.
+// - organizationId: the organization the page works in. Optional in the
+//   URL: a route without it, or with an organization the user is not a
+//   member of, is redirected to the active one (the impersonated one while
+//   impersonating). Once the navigation is accepted, the guard makes it the
+//   active organization (organizations/activeOrganizationId) and remembers
+//   it in the "organizationScope" cookie: the router is the only writer of
+//   the active organization on desktop. Routes without this param
+//   (backoffice, /components) keep the active organization as it was.
+// - shownOrganizationId: the organization a backoffice page shows. Not the
+//   active organization, which stays the user's own.
+// - folderId: the explorer folder; the guard fetches its tags.
+// - conversationId: the guard checks the user's right on it
+//   (conversationDetailPage).
+// - conversationId, sessionId, userId, shownOrganizationId, subtitleId,
+//   transcriberProfileId: entities the breadcrumb names (breadcrumb.entity,
+//   see atoms/Breadcrumb.vue).
+//
+// Meta:
+// - public: reachable without being authenticated.
+// - authRoute: login or signup page; an authenticated user goes to the
+//   explorer instead.
+// - backoffice: platform administration page. Leaving for it ends the
+//   impersonation; the active organization is kept.
+// - mediaList: explorer list the page shows, "done" when absent.
+// - mainListingPage: the page stops the global loader itself, once its list
+//   is loaded.
+// - sessionPage: not found when the deployment has no sessions.
+// - conversationDetailPage: checks the user's right on :conversationId,
+//   before the organization. A conversation of an organization the user is
+//   a member of is shown under that organization: the URL is replaced with
+//   it when it differs or is missing.
+// - breadcrumb: { label, parent, showInBreadcrumb, dynamic, entity }, see
+//   atoms/Breadcrumb.vue.
 
 const defaultComponents = {}
 
@@ -44,6 +86,50 @@ function syncImpersonationState(to) {
   }
 }
 
+// One of the user's organizations: the one remembered in the cookie, else
+// the favorite, else the personal space, else the first.
+function computeSeededOrganizationId() {
+  return pickDefaultOrganization(
+    store.getters["organizations/getOrganizationsAsArray"],
+    {
+      userId: store.getters["user/getUserId"],
+      rememberedId: getCookie("organizationScope") ?? null,
+      favoriteId: store.getters["user/getFavoriteOrganizationId"],
+    },
+  )
+}
+
+// The organization a route without one works in: the active organization,
+// kept on org-less routes, or a seeded one at boot, after an impersonation
+// or once the user left it. Only computed: the guard commits it at its end,
+// the page being left still reads the active organization meanwhile.
+function computeFallbackOrganizationId() {
+  const activeOrganizationId =
+    store.getters["organizations/activeOrganizationId"]
+  const isUsable =
+    !!activeOrganizationId &&
+    (store.getters["organizations/isInOrganization"](activeOrganizationId) ||
+      activeOrganizationId ===
+        store.getters["organizations/impersonatedOrganizationId"])
+  return isUsable ? activeOrganizationId : computeSeededOrganizationId()
+}
+
+// The router is the only writer of the active organization on desktop, at
+// the end of the guard. Remembered in a cookie for the next visit, except
+// while impersonating: the admin's own organization stays remembered.
+function commitActiveOrganization(organizationId) {
+  store.commit("organizations/setActiveOrganizationId", organizationId)
+  if (organizationId && !store.getters["organizations/isImpersonating"]) {
+    setCookie("organizationScope", organizationId, 365)
+  }
+}
+
+// Routes carrying an :organizationId param (optional or not); the others
+// (backoffice, /components...) keep the active organization
+function routeCarriesOrganization(to) {
+  return to.matched.some((record) => record.path.includes(":organizationId"))
+}
+
 function notifyCreditsCheckoutReturn(status) {
   if (status === "success") {
     store.dispatch("system/showSuccess", i18n.t("billing.settings.pack_bought"))
@@ -52,14 +138,44 @@ function notifyCreditsCheckoutReturn(status) {
   }
 }
 
-function handleGenericScope(to) {
-  if (to.meta.favorites) {
-    store.commit("organizations/setScope", "favorites")
-  } else if (to.meta.shared) {
-    store.commit("organizations/setScope", "shared")
-  } else {
-    store.commit("organizations/setScope", "organization")
+// Pages other than the explorer default to the organization medias
+function setMediaListFromRoute(to) {
+  store.commit("organizations/setCurrentMediaList", to.meta.mediaList || "done")
+}
+
+// The organization a navigation shows: the route's, or on org-less pages
+// the fallback one (the active organization once the guard is over), which
+// the menus and global modals read there. The guard fetches its tags.
+function resolveNavigationOrganizationId(to, fallbackOrganizationId) {
+  return to.params.organizationId ?? fallbackOrganizationId
+}
+
+// Tags of the organization a navigation shows: the folder's (with their
+// media counts) and all of them for the explorer's filter. Nothing without
+// an organization module (a user without organization).
+function fetchOrganizationTags(organizationId, folderId) {
+  const organizationStore = createOrganizationStoreAccessor(
+    store,
+    organizationId,
+  )
+  if (!organizationStore.isRegistered()) return Promise.resolve()
+  return Promise.all([
+    organizationStore.dispatch("tags/fetchTags", { folderId }),
+    organizationStore.dispatch("tags/fetchAllTags"),
+  ])
+}
+
+// A redirect replacing the URL asked for: an incomplete URL ("/",
+// "/interface/explore", a conversation without its organization) must not
+// stay in the history, a back to it re-enters the redirect. Back to such a
+// URL resolves to the page already shown: vue-router aborts that duplicated
+// navigation without afterEach, so the loader is stopped here.
+function redirectReplacing(target, from, next) {
+  const replacingTarget = { ...target, replace: true }
+  if (router.resolve(replacingTarget).route.fullPath === from.fullPath) {
+    store.dispatch("system/setIsLoading", false)
   }
+  return next(replacingTarget)
 }
 
 // Retrying from the "API unreachable" page while the API is still down
@@ -123,34 +239,31 @@ const authGuards = {
     }
   },
 
-  async handleOrganizationScope(to, next) {
-    const defaultOrganizationId =
-      store.getters["organizations/getDefaultOrganizationId"]
+  // The route's organization, checked and ensured. A route without one, or
+  // with an organization the user is not a member of, goes to the fallback
+  // organization (the impersonated one while impersonating).
+  async handleOrganizationScope(to, fallbackOrganizationId) {
     const impersonatedOrganizationId =
       store.getters["organizations/impersonatedOrganizationId"]
+    const routeOrganizationId = to.params.organizationId
 
-    // handle generic scope
-
-    if (!to.meta?.userPage && !to.meta?.backoffice) {
-      if (
-        impersonatedOrganizationId &&
-        to.params.organizationId === impersonatedOrganizationId
-      ) {
-        // the impersonated org is absent from the user's organization list
+    switch (true) {
+      case !routeCarriesOrganization(to):
         await store.dispatch(
-          "organizations/setCurrentOrganizationScope",
+          "organizations/ensureOrganization",
+          fallbackOrganizationId,
+        )
+        return { redirect: false }
+      // the impersonated org is absent from the user's organization list
+      case !!impersonatedOrganizationId &&
+        routeOrganizationId === impersonatedOrganizationId:
+        await store.dispatch(
+          "organizations/ensureOrganization",
           impersonatedOrganizationId,
         )
-        handleGenericScope(to)
         return { redirect: false }
-      }
-
-      if (
-        !to.params.organizationId ||
-        store.getters["organizations/getOrganizationById"](
-          to.params.organizationId,
-        ) === undefined
-      ) {
+      case !routeOrganizationId ||
+        !store.getters["organizations/isInOrganization"](routeOrganizationId):
         return {
           redirect: true,
           nextRoute: {
@@ -158,25 +271,16 @@ const authGuards = {
             params: {
               ...to.params,
               organizationId:
-                impersonatedOrganizationId || defaultOrganizationId,
+                impersonatedOrganizationId || fallbackOrganizationId,
             },
           },
         }
-      } else {
+      default:
         await store.dispatch(
-          "organizations/setCurrentOrganizationScope",
-          to.params.organizationId,
+          "organizations/ensureOrganization",
+          routeOrganizationId,
         )
-        handleGenericScope(to)
         return { redirect: false }
-      }
-    } else {
-      store.dispatch(
-        "organizations/setCurrentOrganizationScope",
-        impersonatedOrganizationId || defaultOrganizationId,
-      )
-      handleGenericScope(to)
-      return { redirect: false }
     }
   },
 
@@ -206,20 +310,35 @@ const authGuards = {
     return { redirect: false }
   },
 
+  // The user's right on the conversation, and the route to show it under
+  // its own organization when the user is a member of it (a favorite or
+  // shared conversation opened from another organization, an old link
+  // without organization). Otherwise the route's organization stays.
   async checkConversationAccess(to) {
-    if (to.meta?.conversationDetailPage) {
-      const conversationId = to.params.conversationId
-      const getUserRight = await apiGetUserRightFromConversation(conversationId)
-      const userRight = getUserRight?.right || 0
-
-      if (userRight > 0) {
-        return { hasAccess: true }
-      }
-
-      return { hasAccess: false }
+    if (!to.meta?.conversationDetailPage) {
+      return { hasAccess: true, redirect: false }
     }
-
-    return { hasAccess: true }
+    const conversationRights = await apiGetUserRightFromConversation(
+      to.params.conversationId,
+    )
+    if (!(conversationRights?.right > 0)) {
+      return { hasAccess: false, redirect: false }
+    }
+    const conversationOrganizationId = conversationRights.organizationId
+    const isMember = store.getters["organizations/isInOrganization"](
+      conversationOrganizationId,
+    )
+    if (isMember && to.params.organizationId !== conversationOrganizationId) {
+      return {
+        hasAccess: true,
+        redirect: true,
+        nextRoute: {
+          ...to,
+          params: { ...to.params, organizationId: conversationOrganizationId },
+        },
+      }
+    }
+    return { hasAccess: true, redirect: false }
   },
 }
 
@@ -236,7 +355,6 @@ let router = new Router({
         default: () => import("../views/backoffice/Home.vue"),
         ...defaultComponents,
       },
-      defaultProps,
       meta: {
         backoffice: true,
         breadcrumb: {
@@ -253,7 +371,6 @@ let router = new Router({
         default: () => import("../views/backoffice/ActivityList.vue"),
         ...defaultComponents,
       },
-      defaultProps,
       meta: {
         backoffice: true,
         breadcrumb: {
@@ -270,7 +387,6 @@ let router = new Router({
         default: () => import("../views/backoffice/UserList.vue"),
         ...defaultComponents,
       },
-      defaultProps,
       meta: {
         backoffice: true,
         breadcrumb: {
@@ -287,7 +403,6 @@ let router = new Router({
         default: () => import("../views/backoffice/TokenList.vue"),
         ...defaultComponents,
       },
-      defaultProps,
       meta: {
         backoffice: true,
         breadcrumb: {
@@ -304,7 +419,6 @@ let router = new Router({
         default: () => import("../views/backoffice/UserDetail.vue"),
         ...defaultComponents,
       },
-      defaultProps,
       meta: {
         backoffice: true,
         breadcrumb: {
@@ -323,7 +437,6 @@ let router = new Router({
         default: () => import("../views/backoffice/OrganizationList.vue"),
         ...defaultComponents,
       },
-      defaultProps,
       meta: {
         backoffice: true,
         breadcrumb: {
@@ -334,13 +447,12 @@ let router = new Router({
       },
     },
     {
-      path: "/backoffice/organizations/:organizationId",
+      path: "/backoffice/organizations/:shownOrganizationId",
       name: "backoffice-organizationDetail",
       components: {
         default: () => import("../views/backoffice/OrganizationDetail.vue"),
         ...defaultComponents,
       },
-      defaultProps,
       meta: {
         backoffice: true,
         breadcrumb: {
@@ -360,7 +472,6 @@ let router = new Router({
           import("../views/backoffice/TranscriberProfilesList.vue"),
         ...defaultComponents,
       },
-      defaultProps,
       meta: {
         backoffice: true,
         breadcrumb: {
@@ -378,7 +489,6 @@ let router = new Router({
           import("../views/backoffice/TranscriberProfileDetail.vue"),
         ...defaultComponents,
       },
-      defaultProps,
       meta: {
         backoffice: true,
         breadcrumb: {
@@ -397,7 +507,6 @@ let router = new Router({
         default: () => import("../views/backoffice/SessionList.vue"),
         ...defaultComponents,
       },
-      defaultProps,
       meta: {
         backoffice: true,
         breadcrumb: {
@@ -414,7 +523,6 @@ let router = new Router({
         default: () => import("../views/components.vue"),
         ...defaultComponents,
       },
-      defaultProps,
       meta: {
         backoffice: true,
         breadcrumb: {
@@ -434,7 +542,6 @@ let router = new Router({
       },
       meta: {
         public: true,
-        responsive: true,
         breadcrumb: {
           showInBreadcrumb: false,
         },
@@ -447,9 +554,7 @@ let router = new Router({
         default: () => import("../views/404.vue"),
         ...defaultComponents,
       },
-      defaultProps,
       meta: {
-        responsive: true,
         breadcrumb: {
           showInBreadcrumb: false,
         },
@@ -462,7 +567,6 @@ let router = new Router({
         default: () => import("../views/components.vue"),
         ...componentsWithoutHeader,
       },
-      defaultProps,
       meta: {
         public: true,
         breadcrumb: {
@@ -477,7 +581,6 @@ let router = new Router({
         default: () => import("../views/Login.vue"),
         ...componentsWithoutHeader,
       },
-      defaultProps,
       meta: {
         public: true,
         authRoute: true,
@@ -493,7 +596,6 @@ let router = new Router({
         default: () => import("../views/oidc.vue"),
         ...componentsWithoutHeader,
       },
-      defaultProps,
       meta: {
         public: true,
         authRoute: true,
@@ -509,7 +611,6 @@ let router = new Router({
         default: () => import("../views/CreateAccount.vue"),
         ...componentsWithoutHeader,
       },
-      defaultProps,
       meta: {
         public: true,
         authRoute: true,
@@ -525,7 +626,6 @@ let router = new Router({
         default: () => import("../views/ResetPassword.vue"),
         ...componentsWithoutHeader,
       },
-      defaultProps,
       meta: {
         public: true,
         authRoute: true,
@@ -537,7 +637,6 @@ let router = new Router({
     {
       path: "/magiclink-auth/:magicId",
       name: "magic-link-login",
-      defaultProps,
       meta: {
         public: true,
         authRoute: true,
@@ -553,7 +652,6 @@ let router = new Router({
         default: () => import("../views/ResetPasswordLogin.vue"),
         ...componentsWithoutHeader,
       },
-      defaultProps,
       meta: {
         public: true,
         authRoute: true,
@@ -588,12 +686,15 @@ let router = new Router({
           label: "breadcrumb.explore",
           parent: null,
           showInBreadcrumb: true,
-          isRoot: true,
         },
       },
     },
+    // Favorites and shared list medias of every organization; the one in
+    // the URL is the sidebar's (folders, settings). Optional like the other
+    // pages: an old /interface/favorites bookmark lands on the active
+    // organization (handleOrganizationScope).
     {
-      path: "/interface/favorites",
+      path: "/interface/:organizationId?/favorites",
       name: "explore-favorites",
       components: {
         default: () => import("../views/NextExplore.vue"),
@@ -601,7 +702,6 @@ let router = new Router({
       },
       props: {
         ...defaultProps,
-        default: { favorites: true },
       },
       meta: {
         mainListingPage: true,
@@ -609,13 +709,12 @@ let router = new Router({
           label: "breadcrumb.favorites",
           parent: null,
           showInBreadcrumb: true,
-          isRoot: true,
         },
-        favorites: true,
+        mediaList: "favorites",
       },
     },
     {
-      path: "/interface/shared",
+      path: "/interface/:organizationId?/shared",
       name: "explore-shared",
       components: {
         default: () => import("../views/NextExplore.vue"),
@@ -623,7 +722,6 @@ let router = new Router({
       },
       props: {
         ...defaultProps,
-        default: { shared: true },
       },
       meta: {
         mainListingPage: true,
@@ -631,9 +729,8 @@ let router = new Router({
           label: "breadcrumb.shared",
           parent: null,
           showInBreadcrumb: true,
-          isRoot: true,
         },
-        shared: true,
+        mediaList: "shared",
       },
     },
     {
@@ -653,8 +750,28 @@ let router = new Router({
           label: "breadcrumb.processing",
           parent: null,
           showInBreadcrumb: true,
-          isRoot: true,
         },
+        mediaList: "processing",
+      },
+    },
+    {
+      path: "/interface/:organizationId?/trash",
+      name: "explore-trash",
+      components: {
+        default: () => import("../views/NextExplore.vue"),
+        ...defaultComponents,
+      },
+      props: {
+        ...defaultProps,
+      },
+      meta: {
+        mainListingPage: true,
+        breadcrumb: {
+          label: "breadcrumb.trash",
+          parent: null,
+          showInBreadcrumb: true,
+        },
+        mediaList: "trash",
       },
     },
     {
@@ -666,7 +783,6 @@ let router = new Router({
       },
       props: defaultProps,
       meta: {
-        sessionListingPage: true,
         sessionPage: true,
         breadcrumb: {
           label: "breadcrumb.sessions",
@@ -776,7 +892,6 @@ let router = new Router({
       meta: {
         public: true,
         sessionPage: true,
-        responsive: true,
         breadcrumb: {
           label: "",
           parent: "sessionsList",
@@ -822,23 +937,6 @@ let router = new Router({
         },
       },
     },
-    {
-      path: "/interface/user/settings",
-      name: "user settings",
-      components: {
-        default: () => import("../views/UserSettings.vue"),
-        ...defaultComponents,
-      },
-      props: defaultProps,
-      meta: {
-        userPage: true,
-        breadcrumb: {
-          label: "breadcrumb.userSettings",
-          parent: "explore",
-          showInBreadcrumb: true,
-        },
-      },
-    },
     // {
     //   path: "/interface/:organizationId?/tags/settings",
     //   name: "tags settings",
@@ -866,6 +964,9 @@ let router = new Router({
 })
 
 router.afterEach((to, from) => {
+  // Here rather than in the guard: the media list changes with the route,
+  // not while the previous page is still shown
+  setMediaListFromRoute(to)
   store.dispatch("transcriptionCreate/openRequestedModal")
   if (!to?.meta?.mainListingPage) {
     // for media listing, loader is stopped by the page when all requests are done
@@ -891,11 +992,10 @@ router.beforeEach(async (to, from, next) => {
       from.params.organizationId === to.params.organizationId &&
       from.params.folderId !== to.params.folderId
     ) {
-      const tagFolderId = to.params.folderId ?? null
-      await Promise.all([
-        store.dispatch("tags/fetchTags", { folderId: tagFolderId }),
-        store.dispatch("tags/fetchAllTags"),
-      ])
+      await fetchOrganizationTags(
+        to.params.organizationId,
+        to.params.folderId ?? null,
+      )
       //store.dispatch("system/setIsLoading", false)
       routerDebug("Short-circuit folder navigation")
       return next()
@@ -1017,6 +1117,9 @@ router.beforeEach(async (to, from, next) => {
     }
 
     syncImpersonationState(to)
+    // After the impersonation is settled: the impersonated organization is
+    // no longer usable once it ended
+    const fallbackOrganizationId = computeFallbackOrganizationId()
 
     // raw id, not the getter: the impersonated org scope is not set yet here
     if (
@@ -1036,6 +1139,7 @@ router.beforeEach(async (to, from, next) => {
         return
       } else {
         if (to.meta?.backoffice) {
+          commitActiveOrganization(fallbackOrganizationId)
           return next()
         }
 
@@ -1059,29 +1163,35 @@ router.beforeEach(async (to, from, next) => {
       return next({ name: "explore", replace: true })
     }
 
+    // Before the organization scope: a conversation is shown under its own
+    // organization when the user is a member of it
+    const conversationAccess = await authGuards.checkConversationAccess(to)
+    if (!conversationAccess.hasAccess) {
+      routerDebug("User has no right > redirect to not found")
+      return next({ name: "not_found" })
+    }
+    if (conversationAccess.redirect) {
+      routerDebug("Redirect to the conversation's organization")
+      return redirectReplacing(conversationAccess.nextRoute, from, next)
+    }
+
     // Handle organization scope
-    const orgScopeResult = await authGuards.handleOrganizationScope(to, next)
+    const orgScopeResult = await authGuards.handleOrganizationScope(
+      to,
+      fallbackOrganizationId,
+    )
     if (orgScopeResult.redirect) {
-      routerDebug("Redirect to default organization")
-      // Replace: an organization-less URL ("/", "/interface/explore") must
-      // not stay in the history, a back to it re-enters this redirect.
-      const target = { ...orgScopeResult.nextRoute, replace: true }
-      // Back to such a URL resolves to the page already shown: vue-router
-      // aborts that duplicated navigation without afterEach, so stop the
-      // loader here or it stays on for good.
-      if (router.resolve(target).route.fullPath === from.fullPath) {
-        store.dispatch("system/setIsLoading", false)
-      }
-      return next(target)
+      routerDebug("Redirect to the active organization")
+      return redirectReplacing(orgScopeResult.nextRoute, from, next)
     }
 
     // Fetch tags scoped to the target folder + all org tags for header selector
     const tagFolderId =
       to.params.folderId || (to.name === "explore" ? null : undefined)
-    await Promise.all([
-      store.dispatch("tags/fetchTags", { folderId: tagFolderId }),
-      store.dispatch("tags/fetchAllTags"),
-    ])
+    await fetchOrganizationTags(
+      resolveNavigationOrganizationId(to, fallbackOrganizationId),
+      tagFolderId,
+    )
     routerDebug("Tags fetched")
 
     if (to.name === "explore-favorites") {
@@ -1101,14 +1211,13 @@ router.beforeEach(async (to, from, next) => {
       }
     }
 
-    // Check conversation access permissions
-    const conversationAccess = await authGuards.checkConversationAccess(to)
-    if (!conversationAccess.hasAccess) {
-      routerDebug("User has no right > redirect to not found")
-      return next({ name: "not_found" })
-    }
-
-    // All checks passed
+    // All checks passed: the route's organization, checked above, becomes
+    // the active one; an org-less route keeps the fallback one. The only
+    // commit of the guard, so the page being left never follows an
+    // organization that is neither shown nor the destination.
+    commitActiveOrganization(
+      resolveNavigationOrganizationId(to, fallbackOrganizationId),
+    )
     routerDebug("All checks passed > next")
     return next()
   } catch (error) {

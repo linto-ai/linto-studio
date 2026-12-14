@@ -18,7 +18,7 @@
       @discard="discard" />
     <UploadableOrganizationPicker
       v-model="organizationPickerOpen"
-      :current-id="organizationId"
+      :current-id="recordingOrganizationId"
       @choose="changeOrganization" />
   </div>
 </template>
@@ -49,7 +49,7 @@ export default {
   },
   data() {
     return {
-      organizationId: null,
+      recordingOrganizationId: null,
       membersRight: DEFAULT_MEMBERS_RIGHT,
       organizationPickerOpen: false,
     }
@@ -81,7 +81,9 @@ export default {
     },
     organization() {
       return (
-        this.organizations.find(({ id }) => id === this.organizationId) ?? null
+        this.organizations.find(
+          ({ id }) => id === this.recordingOrganizationId,
+        ) ?? null
       )
     },
     // Offline, it can only be kept.
@@ -95,15 +97,15 @@ export default {
     value: {
       immediate: true,
       handler(id) {
-        if (id) this.chooseOrganization(this.defaultOrganizationId())
+        if (id) this.chooseOrganization(this.defaultRecordingOrganizationId())
       },
     },
   },
   methods: {
-    defaultOrganizationId() {
+    defaultRecordingOrganizationId() {
       return pickDefaultSendOrganization(
         this.organizations,
-        this.$store.getters["organizations/getCurrentOrganizationScope"],
+        this.$store.getters["organizations/activeOrganizationId"],
       )
     },
     showOrganizationPicker() {
@@ -111,12 +113,12 @@ export default {
     },
     // From the picker: an unchanged choice keeps the right the user set.
     changeOrganization(organizationId) {
-      if (organizationId === this.organizationId) return
+      if (organizationId === this.recordingOrganizationId) return
       this.chooseOrganization(organizationId)
     },
     // The right starts from what was last chosen for that organization.
     chooseOrganization(organizationId) {
-      this.organizationId = organizationId
+      this.recordingOrganizationId = organizationId
       this.membersRight =
         readTranscriptionPreferences(organizationId)?.membersRight ??
         DEFAULT_MEMBERS_RIGHT
@@ -130,7 +132,7 @@ export default {
           name: "record-send",
           params: { recordingId: id },
           query: {
-            organization: this.organizationId,
+            organization: this.recordingOrganizationId,
             right: String(this.membersRight),
           },
         })

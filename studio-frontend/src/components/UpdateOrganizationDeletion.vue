@@ -10,7 +10,7 @@
       :title="$t('organisation.delete_modal.title')"
       :message="
         $t('organisation.delete_modal.content', {
-          name: currentOrganization.name,
+          name: organization.name,
         })
       "
       @confirm="deleteOrganization">
@@ -27,7 +27,7 @@ import { bus } from "@/main.js"
 import SettingsSection from "@/components/molecules/SettingsSection.vue"
 export default {
   props: {
-    currentOrganization: {
+    organization: {
       type: Object,
       required: true,
     },
@@ -40,7 +40,7 @@ export default {
     async deleteOrganization() {
       let res = await this.$store.dispatch(
         "organizations/deleteOrganization",
-        this.currentOrganization._id,
+        this.organization._id,
       )
       if (res.status === "success") {
         this.$store.dispatch("system/addNotification", {

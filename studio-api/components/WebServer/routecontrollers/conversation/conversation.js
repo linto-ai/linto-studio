@@ -97,7 +97,7 @@ async function deleteConversation(req, res, next) {
     )
     if (conversation.length !== 1) throw new ConversationNotFound()
 
-    await orgaUtility.deleteConversationCascade(conversation[0])
+    await orgaUtility.trashConversation(conversation[0])
 
     res.status(200).send({
       message: "Conversation has been deleted",

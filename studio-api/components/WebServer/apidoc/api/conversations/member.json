@@ -69,7 +69,7 @@
                   "type": "string",
                   "format": "date-time",
                   "nullable": true,
-                  "description": "Date after which the media is deleted with its audio. Set at creation from the mediaRetention of the organization when there is one. Must be a date to come. null removes it: the media is never deleted"
+                  "description": "Date from which the media is in the trash of its organization. Set at creation from the mediaRetention of the organization when there is one. Must be a date to come. null removes it: the media never goes to the trash by itself"
                 },
                 "other": {
                   "type": "string",
@@ -110,7 +110,8 @@
     },
     "delete": {
       "tags": ["conversations member"],
-      "summary": "Delete a conversation based on an ID",
+      "summary": "Move a conversation to the trash based on an ID",
+      "description": "The conversation leaves every list and answers as a deleted one. It stays in the trash of its organization, where it can be restored, for MEDIA_TRASH_RETENTION_DAYS days (7 by default), then it is deleted for good with its audio. A child conversation, or one created with deleteOnFetch, is deleted for good at once.",
       "parameters": [
         {
           "$ref": "#/components/parameters/ConversationId"

@@ -87,9 +87,6 @@ export default {
   },
 
   computed: {
-    currentOrganization() {
-      return this.$store.getters["organizations/getCurrentOrganization"]
-    },
     isAuthenticated: function () {
       return this.$store.getters["auth/isLoggedIn"]
     },
@@ -219,7 +216,7 @@ export default {
         conversation: "conversationId",
         session: "sessionId",
         user: "userId",
-        organization: "organizationId",
+        organization: "shownOrganizationId",
         subtitle: "subtitleId",
         transcriberProfile: "transcriberProfileId",
       }

@@ -23,7 +23,7 @@
     "choose": "Choisir une organisation",
     "set_favorite": "Définir comme organisation favorite",
     "unset_favorite": "Retirer des favorites",
-    "favorite_hint": "L'application s'ouvre sur l'organisation favorite, sinon sur Mon espace."
+    "favorite_hint": "L'application s'ouvre sur la dernière organisation choisie, sinon sur la favorite, sinon sur Mon espace."
   },
   "account": {
     "title": "Compte",
@@ -193,7 +193,7 @@
     "load_more": "Afficher plus",
     "delete": "Supprimer",
     "delete_confirm": "Confirmer la suppression",
-    "delete_hint": "Le média et sa transcription seront supprimés pour tout le monde.",
+    "delete_hint": "Le média et sa transcription iront dans la corbeille pour tout le monde. Ils peuvent être restaurés depuis LinTO Studio avant leur suppression définitive.",
     "status_done": "Prêt",
     "status_error": "Erreur",
     "status_pending": "En file d'attente",
