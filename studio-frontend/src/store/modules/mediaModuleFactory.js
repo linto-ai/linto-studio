@@ -8,11 +8,11 @@ import i18n from "@/i18n"
 import { ORGANIZATION_ROLES } from "@/const/organizationRoles"
 import USER_RIGHTS from "@/const/userRights"
 import Vue from "vue"
-import { bus } from "@/tools/eventBus.js"
 import { groupMediaIdsByOrganization } from "@/tools/media/groupMediaIdsByOrganization.js"
 import { computeMediaOrganizationIds } from "@/tools/media/computeMediaOrganizationIds.js"
 import { computeOrganizationModulePath } from "@/tools/store/computeOrganizationModulePath.js"
 import { getStoreModuleState } from "@/tools/store/getStoreModuleState.js"
+import { computeMediaListStoreType } from "@/tools/store/computeMediaListStoreType.js"
 
 function applyMediaUpdate(state, mediaId, media, patch) {
   const newValueFor = (idx, list) =>
@@ -31,21 +31,20 @@ function applyMediaUpdate(state, mediaId, media, patch) {
   }
 }
 
-// Resolves to the ids the API deleted. Each media goes through its own
-// organization: favorites and shared span several.
+// Resolves to the ids the API deleted, by organization. Each media goes
+// through its own organization: favorites and shared span several.
 async function deleteMediasThroughApi(ids, medias, organizationId) {
   const groups = groupMediaIdsByOrganization(ids, medias, organizationId)
-  const deletedGroups = await Promise.all(groups.map(deleteMediaGroup))
-  return deletedGroups.flat()
+  return await Promise.all(groups.map(deleteMediaGroup))
 }
 
 async function deleteMediaGroup({ organizationId, ids }) {
   if (!organizationId) {
     console.error("Medias of an unknown organization not deleted", ids)
-    return []
+    return { organizationId, ids: [] }
   }
   const res = await apiDeleteMultipleConversation(organizationId, ids)
-  return res?.status === "success" ? ids : []
+  return { organizationId, ids: res?.status === "success" ? ids : [] }
 }
 
 function isOrganizationModuleRegistered(rootState, organizationId) {
@@ -198,7 +197,6 @@ export default function createMediaModule({
       },
       deleteMedias(state, mediaIds) {
         state.medias = state.medias.filter((m) => !mediaIds.includes(m._id))
-        bus.$emit("medias/delete", mediaIds)
       },
       setSelectedTagIds(state, ids) {
         state.selectedTagIds = ids
@@ -310,6 +308,16 @@ export default function createMediaModule({
           )
         }
       },
+      // The sidebar shows the trash only when it holds medias
+      reloadTrashCount({ dispatch, rootState }, trashOrganizationId) {
+        if (!isOrganizationModuleRegistered(rootState, trashOrganizationId)) {
+          return
+        }
+        const trash = computeMediaListStoreType(trashOrganizationId, "trash")
+        dispatch(`${trash}/loadStatusCount`, null, { root: true }).catch(
+          (error) => console.error("Trash count load failed", error),
+        )
+      },
       async loadStatusCount({ commit, getters }) {
         const count = await apiGetGenericConversationsCount(apiScope, {
           status: getters.getFilterStatus,
@@ -345,21 +353,33 @@ export default function createMediaModule({
       updateMedias({ commit }, { mediaIds, media, patch = false }) {
         commit("updateMedias", { mediaIds, media, patch })
       },
-      // callApi false: already deleted elsewhere (websocket event)
+      // callApi false: already gone elsewhere (websocket event), the medias
+      // only leave the list
       async deleteMedias(
         { state, commit, dispatch },
         { ids, callApi = true } = {},
       ) {
-        const deletedIds = callApi
-          ? await deleteMediasThroughApi(
-              ids,
-              [...state.selectedMedias, ...state.medias],
-              organizationId,
-            )
-          : ids
+        if (!callApi) {
+          commit("deleteMedias", ids)
+          commit("clearSelectedMedias")
+          return
+        }
+
+        const deletedGroups = await deleteMediasThroughApi(
+          ids,
+          [...state.selectedMedias, ...state.medias],
+          organizationId,
+        )
+        const deletedIds = deletedGroups.flatMap((group) => group.ids)
         if (deletedIds.length > 0) {
           commit("deleteMedias", deletedIds)
           commit("clearSelectedMedias")
+        }
+        // A deleted media goes to the trash of its organization
+        for (const group of deletedGroups) {
+          if (group.ids.length > 0) {
+            dispatch("reloadTrashCount", group.organizationId)
+          }
         }
         if (deletedIds.length < ids.length) {
           dispatch(

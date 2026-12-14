@@ -1,7 +1,7 @@
 <template>
   <div
     class="media-explorer-item"
-    :draggable="isAvailable"
+    :draggable="status === 'done'"
     @dragstart="onDragStart"
     @dragend="isDragging = false"
     @click="toggleSelection"
@@ -29,7 +29,7 @@
             class="media-explorer-item__checkbox" />
         </div>
         <FavoriteStar
-          v-if="!isImpersonating && !isTrashScope"
+          v-if="!isImpersonating"
           :value="isFavorite"
           :title="$t('media_explorer.favorite')"
           @input="toggleFavorite" />
@@ -94,8 +94,8 @@
                 },
                 query: searchValue ? { search: searchValue } : {},
               }"
-              :aria-disabled="!isAvailable"
-              :is="isAvailable ? 'router-link' : 'span'">
+              :aria-disabled="status !== 'done'"
+              :is="status !== 'done' ? 'span' : 'router-link'">
               {{ title }}
             </component>
           </div>
@@ -107,13 +107,6 @@
             </span>
             <span v-if="createdAt" class="media-explorer-item__date">
               {{ createdAt }}
-            </span>
-            <span v-if="isTrashScope" class="media-explorer-item__date">
-              {{
-                $t("media_explorer.trash.deleted_on", {
-                  date: trashExpirationDate,
-                })
-              }}
             </span>
             <SecurityLevelIndicator
               v-if="enableSecurityLevel"
@@ -133,7 +126,6 @@
 
       <!-- Actions menu using PopoverList -->
       <PopoverList
-        v-if="actionsItems.length > 0"
         :items="actionsItems"
         :close-on-item-click="true"
         class="media-explorer-item__actions"
@@ -184,7 +176,6 @@ import FavoriteStar from "@/components/atoms/FavoriteStar.vue"
 
 import { getEnv } from "@/tools/getEnv"
 import { userName } from "@/tools/user/userName"
-import { formatShortDate } from "@/tools/date/formatShortDate"
 import UserAvatar from "@/components/atoms/UserAvatar.vue"
 
 import MediaExplorerChipStatus from "./MediaExplorerChipStatus.vue"
@@ -256,36 +247,8 @@ export default {
     filterStatus() {
       return this.$store.getters[`${this.storeScope}/getFilterStatus`]
     },
-    // Still processing or in the trash, a media is neither opened nor moved
-    isAvailable() {
-      return this.status === "done" && !this.isTrashScope
-    },
-    trashExpirationDate() {
-      return formatShortDate(this.media.trashExpiresAt, this.$i18n.locale)
-    },
-    // A media only leaves the trash restored, or deleted for good
-    trashActionsItems() {
-      if (this.isImpersonating) return []
-
-      return [
-        {
-          id: "restore",
-          name: this.$t("media_explorer.trash.restore"),
-          icon: "arrow-counter-clockwise",
-          color: "primary",
-        },
-        {
-          id: "delete",
-          name: this.$t("media_explorer.trash.delete"),
-          icon: "trash",
-          color: "tertiary",
-        },
-      ]
-    },
 
     actionsItems() {
-      if (this.isTrashScope) return this.trashActionsItems
-
       const detailsItem = {
         id: "details",
         name: this.$t("media_explorer.line.details"),
@@ -475,9 +438,6 @@ export default {
         case "duplicate":
           this.handleDuplicate()
           break
-        case "restore":
-          this.restoreMedias([this.media._id])
-          break
         case "delete":
           this.handleDelete()
           break
@@ -515,7 +475,7 @@ export default {
     },
 
     onDragStart(e) {
-      if (!this.isAvailable) return
+      if (this.status !== "done") return
       this.isDragging = true
       this.$el.style.opacity = "0.3"
       requestAnimationFrame(() => {

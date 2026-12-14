@@ -15,46 +15,31 @@
         :all-medias="medias"
         :selected-media-ids.sync="selectedMediaIds">
         <template #actions>
-          <template v-if="isTrashScope">
-            <div
-              class="flex gap-small"
-              v-if="selectedMedias.length > 0 && !isImpersonating">
-              <Button
-                @click="restoreMedias(selectedMediaIds)"
-                :label="$t('media_explorer.trash.restore')"
-                size="sm"
-                icon="arrow-counter-clockwise"
-                variant="secondary" />
-              <Button
-                @click="showDeleteModal = true"
-                :label="$t('media_explorer.trash.delete')"
-                size="sm"
-                intent="destructive"
-                icon="trash"
-                variant="secondary" />
-            </div>
-          </template>
-          <IsMobile v-else>
-            <div
-              class="flex gap-small"
-              v-if="selectedMedias.length > 0 && !isImpersonating">
-              <ConversationShareMultiple
-                :selectedConversations="selectedMedias"
-                :currentOrganizationScope="organizationId"
-                :userInfo="userInfo"
-                @unselect="unselectMedias" />
-              <Button
-                @click="showDeleteModal = true"
-                :label="$t('media_explorer.delete')"
-                size="sm"
-                intent="destructive"
-                icon="trash"
-                variant="secondary" />
-            </div>
-            <template #desktop>
-              <slot name="header-actions" v-if="$slots['header-actions']" />
-            </template>
-          </IsMobile>
+          <!-- Actions on the selected medias. A list replacing them renders
+          a component even when it shows nothing: an empty slot falls back. -->
+          <slot name="selection-actions" :selectedMedias="selectedMedias">
+            <IsMobile>
+              <div
+                class="flex gap-small"
+                v-if="selectedMedias.length > 0 && !isImpersonating">
+                <ConversationShareMultiple
+                  :selectedConversations="selectedMedias"
+                  :currentOrganizationScope="organizationId"
+                  :userInfo="userInfo"
+                  @unselect="unselectMedias" />
+                <Button
+                  @click="showDeleteModal = true"
+                  :label="$t('media_explorer.delete')"
+                  size="sm"
+                  intent="destructive"
+                  icon="trash"
+                  variant="secondary" />
+              </div>
+              <template #desktop>
+                <slot name="header-actions" v-if="$slots['header-actions']" />
+              </template>
+            </IsMobile>
+          </slot>
         </template>
       </MediaExplorerHeader>
 
@@ -76,14 +61,22 @@
               </slot>
             </div>
             <!-- Media items -->
-            <MediaExplorerItem
-              v-for="(media, index) in medias"
-              :key="`media-explorer-item-${media._id}-${index}`"
-              :media="media"
-              :selected-media-ids.sync="selectedMediaIds"
-              @share="handleShareAction"
-              @details="handleDetailsAction"
-              class="media-explorer__body__item" />
+            <template v-for="(media, index) in medias">
+              <slot
+                name="item"
+                :media="media"
+                :index="index"
+                :selectedMediaIds="selectedMediaIds"
+                :setSelectedMediaIds="setSelectedMediaIds">
+                <MediaExplorerItem
+                  :key="`media-explorer-item-${media._id}-${index}`"
+                  :media="media"
+                  :selected-media-ids.sync="selectedMediaIds"
+                  @share="handleShareAction"
+                  @details="handleDetailsAction"
+                  class="media-explorer__body__item" />
+              </slot>
+            </template>
           </div>
           <div
             v-if="!loading"
@@ -100,7 +93,7 @@
           <template #desktop>
             <MediaExplorerRightPanel
               v-if="
-                selectedMedias.length > 0 && organizationId && !isTrashScope
+                withRightPanel && selectedMedias.length > 0 && organizationId
               "
               :currentOrganizationScope="organizationId"
               :selected-medias="selectedMedias"
@@ -165,6 +158,11 @@ export default {
     error: {
       type: [String, null],
       default: null,
+    },
+    // Details of the selected medias, beside the list (desktop only)
+    withRightPanel: {
+      type: Boolean,
+      default: true,
     },
   },
   computed: {
@@ -294,6 +292,10 @@ export default {
       this.selectedMediaIds = this.selectedMediaIds.filter(
         (id) => !mediaIds.includes(id),
       )
+    },
+    // Selection setter of the items rendered through the item slot
+    setSelectedMediaIds(ids) {
+      this.selectedMediaIds = ids
     },
     reset() {
       this.selectedMediaIds = []

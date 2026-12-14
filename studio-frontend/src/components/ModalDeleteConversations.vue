@@ -31,14 +31,12 @@ export default {
     hasMedias() {
       return this.conversationsCount > 0
     },
-    // Deleting from the trash is for good
-    textsPath() {
-      if (this.isTrashScope) return "conversation.delete_modal_trash"
-      return "conversation.delete_modal_multiple"
-    },
     title() {
       if (this.conversationsCount > 0) {
-        return this.$i18n.tc(`${this.textsPath}.title`, this.conversationsCount)
+        return this.$i18n.tc(
+          "conversation.delete_modal_multiple.title",
+          this.conversationsCount,
+        )
       }
 
       return this.$i18n.t("conversation.delete_modal_multiple_empty.title")
@@ -46,7 +44,7 @@ export default {
     content() {
       if (this.conversationsCount > 0) {
         return this.$i18n.tc(
-          `${this.textsPath}.content`,
+          "conversation.delete_modal_multiple.content",
           this.conversationsCount,
         )
       }
@@ -56,7 +54,7 @@ export default {
     button_label() {
       if (this.conversationsCount > 0) {
         return this.$i18n.tc(
-          `${this.textsPath}.button`,
+          "conversation.delete_modal_multiple.button",
           this.conversationsCount,
         )
       }
@@ -66,12 +64,7 @@ export default {
   },
   methods: {
     onDelete() {
-      const ids = this.medias.map((media) => media._id)
-      if (this.isTrashScope) {
-        this.deleteMediasPermanently(ids)
-      } else {
-        this.deleteMedias(ids)
-      }
+      this.deleteMedias(this.medias.map((media) => media._id))
       this.$emit("confirm")
     },
   },

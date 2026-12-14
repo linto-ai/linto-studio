@@ -699,7 +699,6 @@ let router = new Router({
       },
       props: {
         ...defaultProps,
-        default: { trash: true },
       },
       meta: {
         mainListingPage: true,

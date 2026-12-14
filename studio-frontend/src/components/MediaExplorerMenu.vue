@@ -74,7 +74,6 @@
 <script>
 import { mediaScopeMixin } from "@/mixins/mediaScope"
 import { getEnv } from "@/tools/getEnv"
-import { bus } from "@/main"
 import FolderTree from "@/components/FolderTree.vue"
 import FolderTreeNode from "@/components/FolderTreeNode.vue"
 import MediaExplorerMenuLabels from "@/components/MediaExplorerMenuLabels.vue"
@@ -189,13 +188,6 @@ export default {
     },
     // Changes pushed during a websocket outage are lost: reload the count.
     "$apiEventWS.state.reconnectionCount": "loadCounts",
-  },
-  mounted() {
-    // A media deleted, restored or deleted for good changes the trash
-    bus.$on("medias/delete", this.loadTrashCount)
-  },
-  beforeDestroy() {
-    bus.$off("medias/delete", this.loadTrashCount)
   },
   methods: {
     loadCounts() {

@@ -43,8 +43,8 @@ const debugWSEditor = customDebug("Websocket:Editor:debug")
 // Ack timeout for editor commands — past this, the save is reported failed
 // (the edit stays applied locally; server broadcasts reconcile later).
 const EDITOR_ACK_TIMEOUT_MS = 5000
-// Delay to batch the processing count reload after media events.
-const PROCESSING_COUNT_DELAY_MS = 500
+// Delay to batch the sidebar count reloads (processing, trash) after media events.
+const COUNT_REFRESH_DELAY_MS = 500
 export default class ApiEventWebSocket {
   constructor() {
     this.state = Vue.observable({
@@ -67,6 +67,7 @@ export default class ApiEventWebSocket {
     this.currentMediaOrganizationId = null
     this.reconnectTimer = null
     this.processingCountTimer = null
+    this.trashCountTimer = null
     this.test = false
     this.textPartialForTest = ""
     this.currentToken = null
@@ -543,6 +544,8 @@ export default class ApiEventWebSocket {
         { ids: [mediaId], callApi: false },
       )
       this.p_refreshProcessingCount(organizationId)
+      // A deleted media goes to the trash
+      this.p_refreshTrashCount(organizationId)
     })
 
     // Only conversation_created and conversation_processing carry the
@@ -624,7 +627,18 @@ export default class ApiEventWebSocket {
       this.p_findOrganizationStore(organizationId)?.dispatch(
         "media/processing/loadStatusCount",
       )
-    }, PROCESSING_COUNT_DELAY_MS)
+    }, COUNT_REFRESH_DELAY_MS)
+  }
+
+  // The sidebar shows the trash only when it holds medias. Batched like the
+  // processing count.
+  p_refreshTrashCount(organizationId) {
+    clearTimeout(this.trashCountTimer)
+    this.trashCountTimer = setTimeout(() => {
+      this.p_findOrganizationStore(organizationId)?.dispatch(
+        "media/trash/loadStatusCount",
+      )
+    }, COUNT_REFRESH_DELAY_MS)
   }
 
   // Folder events name their organization: each lands in that
@@ -722,6 +736,7 @@ export default class ApiEventWebSocket {
     const organizationId = this.currentMediaOrganizationId
     this.currentMediaOrganizationId = null
     clearTimeout(this.processingCountTimer)
+    clearTimeout(this.trashCountTimer)
     if (!this.socket) return
     if (organizationId) {
       this.socket.emit("unwatch_organization_media", organizationId)

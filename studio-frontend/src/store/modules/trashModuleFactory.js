@@ -12,7 +12,8 @@ function notify(dispatch, type, message) {
 }
 
 // The media module of the trash of an organization, with the two ways out of
-// it: a media is restored, or deleted for good
+// it: a media is restored, or deleted for good. Each way removes from the
+// list the medias the API names, then reloads the count of the sidebar.
 export default function createTrashModule(organizationId) {
   // Every media of the trash, whatever its transcription state
   const mediaModule = createMediaModule({
@@ -36,8 +37,10 @@ export default function createTrashModule(organizationId) {
           return
         }
 
-        commit("deleteMedias", ids)
+        const restored = res.data.restored
+        commit("deleteMedias", restored)
         commit("clearSelectedMedias")
+        dispatch("loadStatusCount")
         // The medias are back in the folders of the organization
         dispatch(
           computeOrganizationStoreType(organizationId, "folders/fetchFolders"),
@@ -47,7 +50,7 @@ export default function createTrashModule(organizationId) {
         notify(
           dispatch,
           "success",
-          i18n.tc("media_explorer.trash.restored", ids.length),
+          i18n.tc("media_explorer.trash.restored", restored.length),
         )
       },
       async deleteMediasPermanently({ commit, dispatch }, { ids }) {
@@ -60,15 +63,16 @@ export default function createTrashModule(organizationId) {
         const deleted = res.data.deleted
         commit("deleteMedias", deleted)
         commit("clearSelectedMedias")
+        dispatch("loadStatusCount")
         notify(
           dispatch,
           "success",
           i18n.tc("media_explorer.trash.deleted", deleted.length),
         )
       },
+      // The API answers with counts only: the list is reloaded
       async emptyTrash({ dispatch }) {
         const res = await apiEmptyTrash(organizationId)
-        // A media that could not be deleted is still listed
         await Promise.all([dispatch("load"), dispatch("loadStatusCount")])
         if (res?.status !== "success" || res.data.failed > 0) {
           notify(
