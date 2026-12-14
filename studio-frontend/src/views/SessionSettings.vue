@@ -236,10 +236,10 @@
         v-if="templateId"
         v-model="showTemplateInfo"
         :templateId="templateId"
-        :organizationId="organizationId" />
+        :organizationId="sessionOrganizationId" />
 
       <ModalEditSessionAlias
-        :organizationId="organizationId"
+        :organizationId="sessionOrganizationId"
         :sessionId="session.id"
         :sessionAliases="sessionAliases"
         v-if="showModalEditSessionAlias"
@@ -402,6 +402,11 @@ export default {
   },
   created() {},
   computed: {
+    // The role (orgaRoleMixin) is read in the session's own organization;
+    // unknown until the session is loaded.
+    organizationId() {
+      return this.sessionOrganizationId
+    },
     hasChanged() {
       const autoStartChanged = this.fieldAutoStart.value !== this.autoStart
       const autoStopChanged = this.fieldAutoStop.value !== this.autoStop
@@ -607,7 +612,7 @@ export default {
         }
 
         const res = await apiUpdateSession(
-          this.currentOrganizationScope,
+          this.sessionOrganizationId,
           this.session.id,
           newValues,
         )

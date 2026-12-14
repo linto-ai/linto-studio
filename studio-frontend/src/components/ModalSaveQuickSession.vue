@@ -34,7 +34,7 @@ export default {
     ...mapActions("quickSession", ["saveQuickSession"]),
     async save() {
       // Read before the store clears the quick session
-      const { organizationId } = this.quickSession
+      const sessionOrganizationId = this.quickSession.organizationId
       const isStopped = await this.saveQuickSession(
         this.nameField.value || this.placeholder,
       )
@@ -48,7 +48,7 @@ export default {
       // The conversation is created in the quick session's organization
       this.$router.replace({
         name: "explore",
-        params: { organizationId },
+        params: { organizationId: sessionOrganizationId },
         query: { t: Date.now(), status: "processing" },
       })
     },

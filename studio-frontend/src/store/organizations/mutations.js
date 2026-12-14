@@ -2,8 +2,9 @@ import Vue from "vue"
 import { ORGANIZATION_MEDIA_LISTS, USER_MEDIA_LISTS } from "@/const/mediaLists"
 
 const mutations = {
-  setLastVisitedOrganizationId(state, organizationId) {
-    state.lastVisitedOrganizationId = organizationId
+  // Committed only by the desktop router and the mobileWorkspace store
+  setActiveOrganizationId(state, organizationId) {
+    state.activeOrganizationId = organizationId
   },
   // Updated in place: this runs on every navigation, and replacing the map
   // would wake every reader of any organization

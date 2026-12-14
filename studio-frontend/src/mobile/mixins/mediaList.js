@@ -4,13 +4,14 @@ import {
   watchOrganizationMedia,
   stopWatchingMedia,
 } from "@/mobile/services/realtime/mediaUpdates.js"
-import { workspaceOrganizationMixin } from "@/mobile/mixins/workspaceOrganization.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 
-// Media list of the active workspace, for one status ("done" or
-// "processing"). Reads the media lists of the organization's store module
-// (org/<organizationId>/media/<status>); realtime updates land there.
+// Media list of the host's organizationId (the active workspace on the
+// media page), for one status ("done" or "processing"). Reads the media
+// lists of the organization's store module (org/<organizationId>/media/
+// <status>); realtime updates land there.
 export const mediaListMixin = {
-  mixins: [workspaceOrganizationMixin],
+  mixins: [organizationStoreMixin],
   data() {
     return { status: "done", query: "", loading: false, loadingMore: false }
   },

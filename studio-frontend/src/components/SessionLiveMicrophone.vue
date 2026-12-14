@@ -68,7 +68,6 @@
       <template v-else-if="isFirstChannelLive">
         <SessionLiveNG
           ref="sessionLiveNG"
-          :currentOrganizationScope="currentOrganizationScope"
           :session="session"
           :websocketInstance="$apiEventWS"
           :microphoneStatus="microphoneStatus"
@@ -126,10 +125,6 @@ export default {
   props: {
     session: {
       type: Object,
-      required: true,
-    },
-    currentOrganizationScope: {
-      type: String,
       required: true,
     },
     currentChannel: {

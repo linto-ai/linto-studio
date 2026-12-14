@@ -231,7 +231,7 @@ export default {
   mixins: [formsMixin],
   components: { FormInput },
   props: {
-    currentOrganization: {
+    organization: {
       type: Object,
       required: true,
     },
@@ -294,7 +294,7 @@ export default {
     this.packs = (await apiGetPacks()) ?? []
   },
   watch: {
-    "currentOrganization._id"() {
+    "organization._id"() {
       this.loadAll()
     },
   },
@@ -351,7 +351,7 @@ export default {
   methods: {
     subscribe(planKey) {
       return this.startCheckout({
-        organizationId: this.currentOrganization._id,
+        organizationId: this.organization._id,
         planKey,
       })
     },
@@ -374,10 +374,10 @@ export default {
       ])
     },
     async loadCredits() {
-      this.credits = (await apiGetCredits(this.currentOrganization._id)) ?? null
+      this.credits = (await apiGetCredits(this.organization._id)) ?? null
     },
     async loadUsage() {
-      this.usage = (await apiGetUsage(this.currentOrganization._id)) ?? null
+      this.usage = (await apiGetUsage(this.organization._id)) ?? null
     },
     packsOfKind(kind) {
       return this.packs.filter((pack) => pack.kind === kind)
@@ -385,10 +385,9 @@ export default {
     // Every lot of the org, live and transcription, and the subscription row,
     // through the backoffice route
     async loadLots() {
-      const billing = await apiAdminGetOrgBilling(
-        this.currentOrganization._id,
-        { backoffice: true },
-      )
+      const billing = await apiAdminGetOrgBilling(this.organization._id, {
+        backoffice: true,
+      })
       this.lots = billing?.lots ?? []
       this.subscription = billing?.subscription ?? null
     },
@@ -406,7 +405,7 @@ export default {
         `POST /cloud/admin/orgs/:id/plan ${JSON.stringify(payload)}`,
         () =>
           apiAdminSetManualPlan(
-            this.currentOrganization._id,
+            this.organization._id,
             payload,
             { backoffice: true },
             { message: "manual plan set" },
@@ -469,7 +468,7 @@ export default {
     async refundLot(lotId) {
       await this.run(`POST /cloud/admin/orgs/:id/lots/${lotId}/refund`, () =>
         apiAdminRefundLot(
-          this.currentOrganization._id,
+          this.organization._id,
           lotId,
           { backoffice: true },
           { message: "refund requested at Stripe" },
@@ -482,7 +481,7 @@ export default {
       const seats = (this.usage?.seats ?? 0) + count
       await this.run(`POST /cloud/subscriptions/change seats=${seats}`, () =>
         apiChangeSubscription(
-          this.currentOrganization._id,
+          this.organization._id,
           { seats },
           { message: "seats updated" },
         ),
@@ -503,7 +502,7 @@ export default {
         `POST /cloud/credits/checkout packKey=${packKey}`,
         () =>
           apiCreateCreditsCheckout(
-            this.currentOrganization._id,
+            this.organization._id,
             { packKey, returnUrl: window.location.href },
             { message: "redirecting to Stripe Checkout" },
           ),
@@ -517,7 +516,7 @@ export default {
     openPortal() {
       return this.runAndRedirect("POST /cloud/portal", () =>
         apiCreatePortalSession(
-          this.currentOrganization._id,
+          this.organization._id,
           { returnUrl: window.location.href },
           { message: "redirecting to the Stripe portal" },
         ),
@@ -540,7 +539,7 @@ export default {
         `POST /cloud/subscriptions/change planKey=${planKey}${immediate ? " immediate" : ""}`,
         () =>
           apiChangeSubscription(
-            this.currentOrganization._id,
+            this.organization._id,
             { planKey, immediate },
             { message: "plan changed" },
           ),

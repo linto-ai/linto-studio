@@ -1,8 +1,8 @@
 /**
- * The organization the mobile app opens on (its active workspace): the one
- * remembered on the phone when the user is still a member of it, otherwise
- * the favorite one, otherwise the user's own personal space, otherwise the
- * first one.
+ * The organization the app opens on (the active organization): the one
+ * remembered (cookie on desktop, phone storage on mobile) when the user is
+ * still a member of it, otherwise the favorite one, otherwise the user's own
+ * personal space, otherwise the first one.
  * @param {{ _id: string, personal?: boolean, owner?: string }[]} organizations - the user's organizations
  * @param {{ userId: string, rememberedId: string|null, favoriteId: string|null }} choices
  * @returns {string|null}

@@ -1,9 +1,9 @@
 import { DEFAULT_SECURITY_LEVEL } from "@/const/securityLevels"
-import { computeComponentOrganizationId } from "@/tools/store/computeComponentOrganizationId.js"
 
 /**
- * Exposes the security-level floor enforced by the host's organization: its
- * `organizationId` when it has one, else the route's, else the default one.
+ * Exposes the security-level floor enforced by the host's organization: the
+ * host declares `organizationId` (a prop, or a computed returning the active
+ * organization or an object's).
  *
  * Host component must provide a local `securityLevel` (the level selected
  * for the conversation/session).
@@ -12,14 +12,18 @@ import { computeComponentOrganizationId } from "@/tools/store/computeComponentOr
  * and transcription/LLM services.
  */
 export const organizationSecurityLevelMixin = {
+  created() {
+    if (import.meta.env.DEV && !("organizationId" in this)) {
+      console.error(
+        `[organizationSecurityLevel] ${this.$options.name ?? this.$options.__file ?? "a component"} declares no organizationId`,
+      )
+    }
+  },
   computed: {
-    securityLevelOrganizationId() {
-      return computeComponentOrganizationId(this)
-    },
     organizationSecurityLevel() {
       const organization = this.$store.getters[
         "organizations/getOrganizationById"
-      ](this.securityLevelOrganizationId)
+      ](this.organizationId)
       return organization?.securityLevel ?? DEFAULT_SECURITY_LEVEL
     },
     effectiveSecurityLevel() {

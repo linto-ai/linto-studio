@@ -98,13 +98,10 @@ export default {
     }
   },
   computed: {
-    // The menu also shows on user settings, whose URL has no organization:
-    // the default one there
+    // The menu also shows on routes without an organization: the active
+    // one, the last the user worked in
     organizationId() {
-      return (
-        this.$route.params.organizationId ??
-        this.$store.getters["organizations/getDefaultOrganizationId"]
-      )
+      return this.activeOrganizationId
     },
     sessionEnable() {
       return this.$store.getters["apiStatus/hasSession"]

@@ -5,7 +5,6 @@
       <SessionCreateContent
         :sessionTemplates="sessionTemplates"
         :transcriberProfiles="transcriberProfiles"
-        :currentOrganizationScope="currentOrganizationScope"
         :preloadTemplateId="preloadTemplateId" />
     </div>
   </LayoutV2>
@@ -25,12 +24,6 @@ import SessionCreateContent from "@/components/SessionCreateContent.vue"
 
 export default {
   mixins: [orgaRoleMixin, organizationPermissionsMixin, organizationStoreMixin],
-  props: {
-    currentOrganizationScope: {
-      type: String,
-      required: true,
-    },
-  },
   data() {
     return {
       loading: true,
@@ -54,14 +47,18 @@ export default {
     }
     // The form reads its templates at creation: render it once they are loaded.
     const [transcriberProfiles, sessionTemplates] = await Promise.all([
-      apiGetTranscriberProfilesByOrganization(this.currentOrganizationScope),
-      apiGetSessionTemplates(this.currentOrganizationScope),
+      apiGetTranscriberProfilesByOrganization(this.organizationId),
+      apiGetSessionTemplates(this.organizationId),
     ])
     this.transcriberProfiles = transcriberProfiles
     this.sessionTemplates = sessionTemplates
     this.loading = false
   },
   computed: {
+    // Sessions are created in the organization the user works in
+    organizationId() {
+      return this.$store.getters["organizations/activeOrganizationId"]
+    },
     canCreateSession() {
       return this.isAtLeastMeetingManager && this.canSessionInOrganization
     },

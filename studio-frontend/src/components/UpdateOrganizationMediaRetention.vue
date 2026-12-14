@@ -52,7 +52,7 @@ const DEFAULT_DURATION = "30d"
 export default {
   mixins: [formsMixin],
   props: {
-    currentOrganization: { type: Object, required: true },
+    organization: { type: Object, required: true },
   },
   data() {
     return {
@@ -67,7 +67,7 @@ export default {
       },
       // Given back when the switch goes off then on again
       lastDuration:
-        mediaRetentionToDuration(this.currentOrganization.mediaRetention) ||
+        mediaRetentionToDuration(this.organization.mediaRetention) ||
         DEFAULT_DURATION,
       retentionSteps: Object.keys(MEDIA_RETENTION_UNITS),
     }
@@ -77,7 +77,7 @@ export default {
   },
   computed: {
     savedDuration() {
-      return mediaRetentionToDuration(this.currentOrganization.mediaRetention)
+      return mediaRetentionToDuration(this.organization.mediaRetention)
     },
     isDirty() {
       return this.retention.value !== this.savedDuration
@@ -121,7 +121,7 @@ export default {
 
       this.saving = true
       const req = await apiUpdateOrganisation(
-        this.currentOrganization._id,
+        this.organization._id,
         { mediaRetention: this.mediaRetention },
         { timeout: 3000, redirect: false },
       )
@@ -134,7 +134,7 @@ export default {
       // not): the app reads the saved values from there
       const organizationStore = createOrganizationStoreAccessor(
         this.$store,
-        this.currentOrganization._id,
+        this.organization._id,
       )
       if (organizationStore.isRegistered())
         organizationStore.dispatch("refresh")

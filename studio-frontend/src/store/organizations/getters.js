@@ -17,23 +17,10 @@ const getters = {
   getOrganizationById: (state) => (id) => {
     return state.organizations[id]
   },
-  // While impersonating, the impersonated organization: the pages without
-  // organization (user settings) stay on it
-  getDefaultOrganizationId(state, getters, rootState, rootGetters) {
-    if (state.impersonatedOrganizationId) {
-      return state.impersonatedOrganizationId
-    }
-    const favoriteOrgId = rootGetters["user/getFavoriteOrganizationId"]
-    if (favoriteOrgId && state.organizations[favoriteOrgId]) {
-      return favoriteOrgId
-    }
-
-    const lastVisited = state.lastVisitedOrganizationId
-    if (lastVisited && state.organizations[lastVisited]) {
-      return lastVisited
-    }
-
-    return Object.values(state.organizations)?.[0]?._id || null
+  // The organization the user works in, kept on pages without organization
+  // (backoffice...). Null until seeded at boot.
+  activeOrganizationId(state) {
+    return state.activeOrganizationId
   },
   getOrganizationsAsArray(state) {
     return Object.values(state.organizations)

@@ -5,11 +5,12 @@ import {
   forgetWorkspaceOrganizationId,
   forgetInstanceWorkspaces,
 } from "@/api/localStorage/mobileWorkspace.js"
-import { pickDefaultOrganization } from "@/mobile/tools/pickDefaultOrganization.js"
+import { pickDefaultOrganization } from "@/tools/organizations/pickDefaultOrganization.js"
 
-// Vuex module `mobileWorkspace`: the organization the mobile app shows, its
-// "active workspace" (mobile routes carry no organization). Remembered on
-// the phone per instance and per user. Several tabs (web PWA) each keep
+// Vuex module `mobileWorkspace`: sole writer, on mobile, of the active
+// organization (organizations/activeOrganizationId), the "active workspace"
+// (mobile routes carry no organization). Remembered on the phone per
+// instance and per user. Several tabs (web PWA) each keep
 // their own workspace while open; the last one chosen wins at the next load.
 // Never writes the classic app's organizationScope cookie.
 
@@ -17,18 +18,14 @@ import { pickDefaultOrganization } from "@/mobile/tools/pickDefaultOrganization.
 const INSTANCE = API_ENDPOINTS.root
 
 const state = () => ({
-  activeOrganizationId: null,
   // Last organization asked for: a slower earlier choice must not win
   requestedOrganizationId: null,
 })
 
 const getters = {
-  activeOrganizationId(state) {
-    return state.activeOrganizationId
-  },
   // The detail of its module (freshest), else its entry of the list
   activeOrganization(state, getters, rootState, rootGetters) {
-    const organizationId = state.activeOrganizationId
+    const organizationId = rootGetters["organizations/activeOrganizationId"]
     return (
       rootState.org?.[organizationId]?.organization ??
       rootGetters["organizations/getOrganizationById"](organizationId) ??
@@ -37,7 +34,7 @@ const getters = {
   },
   activeRole(state, getters, rootState, rootGetters) {
     return rootGetters["organizations/getRoleInOrganization"](
-      state.activeOrganizationId,
+      rootGetters["organizations/activeOrganizationId"],
     )
   },
 }
@@ -46,17 +43,14 @@ const mutations = {
   setRequestedOrganizationId(state, organizationId) {
     state.requestedOrganizationId = organizationId
   },
-  setActiveOrganizationId(state, organizationId) {
-    state.activeOrganizationId = organizationId
-  },
 }
 
 const actions = {
   // Once the user and their organizations are loaded: keeps the workspace
   // while the user is still a member, else resolves it (remembered one,
   // favorite, personal space, first). Resolves to its id.
-  async restore({ state, dispatch, rootGetters }) {
-    const activeId = state.activeOrganizationId
+  async restore({ dispatch, rootGetters }) {
+    const activeId = rootGetters["organizations/activeOrganizationId"]
     if (activeId && rootGetters["organizations/isInOrganization"](activeId)) {
       return activeId
     }
@@ -81,7 +75,9 @@ const actions = {
       root: true,
     })
     if (state.requestedOrganizationId !== organizationId) return
-    commit("setActiveOrganizationId", organizationId)
+    commit("organizations/setActiveOrganizationId", organizationId, {
+      root: true,
+    })
     saveWorkspaceOrganizationId(
       INSTANCE,
       rootGetters["user/getUserId"],
@@ -93,13 +89,13 @@ const actions = {
     const userId = rootGetters["user/getUserId"]
     if (userId) forgetWorkspaceOrganizationId(INSTANCE, userId)
     commit("setRequestedOrganizationId", null)
-    commit("setActiveOrganizationId", null)
+    commit("organizations/setActiveOrganizationId", null, { root: true })
   },
   // Before leaving the instance, like its recordings queue
   forgetInstance({ commit }) {
     forgetInstanceWorkspaces(INSTANCE)
     commit("setRequestedOrganizationId", null)
-    commit("setActiveOrganizationId", null)
+    commit("organizations/setActiveOrganizationId", null, { root: true })
   },
 }
 

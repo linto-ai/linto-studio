@@ -30,7 +30,7 @@ export const MOBILE_ROUTES = [
   {
     // Query, optional: organization (id) and right (members right), from
     // the stop sheet or a recording's sheet in the library; without them,
-    // the default organization and its remembered right.
+    // the active organization and its remembered right.
     path: "/record/:recordingId/send",
     name: "record-send",
     meta: { upload: true },

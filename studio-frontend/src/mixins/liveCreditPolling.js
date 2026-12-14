@@ -8,9 +8,9 @@ const POLL_INTERVAL_MS = 60 * 1000
 // source is a usage fetch every minute (the server debits once a minute);
 // a pushed event can replace it later without touching the consumers, which
 // only read `liveCredit`.
-// The credit is the session's organization's: the host overrides
-// `organizationId` (organizationStoreMixin) with it. Expects the host
-// component to have `session` and `isFromPublicLink` props.
+// The credit is the session's organization's: the host declares
+// `organizationId` (see organizationStoreMixin) returning it. Expects the
+// host component to have `session` and `isFromPublicLink` props.
 export const liveCreditPollingMixin = {
   mixins: [organizationStoreMixin],
   computed: {

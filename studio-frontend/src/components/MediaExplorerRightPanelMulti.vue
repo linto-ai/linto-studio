@@ -1,5 +1,7 @@
 <template>
-  <div class="media-explorer-right-panel-multi flex col flex1">
+  <!-- Medias of another organization: its store loads first -->
+  <Loading v-if="otherOrganizationLoading" block />
+  <div v-else class="media-explorer-right-panel-multi flex col flex1">
     <!-- Selected medias preview -->
     <div class="selected-medias-preview">
       <div class="preview-header">
@@ -140,6 +142,7 @@ import { mediaScopeMixin } from "@/mixins/mediaScope"
 
 import InputSelector from "@/components/atoms/InputSelector.vue"
 import Tooltip from "@/components/atoms/Tooltip.vue"
+import Loading from "@/components/atoms/Loading.vue"
 import ModalDeleteConversations from "./ModalDeleteConversations.vue"
 import { mediaExplorerRightPanelMixin } from "@/mixins/mediaExplorerRightPanel.js"
 import { organizationStoreMixin } from "@/mixins/organizationStore.js"
@@ -156,6 +159,7 @@ export default {
   components: {
     InputSelector,
     Tooltip,
+    Loading,
     ModalDeleteConversations,
     FolderPickerField,
   },
@@ -178,6 +182,16 @@ export default {
     }
   },
   computed: {
+    // The organization of the selected medias; none when they span several
+    // (the panel is then read-only, see spansSeveralOrganizations)
+    mediaOrganizationId() {
+      if (this.spansSeveralOrganizations) return null
+      return [...this.selectedMediasOrganizationIds][0] ?? null
+    },
+    // The panel acts on the medias' organization: its tags and folders
+    organizationId() {
+      return this.mediaOrganizationId
+    },
     selectedFolderIds() {
       return new Set(this.selectedMedias.map((media) => media.folderId ?? null))
     },

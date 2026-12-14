@@ -325,30 +325,33 @@ export default {
         return null
       }
     },
-    // The media's own organization (favorites mix several), the page's for
-    // a media without it
-    organizationId() {
+    // The media's own organization (favorites mix several), the active one
+    // for a media without it
+    mediaOrganizationId() {
       return (
-        this.media.organization?.organizationId ??
-        this.$route.params.organizationId
+        this.media.organization?.organizationId ?? this.activeOrganizationId
       )
     },
-    // Members of the page's organization, whose module is loaded
+    // The item reads the members of the media's organization
+    organizationId() {
+      return this.mediaOrganizationId
+    },
+    // Members of the active organization, whose module is loaded
     pageOrganizationUsers() {
       return createOrganizationStoreAccessor(
         this.$store,
-        this.$route.params.organizationId,
+        this.activeOrganizationId,
       ).get("members/users", [])
     },
     // A media opens under its organization when the user belongs to it;
-    // one shared from another organization opens under the page's (the
-    // guard sends an organization the user is not in to the default one)
+    // one shared from another organization opens under the active one (the
+    // guard sends an organization the user is not in to the active one)
     linkOrganizationId() {
       return this.$store.getters["organizations/isInOrganization"](
-        this.organizationId,
+        this.mediaOrganizationId,
       )
-        ? this.organizationId
-        : this.$route.params.organizationId
+        ? this.mediaOrganizationId
+        : this.activeOrganizationId
     },
     convOwner() {
       if (this.media.sharedBy) {

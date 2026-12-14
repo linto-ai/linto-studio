@@ -87,13 +87,9 @@ export default {
       userInfo: "getUserInfos",
       isAuthenticated: "isAuthenticated",
     }),
-    // The menu shows on org-less pages too (user settings): the default
-    // organization there
+    // The menu acts on the active organization, on org-less pages too
     organizationId() {
-      return (
-        this.$route.params.organizationId ??
-        this.$store.getters["organizations/getDefaultOrganizationId"]
-      )
+      return this.$store.getters["organizations/activeOrganizationId"]
     },
     ...mapOrgGetters({
       isOrganizationLocked: { name: "billing/locked", fallback: false },
@@ -118,12 +114,6 @@ export default {
       return inboxPages.includes(this.$route.name)
     },
     imgUrl() {},
-    mainListingPage() {
-      return this.$route.meta?.mainListingPage
-    },
-    sessionListingPage() {
-      return this.$route.meta?.sessionListingPage
-    },
   },
   components: {
     MenuBrandHeader,

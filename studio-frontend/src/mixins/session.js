@@ -22,27 +22,17 @@ import ApiEventWebSocket from "@/services/websocket/ApiEventWebSocket"
 export const sessionMixin = {
   mixins: [sessionModelMixin],
   /*
-  ### Orga id props
-  - `currentOrganizationScope` is the route's orgaId, passed by App.vue (may be null in annonymous mode)
-  - `organizationId` is the ID from the URL (the same value, passed by the router)
-  - there is also `sessionOrganizationId` from the sessionModelMixin which is the orgaId of the session. 
-    this value is undefined until the session is loaded (this.sessionLoaded === true)
-
-  In the best case scenario all these values are identical, but for public sessions these three values may differ.
-  
-  It is preferable to use “sessionOrganizationId” in order to ensure that the actual session ID is used during API/WS interactions
+  ### Organizations
+  - `activeOrganizationId` (store) is the organization the user works in, the
+    one in the URL (the router writes it). Null for an anonymous visitor. Only
+    the first fetch uses it: the session's organization is unknown until then.
+  - `sessionOrganizationId` (sessionModelMixin) is the session's own
+    organization, undefined until the session is loaded. Every API/WS call
+    about the loaded session uses it: a public session viewed while logged in
+    belongs to another organization than the active one.
   */
   props: {
     userInfo: { type: Object, required: true },
-    currentOrganizationScope: {
-      type: String,
-      required: false,
-    },
-    //orga id from url
-    organizationId: {
-      type: String,
-      required: false,
-    },
   },
   data() {
     const props = {
@@ -94,13 +84,14 @@ export const sessionMixin = {
       await this.fetchSession()
     },
     async fetchSession() {
+      // Fetched again after a start or a clear: the session knows its organization
+      const organizationId =
+        this.sessionOrganizationId ?? this.activeOrganizationId
       let sessionRequest = null
-      if (this.organizationId && !this.usedPassword) {
-        sessionRequest = await apiGetSession(
-          this.organizationId,
-          this.sessionId,
-          { withCaptions: false },
-        )
+      if (organizationId && !this.usedPassword) {
+        sessionRequest = await apiGetSession(organizationId, this.sessionId, {
+          withCaptions: false,
+        })
       }
 
       if (!sessionRequest || sessionRequest.status === "error") {
@@ -168,7 +159,7 @@ export const sessionMixin = {
         ? await apiGetPublicSession(this.sessionId, this.usedPassword, {
             withCaptions: false,
           })
-        : await apiGetSession(this.organizationId, this.sessionId, {
+        : await apiGetSession(this.sessionOrganizationId, this.sessionId, {
             withCaptions: false,
           })
       if (sessionRequest.status !== "error") {
@@ -186,13 +177,13 @@ export const sessionMixin = {
     },
     async fetchAliases() {
       this.sessionAliases = await apiGetSessionDataBySessionId(
-        this.organizationId,
+        this.sessionOrganizationId,
         this.session.id,
       )
     },
     async startSession() {
       this.isStarting = true
-      const start = await apiStartSession(this.organizationId, this.id)
+      const start = await apiStartSession(this.sessionOrganizationId, this.id)
 
       if (start.status === "error") {
         console.error("Error starting session", start)
@@ -204,7 +195,7 @@ export const sessionMixin = {
     },
     async stopSession() {
       this.isStoping = true
-      const start = await apiDeleteSession(this.organizationId, this.id)
+      const start = await apiDeleteSession(this.sessionOrganizationId, this.id)
 
       if (start.status === "error") {
         console.error("Error stopping session", start)
@@ -230,7 +221,7 @@ export const sessionMixin = {
     },
     async clearSession() {
       this.isClearing = true
-      const res = await apiClearSession(this.organizationId, this.id)
+      const res = await apiClearSession(this.sessionOrganizationId, this.id)
 
       if (res.status === "error") {
         console.error("Error clearing session", res)
@@ -291,13 +282,9 @@ export const sessionMixin = {
       }
     },
     async syncVisibility(visibility) {
-      const req = await apiPatchSession(
-        this.currentOrganizationScope,
-        this.id,
-        {
-          visibility,
-        },
-      )
+      const req = await apiPatchSession(this.sessionOrganizationId, this.id, {
+        visibility,
+      })
       if (req.status === "error") {
         console.error("Error updating session", req)
         bus.$emit("app_notif", {
@@ -324,18 +311,18 @@ export const sessionMixin = {
       if (this.sessionAliases?.[0]) {
         if (password) {
           req = await apiUpdateSessionData(
-            this.currentOrganizationScope,
+            this.sessionOrganizationId,
             this.sessionAliases[0]._id,
             { password },
           )
         } else {
           req = await apiRemovePasswordFromSessionData(
-            this.currentOrganizationScope,
+            this.sessionOrganizationId,
             this.sessionAliases[0]._id,
           )
         }
       } else if (password) {
-        req = await apiAddSessionData(this.currentOrganizationScope, {
+        req = await apiAddSessionData(this.sessionOrganizationId, {
           sessionId: this.sessionId,
           password,
         })
@@ -354,7 +341,7 @@ export const sessionMixin = {
       { frequency, duration, content, pinned, display },
       silent = false,
     ) {
-      let req = await apiPatchSession(this.currentOrganizationScope, this.id, {
+      let req = await apiPatchSession(this.sessionOrganizationId, this.id, {
         meta: {
           ...this.session.meta,
           "@watermark": { frequency, duration, content, pinned, display },
@@ -401,10 +388,13 @@ export const sessionMixin = {
         null
       )
     },
+    activeOrganizationId() {
+      return this.$store.getters["organizations/activeOrganizationId"]
+    },
     isWebsocketConnected() {
       return this.websocketInstance?.state.isConnected ?? false
     },
-    // Without its organization the router falls back to the default one.
+    // Without its organization the router falls back to the active one.
     sessionListRoute() {
       return {
         name: "sessionsList",

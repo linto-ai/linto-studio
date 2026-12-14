@@ -44,7 +44,6 @@
         v-else-if="isFirstChannelLive"
         ref="sessionLiveNG"
         :session="session"
-        :currentOrganizationScope="currentOrganizationScope"
         :websocketInstance="$apiEventWS"
         @buy-live-pack="isLivePackPurchaseOpen = true"
         @viewport-change="editorIsMobile = $event"
@@ -69,10 +68,6 @@ export default {
   props: {
     session: {
       type: Object,
-      required: true,
-    },
-    currentOrganizationScope: {
-      type: String,
       required: true,
     },
     quickSessionBot: {

@@ -44,6 +44,10 @@ export default {
     this.fetchTags()
   },
   computed: {
+    // The labels of the active organization's media list
+    organizationId() {
+      return this.activeOrganizationId
+    },
     orgTags() {
       return this.org.get("tags/tags", [])
     },

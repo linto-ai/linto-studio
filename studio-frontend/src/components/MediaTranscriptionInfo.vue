@@ -82,13 +82,16 @@ export default {
     }
   },
   computed: {
-    // The first media's organization, as for its template; the page's for
-    // a media without it
-    organizationId() {
+    // The first media's organization, as for its template; the active one
+    // for a media without it
+    mediaOrganizationId() {
       return (
         this.medias[0]?.organization?.organizationId ??
-        this.$route.params.organizationId
+        this.$store.getters["organizations/activeOrganizationId"]
       )
+    },
+    organizationId() {
+      return this.mediaOrganizationId
     },
     ...mapOrgGetters({
       voiceprintCollections: {

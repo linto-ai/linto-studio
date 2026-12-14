@@ -51,7 +51,7 @@ export default {
       // navigating to a backoffice route clears the impersonation state
       this.$router.push({
         name: "backoffice-organizationDetail",
-        params: { organizationId: this.impersonatedOrganizationId },
+        params: { shownOrganizationId: this.impersonatedOrganizationId },
       })
     },
   },

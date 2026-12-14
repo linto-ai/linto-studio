@@ -697,7 +697,6 @@
     "transcription": "Transcription",
     "transcriberProfiles": "Profils de transcription",
     "users": "Utilisateurs",
-    "userSettings": "Paramètres utilisateur",
     "createorganization": "Créer une organisation",
     "processing": "En traitement",
     "trash": "Corbeille"
@@ -2376,6 +2375,7 @@
     "cannot_share_single": "Vous n'avez pas le droit de partager ce média.",
     "cannot_share_all": "Vous n'avez pas le droit de partager ces médias.",
     "cannot_share_some": "{count} média de la sélection ne peut pas être partagé : vous n'avez pas le droit de partage dessus. Retirez-le de la sélection pour partager les autres. | {count} médias de la sélection ne peuvent pas être partagés : vous n'avez pas le droit de partage dessus. Retirez-les de la sélection pour partager les autres.",
+    "cannot_share_several_organizations": "Ces médias appartiennent à plusieurs organisations et ne peuvent pas être partagés ensemble. Sélectionnez des médias d'une seule organisation.",
     "unselect_unshareable": "Retirer de la sélection",
     "external_members": "Utilisateurs externes",
     "inscription_disabled": "Les inscriptions et les invitations sont désactivées sur la plateforme",

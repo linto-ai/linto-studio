@@ -98,6 +98,7 @@ export default {
   computed: {
     ...mapGetters("organizations", {
       organizationList: "getOrganizationsAsArray",
+      organizationId: "activeOrganizationId",
     }),
     ...mapGetters("user", {
       favoriteOrganizationId: "getFavoriteOrganizationId",

@@ -4,11 +4,11 @@ import { computeSaasRefusal } from "@/tools/billing/computeSaasRefusal"
 import { formatFullDate } from "@/tools/date/formatFullDate"
 
 // State of a form refused by the SaaS (402/403): the raw response body set by
-// the form, and what to show for it (SaasRefusalMessage above the submit row,
-// SaasRefusalAction beside the submit button). While a purchase can lift the
-// refusal, it becomes the primary action and the submit button steps back.
-// The plan read is the one of the form's organization (organizationId, see
-// organizationStoreMixin).
+// the form, and what to show for it (saasRefusalView, rendered by the form).
+// While a purchase can lift the refusal, it becomes the primary action and the
+// submit button steps back.
+// The plan read is the one of the form's organization: the host declares
+// `organizationId` (see organizationStoreMixin).
 export const saasRefusalFormMixin = {
   mixins: [orgaRoleMixin, organizationStoreMixin],
   data() {

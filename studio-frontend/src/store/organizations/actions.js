@@ -107,6 +107,8 @@ const actions = {
     setImpersonatedOrgId(organizationId)
     commit("setImpersonatedOrganizationId", organizationId)
   },
+  // Only ends the impersonation: the router picks the next active
+  // organization and commits it at the end of its guard
   stopImpersonation({ commit }) {
     clearImpersonatedOrgId()
     commit("setImpersonatedOrganizationId", null)

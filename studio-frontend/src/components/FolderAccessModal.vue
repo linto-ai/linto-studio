@@ -115,9 +115,12 @@ export default {
     }
   },
   computed: {
-    // The folder's organization
-    organizationId() {
+    folderOrganizationId() {
       return this.folder.organizationId
+    },
+    // The modal acts on the folder's organization
+    organizationId() {
+      return this.folderOrganizationId
     },
     ...mapOrgGetters({ orgUsers: { name: "members/users", fallback: [] } }),
     parentIsPrivate() {

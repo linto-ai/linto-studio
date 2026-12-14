@@ -10,7 +10,7 @@ export default {
   },
 
   // Opens the onboarding/upgrade wizard (OnboardingWizard.vue) for
-  // `organizationId`; when omitted, the wizard shows the page's organization.
+  // `organizationId`; when omitted, the wizard shows the active organization.
   // `reason` is the optional { code, reason, capability, remaining } gating
   // detail from a 402/403 SaaS response, shown as a contextual hint.
   // A refusal in a locked team org comes from the lost plan: the plan list

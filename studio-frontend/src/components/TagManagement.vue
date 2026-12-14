@@ -101,8 +101,7 @@ export default {
     },
   },
   computed: {
-    // The organization of the prop, shown by the settings modal: not
-    // necessarily the route's, so no organizationStoreMixin here
+    // The organization of the prop, shown by the settings modal
     org() {
       return createOrganizationStoreAccessor(this.$store, this.organizationId)
     },

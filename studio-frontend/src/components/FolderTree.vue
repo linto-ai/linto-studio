@@ -48,6 +48,7 @@
 </template>
 
 <script>
+import { mapGetters } from "vuex"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
@@ -90,13 +91,11 @@ export default {
     },
   },
   computed: {
-    // The menu also shows on user settings, whose URL has no organization:
-    // the default one there
+    ...mapGetters("organizations", ["activeOrganizationId"]),
+    // The menu also shows on routes without an organization: the active
+    // one, the last the user worked in
     organizationId() {
-      return (
-        this.$route.params.organizationId ??
-        this.$store.getters["organizations/getDefaultOrganizationId"]
-      )
+      return this.activeOrganizationId
     },
     // Module of the media list shown, its search and tags filter the tree
     mediaListStoreType() {

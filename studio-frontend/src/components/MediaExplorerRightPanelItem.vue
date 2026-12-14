@@ -1,7 +1,9 @@
 <template>
   <div class="media-explorer-right-panel-item flex col flex1">
+    <!-- Media of another organization: its store loads first -->
+    <Loading v-if="otherOrganizationLoading" block />
     <!-- Media overview content -->
-    <div class="panel-body">
+    <div v-else class="panel-body">
       <div class="media-overview">
         <!-- Primary entry point: the media workspace -->
         <div class="media-section media-section--open">
@@ -195,6 +197,7 @@ import InputSelector from "@/components/atoms/InputSelector.vue"
 import ChipTag from "@/components/atoms/ChipTag.vue"
 import Button from "@/components/atoms/Button.vue"
 import Tooltip from "@/components/atoms/Tooltip.vue"
+import Loading from "@/components/atoms/Loading.vue"
 import ModalDeleteConversations from "./ModalDeleteConversations.vue"
 import { mediaExplorerRightPanelMixin } from "@/mixins/mediaExplorerRightPanel.js"
 import { organizationStoreMixin } from "@/mixins/organizationStore.js"
@@ -218,6 +221,7 @@ export default {
     ChipTag,
     Button,
     Tooltip,
+    Loading,
     ModalDeleteConversations,
     FormInput,
     FolderPickerField,
@@ -260,22 +264,26 @@ export default {
     }
   },
   computed: {
-    // The media's organization: the folders it can move to
-    organizationId() {
+    // The media's organization, the active one for a media without it
+    mediaOrganizationId() {
       return (
         this.selectedMedia?.organization?.organizationId ??
-        this.$route.params.organizationId
+        this.activeOrganizationId
       )
     },
+    // The panel acts on the media's organization: its tags and folders
+    organizationId() {
+      return this.mediaOrganizationId
+    },
     // A media opens under its organization when the user belongs to it;
-    // one shared from another organization opens under the page's (the
-    // guard sends an organization the user is not in to the default one)
+    // one shared from another organization opens under the active one (the
+    // guard sends an organization the user is not in to the active one)
     linkOrganizationId() {
       return this.$store.getters["organizations/isInOrganization"](
-        this.organizationId,
+        this.mediaOrganizationId,
       )
-        ? this.organizationId
-        : this.$route.params.organizationId
+        ? this.mediaOrganizationId
+        : this.activeOrganizationId
     },
     folderPickerTitle() {
       return this.$tc("folders.picker.move_title", 1, {

@@ -216,7 +216,7 @@ export default {
         conversation: "conversationId",
         session: "sessionId",
         user: "userId",
-        organization: "organizationId",
+        organization: "shownOrganizationId",
         subtitle: "subtitleId",
         transcriberProfile: "transcriberProfileId",
       }

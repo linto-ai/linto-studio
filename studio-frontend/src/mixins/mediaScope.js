@@ -1,4 +1,3 @@
-import { computePageOrganizationId } from "@/tools/store/computePageOrganizationId.js"
 import { mapGetters } from "vuex"
 import { apiDuplicateConversation } from "@/api/studio-api/conversation"
 import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
@@ -7,27 +6,20 @@ import { computeMediaListStoreType } from "@/tools/store/computeMediaListStoreTy
 
 export const mediaScopeMixin = {
   computed: {
-    // Organization of the media list shown: the page's, or the default one
-    // on user settings (the sidebar showing the list lives there too). Not
-    // the host's organizationId: items and panels override it with their
-    // media's organization.
-    mediaListOrganizationId() {
-      return computePageOrganizationId(
-        this.$route,
-        this.$store.getters["organizations/getDefaultOrganizationId"],
-      )
-    },
-    // Namespace of the store module of the media list shown
-    storeScope() {
-      return computeMediaListStoreType(
-        this.mediaListOrganizationId,
-        this.getCurrentMediaList,
-      )
-    },
+    // The media list shown is the active organization's. Not the host's
+    // organizationId: items and panels declare their media's organization.
     ...mapGetters("organizations", [
+      "activeOrganizationId",
       "isOrganizationMediaList",
       "getCurrentMediaList",
     ]),
+    // Namespace of the store module of the media list shown
+    storeScope() {
+      return computeMediaListStoreType(
+        this.activeOrganizationId,
+        this.getCurrentMediaList,
+      )
+    },
     // State of the media list shown, undefined until its module is there
     mediaListState() {
       return getStoreModuleState(this.$store.state, this.storeScope)
@@ -47,7 +39,7 @@ export const mediaScopeMixin = {
     processingCount() {
       return createOrganizationStoreAccessor(
         this.$store,
-        this.mediaListOrganizationId,
+        this.activeOrganizationId,
       ).get("media/processing/statusCount", 0)
     },
   },

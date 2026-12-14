@@ -70,13 +70,9 @@ export default {
   mixins: [orgaRoleMixin, organizationStoreMixin],
   components: { BalanceBar, PhIcon },
   computed: {
-    // A menu footer, shown on org-less pages too (user settings): the
-    // default organization there
+    // A menu footer, shown on org-less pages too: the active organization
     organizationId() {
-      return (
-        this.$route.params.organizationId ??
-        this.$store.getters["organizations/getDefaultOrganizationId"]
-      )
+      return this.$store.getters["organizations/activeOrganizationId"]
     },
     ...mapOrgGetters({
       isPaid: { name: "billing/isPaid", fallback: false },

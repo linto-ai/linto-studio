@@ -43,7 +43,6 @@
     @close="close" />
 </template>
 <script>
-import { computePageOrganizationId } from "@/tools/store/computePageOrganizationId.js"
 import { mapGetters } from "vuex"
 import { bus } from "@/tools/eventBus.js"
 
@@ -136,14 +135,11 @@ export default {
       "hasSession",
       "hasSpeakerIdentification",
     ]),
-    // A global modal, opened from org-less pages too (user settings): the
-    // default organization there (`org` comes from organizationStoreMixin,
+    // A global modal, opened from org-less pages too: it creates in the
+    // organization the user works in (`org` comes from organizationStoreMixin,
     // through the billing mixins)
     organizationId() {
-      return computePageOrganizationId(
-        this.$route,
-        this.$store.getters["organizations/getDefaultOrganizationId"],
-      )
+      return this.$store.getters["organizations/activeOrganizationId"]
     },
     ...mapOrgGetters({
       isLiveCreditExhausted: {
@@ -322,7 +318,7 @@ export default {
     voiceprintCollections: "reconcileWithCatalog",
   },
   async created() {
-    // Opened from user settings, the default organization may have no
+    // Opened from an org-less page, the active organization may have no
     // module yet
     const organizationStore = await ensureOrganizationStore(
       this.$store,

@@ -75,17 +75,19 @@ function hasOrganizationRights(to) {
 // upload there; otherwise (rights lost, not a member) the page falls back on
 // a sendable organization itself, so the workspace is checked
 function computeRightsOrganizationId(to) {
-  const sentTo = to.query.organization
+  const recordingOrganizationId = to.query.organization
   const canSendTo =
-    sentTo &&
-    store.getters["organizations/isInOrganization"](sentTo) &&
+    recordingOrganizationId &&
+    store.getters["organizations/isInOrganization"](recordingOrganizationId) &&
     canUploadMedia(
-      readOrganization(sentTo)?.permissions,
-      store.getters["organizations/getRoleInOrganization"](sentTo),
+      readOrganization(recordingOrganizationId)?.permissions,
+      store.getters["organizations/getRoleInOrganization"](
+        recordingOrganizationId,
+      ),
     )
   return canSendTo
-    ? sentTo
-    : store.getters["mobileWorkspace/activeOrganizationId"]
+    ? recordingOrganizationId
+    : store.getters["organizations/activeOrganizationId"]
 }
 
 // Its module's detail (freshest), else its entry of the user's list: an

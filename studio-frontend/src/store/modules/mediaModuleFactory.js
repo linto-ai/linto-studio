@@ -5,6 +5,7 @@ import {
   apiGetConversationById,
 } from "@/api/studio-api/conversation"
 import i18n from "@/i18n"
+import conversationsPerPage from "@/const/conversationsPerPage"
 import { ORGANIZATION_ROLES } from "@/const/organizationRoles"
 import USER_RIGHTS from "@/const/userRights"
 import Vue from "vue"
@@ -154,8 +155,12 @@ export default function createMediaModule({
       setMedias(state, medias) {
         state.medias = medias
       },
+      // A media already listed is skipped: the next page may overlap the list
+      // (see loadNextPage)
       appendMedias(state, medias) {
-        state.medias = [...state.medias, ...medias]
+        const listedIds = new Set(state.medias.map((media) => media._id))
+        const newMedias = medias.filter((media) => !listedIds.has(media._id))
+        state.medias = [...state.medias, ...newMedias]
       },
       prependMedias(state, medias) {
         state.medias = [...medias, ...state.medias]
@@ -333,9 +338,24 @@ export default function createMediaModule({
       decreaseCount({ commit, getters }) {
         commit("setCount", getters.count - 1)
       },
+      // The page is computed from the medias listed, not from the last page
+      // loaded: medias left the list (restored, deleted, moved) or came on
+      // top of it (websocket) since, which shifts the pages of the API. The
+      // page may then overlap the list; a page bringing nothing new is
+      // skipped.
       async loadNextPage({ state, dispatch }, { folderId } = {}) {
-        const nextPage = state.pagination.page + 1
-        return dispatch("load", { page: nextPage, append: true, folderId })
+        const listedCount = state.medias.length
+        let page = Math.floor(listedCount / conversationsPerPage)
+        let loaded = await dispatch("load", { page, append: true, folderId })
+        while (
+          loaded &&
+          state.medias.length === listedCount &&
+          state.pagination.hasMore
+        ) {
+          page += 1
+          loaded = await dispatch("load", { page, append: true, folderId })
+        }
+        return loaded
       },
       setSearchQuery({ commit }, query) {
         commit("setSearchQuery", query)

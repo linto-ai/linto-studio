@@ -88,7 +88,7 @@ import Modal from "@/components/molecules/Modal.vue"
 import ModalCreateOrganization from "@/components/ModalCreateOrganization.vue"
 import FavoriteStar from "@/components/atoms/FavoriteStar.vue"
 import { platformRoleMixin } from "@/mixins/platformRole.js"
-import { orgaRoleMixin } from "@/mixins/orgaRole.js"
+import { roleLabelsMixin } from "@/mixins/roleLabels.js"
 
 export default {
   name: "ModalSwitchOrg",
@@ -97,7 +97,7 @@ export default {
     ModalCreateOrganization,
     FavoriteStar,
   },
-  mixins: [platformRoleMixin, orgaRoleMixin],
+  mixins: [platformRoleMixin, roleLabelsMixin],
   props: {
     value: {
       type: Boolean,

@@ -2,7 +2,7 @@
   <LayoutV2 customClass="explore-next">
     <MediaExplorerTrash
       v-if="isTrash && medias"
-      :organizationId="currentOrganizationScope"
+      :organizationId="activeOrganizationId"
       :medias="medias"
       :loading="loading || pageIsLoading"
       :loadingNextPage="loadingNextPage"
@@ -30,7 +30,7 @@
             class="underline"
             :to="{
               name: 'explore-processing',
-              params: { organizationId: currentOrganizationScope },
+              params: { organizationId: activeOrganizationId },
             }">
             {{ $t("media_explorer.processing_link") }}
           </router-link>
@@ -66,7 +66,6 @@ export default {
   mixins: [convRoleMixin, mediaScopeMixin],
   props: {
     userInfo: { type: Object, required: true },
-    currentOrganizationScope: { type: String, required: true },
     processing: { type: Boolean, default: false },
   },
   data() {
@@ -109,7 +108,7 @@ export default {
     mediasRoute() {
       return {
         name: "explore",
-        params: { organizationId: this.currentOrganizationScope },
+        params: { organizationId: this.activeOrganizationId },
       }
     },
     processingHint() {
@@ -129,10 +128,10 @@ export default {
     // Everything the list request depends on, compared by value: the list is
     // reloaded once per change, however many of its parts change together
     // (route, media list, search, tags, sort). The organization is the
-    // route's one, the source of truth.
+    // active one, which the router sets to the route's.
     listQuery() {
       return JSON.stringify({
-        organizationId: this.currentOrganizationScope,
+        organizationId: this.activeOrganizationId,
         mediaList: this.getCurrentMediaList,
         folderId: this.effectiveFolderId,
         search: this.search,
@@ -159,7 +158,7 @@ export default {
       if (this.isOrganizationMediaList) {
         // Folder events need no subscription: ApiEventWebSocket routes them
         // to their organization's store from the connection on
-        this.$apiEventWS.subscribeMediaUpdate(this.currentOrganizationScope)
+        this.$apiEventWS.subscribeMediaUpdate(this.activeOrganizationId)
       }
     },
     onConversationFolderChanged({
@@ -172,7 +171,7 @@ export default {
       // effect on this organization's list (favorites and shared span
       // organizations)
       const isOtherOrganization =
-        organizationId && organizationId !== this.currentOrganizationScope
+        organizationId && organizationId !== this.activeOrganizationId
       if (this.isOrganizationMediaList && isOtherOrganization) return
       const current = this.effectiveFolderId
       const affected =
@@ -241,9 +240,8 @@ export default {
     },
   },
   watch: {
-    // The route's organization, the source of truth. The list is reloaded by
-    // listQuery.
-    currentOrganizationScope(newOrgId, oldOrgId) {
+    // The list is reloaded by listQuery
+    activeOrganizationId(newOrgId, oldOrgId) {
       if (newOrgId && newOrgId !== oldOrgId) {
         this.$apiEventWS.unSubscribeMediaUdate()
         this.subscribeOrganizationEvents()

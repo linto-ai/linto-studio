@@ -1,14 +1,14 @@
 import { describeFolderPosition } from "@/tools/folders/describeFolderPosition.js"
 import { buildFolderPath } from "@/tools/folders/buildFolderPath.js"
 import { NO_FOLDERS } from "@/const/folderStore.js"
-import { workspaceOrganizationMixin } from "@/mobile/mixins/workspaceOrganization.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 
 // Where the media list stands in the folder tree: the current folder comes
 // from the route, its sub-folders and ancestors from the folders store of
-// the active workspace (loaded here).
+// the host's organizationId (loaded here).
 export const folderNavigationMixin = {
-  mixins: [workspaceOrganizationMixin],
+  mixins: [organizationStoreMixin],
   computed: {
     // Set once the organization's module is there to load into
     loadableOrganizationId() {

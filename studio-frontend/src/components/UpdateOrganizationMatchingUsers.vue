@@ -40,7 +40,7 @@ import SettingsSection from "@/components/molecules/SettingsSection.vue"
 export default {
   mixins: [formsMixin, platformRoleMixin],
   props: {
-    currentOrganization: {
+    organization: {
       type: Object,
       required: true,
     },
@@ -63,7 +63,7 @@ export default {
   computed: {
     // Value of the organization as saved, that the field starts from
     savedMatchingMail() {
-      return this.currentOrganization.matchingMail ?? ""
+      return this.organization.matchingMail ?? ""
     },
     isDirty() {
       return this.matchingMail.value !== this.savedMatchingMail
@@ -95,7 +95,7 @@ export default {
         matchingMail: this.matchingMail.value.trim(),
       }
       const req = await apiAdminUpdateOrganisation(
-        this.currentOrganization._id,
+        this.organization._id,
         payload,
         {
           timeout: 3000,
@@ -115,7 +115,7 @@ export default {
 
       this.applying = true
       if (await this.updateOrganizationRequest()) {
-        await apiInviteUsersMachingEmail(this.currentOrganization._id, {
+        await apiInviteUsersMachingEmail(this.organization._id, {
           timeout: 3000,
           redirect: false,
         })

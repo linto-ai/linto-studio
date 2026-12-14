@@ -276,7 +276,7 @@ export default {
     UpcomingInvoiceSummary,
   },
   props: {
-    currentOrganization: { type: Object, required: true },
+    organization: { type: Object, required: true },
   },
   data() {
     return {
@@ -297,10 +297,9 @@ export default {
   computed: {
     ...mapGetters("billing", ["plans"]),
     organizationId() {
-      return this.currentOrganization._id
+      return this.organization._id
     },
-    // The organization of the prop, not the route's: these settings open on
-    // org-less pages too
+    // The organization of the prop, the one whose settings are shown
     org() {
       return createOrganizationStoreAccessor(this.$store, this.organizationId)
     },
@@ -312,7 +311,7 @@ export default {
     }),
     view() {
       return computeOrganizationBillingView({
-        organization: this.currentOrganization,
+        organization: this.organization,
         usage: this.usage,
         subscription: this.subscription,
         plans: this.plans,

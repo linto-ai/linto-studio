@@ -2,19 +2,59 @@ import {
   apiGetAudioFileFromConversation,
   apiUpdateConversation,
 } from "@/api/studio-api/conversation.js"
+import { ensureOrganizationStore } from "@/store/org/ensureOrganizationStore.js"
 
+// Shared by the right panel and its overview components. The overview
+// components declare `organizationId`, the organization of the selected
+// medias (null when they span several); the wrapping panel declares none.
 export const mediaExplorerRightPanelMixin = {
   props: {},
+  data() {
+    return {
+      otherOrganizationLoading: false,
+    }
+  },
   computed: {
-    readOnly() {
-      return this.selectedMedias.some((m) => this.mediaRight(m._id) < 4)
+    // Organizations of the selected medias; a media without one belongs to
+    // the list shown, the active organization's
+    selectedMediasOrganizationIds() {
+      const activeOrganizationId =
+        this.$store.getters["organizations/activeOrganizationId"]
+      return new Set(
+        this.selectedMedias.map(
+          (media) => media.organization?.organizationId ?? activeOrganizationId,
+        ),
+      )
     },
-    // A media of another organization than the page's (favorites, shared).
-    // The wrapping panel has no organization of its own: never.
+    // Favorites and shared lists mix organizations: no folder, tag or
+    // deletion applies to all of them, as for a member without rights
+    spansSeveralOrganizations() {
+      return this.selectedMediasOrganizationIds.size > 1
+    },
+    readOnly() {
+      return (
+        this.spansSeveralOrganizations ||
+        this.selectedMedias.some((m) => this.mediaRight(m._id) < 4)
+      )
+    },
+    // Medias of another organization than the active one (favorites,
+    // shared). Never for the wrapping panel, which has no organization.
     isOtherOrganizationMedia() {
       return (
-        this.organizationId !== undefined &&
-        this.organizationId !== this.$route.params.organizationId
+        Boolean(this.organizationId) &&
+        this.organizationId !==
+          this.$store.getters["organizations/activeOrganizationId"]
+      )
+    },
+    // Another organization the user belongs to, whose store can be loaded.
+    // A media shared from an organization the user is not in keeps the
+    // cross-organization tags (getTagById).
+    isOtherMemberOrganizationMedia() {
+      return (
+        this.isOtherOrganizationMedia &&
+        this.$store.getters["organizations/isInOrganization"](
+          this.organizationId,
+        )
       )
     },
     // Tags of the panel's organization: `this.org`, the component's
@@ -30,20 +70,40 @@ export const mediaExplorerRightPanelMixin = {
   },
   watch: {
     organizationId: {
-      handler: "loadOtherOrganizationTags",
+      handler: "loadOtherOrganization",
       immediate: true,
     },
   },
 
   methods: {
-    // The page's tags are fetched by the router; another organization's
-    // only when one of its media is shown
-    loadOtherOrganizationTags() {
-      if (!this.isOtherOrganizationMedia || !this.org?.isRegistered()) return
-      if (this.getTags.length > 0) return
-      this.org
-        .dispatch("tags/fetchAllTags")
-        .catch((error) => console.error("Tags load failed", error))
+    // The router loads the active organization; another one is loaded when
+    // one of its medias is shown. Its module brings the members and the
+    // voiceprint collections (organizations/ensureOrganization); the panel
+    // also reads its tags and, in SaaS, its plan usage.
+    async loadOtherOrganization() {
+      this.otherOrganizationLoading = this.isOtherMemberOrganizationMedia
+      if (!this.isOtherMemberOrganizationMedia) return
+      const organizationId = this.organizationId
+      try {
+        const organizationStore = await ensureOrganizationStore(
+          this.$store,
+          organizationId,
+        )
+        await Promise.all([
+          organizationStore.get("tags/allTags", []).length === 0 &&
+            organizationStore.dispatch("tags/fetchAllTags"),
+          this.$store.getters["apiStatus/isSaas"] &&
+            !organizationStore.state("billing/usage") &&
+            organizationStore.dispatch("billing/fetchUsage"),
+        ])
+      } catch (error) {
+        console.error(`Organization ${organizationId} load failed`, error)
+      } finally {
+        // A later selection owns the loading state now
+        if (organizationId === this.organizationId) {
+          this.otherOrganizationLoading = false
+        }
+      }
     },
     // A favorite or shared media may carry tags of another organization
     getTagById(tagId) {

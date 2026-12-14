@@ -154,14 +154,13 @@
 
     <ModalLeaveOrganization
       v-model="displayLeaveModal"
-      :currentOrganization="currentOrganization"
-      :currentOrganizationScope="organizationId"
+      :organization="organization"
       @on-confirm="closeLeaveModal"
       @on-cancel="closeLeaveModal" />
 
     <ModalRemoveUserFromOrganization
       v-model="displayRemoveUserModal"
-      :currentOrganization="currentOrganization"
+      :organization="organization"
       :user="userToRemove"
       @on-confirm="closeRemoveFromMembersModal"
       @on-cancel="closeRemoveFromMembersModal" />
@@ -221,7 +220,7 @@ const MEMBERS_TAB = "members"
 export default {
   mixins: [orgaRoleMixin, platformRoleMixin],
   props: {
-    currentOrganization: {
+    organization: {
       type: Object,
       required: true,
     },
@@ -257,7 +256,7 @@ export default {
     }
   },
   watch: {
-    "currentOrganization.users": {
+    "organization.users": {
       handler(users) {
         this.setMembers(users)
       },
@@ -274,7 +273,7 @@ export default {
   computed: {
     ...mapGetters("apiStatus", ["isSaas"]),
     organizationId() {
-      return this.currentOrganization._id
+      return this.organization._id
     },
     // The organization of the prop: the backoffice inspects others
     org() {
@@ -719,7 +718,7 @@ export default {
       // not): the app reads the saved values from there
       const organizationStore = createOrganizationStoreAccessor(
         this.$store,
-        this.currentOrganization._id,
+        this.organization._id,
       )
       if (organizationStore.isRegistered())
         organizationStore.dispatch("refresh")

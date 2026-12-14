@@ -20,7 +20,7 @@
           <div class="header-selector">
             <!-- <ph-icon name="buildings" size="sm" /> -->
             <OrganizationSelector
-              v-model="selectedOrganizationId"
+              v-model="transcriberProfileOrganizationId"
               :pinnedItems="organizationPinnedItems" />
           </div>
         </Tooltip>
@@ -51,7 +51,7 @@
         ref="editor"
         @input="updateTranscriberProfile"
         @files-changed="onFilesChanged"
-        :organizationId="selectedOrganizationId"
+        :transcriberProfileOrganizationId="transcriberProfileOrganizationId"
         :transcriberProfile="transcriberProfile" />
     </div>
   </Modal>
@@ -98,7 +98,7 @@ export default {
   data() {
     return {
       loading: false,
-      selectedOrganizationId: this.organizationId,
+      transcriberProfileOrganizationId: this.organizationId,
       typeItems: [
         {
           id: "linto",
@@ -225,7 +225,7 @@ export default {
         delete req.data.id
         this.transcriberProfile = req.data
         this.transcriberProfileOriginal = structuredClone(req.data)
-        this.selectedOrganizationId = req.data.organizationId || null
+        this.transcriberProfileOrganizationId = req.data.organizationId || null
       } else {
         bus.$emit("app_notif", {
           status: "error",
@@ -246,7 +246,7 @@ export default {
 
       const payload = {
         ...this.transcriberProfile,
-        organizationId: this.selectedOrganizationId,
+        organizationId: this.transcriberProfileOrganizationId,
       }
 
       if (this.isEditMode) {

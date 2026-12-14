@@ -45,7 +45,7 @@ import SettingsSection from "@/components/molecules/SettingsSection.vue"
 export default {
   mixins: [formsMixin, orgaRoleMixin, platformRoleMixin],
   props: {
-    currentOrganization: {
+    organization: {
       type: Object,
       required: true,
     },
@@ -71,13 +71,13 @@ export default {
   },
   computed: {
     // The organization of the prop, for orgaRoleMixin: the settings modal's,
-    // or one inspected in the backoffice, never the route's or the default
+    // or one inspected in the backoffice, not necessarily the active one
     organizationId() {
-      return this.currentOrganization._id
+      return this.organization._id
     },
     ...mapGetters("user", { userId: "getUserId" }),
     isOwnPersonalOrganization() {
-      return isOwnPersonalOrganization(this.currentOrganization, this.userId)
+      return isOwnPersonalOrganization(this.organization, this.userId)
     },
     nameHint() {
       if (!this.isOwnPersonalOrganization) return null
@@ -96,13 +96,13 @@ export default {
     },
     // Values of the organization as saved, that the fields start from
     savedValues() {
-      let name = this.currentOrganization.name
+      let name = this.organization.name
       if (this.isOwnPersonalOrganization) {
         name = this.$t("organisation.personal_space_name", { name })
       }
       return {
         name,
-        description: this.currentOrganization.description ?? "",
+        description: this.organization.description ?? "",
       }
     },
     isDirty() {
@@ -140,11 +140,10 @@ export default {
       }
 
       this.saving = true
-      const req = await apiUpdateOrganisation(
-        this.currentOrganization._id,
-        payload,
-        { timeout: 3000, redirect: false },
-      )
+      const req = await apiUpdateOrganisation(this.organization._id, payload, {
+        timeout: 3000,
+        redirect: false,
+      })
       this.saving = false
       if (req.status === "success") this.dispatchOrganization()
     },
@@ -154,7 +153,7 @@ export default {
       // not): the app reads the saved values from there
       const organizationStore = createOrganizationStoreAccessor(
         this.$store,
-        this.currentOrganization._id,
+        this.organization._id,
       )
       if (organizationStore.isRegistered())
         organizationStore.dispatch("refresh")

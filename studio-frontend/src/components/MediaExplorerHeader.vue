@@ -106,6 +106,10 @@ export default {
     },
   },
   computed: {
+    // The header filters the active organization's medias
+    organizationId() {
+      return this.activeOrganizationId
+    },
     allTags() {
       return this.org.get("tags/allTags", [])
     },

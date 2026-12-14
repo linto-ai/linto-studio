@@ -5,7 +5,7 @@ export default {
   upgradeModalOpen: (s) => s.upgradeModalOpen,
   upgradeReason: (s) => s.upgradeReason,
   // Organization the wizard was opened for, null when opened without one
-  // (OnboardingWizard then shows the page's organization)
+  // (OnboardingWizard then shows the active organization)
   upgradeOrganizationId: (s) => s.upgradeOrganizationId,
   upgradePlanKey: (s) => s.upgradePlanKey,
   reactivationRequested: (s) => s.reactivationRequested,

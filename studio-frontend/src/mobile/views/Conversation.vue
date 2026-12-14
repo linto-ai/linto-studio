@@ -20,7 +20,7 @@
       v-if="ready"
       ref="reportPdf"
       :conversation-name="conversationName"
-      :organization-id="organizationId" />
+      :organization-id="conversationOrganizationId" />
   </div>
 </template>
 
@@ -49,7 +49,7 @@ export default {
     return {
       ready: false,
       failed: false,
-      organizationId: null,
+      conversationOrganizationId: null,
       conversationName: "",
     }
   },
@@ -74,7 +74,7 @@ export default {
       this.failed = true
       return
     }
-    this.organizationId = loaded.conversation.organizationId
+    this.conversationOrganizationId = loaded.conversation.organizationId
     this.conversationName = loaded.conversation.name
     this.ready = true
     await this.$nextTick()
@@ -129,7 +129,7 @@ export default {
     isOrganizationAdmin() {
       return (
         this.$store.getters["organizations/getRoleInOrganization"](
-          this.organizationId,
+          this.conversationOrganizationId,
         ) === ORGANIZATION_ROLES.ADMINISTRATOR
       )
     },
@@ -137,7 +137,7 @@ export default {
     // organization, the one whose admin rights allowed the offer
     openUpgradeModal(refusal) {
       this.$store.dispatch("billing/openUpgradeModal", {
-        organizationId: this.organizationId,
+        organizationId: this.conversationOrganizationId,
         reason: refusal,
       })
     },

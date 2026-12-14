@@ -5,10 +5,7 @@
     </p>
     <div v-else-if="ready" class="transcription-editor-wrapper">
       <!-- no-theme-toggle: this view's chrome has no dark values. -->
-      <linto-transcript-ui
-        ref="editor"
-        :locale="editorLocale"
-        no-theme-toggle>
+      <linto-transcript-ui ref="editor" :locale="editorLocale" no-theme-toggle>
         <!-- noHeader drops the app header and its menu button: the editor's
              header hosts it instead. The slot attribute sits on a native
              element: Vue 2 consumes it on a component (Button). -->
@@ -32,7 +29,7 @@
       :jobId="publicationModal.jobId"
       :serviceId="publicationModal.serviceId"
       :conversationId="publicationModal.conversationId"
-      :organizationId="organizationId"
+      :organizationId="conversationOrganizationId"
       :conversationName="conversationName" />
   </LayoutV2>
 </template>
@@ -61,7 +58,7 @@ export default {
     return {
       ready: false,
       failed: false,
-      organizationId: null,
+      conversationOrganizationId: null,
       conversationName: "",
       publicationModal: {
         open: false,
@@ -88,7 +85,7 @@ export default {
       this.failed = true
       return
     }
-    this.organizationId = loaded.conversation.organizationId
+    this.conversationOrganizationId = loaded.conversation.organizationId
     this.conversationName = loaded.conversation.name
     this.ready = true
     await this.$nextTick()
@@ -146,7 +143,7 @@ export default {
     isOrganizationAdmin() {
       return (
         this.$store.getters["organizations/getRoleInOrganization"](
-          this.organizationId,
+          this.conversationOrganizationId,
         ) === ORGANIZATION_ROLES.ADMINISTRATOR
       )
     },
@@ -154,7 +151,7 @@ export default {
     // organization, the one whose admin rights allowed the offer
     openUpgradeModal(refusal) {
       this.$store.dispatch("billing/openUpgradeModal", {
-        organizationId: this.organizationId,
+        organizationId: this.conversationOrganizationId,
         reason: refusal,
       })
     },

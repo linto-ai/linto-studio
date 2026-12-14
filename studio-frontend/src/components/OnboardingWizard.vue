@@ -54,7 +54,6 @@
   </IsCloud>
 </template>
 <script>
-import { computePageOrganizationId } from "@/tools/store/computePageOrganizationId.js"
 import { mapGetters, mapActions } from "vuex"
 import IsCloud from "@/components/atoms/IsCloud.vue"
 import BareModal from "@/components/molecules/BareModal.vue"
@@ -119,14 +118,11 @@ export default {
     ]),
     ...mapGetters("organizations", ["getOrganizationsAsArray"]),
     // Outside the router view: the organization it was opened for, else
-    // the page's (the default one on org-less pages, such as user settings)
+    // the active one
     organizationId() {
       return (
         this.$store.state.billing.upgradeOrganizationId ??
-        computePageOrganizationId(
-          this.$route,
-          this.$store.getters["organizations/getDefaultOrganizationId"],
-        )
+        this.$store.getters["organizations/activeOrganizationId"]
       )
     },
     ...mapOrgGetters({

@@ -2,9 +2,10 @@ import { ORGANIZATION_ROLES } from "@/const/organizationRoles"
 import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 
 // Who may buy live minutes, wherever the live credit runs out (the purchase
-// itself is PackPurchaseModal). Read in the organization the live runs in
-// (organizationId, see organizationStoreMixin): a host showing a session
-// overrides it with the session's.
+// itself is PackPurchaseModal). Read in the organization the live runs in:
+// the host declares `organizationId` (see organizationStoreMixin), the
+// session's organization for a host showing a session, the active one for a
+// host creating one.
 export const livePackPurchaseMixin = {
   mixins: [organizationStoreMixin],
   computed: {

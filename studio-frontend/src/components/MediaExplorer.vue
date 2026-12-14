@@ -24,7 +24,6 @@
                 v-if="selectedMedias.length > 0 && !isImpersonating">
                 <ConversationShareMultiple
                   :selectedConversations="selectedMedias"
-                  :currentOrganizationScope="organizationId"
                   :userInfo="userInfo"
                   @unselect="unselectMedias" />
                 <Button
@@ -95,7 +94,6 @@
               v-if="
                 withRightPanel && selectedMedias.length > 0 && organizationId
               "
-              :currentOrganizationScope="organizationId"
               :selected-medias="selectedMedias"
               :selected-media-ids.sync="selectedMediaIds"
               :active-tab.sync="panelActiveTab"
@@ -169,6 +167,10 @@ export default {
     ...mapGetters("user", { userInfo: "getUserInfos" }),
     ...mapGetters("system", { pageIsLoading: "isLoading" }),
     ...mapGetters("organizations", ["isImpersonating"]),
+    // The explorer shows the active organization's medias
+    organizationId() {
+      return this.activeOrganizationId
+    },
     selectedMedias() {
       return this.medias.filter((m) => this.selectedMediaIds.includes(m._id))
     },

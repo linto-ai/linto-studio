@@ -198,7 +198,10 @@ import Modal from "@/components/molecules/Modal.vue"
 import SpeakerLabelCollectionDetail from "@/components/SpeakerLabelCollectionDetail.vue"
 import SpeakerLabelDetail from "@/components/SpeakerLabelDetail.vue"
 import DiarizationCollectionCard from "@/components/DiarizationCollectionCard.vue"
-import { COLLECTION_TYPE, STORAGE_MODE } from "@/tools/voiceprint/voiceprintConstants.js"
+import {
+  COLLECTION_TYPE,
+  STORAGE_MODE,
+} from "@/tools/voiceprint/voiceprintConstants.js"
 
 export default {
   name: "SpeakerIdentificationSettings",
@@ -238,8 +241,7 @@ export default {
     }
   },
   computed: {
-    // The organization of the prop, shown by the settings modal: not
-    // necessarily the route's, so no organizationStoreMixin here
+    // The organization of the prop, shown by the settings modal
     org() {
       return createOrganizationStoreAccessor(this.$store, this.organizationId)
     },

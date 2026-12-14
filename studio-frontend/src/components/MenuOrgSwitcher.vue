@@ -58,13 +58,10 @@ export default {
   },
   computed: {
     ...mapGetters("user", { userInfo: "getUserInfos" }),
-    // The menu shows on org-less pages too (user settings): the default
-    // organization there
+    ...mapGetters("organizations", ["activeOrganizationId"]),
+    // The organization the user works in, kept on routes without one
     organizationId() {
-      return (
-        this.$route.params.organizationId ??
-        this.$store.getters["organizations/getDefaultOrganizationId"]
-      )
+      return this.activeOrganizationId
     },
     ...mapOrgGetters({
       orgName: { name: "displayName", fallback: "" },

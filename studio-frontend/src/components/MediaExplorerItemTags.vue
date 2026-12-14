@@ -87,12 +87,15 @@ export default {
       return this.hiddenTags.map((t) => t.name).join(", ")
     },
     // The media's organization (favorites and shared mix several), the
-    // page's for a media without it
-    organizationId() {
+    // active one for a media without it
+    mediaOrganizationId() {
       return (
-        this.media.organization?.organizationId ??
-        this.$route.params.organizationId
+        this.media.organization?.organizationId ?? this.activeOrganizationId
       )
+    },
+    // The tags shown are the media's organization's
+    organizationId() {
+      return this.mediaOrganizationId
     },
     organizationTags() {
       return this.org.get("tags/tags", [])

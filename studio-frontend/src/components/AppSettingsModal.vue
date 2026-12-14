@@ -165,7 +165,7 @@
 
       <!-- The organization's detail may still be loading (an organization
            whose module was just registered) -->
-      <template v-if="!isImpersonating && currentOrganization">
+      <template v-if="!isImpersonating && organization">
         <div v-if="selectedTab === 'tags'" class="app-settings__section">
           <TagManagement :organizationId="organizationId" />
         </div>
@@ -173,21 +173,20 @@
           v-if="selectedTab === 'organization-information'"
           class="app-settings__section">
           <SettingsPage>
-            <UpdateOrganizationForm
-              :currentOrganization="currentOrganization" />
+            <UpdateOrganizationForm :organization="organization" />
             <UpdateOrganizationMediaRetention
               v-if="isAdmin"
-              :currentOrganization="currentOrganization" />
-            <!-- <DevSubscribeButtons :currentOrganization="currentOrganization" /> -->
+              :organization="organization" />
+            <!-- <DevSubscribeButtons :organization="organization" /> -->
             <UpdateOrganizationDeletion
               v-if="isAdmin"
-              :currentOrganization="currentOrganization" />
+              :organization="organization" />
           </SettingsPage>
         </div>
         <div v-if="selectedTab === 'members'" class="app-settings__section">
           <SettingsPage>
             <UpdateOrganizationUsers
-              :currentOrganization="currentOrganization"
+              :organization="organization"
               :userInfo="user" />
           </SettingsPage>
         </div>
@@ -205,15 +204,14 @@
             capability="sso.custom"
             :organizationId="organizationId"
             lockedPlaceholder>
-            <UpdateOrganizationSso :currentOrganization="currentOrganization" />
+            <UpdateOrganizationSso :organization="organization" />
           </HasEntitlement>
         </div>
         <div
           v-if="selectedTab === 'sessionNotice' && canManageSessionNotice"
           class="app-settings__section">
           <SettingsPage>
-            <UpdateOrganizationSessionNotice
-              :currentOrganization="currentOrganization" />
+            <UpdateOrganizationSessionNotice :organization="organization" />
           </SettingsPage>
         </div>
       </template>
@@ -224,8 +222,8 @@
         <div v-if="selectedTab === 'billing'" class="app-settings__section">
           <template v-if="canSeeBilling">
             <OrganizationSettingsBilling
-              v-if="currentOrganization"
-              :currentOrganization="currentOrganization" />
+              v-if="organization"
+              :organization="organization" />
           </template>
           <p v-else class="app-settings__notice">
             {{ $t("billing.settings.admin_only") }}
@@ -242,7 +240,6 @@
 </template>
 
 <script>
-import { computePageOrganizationId } from "@/tools/store/computePageOrganizationId.js"
 import { mapGetters } from "vuex"
 import { apiSendVerificationLink } from "@/api/studio-api/user.js"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
@@ -250,7 +247,6 @@ import { platformRoleMixin } from "@/mixins/platformRole.js"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
 import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
-import { ensureOrganizationStore } from "@/store/org/ensureOrganizationStore.js"
 
 import UserSettingsPersonal from "@/components/UserSettingsPersonal.vue"
 import UserSettingsPassword from "@/components/UserSettingsPassword.vue"
@@ -329,16 +325,14 @@ export default {
       user: "user/getUserInfos",
       isAuthenticated: "user/isAuthenticated",
     }),
-    // Outside the router view and opened from org-less pages too (user
-    // settings): the default organization there
+    // Outside the router view and opened from org-less pages too: the
+    // settings are always the active organization's. The router ensures
+    // its module on every route.
     organizationId() {
-      return computePageOrganizationId(
-        this.$route,
-        this.$store.getters["organizations/getDefaultOrganizationId"],
-      )
+      return this.$store.getters["organizations/activeOrganizationId"]
     },
     ...mapOrgGetters({
-      currentOrganization: { name: "organization", fallback: null },
+      organization: { name: "organization", fallback: null },
       orgaName: { name: "displayName", fallback: "" },
     }),
     ...mapGetters("system", ["isMobile"]),
@@ -375,10 +369,6 @@ export default {
     requestedTab() {
       return this.$store.state.settings.requestedTab
     },
-    // The organization whose settings are shown, null while closed
-    openedOrganizationId() {
-      return this.isModalOpen ? this.organizationId : null
-    },
     userName() {
       return this.user.firstname + " " + this.user.lastname
     },
@@ -390,17 +380,6 @@ export default {
     },
   },
   watch: {
-    // On user settings the default organization may have no module yet:
-    // its settings read it
-    openedOrganizationId: {
-      handler(organizationId) {
-        if (!organizationId) return
-        ensureOrganizationStore(this.$store, organizationId).catch((error) =>
-          console.error("Organization load failed", error),
-        )
-      },
-      immediate: true,
-    },
     // Reacts whether the modal was closed or already open, so a shortcut
     // like the billing one still lands on the right tab either way.
     // Immediate: on a full page load (e.g. back from Stripe with

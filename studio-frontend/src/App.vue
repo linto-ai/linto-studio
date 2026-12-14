@@ -5,8 +5,7 @@
         <router-view
           :key="$route.name"
           :userInfo="user"
-          :userOrganizations="userOrganizations"
-          :currentOrganizationScope="routeOrganizationId" />
+          :userOrganizations="userOrganizations" />
       </div>
       <AppSettingsModal />
       <OnboardingWizard />
@@ -63,29 +62,18 @@ export default {
     ...mapGetters("organizations", {
       userOrganizations: "getOrganizationsAsArray",
     }),
-    // Passed to the pages as their currentOrganizationScope prop
-    routeOrganizationId() {
-      return this.$route.params.organizationId
-    },
     isPublicPage: function () {
       return this.$route.meta.public
     },
     isAuthenticated: function () {
       return this.$store.getters["auth/isLoggedIn"]
     },
-    // The page's organization, else the default one (user settings). A
-    // backoffice route's organizationId is an inspected organization, not
-    // one of the user's. None before the first navigation is confirmed: the
-    // default organization would be watched for a moment.
-    sessionsOrganizationId() {
+    // The active organization, kept on org-less pages. None before the
+    // first navigation is confirmed: the organization seeded at boot may be
+    // replaced by the route's at once.
+    activeOrganizationId() {
       if (this.$route.matched.length === 0) return null
-      const pageOrganizationId = this.$route.meta?.backoffice
-        ? undefined
-        : this.$route.params.organizationId
-      return (
-        pageOrganizationId ??
-        this.$store.getters["organizations/getDefaultOrganizationId"]
-      )
+      return this.$store.getters["organizations/activeOrganizationId"]
     },
   },
   beforeCreate() {
@@ -131,9 +119,9 @@ export default {
   },
   watch: {
     // One feed of the organization sessions for the whole app, following
-    // the page's organization: pages read the sessions store and never
+    // the active organization: pages read the sessions store and never
     // subscribe themselves (public links use their own connection).
-    sessionsOrganizationId: {
+    activeOrganizationId: {
       handler(organizationId) {
         if (this.isAuthenticated && organizationId) {
           this.$apiEventWS.subscribeSessionsUpdate(organizationId)

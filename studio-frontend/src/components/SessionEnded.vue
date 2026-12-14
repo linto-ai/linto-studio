@@ -6,7 +6,7 @@
     </p>
     <Button
       v-if="!isFromPublicLink"
-      :to="{ name: 'inbox', query: { organizationId: sessionOrganizationId } }"
+      :to="{ name: 'inbox', params: { organizationId: sessionOrganizationId } }"
       icon="gear"
       :label="$t('session.detail_page.session_ended_link_to_inbox')" />
   </div>

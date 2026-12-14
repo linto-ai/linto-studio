@@ -83,7 +83,6 @@
         ref="sessionLiveNG"
         :session="session"
         :initialChannelId="selectedChannel.id"
-        :currentOrganizationScope="currentOrganizationScope"
         :websocketInstance="websocketInstance"
         :displaySubtitles="displaySubtitles"
         :isFromPublicLink="isFromPublicLink"
@@ -247,6 +246,11 @@ export default {
     },
   },
   computed: {
+    // The role (orgaRoleMixin) is read in the session's own organization;
+    // unknown until the session is loaded.
+    organizationId() {
+      return this.sessionOrganizationId
+    },
     // Mirrors the template condition that mounts SessionLiveNG.
     liveViewMounted() {
       return this.sessionLoaded && !!this.selectedChannel && !this.isTerminated

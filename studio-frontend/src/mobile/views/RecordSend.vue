@@ -23,7 +23,7 @@
           :services="services"
           :voice-collections="voiceCollections"
           :voice-identification-capable="voiceIdentificationCapable"
-          :organization-id="organizationId"
+          :organization-id="recordingOrganizationId"
           @input="updateChoices" />
         <ToggleRow
           v-model="keepAudio"
@@ -56,7 +56,7 @@
     </main>
     <UploadableOrganizationPicker
       v-model="organizationPickerOpen"
-      :current-id="organizationId"
+      :current-id="recordingOrganizationId"
       @choose="chooseOrganization" />
   </div>
 </template>
@@ -93,7 +93,7 @@ import { DEFAULT_MEMBERS_RIGHT } from "@/mobile/const/defaultMembersRight.js"
 // The transcription options of a recording kept on the phone, and its
 // sending (as a copy, for one sent already: see mobileRecordings/send).
 // The organization and the members right come from the stop sheet or the
-// recording's sheet (route query; without them, the default organization
+// recording's sheet (route query; without them, the active organization
 // and its last right); the options start from what was last chosen for
 // that organization, and are remembered for it when sending. Changing the
 // organization starts again from its own options and right. Leaves for
@@ -144,7 +144,7 @@ export default {
         this.$route.params.recordingId,
       )
     },
-    organizationId() {
+    recordingOrganizationId() {
       return this.$route.query.organization ?? null
     },
     // Without one given, the right last chosen for that organization.
@@ -152,8 +152,8 @@ export default {
       const right = Number(this.$route.query.right)
       return Number.isFinite(right)
         ? right
-        : (readTranscriptionPreferences(this.organizationId)?.membersRight ??
-            DEFAULT_MEMBERS_RIGHT)
+        : (readTranscriptionPreferences(this.recordingOrganizationId)
+            ?.membersRight ?? DEFAULT_MEMBERS_RIGHT)
     },
     organizations() {
       return listSendOrganizations(
@@ -162,13 +162,15 @@ export default {
     },
     organization() {
       return (
-        this.organizations.find(({ id }) => id === this.organizationId) ?? null
+        this.organizations.find(
+          ({ id }) => id === this.recordingOrganizationId,
+        ) ?? null
       )
     },
     ready() {
       return (
         Boolean(this.recording && this.choices) &&
-        this.loadedOrganizationId === this.organizationId
+        this.loadedOrganizationId === this.recordingOrganizationId
       )
     },
     online() {
@@ -257,7 +259,7 @@ export default {
         this.chooseOrganization(
           pickDefaultSendOrganization(
             this.organizations,
-            this.$store.getters["mobileWorkspace/activeOrganizationId"],
+            this.$store.getters["organizations/activeOrganizationId"],
           ),
         )
     }
@@ -266,14 +268,14 @@ export default {
     // The organization's voices, remembered choices and minutes. Answers
     // for an organization the user left meanwhile are dropped.
     async prepareOrganization() {
-      const organizationId = this.organizationId
+      const organizationId = this.recordingOrganizationId
       const [collections, credit] = await Promise.all([
         this.speakerIdentificationEnabled
           ? loadVoiceCollections(organizationId)
           : [],
         loadTranscriptionCredit(this.$store, organizationId),
       ])
-      if (organizationId !== this.organizationId) return
+      if (organizationId !== this.recordingOrganizationId) return
       this.voiceCollections = collections
       this.credit = credit
       this.choices = computeTranscriptionChoices(
@@ -302,7 +304,7 @@ export default {
     // An unchanged choice is ignored (the router refuses the same route).
     // The right starts from what was last chosen for that organization.
     chooseOrganization(organizationId) {
-      if (organizationId === this.organizationId) return
+      if (organizationId === this.recordingOrganizationId) return
       const right =
         readTranscriptionPreferences(organizationId)?.membersRight ??
         DEFAULT_MEMBERS_RIGHT
@@ -331,7 +333,10 @@ export default {
           this.sending = false
           break
         default:
-          saveTranscriptionPreferences(this.organizationId, this.sentChoices)
+          saveTranscriptionPreferences(
+            this.recordingOrganizationId,
+            this.sentChoices,
+          )
           // For a copy, the toggle only says whether the copy stays: the
           // source is kept anyway, so it is not a choice for the next
           // recordings.
@@ -346,7 +351,7 @@ export default {
           id: this.recording.id,
           name: this.sentName,
           keepAudio: this.keepAudio,
-          organizationId: this.organizationId,
+          organizationId: this.recordingOrganizationId,
           settings: this.conversationSettings,
         })
       } catch (error) {
