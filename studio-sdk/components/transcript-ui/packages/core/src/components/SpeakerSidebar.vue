@@ -200,7 +200,8 @@ function onSelectVersion(versionNumber: number): void {
         </label>
         <SwitchToggle
           :id="subtitleToggleId"
-          v-model="core.subtitle.isVisible.value" />
+          :model-value="core.subtitle.isVisible.value"
+          @update:model-value="core.subtitle?.setVisible($event)" />
       </div>
     </section>
     <section v-if="core.live && core.live.ttsAvailable" class="sidebar-section">

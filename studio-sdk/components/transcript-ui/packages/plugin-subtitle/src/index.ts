@@ -8,9 +8,11 @@ import type {
 } from "@linto-ai/transcript-ui-core"
 import SubtitleBanner from "./SubtitleBanner.vue"
 import SubtitleFullscreen from "./SubtitleFullscreen.vue"
+import SubtitlePip from "./SubtitlePip.vue"
+import { SubtitlePipWindow } from "./SubtitlePipWindow"
 
 export type { SubtitlePluginApi, WatermarkPluginApi, WatermarkToken }
-export { SubtitleBanner, SubtitleFullscreen }
+export { SubtitleBanner, SubtitleFullscreen, SubtitlePip }
 
 export interface WatermarkOptions {
   display?: boolean
@@ -30,18 +32,26 @@ export interface SubtitlePluginOptions {
 
 const MIN_FONT_SIZE = 20
 const MAX_FONT_SIZE = 80
+// Chrome counts its own title bar (about 56 px on Linux) in the requested
+// height, and refuses any resize without a click: ask for a little more.
+const PIP_TITLE_BAR_ALLOWANCE = 60
 
 export function createSubtitlePlugin(
   options: SubtitlePluginOptions = {},
 ): CorePlugin {
   return {
     name: "subtitle",
-    components: { subtitleBanner: SubtitleBanner, subtitleFullscreen: SubtitleFullscreen },
+    components: {
+      subtitleBanner: SubtitleBanner,
+      subtitleFullscreen: SubtitleFullscreen,
+      subtitlePip: SubtitlePip,
+    },
 
     install(core: Core) {
       const fontSize = ref(options.fontSize ?? 40)
       const isVisible = ref(options.isVisible ?? false)
       const isFullscreen = ref(false)
+      const pipWindow = new SubtitlePipWindow()
 
       let watermark: WatermarkPluginApi | undefined
       const unwatchers: Array<() => void> = []
@@ -71,13 +81,33 @@ export function createSubtitlePlugin(
         setFontSize(size: number) {
           fontSize.value = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, size))
         },
-        isVisible,
-        isFullscreen,
+        isVisible: readonly(isVisible),
+        setVisible(visible: boolean) {
+          isVisible.value = visible
+          if (!visible) pipWindow.close()
+        },
+        isFullscreen: readonly(isFullscreen),
+        // Fullscreen and the detached window never coexist.
         enterFullscreen() {
+          pipWindow.close()
           isFullscreen.value = true
         },
         exitFullscreen() {
           isFullscreen.value = false
+        },
+        canDetach: SubtitlePipWindow.isSupported(),
+        detachedWindow: pipWindow.window,
+        detach() {
+          isFullscreen.value = false
+          // As wide as the screen (the browser caps it, 1366 px on a 1920
+          // px screen), as high as the banner's stage (two lines).
+          return pipWindow.open({
+            width: window.screen.availWidth,
+            height: Math.round(2.4 * fontSize.value) + PIP_TITLE_BAR_ALLOWANCE,
+          })
+        },
+        attach() {
+          pipWindow.close()
         },
         watermark,
       }
@@ -87,6 +117,7 @@ export function createSubtitlePlugin(
       return () => {
         isVisible.value = false
         isFullscreen.value = false
+        pipWindow.close()
         unwatchers.forEach((stop) => stop())
         core.subtitle = undefined
       }

@@ -1,32 +1,24 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef } from "vue"
 import { useCore } from "@linto-ai/transcript-ui-core"
-import { useSubtitleScroller } from "./useSubtitleScroller"
-import { useWatermarkCycle } from "./useWatermarkCycle"
+import { useI18n } from "@linto-ai/transcript-ui-i18n"
 import SubtitleBannerBar from "./SubtitleBannerBar.vue"
-import SubtitleWatermark from "./SubtitleWatermark.vue"
+import SubtitleStage from "./SubtitleStage.vue"
 
 const core = useCore()
+const { t } = useI18n()
 const bannerRef = useTemplateRef<HTMLElement>("banner")
-const canvasRef = useTemplateRef<HTMLCanvasElement>("canvas")
 const titleId = useId()
 
 const fontSize = computed(() => core.subtitle?.fontSize.value ?? 40)
-const lineHeight = computed(() => 1.2 * fontSize.value)
-const canvasHeight = computed(() => 2.4 * fontSize.value)
+const stageHeight = computed(() => 2.4 * fontSize.value)
+const canDetach = core.subtitle?.canDetach ?? false
+const isDetached = computed(() => !!core.subtitle?.detachedWindow.value)
 
 const watermark = core.subtitle?.watermark
 const showWatermarkSettings = !!watermark && !watermark.readonly
 const watermarkDisplay = computed(() => watermark?.display.value ?? false)
 const watermarkPinned = computed(() => watermark?.pinned.value ?? false)
-
-useSubtitleScroller({
-  canvasRef,
-  fontSize,
-  lineHeight,
-})
-
-const { visible: watermarkVisible } = useWatermarkCycle(watermark)
 
 function setWatermarkDisplay(display: boolean): void {
   if (watermark) watermark.display.value = display
@@ -61,25 +53,33 @@ onBeforeUnmount(() => {
 
 <template>
   <section ref="banner" class="subtitle-banner" :aria-labelledby="titleId">
+    <!-- detach is called synchronously from the click: the browser only
+         opens the picture-in-picture window during its user activation. -->
     <SubtitleBannerBar
       :title-id="titleId"
       :font-size="fontSize"
       :watermark-display="watermarkDisplay"
       :watermark-pinned="watermarkPinned"
       :show-watermark-settings="showWatermarkSettings"
+      :can-detach="canDetach"
+      :detached="isDetached"
       @update:font-size="core.subtitle?.setFontSize($event)"
       @update:watermark-display="setWatermarkDisplay"
       @update:watermark-pinned="setWatermarkPinned"
+      @detach="core.subtitle?.detach()"
+      @attach="core.subtitle?.attach()"
       @fullscreen="core.subtitle?.enterFullscreen()" />
-    <div
+    <p
+      v-if="isDetached"
+      class="subtitle-banner__detached"
+      role="status"
+      :style="{ height: stageHeight + 'px' }">
+      {{ t("subtitle.detached") }}
+    </p>
+    <SubtitleStage
+      v-else
       class="subtitle-banner__stage"
-      :style="{ height: canvasHeight + 'px' }">
-      <canvas
-        ref="canvas"
-        class="subtitle-canvas"
-        :class="{ 'subtitle-canvas--shrunk': watermarkVisible }"></canvas>
-      <SubtitleWatermark :visible="watermarkVisible" />
-    </div>
+      :style="{ height: stageHeight + 'px' }" />
   </section>
 </template>
 
@@ -94,30 +94,18 @@ onBeforeUnmount(() => {
   z-index: 1001;
 }
 
-/* Clips the shrunk canvas; kept off the banner itself so the options
-   popover can open above the bar. Anchors the watermark. */
 .subtitle-banner__stage {
-  position: relative;
   flex-shrink: 0;
+}
+
+.subtitle-banner__detached {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0;
   background-color: var(--color-black);
-  overflow: hidden;
-}
-
-.subtitle-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.4s ease;
-  transform-origin: top center;
-}
-
-.subtitle-canvas--shrunk {
-  transform: scale(0.8) translateY(-8%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .subtitle-canvas {
-    transition: none;
-  }
+  color: var(--color-white);
+  font-size: var(--font-size-sm);
 }
 </style>
