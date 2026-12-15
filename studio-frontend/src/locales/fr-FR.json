@@ -983,7 +983,8 @@
       "post_recording_exhausted": "Plus de minutes de transcription après l'enregistrement : seule la transcription en direct est disponible.",
       "live_exhausted": "Plus de minutes de transcription en direct : seule la transcription après l'enregistrement est disponible.",
       "both_exhausted": "Plus de minutes de transcription, ni en direct ni après l'enregistrement.",
-      "live_unavailable": "Seule la transcription après l'enregistrement est disponible dans votre organisation."
+      "live_unavailable": "Seule la transcription après l'enregistrement est disponible dans votre organisation.",
+      "offline_unavailable": "Seule la transcription en direct est disponible dans votre organisation."
     },
     "warnings": {
       "live_detects_only": "En direct, détecte seulement : {languages}",

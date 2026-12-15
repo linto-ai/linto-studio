@@ -4,11 +4,12 @@ import { computeCompatibleProfiles } from "./computeCompatibleProfiles.js"
 import { computeCompatibleServices } from "./computeCompatibleServices.js"
 import { computeDefaultProfile } from "./computeDefaultProfile.js"
 import { computeDefaultService } from "./computeDefaultService.js"
+import { computeDefaultTiming } from "./computeDefaultTiming.js"
 import { computeDraftEngines } from "./computeDraftEngines.js"
 import { computeOfferedLanguageCodes } from "./computeOfferedLanguageCodes.js"
 import { computeProfileTranslations } from "./computeProfileTranslations.js"
 import { computeSpeakerOptions } from "./computeSpeakerOptions.js"
-import { computeTimingOptions } from "./computeTimingOptions.js"
+import { computeTimingAvailability } from "./computeTimingAvailability.js"
 import { isLanguageSelectionPossible } from "./isLanguageSelectionPossible.js"
 import { isLiveRequested } from "./isLiveRequested.js"
 import { isOfflineRequested } from "./isOfflineRequested.js"
@@ -43,17 +44,12 @@ export function reconcileDraft(draft, catalog) {
   return { draft: reconciled, notices }
 }
 
-function isOptionOffered(options, name) {
-  return options.some((option) => option.name === name && !option.disabled)
-}
-
+// The user's timing stays, even unavailable: the first step says why it
+// can't go further.
 function reconcileTiming(draft, catalog) {
-  const options = computeTimingOptions(draft.securityLevel, catalog)
-  if (isOptionOffered(options, draft.timing)) return draft
-  const fallback = ["both", "offline", "live"].find((name) =>
-    isOptionOffered(options, name),
-  )
-  return { ...draft, timing: fallback ?? draft.timing }
+  if (draft.timingChosenByUser) return draft
+  const availability = computeTimingAvailability(draft.securityLevel, catalog)
+  return { ...draft, timing: computeDefaultTiming(availability) }
 }
 
 function reconcileLanguages(draft, catalog, notices) {

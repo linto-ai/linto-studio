@@ -982,7 +982,8 @@
       "post_recording_exhausted": "No transcription minutes left after recording: only live transcription is available.",
       "live_exhausted": "No live transcription minutes left: only transcription after recording is available.",
       "both_exhausted": "No transcription minutes left, neither live nor after recording.",
-      "live_unavailable": "Only transcription after recording is available in your organization."
+      "live_unavailable": "Only transcription after recording is available in your organization.",
+      "offline_unavailable": "Only live transcription is available in your organization."
     },
     "warnings": {
       "live_detects_only": "Live, only detects: {languages}",

@@ -7,7 +7,6 @@
     :files="files"
     :fileDurations="fileDurations"
     :sources="sources"
-    :timingOptions="timingOptions"
     :minSecurityLevel="organizationSecurityLevel"
     :notice="sourceNotice"
     :refusal="saasRefusalToShow"
@@ -76,7 +75,7 @@ import { computeServiceLanguages } from "@/tools/transcriptionCreate/computeServ
 import { computeServiceName } from "@/tools/transcriptionCreate/computeServiceName.js"
 import { computeSourceNotice } from "@/tools/transcriptionCreate/computeSourceNotice.js"
 import { computeSpeakerOptions } from "@/tools/transcriptionCreate/computeSpeakerOptions.js"
-import { computeTimingOptions } from "@/tools/transcriptionCreate/computeTimingOptions.js"
+import { computeTimingAvailability } from "@/tools/transcriptionCreate/computeTimingAvailability.js"
 import { computeTranscriptionRefusal } from "@/tools/transcriptionCreate/computeTranscriptionRefusal.js"
 import { createDraft } from "@/tools/transcriptionCreate/createDraft.js"
 import { formatLanguageList } from "@/tools/transcriptionCreate/formatLanguageList.js"
@@ -210,8 +209,8 @@ export default {
     sourceIcon() {
       return SOURCE_ICONS[this.draft.source]
     },
-    timingOptions() {
-      return computeTimingOptions(this.draft.securityLevel, this.catalog)
+    timingAvailability() {
+      return computeTimingAvailability(this.draft.securityLevel, this.catalog)
     },
     engines() {
       return computeDraftEngines(this.draft, this.catalog)
@@ -285,7 +284,8 @@ export default {
     sourceNotice() {
       return computeSourceNotice({
         source: this.draft.source,
-        timingOptions: this.timingOptions,
+        timing: this.draft.timing,
+        timingAvailability: this.timingAvailability,
         refusal: this.saasRefusalView,
         refusedCapability: this.saasRefusalToShow?.capability,
         isServerRefusal: Boolean(this.saasRefusal),
