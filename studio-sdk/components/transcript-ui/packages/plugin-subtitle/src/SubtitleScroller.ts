@@ -74,9 +74,10 @@ export class SubtitleDrawer {
   // Sizes the bitmap in device pixels so text stays sharp on high-density
   // screens, then scales the context back so callers keep drawing in CSS
   // pixels. Assigning canvas.width resets the context, hence the transform
-  // being set again on every call.
+  // being set again on every call. The ratio is the canvas's own window's:
+  // a detached (picture-in-picture) window may sit on another screen.
   private resizeBitmap(): void {
-    const pixelRatio = window.devicePixelRatio || 1
+    const pixelRatio = this.canvas.ownerDocument.defaultView?.devicePixelRatio || 1
     this.width = this.canvas.clientWidth
     this.height = this.canvas.clientHeight
     this.canvas.width = Math.round(this.width * pixelRatio)

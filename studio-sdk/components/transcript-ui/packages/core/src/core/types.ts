@@ -194,6 +194,7 @@ export type UISlot =
   | "chatDrawer"
   | "subtitleBanner"
   | "subtitleFullscreen"
+  | "subtitlePip"
   | "llmServicePanel"
   | "noticeDialog"
 
@@ -492,10 +493,24 @@ export interface SubtitlePluginApi {
   /** Read-only: changed through setFontSize, which keeps it in bounds. */
   fontSize: Readonly<Ref<number>>
   setFontSize(size: number): void
-  isVisible: Ref<boolean>
-  isFullscreen: Ref<boolean>
+  /** Read-only: changed through setVisible, which also closes the detached
+   *  window when hiding. */
+  isVisible: Readonly<Ref<boolean>>
+  setVisible(visible: boolean): void
+  /** Read-only: changed through enterFullscreen and exitFullscreen, which
+   *  keep it exclusive with the detached window. */
+  isFullscreen: Readonly<Ref<boolean>>
+  /** Closes the detached window first: the two never coexist. */
   enterFullscreen(): void
   exitFullscreen(): void
+  /** Whether the browser offers Document Picture-in-Picture. */
+  canDetach: boolean
+  /** The picture-in-picture window the subtitles are shown in, or null. */
+  detachedWindow: Readonly<Ref<Window | null>>
+  /** Opens the subtitles in a picture-in-picture window. Call it straight
+   *  from a click handler: the browser requires the click's activation. */
+  detach(): Promise<void>
+  attach(): void
   watermark?: WatermarkPluginApi
 }
 

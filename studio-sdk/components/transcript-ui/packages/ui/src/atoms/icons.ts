@@ -29,9 +29,11 @@ import {
   Table as TableIcon,
   MessageCircle,
   MoreVertical,
+  PanelBottom,
   PanelRight,
   Pause,
   Pencil,
+  PictureInPicture2,
   Play,
   Plus,
   Quote,
@@ -103,7 +105,9 @@ export const iconMap: Record<string, Component> = {
   "message-circle": MessageCircle,
   "refresh-cw": RefreshCw,
   sparkles: Sparkles,
+  "panel-bottom": PanelBottom,
   "panel-right": PanelRight,
+  "picture-in-picture-2": PictureInPicture2,
 }
 
 export function resolveIcon(name?: string): Component | undefined {
