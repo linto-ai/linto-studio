@@ -82,7 +82,7 @@
       ],
       "responses": {
         "200": {
-          "description": "The list of llm services",
+          "description": "The list of llm services, each with the `metadata.icon` the gateway holds for it",
           "content": {
             "application/json": {
               "schema": {

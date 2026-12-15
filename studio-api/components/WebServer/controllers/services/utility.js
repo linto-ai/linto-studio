@@ -143,6 +143,9 @@ async function listLlmServices(
             service_category: service.service_category || null,
             description: service.description,
             is_active: service.is_active,
+            metadata: service.metadata?.icon
+              ? { icon: service.metadata.icon }
+              : {},
             flavors: filteredFlavors,
           }
         })

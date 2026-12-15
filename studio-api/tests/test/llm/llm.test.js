@@ -99,6 +99,43 @@ describe("LLM Gateway V2 Integration", () => {
       expect(services[0].flavors[0]).toHaveProperty("is_default", true)
     })
 
+    it("carries only the icon of the metadata", async () => {
+      mockAxios.get.mockResolvedValue({
+        items: [
+          {
+            id: "s",
+            name: "Meeting minutes",
+            route: "meeting-minutes",
+            service_type: "summary",
+            description: { en: "Minutes" },
+            is_active: true,
+            scopes: ["linto", "meet"],
+            metadata: { icon: "file-text", owner: "ops", prompt: "secret" },
+            flavors: [{ id: "f", name: "default", is_active: true, model: {} }],
+          },
+          {
+            id: "t",
+            name: "Plain",
+            route: "plain",
+            service_type: "summary",
+            is_active: true,
+            metadata: { owner: "ops" },
+            flavors: [{ id: "g", name: "default", is_active: true, model: {} }],
+          },
+        ],
+        total: 2,
+        page: 1,
+        page_size: 100,
+        pages: 1,
+      })
+
+      const services = await listLlmServices(null, null, null, "meet")
+
+      expect(services[0].metadata).toEqual({ icon: "file-text" })
+      expect(services[0]).not.toHaveProperty("scopes")
+      expect(services[1].metadata).toEqual({})
+    })
+
     it("should return empty array on API failure for graceful degradation", async () => {
       // Implementation returns [] on error instead of throwing
       // This allows the page to load with just Verbatim option when LLM Gateway is down
