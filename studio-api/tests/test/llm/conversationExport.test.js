@@ -35,6 +35,9 @@ jest.mock(`${process.cwd()}/lib/mongodb/model`, () => {
     getObjectId(id) {
       return mockGetObjectId(id)
     }
+    now() {
+      return new Date().toISOString()
+    }
   }
 })
 
@@ -44,7 +47,7 @@ describe("ConversationExportModel V2", () => {
   beforeEach(() => {
     jest.clearAllMocks()
     jest.resetModules()
-    model = require(`${process.cwd()}/lib/mongodb/models/conversationExport`)
+    model = require(`${process.cwd()}/lib/mongodb/models/conversation/conversationExport`)
   })
 
   describe("create", () => {
