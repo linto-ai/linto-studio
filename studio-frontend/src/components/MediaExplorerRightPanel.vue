@@ -52,7 +52,6 @@
       <ConversationShareContent
         v-else-if="activeTab === 'share'"
         :selectedConversations="selectedMedias"
-        :currentOrganizationScope="currentOrganizationScope"
         @unselect="unselectMedias" />
     </div>
   </div>
@@ -93,10 +92,6 @@ export default {
     maxWidth: {
       type: Number,
       default: 700,
-    },
-    currentOrganizationScope: {
-      type: String,
-      required: true,
     },
     readonlyTags: {
       type: Boolean,

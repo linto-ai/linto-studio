@@ -25,6 +25,7 @@
 <script>
 import { mapGetters } from "vuex"
 import { bus } from "@/main.js"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
 
 import { formsMixin } from "@/mixins/forms.js"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
@@ -44,7 +45,7 @@ import SettingsSection from "@/components/molecules/SettingsSection.vue"
 export default {
   mixins: [formsMixin, orgaRoleMixin, platformRoleMixin],
   props: {
-    currentOrganization: {
+    organization: {
       type: Object,
       required: true,
     },
@@ -69,12 +70,14 @@ export default {
     this.resetFields()
   },
   computed: {
+    // The organization of the prop, for orgaRoleMixin: the settings modal's,
+    // or one inspected in the backoffice, not necessarily the active one
+    organizationId() {
+      return this.organization._id
+    },
     ...mapGetters("user", { userId: "getUserId" }),
-    ...mapGetters("organizations", {
-      currentOrganizationScopeId: "getCurrentOrganizationScope",
-    }),
     isOwnPersonalOrganization() {
-      return isOwnPersonalOrganization(this.currentOrganization, this.userId)
+      return isOwnPersonalOrganization(this.organization, this.userId)
     },
     nameHint() {
       if (!this.isOwnPersonalOrganization) return null
@@ -93,13 +96,13 @@ export default {
     },
     // Values of the organization as saved, that the fields start from
     savedValues() {
-      let name = this.currentOrganization.name
+      let name = this.organization.name
       if (this.isOwnPersonalOrganization) {
         name = this.$t("organisation.personal_space_name", { name })
       }
       return {
         name,
-        description: this.currentOrganization.description ?? "",
+        description: this.organization.description ?? "",
       }
     },
     isDirty() {
@@ -137,18 +140,23 @@ export default {
       }
 
       this.saving = true
-      const req = await apiUpdateOrganisation(
-        this.currentOrganization._id,
-        payload,
-        { timeout: 3000, redirect: false },
-      )
+      const req = await apiUpdateOrganisation(this.organization._id, payload, {
+        timeout: 3000,
+        redirect: false,
+      })
       this.saving = false
       if (req.status === "success") this.dispatchOrganization()
     },
     dispatchOrganization() {
       bus.$emit("user_orga_update")
-      if (this.currentOrganization._id === this.currentOrganizationScopeId)
-        this.$store.dispatch("organizations/refreshCurrentOrganization")
+      // Its module, when it has one (one inspected in the backoffice may
+      // not): the app reads the saved values from there
+      const organizationStore = createOrganizationStoreAccessor(
+        this.$store,
+        this.organization._id,
+      )
+      if (organizationStore.isRegistered())
+        organizationStore.dispatch("refresh")
     },
   },
   components: { FormInput, SettingsSection },

@@ -1,5 +1,7 @@
 <template>
-  <div class="media-explorer-right-panel-multi flex col flex1">
+  <!-- Medias of another organization: its store loads first -->
+  <Loading v-if="otherOrganizationLoading" block />
+  <div v-else class="media-explorer-right-panel-multi flex col flex1">
     <!-- Selected medias preview -->
     <div class="selected-medias-preview">
       <div class="preview-header">
@@ -80,6 +82,7 @@
           mode="tags"
           :tags="getTags"
           :selectedTagsIds="selectedTagsIds"
+          :find-tag="getTagById"
           @create="handleCreateAndAddTag"
           @add="handleAddTagToAll"
           @remove="handleRemoveTagFromAll"
@@ -96,11 +99,10 @@
     </div>
 
     <!-- Bulk move to folder -->
-    <div
-      class="media-section"
-      v-if="!readOnly && getCurrentScope == 'organization'">
+    <div class="media-section" v-if="!readOnly && isOrganizationMediaList">
       <h4 class="section-title field-label">{{ $t("folders.folder") }}</h4>
       <FolderPickerField
+        :organization-id="organizationId"
         :value="commonFolderId"
         :mixed="isInSeveralFolders"
         :readonly="hasProcessingMedia"
@@ -109,9 +111,7 @@
         @change="handleBulkFolderChange" />
     </div>
 
-    <div
-      class="media-section"
-      v-if="!readOnly && getCurrentScope == 'organization'">
+    <div class="media-section" v-if="!readOnly && isOrganizationMediaList">
       <h4 class="section-title field-label">
         {{ $t("media_explorer.panel.danger_zone") }}
       </h4>
@@ -142,17 +142,24 @@ import { mediaScopeMixin } from "@/mixins/mediaScope"
 
 import InputSelector from "@/components/atoms/InputSelector.vue"
 import Tooltip from "@/components/atoms/Tooltip.vue"
+import Loading from "@/components/atoms/Loading.vue"
 import ModalDeleteConversations from "./ModalDeleteConversations.vue"
 import { mediaExplorerRightPanelMixin } from "@/mixins/mediaExplorerRightPanel.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 import FolderPickerField from "@/components/folderPicker/FolderPickerField.vue"
 import { computePluralChoice } from "@/tools/computePluralChoice.js"
 
 export default {
   name: "MediaExplorerRightPanelMulti",
-  mixins: [mediaExplorerRightPanelMixin, mediaScopeMixin],
+  mixins: [
+    mediaExplorerRightPanelMixin,
+    mediaScopeMixin,
+    organizationStoreMixin,
+  ],
   components: {
     InputSelector,
     Tooltip,
+    Loading,
     ModalDeleteConversations,
     FolderPickerField,
   },
@@ -175,6 +182,16 @@ export default {
     }
   },
   computed: {
+    // The organization of the selected medias; none when they span several
+    // (the panel is then read-only, see spansSeveralOrganizations)
+    mediaOrganizationId() {
+      if (this.spansSeveralOrganizations) return null
+      return [...this.selectedMediasOrganizationIds][0] ?? null
+    },
+    // The panel acts on the medias' organization: its tags and folders
+    organizationId() {
+      return this.mediaOrganizationId
+    },
     selectedFolderIds() {
       return new Set(this.selectedMedias.map((media) => media.folderId ?? null))
     },
@@ -197,8 +214,7 @@ export default {
     },
     ...mapGetters("user", { userInfo: "getUserInfos" }),
     ...mapGetters("organizations", {
-      currentOrganizationScope: "getCurrentOrganizationScope",
-      getCurrentScope: "getCurrentScope",
+      isOrganizationMediaList: "isOrganizationMediaList",
     }),
     hasProcessingMedia() {
       return this.selectedMedias.some((m) => {

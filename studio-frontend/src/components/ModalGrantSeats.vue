@@ -119,6 +119,7 @@
 </template>
 
 <script>
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
 import { apiGrantSeatsToMembers } from "@/api/studio-api/organizationSeats.js"
 import { computeProratedSeatPrice } from "@/tools/seats/computeProratedSeatPrice.js"
 import { computeSeatsNeeded } from "@/tools/seats/computeSeatsNeeded.js"
@@ -288,10 +289,17 @@ export default {
     // Buying first is what makes the batch possible at all: the API refuses a
     // promotion that exceeds the capacity, whoever asks.
     async buyMissingSeats() {
-      const subscription = await this.$store.dispatch("billing/changeSeats", {
-        orgId: this.organizationId,
-        seats: (this.seatsCapacity || 0) + this.missingSeats,
-      })
+      const subscription = await createOrganizationStoreAccessor(
+        this.$store,
+        this.organizationId,
+      )
+        .dispatch("billing/changeSeats", {
+          seats: (this.seatsCapacity || 0) + this.missingSeats,
+        })
+        .catch((error) => {
+          console.error("Seat change failed", error)
+          return null
+        })
       return !!subscription
     },
     async run() {

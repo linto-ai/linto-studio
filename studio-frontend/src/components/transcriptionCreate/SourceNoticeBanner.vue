@@ -17,6 +17,7 @@
       </Button>
       <PackPurchaseModal
         v-model="isPurchaseOpen"
+        :organizationId="organizationId"
         :kind="notice.packKind"
         :returnUrl="returnUrl" />
     </template>
@@ -26,14 +27,13 @@
         variant="primary"
         size="sm"
         icon="sparkle"
-        @click="openUpgradeModal(refusal)">
+        @click="openPlans">
         {{ $t("billing.upgrade_cta") }}
       </Button>
     </template>
   </NotificationBanner>
 </template>
 <script>
-import { mapActions } from "vuex"
 import { computeTranscriptionCreateReturnUrl } from "@/tools/transcriptionCreate/computeTranscriptionCreateReturnUrl.js"
 import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
 import PackPurchaseModal from "@/components-cloud/PackPurchaseModal.vue"
@@ -46,6 +46,8 @@ export default {
     notice: { type: Object, required: true },
     // Response body of the refusal behind the notice, context for the upgrade
     refusal: { type: Object, default: null },
+    // Organization the refusal is about, the one a pack is bought for
+    organizationId: { type: String, required: true },
   },
   data() {
     return {
@@ -61,7 +63,12 @@ export default {
     },
   },
   methods: {
-    ...mapActions("billing", ["openUpgradeModal"]),
+    openPlans() {
+      this.$store.dispatch("billing/openUpgradeModal", {
+        organizationId: this.organizationId,
+        reason: this.refusal,
+      })
+    },
   },
 }
 </script>

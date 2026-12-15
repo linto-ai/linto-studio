@@ -186,8 +186,8 @@
   "/api/organizations/{organizationId}/conversations": {
     "delete": {
       "tags": ["organizations maintainers"],
-      "summary": "Delete the selected conversations of an organization",
-      "description": "Deletes the conversations and their associated data (subtitles, conversation-scoped categories and tags, audio file when no longer referenced). Conversations must belong to the organization. Maintainers can delete any of them, members only those they own or hold a delete right on.",
+      "summary": "Move the selected conversations of an organization to the trash",
+      "description": "The conversations leave every list and answer as deleted ones. They stay in the trash of the organization, where they can be restored, for MEDIA_TRASH_RETENTION_DAYS days (7 by default), then they are deleted for good with their associated data (subtitles, conversation-scoped categories and tags, audio file when no longer referenced). Conversations must belong to the organization. Maintainers can delete any of them, members only those they own or hold a delete right on.",
       "parameters": [
         {
           "$ref": "#/components/parameters/OrganizationId"

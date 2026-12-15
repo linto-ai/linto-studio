@@ -4,9 +4,11 @@ Scheduled tasks of LinTO Studio. Each run calls studio-api, which does the work,
 
 ## What a run does
 
-It calls `DELETE /api/administration/conversations/expired` on studio-api, which deletes the media whose retention is over (see the `mediaRetention` setting of an organization), with their audio. Each deletion is written to the activity log.
+It calls `DELETE /api/administration/conversations/expired` on studio-api, which empties the trash of what has been there for too long.
 
-The run prints how many media were deleted and how many could not be.
+A media goes to the trash of its organization when a user deletes it, or by itself once its retention is over (see the `mediaRetention` setting of an organization). Nothing has to move it there: it is in the trash from its date on. It can be restored from the trash for `MEDIA_TRASH_RETENTION_DAYS` days, a setting of studio-api (7 by default). After that, this call deletes it for good, with its audio. Each deletion is written to the activity log.
+
+The run prints how many media were deleted for good and how many could not be.
 
 It ends with code 0 when the call went through, or when no access is given at all (nothing is done). It ends with code 1 when studio-api could not be reached or refused the call, or when the super administrator account is given by half.
 

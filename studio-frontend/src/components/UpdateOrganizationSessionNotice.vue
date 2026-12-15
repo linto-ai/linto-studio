@@ -32,7 +32,7 @@ import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
 export default {
   props: {
-    currentOrganization: {
+    organization: {
       type: Object,
       required: true,
     },
@@ -52,7 +52,7 @@ export default {
   },
   computed: {
     organizationId() {
-      return this.currentOrganization._id
+      return this.organization._id
     },
     isEditable() {
       return !this.loading && !this.loadFailed

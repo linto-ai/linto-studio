@@ -384,13 +384,13 @@ class LoggerContext {
     }
   }
 
-  // A media deleted because its retention is over, listed with the activity
-  // of its organization
+  // A media deleted for good once its days in the trash are over, listed with
+  // the activity of its organization
   async createRetentionContext(req, conversation) {
     try {
       const context = await this.createContext(
         req,
-        `Media ${conversation._id} deleted: retention over since ${conversation.expiresAt}`,
+        `Media ${conversation._id} deleted: in the trash since ${conversation.expiresAt}`,
       )
       context.scope = "resource"
       context.activity = "retention"

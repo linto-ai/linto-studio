@@ -1,6 +1,7 @@
 const MongoModel = require(`../../model`)
 const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
 const LISTED = require(`${process.cwd()}/lib/dao/conversation/listed`)
+const TRASH = require(`${process.cwd()}/lib/dao/conversation/trash`)
 class ConversationsSearchModel extends MongoModel {
   constructor() {
     super("conversations")
@@ -46,6 +47,7 @@ class ConversationsSearchModel extends MongoModel {
       folderId: { $in: folderIds },
       "organization.organizationId": organizationId,
       ...LISTED,
+      ...TRASH.kept(),
     }
 
     if (userRole < ROLES.MAINTAINER) {
@@ -79,6 +81,7 @@ class ConversationsSearchModel extends MongoModel {
       "organization.organizationId": organizationId.toString(),
       tags: { $in: tagIds },
       ...LISTED,
+      ...TRASH.kept(),
     }
     if (folderId === "null" || folderId === null) {
       matchQuery.folderId = null

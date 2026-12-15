@@ -10,7 +10,7 @@
     <p>
       {{
         $t("organisation.delete_modal.content", {
-          name: currentOrganization.name,
+          name: organization.name,
         })
       }}
     </p>
@@ -25,11 +25,11 @@ import { apiDeleteOrganisation } from "@/api/studio-api/organisation.js"
 import Modal from "@/components/molecules/Modal.vue"
 export default {
   props: {
-    currentOrganization: {
+    organization: {
       type: Object,
       required: true,
     },
-    currentOrganizationScope: {
+    organizationId: {
       type: String,
       required: true,
     },
@@ -40,7 +40,7 @@ export default {
   mounted() {},
   methods: {
     async deleteOrganization() {
-      const res = await apiDeleteOrganisation(this.currentOrganizationScope)
+      const res = await apiDeleteOrganisation(this.organizationId)
       if (res.status === "error") {
         bus.$emit("app_notif", {
           status: "error",

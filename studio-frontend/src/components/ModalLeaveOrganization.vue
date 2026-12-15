@@ -12,7 +12,7 @@
     <p>
       {{
         $t("organisation.leave_modal.content", {
-          name: currentOrganization.name,
+          name: organization.name,
         })
       }}
     </p>
@@ -27,7 +27,7 @@ import { apiLeaveOrganisation } from "@/api/studio-api/organisation.js"
 import Modal from "@/components/molecules/Modal.vue"
 export default {
   props: {
-    currentOrganization: {
+    organization: {
       type: Object,
       required: true,
     },
@@ -42,7 +42,7 @@ export default {
   mounted() {},
   methods: {
     async deleteOrganization() {
-      const res = await apiLeaveOrganisation(this.currentOrganization._id)
+      const res = await apiLeaveOrganisation(this.organization._id)
       if (res.status == "success") {
         this.$store.dispatch("system/addNotification", {
           message: this.$t("organisation.leave_modal.success_message"),

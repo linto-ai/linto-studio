@@ -1,66 +1,35 @@
-import { mapActions, mapGetters } from "vuex"
-import i18n from "@/i18n"
+import { mapGetters } from "vuex"
 import { ORGANIZATION_ROLES } from "@/const/organizationRoles"
+import { roleLabelsMixin } from "@/mixins/roleLabels.js"
 
-const ROLES = [
-  {
-    name: i18n.t("organization_role.member"),
-    description: i18n.t("organization_role.member_description"),
-    value: ORGANIZATION_ROLES.MEMBER,
-  },
-  {
-    name: i18n.t("organization_role.uploader"),
-    description: i18n.t("organization_role.uploader_description"),
-    value: ORGANIZATION_ROLES.UPLOADER,
-  },
-  {
-    name: i18n.t("organization_role.quick_meeting"),
-    description: i18n.t("organization_role.quick_meeting_description"),
-    value: ORGANIZATION_ROLES.QUICK_MEETING,
-  },
-  {
-    name: i18n.t("organization_role.session_operator"),
-    description: i18n.t("organization_role.session_operator_description"),
-    value: ORGANIZATION_ROLES.SESSION_OPERATOR,
-  },
-  {
-    name: i18n.t("organization_role.maintainer"),
-    description: i18n.t("organization_role.maintainer_description"),
-    value: ORGANIZATION_ROLES.MAINTAINER,
-  },
-  {
-    name: i18n.t("organization_role.administrator"),
-    description: i18n.t("organization_role.administrator_description"),
-    value: ORGANIZATION_ROLES.ADMINISTRATOR,
-  },
-]
-
-const ROLES_INDEXED_BY_VALUE = ROLES.reduce((acc, role) => {
-  acc[role.value] = role
-  return acc
-}, {})
-
+// The user's role in the host's organization: the host declares
+// `organizationId` (a prop, or a computed returning the active organization
+// or an object's). Role labels come from roleLabelsMixin, included here.
 export const orgaRoleMixin = {
+  mixins: [roleLabelsMixin],
+  created() {
+    if (import.meta.env.DEV && !("organizationId" in this)) {
+      console.error(
+        `[orgaRole] ${this.$options.name ?? this.$options.__file ?? "a component"} declares no organizationId`,
+      )
+    }
+  },
   methods: {
     isInOrganization(organizationId) {
       return this.$store.getters["organizations/isInOrganization"](
         organizationId,
       )
     },
-    roleToString(role) {
-      if (
-        role > ORGANIZATION_ROLES.ADMINISTRATOR ||
-        role < ORGANIZATION_ROLES.MEMBER
-      )
-        return this.$t("Unknown")
-      return ROLES_INDEXED_BY_VALUE[role].name
-    },
   },
   computed: {
     ...mapGetters("organizations", {
-      userRole: "getUserRoleInOrganization",
       userOrganizations: "getOrganizationsAsArray",
     }),
+    userRole() {
+      return this.$store.getters["organizations/getRoleInOrganization"](
+        this.organizationId,
+      )
+    },
     isMember() {
       return this.userRole === ORGANIZATION_ROLES.MEMBER
     },
@@ -94,19 +63,8 @@ export const orgaRoleMixin = {
     isAtLeastMaintainer() {
       return this.userRole >= ORGANIZATION_ROLES.MAINTAINER
     },
-    maxRoleValue() {
-      return ORGANIZATION_ROLES.ADMINISTRATOR
-    },
-    userRoles() {
-      return ROLES
-    },
     currentRoleToString() {
-      if (
-        this.userRole > ORGANIZATION_ROLES.ADMINISTRATOR ||
-        this.userRole < ORGANIZATION_ROLES.MEMBER
-      )
-        return this.$t("Unknown")
-      return ROLES_INDEXED_BY_VALUE[this.userRole].name
+      return this.roleToString(this.userRole)
     },
   },
 }

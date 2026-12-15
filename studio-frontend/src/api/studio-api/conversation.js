@@ -406,6 +406,41 @@ export async function apiDeleteMultipleConversation(
   return requestRes
 }
 
+export async function apiRestoreConversations(
+  organizationId,
+  conversationsIds,
+  notif,
+) {
+  return await sendRequest(
+    `${BASE_API}/organizations/${organizationId}/trash/restore`,
+    { method: "post" },
+    { conversationsId: conversationsIds.join(",") },
+    notif,
+  )
+}
+
+export async function apiDeleteTrashedConversations(
+  organizationId,
+  conversationsIds,
+  notif,
+) {
+  return await sendRequest(
+    `${BASE_API}/organizations/${organizationId}/trash/conversations`,
+    { method: "delete" },
+    { conversationsId: conversationsIds.join(",") },
+    notif,
+  )
+}
+
+export async function apiEmptyTrash(organizationId, notif) {
+  return await sendRequest(
+    `${BASE_API}/organizations/${organizationId}/trash`,
+    { method: "delete" },
+    {},
+    notif,
+  )
+}
+
 export async function apiGetAudioFileFromConversation(conversationId, notif) {
   return await sendRequest(
     `${BASE_API}/conversations/${conversationId}/media`,

@@ -5,10 +5,15 @@ import {
   apiGetConversationById,
 } from "@/api/studio-api/conversation"
 import i18n from "@/i18n"
+import conversationsPerPage from "@/const/conversationsPerPage"
 import { ORGANIZATION_ROLES } from "@/const/organizationRoles"
 import USER_RIGHTS from "@/const/userRights"
 import Vue from "vue"
-import { bus } from "@/tools/eventBus.js"
+import { groupMediaIdsByOrganization } from "@/tools/media/groupMediaIdsByOrganization.js"
+import { computeMediaOrganizationIds } from "@/tools/media/computeMediaOrganizationIds.js"
+import { computeOrganizationModulePath } from "@/tools/store/computeOrganizationModulePath.js"
+import { getStoreModuleState } from "@/tools/store/getStoreModuleState.js"
+import { computeMediaListStoreType } from "@/tools/store/computeMediaListStoreType.js"
 
 function applyMediaUpdate(state, mediaId, media, patch) {
   const newValueFor = (idx, list) =>
@@ -27,7 +32,36 @@ function applyMediaUpdate(state, mediaId, media, patch) {
   }
 }
 
-export default function createMediaModule(scope, status = "done") {
+// Resolves to the ids the API deleted, by organization. Each media goes
+// through its own organization: favorites and shared span several.
+async function deleteMediasThroughApi(ids, medias, organizationId) {
+  const groups = groupMediaIdsByOrganization(ids, medias, organizationId)
+  return await Promise.all(groups.map(deleteMediaGroup))
+}
+
+async function deleteMediaGroup({ organizationId, ids }) {
+  if (!organizationId) {
+    console.error("Medias of an unknown organization not deleted", ids)
+    return { organizationId, ids: [] }
+  }
+  const res = await apiDeleteMultipleConversation(organizationId, ids)
+  return { organizationId, ids: res?.status === "success" ? ids : [] }
+}
+
+function isOrganizationModuleRegistered(rootState, organizationId) {
+  const namespace = computeOrganizationModulePath(organizationId).join("/")
+  return getStoreModuleState(rootState, namespace) !== undefined
+}
+
+// A media list. organizationId: the organization whose list it is, null for
+// the lists spanning organizations (favorites, shared). apiScope: the route
+// listing it. status: the transcription state listed, null for every one.
+// Nothing in here reads the "current organization".
+export default function createMediaModule({
+  organizationId,
+  apiScope,
+  status,
+}) {
   return {
     namespaced: true,
 
@@ -43,9 +77,6 @@ export default function createMediaModule(scope, status = "done") {
       // Whole organization, no filter (sidebar badge); `count` follows the
       // loaded list and its filters.
       statusCount: 0,
-      countDone: 0,
-      countProcessing: 0,
-      countError: 0,
       filterStatus: status, // done, processing, error
       sortField: "last_update",
       sortOrder: -1, // -1 = desc, 1 = asc
@@ -60,19 +91,21 @@ export default function createMediaModule(scope, status = "done") {
       selectedTagIds: (s) => s.selectedTagIds,
       count: (s) => s.count,
       statusCount: (s) => s.statusCount,
-      countDone: (s) => s.countDone,
-      countProcessing: (s) => s.countProcessing,
-      countError: (s) => s.countError,
       getMediaById: (s) => (mediaId) => {
         return s.medias.find((m) => m._id === mediaId)
       },
       getSelfMediaRight(state, getters, rootState, rootGetters) {
         return (id) => {
-          if (rootGetters["organizations/isImpersonatingCurrentOrganization"]) {
+          const conv = getters.getMediaById(id)
+          // The media's organization: favorites and shared span several
+          const mediaOrganizationId =
+            conv?.organization?.organizationId ?? organizationId
+          // Impersonating, every request goes with the read-only backoffice
+          // token, whatever the media's organization (favorites included)
+          if (rootGetters["organizations/isImpersonating"]) {
             return USER_RIGHTS.READ
           }
 
-          const conv = getters.getMediaById(id)
           if (!conv) {
             return 0
           }
@@ -100,7 +133,9 @@ export default function createMediaModule(scope, status = "done") {
           }
 
           const orgaRole =
-            rootGetters["organizations/getUserRoleInOrganization"]
+            rootGetters["organizations/getRoleInOrganization"](
+              mediaOrganizationId,
+            )
           if (orgaRole >= ORGANIZATION_ROLES.SESSION_OPERATOR) {
             return 31
           }
@@ -120,8 +155,12 @@ export default function createMediaModule(scope, status = "done") {
       setMedias(state, medias) {
         state.medias = medias
       },
+      // A media already listed is skipped: the next page may overlap the list
+      // (see loadNextPage)
       appendMedias(state, medias) {
-        state.medias = [...state.medias, ...medias]
+        const listedIds = new Set(state.medias.map((media) => media._id))
+        const newMedias = medias.filter((media) => !listedIds.has(media._id))
+        state.medias = [...state.medias, ...newMedias]
       },
       prependMedias(state, medias) {
         state.medias = [...medias, ...state.medias]
@@ -163,7 +202,6 @@ export default function createMediaModule(scope, status = "done") {
       },
       deleteMedias(state, mediaIds) {
         state.medias = state.medias.filter((m) => !mediaIds.includes(m._id))
-        bus.$emit("medias/delete", mediaIds)
       },
       setSelectedTagIds(state, ids) {
         state.selectedTagIds = ids
@@ -196,23 +234,11 @@ export default function createMediaModule(scope, status = "done") {
       setStatusCount(state, count) {
         state.statusCount = count
       },
-      setCountDone(state, count) {
-        state.countDone = count
-      },
-      setCountProcessing(state, count) {
-        state.countProcessing = count
-      },
-      setCountError(state, count) {
-        state.countError = count
-      },
       setSortField(state, field) {
         state.sortField = field
       },
       setSortOrder(state, order) {
         state.sortOrder = order
-      },
-      setFilterStatus(state, value) {
-        console.warn("filterStatus is readOnly")
       },
     },
 
@@ -223,7 +249,7 @@ export default function createMediaModule(scope, status = "done") {
       ) {
         try {
           const data = await apiGetGenericConversationsList(
-            scope,
+            apiScope,
             {
               page,
               text: getters.search,
@@ -244,6 +270,9 @@ export default function createMediaModule(scope, status = "done") {
           else {
             commit("clearSelectedMedias")
             commit("setMedias", data.list)
+          }
+          if (organizationId === null) {
+            dispatch("ensureMediaOrganizations", data.list)
           }
 
           commit("setCount", data.count)
@@ -267,8 +296,35 @@ export default function createMediaModule(scope, status = "done") {
           return false
         }
       },
+      // Lists spanning organizations: a media's owner, rights and tags are
+      // read from its organization's module. Registered for the
+      // organizations the user belongs to only, without waiting for them.
+      ensureMediaOrganizations({ dispatch, rootState, rootGetters }, medias) {
+        const organizationIds = computeMediaOrganizationIds(medias).filter(
+          (id) =>
+            rootGetters["organizations/isInOrganization"](id) &&
+            !isOrganizationModuleRegistered(rootState, id),
+        )
+        for (const id of organizationIds) {
+          dispatch("organizations/ensureOrganization", id, {
+            root: true,
+          }).catch((error) =>
+            console.error(`Organization ${id} store not ready`, error),
+          )
+        }
+      },
+      // The sidebar shows the trash only when it holds medias
+      reloadTrashCount({ dispatch, rootState }, trashOrganizationId) {
+        if (!isOrganizationModuleRegistered(rootState, trashOrganizationId)) {
+          return
+        }
+        const trash = computeMediaListStoreType(trashOrganizationId, "trash")
+        dispatch(`${trash}/loadStatusCount`, null, { root: true }).catch(
+          (error) => console.error("Trash count load failed", error),
+        )
+      },
       async loadStatusCount({ commit, getters }) {
-        const count = await apiGetGenericConversationsCount(scope, {
+        const count = await apiGetGenericConversationsCount(apiScope, {
           status: getters.getFilterStatus,
         })
         commit("setStatusCount", count)
@@ -282,9 +338,24 @@ export default function createMediaModule(scope, status = "done") {
       decreaseCount({ commit, getters }) {
         commit("setCount", getters.count - 1)
       },
+      // The page is computed from the medias listed, not from the last page
+      // loaded: medias left the list (restored, deleted, moved) or came on
+      // top of it (websocket) since, which shifts the pages of the API. The
+      // page may then overlap the list; a page bringing nothing new is
+      // skipped.
       async loadNextPage({ state, dispatch }, { folderId } = {}) {
-        const nextPage = state.pagination.page + 1
-        return dispatch("load", { page: nextPage, append: true, folderId })
+        const listedCount = state.medias.length
+        let page = Math.floor(listedCount / conversationsPerPage)
+        let loaded = await dispatch("load", { page, append: true, folderId })
+        while (
+          loaded &&
+          state.medias.length === listedCount &&
+          state.pagination.hasMore
+        ) {
+          page += 1
+          loaded = await dispatch("load", { page, append: true, folderId })
+        }
+        return loaded
       },
       setSearchQuery({ commit }, query) {
         commit("setSearchQuery", query)
@@ -302,22 +373,35 @@ export default function createMediaModule(scope, status = "done") {
       updateMedias({ commit }, { mediaIds, media, patch = false }) {
         commit("updateMedias", { mediaIds, media, patch })
       },
+      // callApi false: already gone elsewhere (websocket event), the medias
+      // only leave the list
       async deleteMedias(
-        { commit, rootGetters, dispatch },
+        { state, commit, dispatch },
         { ids, callApi = true } = {},
       ) {
-        // todo api
-        let res
-        if (callApi) {
-          res = await apiDeleteMultipleConversation(
-            rootGetters["organizations/getCurrentOrganizationScope"],
-            ids,
-          )
-        }
-        if (!callApi || (res && res.status === "success")) {
+        if (!callApi) {
           commit("deleteMedias", ids)
           commit("clearSelectedMedias")
-        } else {
+          return
+        }
+
+        const deletedGroups = await deleteMediasThroughApi(
+          ids,
+          [...state.selectedMedias, ...state.medias],
+          organizationId,
+        )
+        const deletedIds = deletedGroups.flatMap((group) => group.ids)
+        if (deletedIds.length > 0) {
+          commit("deleteMedias", deletedIds)
+          commit("clearSelectedMedias")
+        }
+        // A deleted media goes to the trash of its organization
+        for (const group of deletedGroups) {
+          if (group.ids.length > 0) {
+            dispatch("reloadTrashCount", group.organizationId)
+          }
+        }
+        if (deletedIds.length < ids.length) {
           dispatch(
             "system/addNotification",
             {
@@ -326,12 +410,6 @@ export default function createMediaModule(scope, status = "done") {
             },
             { root: true },
           )
-        }
-      },
-      async deleteSelected({ state, dispatch }) {
-        const ids = state.selectedMedias.map((m) => m._id)
-        if (ids.length) {
-          await dispatch("deleteMedia", ids)
         }
       },
       setSelectedTagIds({ commit }, ids) {
@@ -355,9 +433,6 @@ export default function createMediaModule(scope, status = "done") {
       selectAll({ commit, getters }) {
         commit("setAutoselectMedias", true)
         commit("setSelectedMedias", getters["all"])
-      },
-      setFilterStatus({ commit }, status) {
-        commit("setFilterStatus", status)
       },
       // A media already listed (websocket event after a reload) is skipped.
       async prependMedias({ commit, state }, medias) {

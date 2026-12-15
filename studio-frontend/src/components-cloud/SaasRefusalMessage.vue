@@ -7,7 +7,7 @@
 
 <script>
 // The line explaining a SaaS refusal, above the form's submit row. Its call to
-// action lives beside the submit button (SaasRefusalAction).
+// action is the form's own (hasSaasRefusalPurchase of saasRefusalFormMixin).
 export default {
   name: "SaasRefusalMessage",
   props: {

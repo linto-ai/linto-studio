@@ -1,7 +1,9 @@
 <template>
   <div class="media-explorer-right-panel-item flex col flex1">
+    <!-- Media of another organization: its store loads first -->
+    <Loading v-if="otherOrganizationLoading" block />
     <!-- Media overview content -->
-    <div class="panel-body">
+    <div v-else class="panel-body">
       <div class="media-overview">
         <!-- Primary entry point: the media workspace -->
         <div class="media-section media-section--open">
@@ -50,6 +52,7 @@
               mode="tags"
               :tags="getTags"
               :selectedTagsIds="selectedMediaTags.map((t) => t._id)"
+              :find-tag="getTagById"
               :readonly="readOnly"
               @create="handleCreateTag"
               @remove="handleRemoveTag"
@@ -70,9 +73,10 @@
         </div>
 
         <!-- Media folder -->
-        <div class="media-section" v-if="getCurrentScope === 'organization'">
+        <div class="media-section" v-if="isOrganizationMediaList">
           <h4 class="section-title field-label">{{ $t("folders.folder") }}</h4>
           <FolderPickerField
+            :organization-id="organizationId"
             :value="reactiveSelectedMedia?.folderId || null"
             :readonly="readOnly || isProcessing"
             :title="folderPickerTitle"
@@ -138,7 +142,7 @@
               }}
             </Button>
             <Button
-              v-if="!isImpersonatingCurrentOrganization"
+              v-if="!isImpersonating"
               @click="handleDuplicate"
               :loading="duplicateLoading"
               :disabled="isProcessing"
@@ -161,9 +165,7 @@
           </div>
         </div>
 
-        <div
-          class="media-section"
-          v-if="!readOnly && getCurrentScope == 'organization'">
+        <div class="media-section" v-if="!readOnly && isOrganizationMediaList">
           <h4 class="section-title field-label">
             {{ $t("media_explorer.panel.danger_zone") }}
           </h4>
@@ -195,8 +197,10 @@ import InputSelector from "@/components/atoms/InputSelector.vue"
 import ChipTag from "@/components/atoms/ChipTag.vue"
 import Button from "@/components/atoms/Button.vue"
 import Tooltip from "@/components/atoms/Tooltip.vue"
+import Loading from "@/components/atoms/Loading.vue"
 import ModalDeleteConversations from "./ModalDeleteConversations.vue"
 import { mediaExplorerRightPanelMixin } from "@/mixins/mediaExplorerRightPanel.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 import FormInput from "@/components/molecules/FormInput.vue"
 import EMPTY_FIELD from "@/const/emptyField"
 import FolderPickerField from "@/components/folderPicker/FolderPickerField.vue"
@@ -207,12 +211,17 @@ import { mapGetters } from "vuex"
 
 export default {
   name: "MediaExplorerRightPanelItem",
-  mixins: [mediaExplorerRightPanelMixin, mediaScopeMixin],
+  mixins: [
+    mediaExplorerRightPanelMixin,
+    mediaScopeMixin,
+    organizationStoreMixin,
+  ],
   components: {
     InputSelector,
     ChipTag,
     Button,
     Tooltip,
+    Loading,
     ModalDeleteConversations,
     FormInput,
     FolderPickerField,
@@ -255,15 +264,35 @@ export default {
     }
   },
   computed: {
+    // The media's organization, the active one for a media without it
+    mediaOrganizationId() {
+      return (
+        this.selectedMedia?.organization?.organizationId ??
+        this.activeOrganizationId
+      )
+    },
+    // The panel acts on the media's organization: its tags and folders
+    organizationId() {
+      return this.mediaOrganizationId
+    },
+    // A media opens under its organization when the user belongs to it;
+    // one shared from another organization opens under the active one (the
+    // guard sends an organization the user is not in to the active one)
+    linkOrganizationId() {
+      return this.$store.getters["organizations/isInOrganization"](
+        this.mediaOrganizationId,
+      )
+        ? this.mediaOrganizationId
+        : this.activeOrganizationId
+    },
     folderPickerTitle() {
       return this.$tc("folders.picker.move_title", 1, {
         name: this.reactiveSelectedMedia?.name,
       })
     },
     ...mapGetters("organizations", [
-      "getCurrentScope",
-      "getCurrentOrganization",
-      "isImpersonatingCurrentOrganization",
+      "isOrganizationMediaList",
+      "isImpersonating",
     ]),
     reactiveSelectedMedia() {
       return this.selectedMedia
@@ -273,7 +302,7 @@ export default {
         name: "conversations transcription",
         params: {
           conversationId: this.reactiveSelectedMedia?._id,
-          organizationId: this.getCurrentOrganization?._id,
+          organizationId: this.linkOrganizationId,
         },
       }
     },
@@ -282,7 +311,7 @@ export default {
         name: "conversations subtitles",
         params: {
           conversationId: this.reactiveSelectedMedia?._id,
-          organizationId: this.getCurrentOrganization?._id,
+          organizationId: this.linkOrganizationId,
         },
       }
     },

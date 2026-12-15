@@ -62,11 +62,6 @@ export default {
   mounted() {
     this.fetchTokens()
   },
-  computed: {
-    // ...mapGetters("organizations", {
-    //   organizationId: "getCurrentOrganizationScope",
-    // }),
-  },
   methods: {
     async fetchTokens() {
       this.loading = true

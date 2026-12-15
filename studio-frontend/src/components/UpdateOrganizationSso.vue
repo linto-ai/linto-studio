@@ -97,7 +97,7 @@ const ADVANCED_FIELDS = ["authorizationUrl", "tokenUrl", "userInfoUrl"]
 export default {
   mixins: [formsMixin],
   props: {
-    currentOrganization: {
+    organization: {
       type: Object,
       required: true,
     },
@@ -170,7 +170,7 @@ export default {
   },
   computed: {
     organizationId() {
-      return this.currentOrganization._id
+      return this.organization._id
     },
     clientSecretPlaceholder() {
       if (!this.isConfigured) return ""

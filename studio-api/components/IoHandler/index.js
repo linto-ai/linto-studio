@@ -569,8 +569,16 @@ class IoHandler extends Component {
     }
   }
 
+  // Every folder event names its organization, so a client can route it
+  // without relying on the room it came through
   notify_folder_action(action, orgaId, folder) {
-    this.io.to(orgaId).emit(`folder_${action}`, folder)
+    this.io
+      .to(orgaId)
+      .emit(`folder_${action}`, { ...folder, organizationId: orgaId })
+  }
+
+  notify_folders_refresh(orgaId) {
+    this.io.to(orgaId).emit("folders_refresh", { organizationId: orgaId })
   }
 
   notify_session_cleared(orgaId, sessionId) {

@@ -117,7 +117,7 @@ export default {
       return this.$store.dispatch("mobileRecordings/openAudio", this.selectedId)
     },
     // The send page; a recording sent already starts from the organization
-    // it went to, one never sent from the default one.
+    // it went to, one never sent from the active one.
     openSendPage({ id, conversation: { organizationId } }) {
       this.sheetOpen = false
       this.$router

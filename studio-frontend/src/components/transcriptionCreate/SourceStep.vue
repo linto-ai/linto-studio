@@ -24,7 +24,8 @@
     <SourceNoticeBanner
       v-if="visibleNotice"
       :notice="visibleNotice"
-      :refusal="refusal" />
+      :refusal="refusal"
+      :organizationId="organizationId" />
 
     <ConversationCreateAudio
       v-if="draft.source === 'file'"
