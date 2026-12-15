@@ -1,8 +1,12 @@
 import type { Component } from "vue"
 import {
+  AArrowDown,
+  AArrowUp,
+  ALargeSmall,
   AlertTriangle,
   ArrowDown,
   Bold,
+  Captions,
   Check,
   ChevronDown,
   ClipboardList,
@@ -49,9 +53,13 @@ import {
 } from "lucide-vue-next"
 
 export const iconMap: Record<string, Component> = {
+  "a-arrow-down": AArrowDown,
+  "a-arrow-up": AArrowUp,
+  "a-large-small": ALargeSmall,
   "arrow-down": ArrowDown,
   warning: AlertTriangle,
   bold: Bold,
+  captions: Captions,
   check: Check,
   "chevron-down": ChevronDown,
   "clipboard-list": ClipboardList,

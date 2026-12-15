@@ -489,7 +489,9 @@ export interface WatermarkPluginApi {
 }
 
 export interface SubtitlePluginApi {
-  fontSize: Ref<number>
+  /** Read-only: changed through setFontSize, which keeps it in bounds. */
+  fontSize: Readonly<Ref<number>>
+  setFontSize(size: number): void
   isVisible: Ref<boolean>
   isFullscreen: Ref<boolean>
   enterFullscreen(): void
