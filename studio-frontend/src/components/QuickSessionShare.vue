@@ -63,29 +63,17 @@ export default {
     },
   },
   methods: {
+    // No success notification: the share button shows the sharing state
     async switchVisibility() {
       this.isUpdating = true
       const isUpdated = await this.$store.dispatch(
         "quickSession/switchQuickSessionVisibility",
       )
       this.isUpdating = false
-      this.notifyVisibilityUpdate(isUpdated)
-    },
-    notifyVisibilityUpdate(isUpdated) {
       if (!isUpdated) {
         this.$store.dispatch(
           "system/showError",
           this.$t("quick_session.share.update_error"),
-        )
-      } else if (this.isPublic) {
-        this.$store.dispatch(
-          "system/showSuccess",
-          this.$t("quick_session.share.now_public"),
-        )
-      } else {
-        this.$store.dispatch(
-          "system/showSuccess",
-          this.$t("quick_session.share.now_private"),
         )
       }
     },
