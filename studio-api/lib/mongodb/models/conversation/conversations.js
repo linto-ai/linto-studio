@@ -13,6 +13,7 @@ const organizationsModel = require(`../organization/organizations`)
 const LISTED = require(`${process.cwd()}/lib/dao/conversation/listed`)
 const TRASH = require(`${process.cwd()}/lib/dao/conversation/trash`)
 const { regexContains } = require(`${process.cwd()}/lib/utility/escapeRegex`)
+const usersModel = require(`../user/users`)
 
 const BSON_MAX_SIZE = 16 * 1024 * 1024
 class ConvoModel extends MongoModel {
@@ -55,6 +56,13 @@ class ConvoModel extends MongoModel {
       conversation.created = dateTime
       conversation.last_update = dateTime
       await this.stampExpiration(conversation)
+
+      if (
+        conversation.organization?.membersRight &&
+        (await usersModel.isExternalKey(conversation.owner))
+      ) {
+        conversation.organization.membersRight = RIGHTS.UNDEFINED
+      }
 
       if (conversation.text?.length > 0) {
         let docSize = calculateObjectSize(conversation)

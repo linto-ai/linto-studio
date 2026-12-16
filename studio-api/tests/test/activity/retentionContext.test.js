@@ -5,7 +5,7 @@ jest.mock("debug", () => () => () => {})
 jest.mock(`${process.cwd()}/lib/utility/axios`, () => ({}))
 jest.mock(`${process.cwd()}/lib/mongodb/models`, () => ({
   users: {
-    getById: jest.fn(async () => [
+    getByIdFilter: jest.fn(async () => [
       { firstname: "Tasks", lastname: "", email: "tasks@machine" },
     ]),
   },

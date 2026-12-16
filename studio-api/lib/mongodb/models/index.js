@@ -10,6 +10,7 @@ module.exports = {
   conversations: require("./conversation/conversations.js"),
   editorLocks: require("./editor/editorLocks.js"),
   editorRevisions: require("./editor/editorRevisions.js"),
+  externalEntitlements: require("./organization/externalEntitlements.js"),
   favorites: require("./user/favorites.js"),
   folders: require("./organization/folders.js"),
   kpi: {
