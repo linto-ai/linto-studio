@@ -1,5 +1,6 @@
 import isSessionStarted from "@/tools/session/isSessionStarted"
 import { getEnv } from "@/tools/getEnv"
+import { QUICK_SESSION_VISIBILITIES } from "@/const/sessionVisibility.js"
 
 export const sessionModelMixin = {
   data() {
@@ -8,6 +9,16 @@ export const sessionModelMixin = {
   computed: {
     name() {
       return this?.session?.name ?? ""
+    },
+    isQuickSession() {
+      return QUICK_SESSION_VISIBILITIES.includes(this?.session?.visibility)
+    },
+    // What the screen shows: a quick session's name (@userId) is an internal
+    // marker, never a title
+    displayName() {
+      return this.isQuickSession
+        ? this.$t("quick_session.display_name")
+        : this.name
     },
     id() {
       return this?.session?.id

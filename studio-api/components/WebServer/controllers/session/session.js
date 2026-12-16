@@ -22,6 +22,7 @@ const PublicToken = require(
 )
 
 const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
+const VISIBILITIES = require(`${process.cwd()}/lib/dao/session/visibilities`)
 const RIGHTS = require(`${process.cwd()}/lib/dao/conversation/rights`)
 const axios = require(`${process.cwd()}/lib/utility/axios`)
 const model = require(`${process.cwd()}/lib/mongodb/models`)
@@ -72,17 +73,23 @@ function quickMeetingName(userId) {
   return "@" + userId
 }
 
+// The visibility filter is what makes the lookup trustworthy: only the
+// quickMeeting routes write a quick meeting visibility, a name can be chosen
+// by anyone creating a session.
+const QUICK_MEETING_VISIBILITY_FILTER = VISIBILITIES.QUICK_MEETING.join(",")
+
 async function forceQueryParams(req, next) {
   try {
     if (req.body && Object.keys(req.body).length !== 0) {
       req.body.name = quickMeetingName(req.payload.data.userId)
-      req.body.visibility = "user"
+      req.body.visibility = VISIBILITIES.USER
       req.query.organizationId = req.params.organizationId || ""
 
       if (req.body.channel && req.body.channels.length === 1)
         throw new SessionError("Channel is required")
     } else {
       req.query.searchName = quickMeetingName(req.payload.data.userId)
+      req.query.visibility = QUICK_MEETING_VISIBILITY_FILTER
       req.query.organizationId = req.params.organizationId || ""
     }
 
@@ -98,7 +105,8 @@ async function createQuickMeeting(req, next) {
   const name = quickMeetingName(req.payload.data.userId)
   const url =
     `${process.env.SESSION_API_ENDPOINT}/sessions` +
-    `?visibility=user&statusList=${QUICK_MEETING_LIVE_STATUSES.join(",")}` +
+    `?visibility=${QUICK_MEETING_VISIBILITY_FILTER}` +
+    `&statusList=${QUICK_MEETING_LIVE_STATUSES.join(",")}` +
     `&searchName=${encodeURIComponent(name)}&limit=1`
 
   try {
@@ -112,6 +120,90 @@ async function createQuickMeeting(req, next) {
   }
 
   return forceQueryParams(req, next)
+}
+
+function isOwnQuickMeeting(session, userId) {
+  return (
+    VISIBILITIES.isQuickMeeting(session?.visibility) && session.owner === userId
+  )
+}
+
+// The owner shares their own quick meeting ("user-public"), or stops sharing
+// it ("user"): the visibility is the only field this route changes.
+async function restrictQuickMeetingVisibilityUpdate(req, next) {
+  try {
+    const visibility = req.body?.visibility
+    if (!VISIBILITIES.isQuickMeeting(visibility)) {
+      throw new SessionError(
+        `visibility must be one of: ${QUICK_MEETING_VISIBILITY_FILTER}`,
+      )
+    }
+
+    const session = await axios.get(
+      `${process.env.SESSION_API_ENDPOINT}/sessions/${req.params.id}?withCaptions=false`,
+    )
+    if (
+      !isOwnQuickMeeting(session, req.payload.data.userId) ||
+      session.organizationId !== req.params.organizationId
+    ) {
+      throw new SessionForbidden("Only its owner can share a quick meeting")
+    }
+
+    req.body = { visibility }
+    next()
+  } catch (err) {
+    next(err)
+  }
+}
+
+// Sessions-mode routes never write a quick meeting visibility: only the
+// quickMeeting routes do, so that it stays a trustworthy marker.
+async function refuseQuickMeetingVisibility(req, next) {
+  if (VISIBILITIES.isQuickMeeting(req.body?.visibility)) {
+    return next(
+      new SessionForbidden(
+        "A quick meeting visibility is set by the quick meeting routes only",
+      ),
+    )
+  }
+  next()
+}
+
+// Sessions-mode management routes: the session belongs to the route's
+// organization, and a quick meeting is managed by its owner only, whatever
+// their role (a meeting manager who got its id from its public link cannot
+// stop, edit or delete it).
+async function checkManagedSession(req, next) {
+  try {
+    const session = await axios.get(
+      `${process.env.SESSION_API_ENDPOINT}/sessions/${req.params.id}?withCaptions=false`,
+    )
+    if (session?.organizationId !== req.params.organizationId) {
+      throw new Unauthorized()
+    }
+    if (
+      VISIBILITIES.isQuickMeeting(session.visibility) &&
+      session.owner !== req.payload.data.userId
+    ) {
+      throw new SessionForbidden("A quick meeting is managed by its owner only")
+    }
+    next()
+  } catch (err) {
+    next(err)
+  }
+}
+
+// Proxy after-result of the member reads: a quick meeting is read by its
+// owner only. Anyone else follows a shared one through its public link.
+async function hideOthersQuickMeeting(jsonString, req) {
+  const session = JSON.parse(jsonString)
+  if (
+    VISIBILITIES.isQuickMeeting(session?.visibility) &&
+    session.owner !== req.payload.data.userId
+  ) {
+    throw new UnauthorizedProxy()
+  }
+  return jsonString
 }
 
 async function forwardSessionAliasPublic(req, next, res) {
@@ -195,18 +287,24 @@ async function generatPublicToken(jsonString, req) {
   return jsonString
 }
 
+// Listings never show the quick meetings of others, whatever the role, and
+// below meeting manager the private sessions of others either.
 async function filterPrivateSessions(jsonString, req) {
   try {
-    if (ROLES.hasRoleAccess(req.userRole, ROLES.MEETING_MANAGER))
-      return jsonString
-
     const body = JSON.parse(jsonString)
     const sessions = body.sessions
     if (!Array.isArray(sessions)) return jsonString
 
     const userId = req.payload.data.userId
+    const seesPrivateSessions = ROLES.hasRoleAccess(
+      req.userRole,
+      ROLES.MEETING_MANAGER,
+    )
     body.sessions = sessions.filter(
-      (session) => session.visibility !== "private" || session.owner === userId,
+      (session) =>
+        session.owner === userId ||
+        (!VISIBILITIES.isQuickMeeting(session.visibility) &&
+          (seesPrivateSessions || session.visibility !== VISIBILITIES.PRIVATE)),
     )
     body.totalItems = body.totalItems - (sessions.length - body.sessions.length)
     return JSON.stringify(body)
@@ -337,7 +435,7 @@ const checkTemplateMatchingOrganization =
 function cleanPublicSessionContent(jsonString) {
   try {
     let session = JSON.parse(jsonString)
-    if (session.visibility === "public") {
+    if (VISIBILITIES.isPublicLink(session.visibility)) {
       session.channels.forEach((channel) => {
         if (channel.streamEndpoints) {
           delete channel.streamEndpoints
@@ -356,7 +454,7 @@ function cleanPublicSessionContent(jsonString) {
 
 function cleanPublicChannelContent(jsonString) {
   let channel = JSON.parse(jsonString)
-  if (channel.visibility === "public") {
+  if (VISIBILITIES.isPublicLink(channel.visibility)) {
     delete channel.streamEndpoints
     return JSON.stringify(channel)
   }
@@ -429,6 +527,10 @@ async function attachOrganizationNotice(jsonString) {
 module.exports = {
   forceQueryParams,
   createQuickMeeting,
+  restrictQuickMeetingVisibilityUpdate,
+  refuseQuickMeetingVisibility,
+  checkManagedSession,
+  hideOthersQuickMeeting,
   forwardSessionAlias,
   forwardSessionAliasPublic,
   checkTranscriberProfileAccess,

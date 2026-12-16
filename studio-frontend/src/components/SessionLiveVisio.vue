@@ -11,6 +11,7 @@
             :showDelete="false"
             fakeStatus="active"
             :disablePauseResume="true" />
+          <QuickSessionShare v-if="isFirstChannelLive" :session="session" />
           <Button
             v-if="editorIsMobile && isFirstChannelLive"
             @click="toggleEditorSidebar"
@@ -59,6 +60,7 @@
 <script>
 import SessionLiveNG from "@/components/SessionLiveNG.vue"
 import SessionLiveActions from "@/components/SessionLiveActions.vue"
+import QuickSessionShare from "@/components/QuickSessionShare.vue"
 import VisioPlaceholder from "@/components/molecules/VisioPlaceholder.vue"
 import SessionEnded from "@/components/SessionEnded.vue"
 import PackPurchaseModal from "@/components-cloud/PackPurchaseModal.vue"
@@ -108,6 +110,7 @@ export default {
   components: {
     SessionLiveNG,
     SessionLiveActions,
+    QuickSessionShare,
     V2Layout,
     VisioPlaceholder,
     SessionEnded,

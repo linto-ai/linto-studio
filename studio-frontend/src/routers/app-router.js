@@ -51,6 +51,8 @@ import { pickDefaultOrganization } from "@/tools/organizations/pickDefaultOrgani
 // - mainListingPage: the page stops the global loader itself, once its list
 //   is loaded.
 // - sessionPage: not found when the deployment has no sessions.
+// - publicView: the session is shown through its public link only, the way
+//   an anonymous visitor sees it (read-only, no settings, full screen).
 // - conversationDetailPage: checks the user's right on :conversationId,
 //   before the organization. A conversation of an organization the user is
 //   a member of is shown under that organization: the URL is replaced with
@@ -898,6 +900,25 @@ let router = new Router({
           dynamic: true,
           entity: "session",
           showInBreadcrumb: true,
+        },
+      },
+    },
+    {
+      // The link a quick session is shared with: the live page as any
+      // visitor sees it, even an organization member
+      path: "/live/:sessionId",
+      name: "session public view",
+      components: {
+        default: () => import("../views/SessionLive.vue"),
+        ...defaultComponents,
+      },
+      props: defaultProps,
+      meta: {
+        public: true,
+        publicView: true,
+        sessionPage: true,
+        breadcrumb: {
+          showInBreadcrumb: false,
         },
       },
     },

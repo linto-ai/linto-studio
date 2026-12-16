@@ -1,5 +1,5 @@
 <template>
-  <LayoutV2 :fullscreen="isMobile && !isAuthenticated" noBreadcrumb>
+  <LayoutV2 :fullscreen="isFullscreen" noBreadcrumb>
     <template v-slot:breadcrumb-actions>
       <SessionHeader
         :sessionListRoute="sessionListRoute"
@@ -254,6 +254,13 @@ export default {
     // Mirrors the template condition that mounts SessionLiveNG.
     liveViewMounted() {
       return this.sessionLoaded && !!this.selectedChannel && !this.isTerminated
+    },
+    // A public view page (shared link) never shows the app around the live
+    isFullscreen() {
+      return (
+        (this.isMobile && !this.isAuthenticated) ||
+        this.$route.meta?.publicView === true
+      )
     },
     // An organization without a disclaimer has no button.
     hasOrganizationNotice() {

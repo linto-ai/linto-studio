@@ -10,6 +10,7 @@ const { computeCorsOptions } = require(`${process.cwd()}/lib/corsOrigin`)
 
 const model = require(`${process.cwd()}/lib/mongodb/models`)
 const SOCKET_EVENTS = require(`${process.cwd()}/lib/dao/log/socketEvent`)
+const VISIBILITIES = require(`${process.cwd()}/lib/dao/session/visibilities`)
 
 const { diffSessions, groupSessionsByOrg, stripStreamSecrets } = require(
   `${process.cwd()}/components/IoHandler/controllers/SessionHandling`,
@@ -70,17 +71,20 @@ async function checkSocketAccess(socket, roomId) {
     // Determine session access
     let allowed = false
 
-    if (session.visibility === "public" && !hasPassword) {
+    if (VISIBILITIES.isPublicLink(session.visibility) && !hasPassword) {
       allowed = true
     } else if (!isAuth) {
       denySocket(socket)
       return { allowed: false, userId: undefined }
     } else if (
-      session.visibility === "public" &&
+      VISIBILITIES.isPublicLink(session.visibility) &&
       sessionId === session.id &&
       hasPassword
     ) {
       allowed = true
+    } else if (VISIBILITIES.isQuickMeeting(session.visibility)) {
+      // A quick meeting not shared is followed by its owner only
+      allowed = session.owner === userId
     } else if (await sessionSocketAccess(session, userId)) {
       allowed = true
     } else if (session.visibility === "private" && session.owner === userId) {

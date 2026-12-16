@@ -36,6 +36,7 @@
             :showPauseResume="false"
             fakeStatus="active"
             @cleared="$emit('onSessionUpdated')" />
+          <QuickSessionShare v-if="isFirstChannelLive" :session="session" />
           <Button
             v-if="editorIsMobile && isFirstChannelLive"
             @click="toggleEditorSidebar"
@@ -114,6 +115,7 @@ import MicrophoneStatus from "@/components/molecules/MicrophoneStatus.vue"
 import MicrophonePlaceholder from "@/components/molecules/MicrophonePlaceholder.vue"
 import SessionSetupMicrophone from "@/components/SessionSetupMicrophone.vue"
 import SessionLiveActions from "@/components/SessionLiveActions.vue"
+import QuickSessionShare from "@/components/QuickSessionShare.vue"
 import SessionEnded from "@/components/SessionEnded.vue"
 import PackPurchaseModal from "@/components-cloud/PackPurchaseModal.vue"
 import TabLock from "@/lib/TabLock.js"
@@ -211,6 +213,7 @@ export default {
     MicrophonePlaceholder,
     SessionSetupMicrophone,
     SessionLiveActions,
+    QuickSessionShare,
     SessionEnded,
     PackPurchaseModal,
   },

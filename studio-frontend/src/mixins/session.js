@@ -88,7 +88,10 @@ export const sessionMixin = {
       const organizationId =
         this.sessionOrganizationId ?? this.activeOrganizationId
       let sessionRequest = null
-      if (organizationId && !this.usedPassword) {
+      // A public view page goes straight to the public link: a member who
+      // opens it must not get the member page (settings, actions, editing)
+      const isPublicViewPage = this.$route.meta?.publicView === true
+      if (organizationId && !this.usedPassword && !isPublicViewPage) {
         sessionRequest = await apiGetSession(organizationId, this.sessionId, {
           withCaptions: false,
         })

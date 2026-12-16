@@ -18,6 +18,10 @@ const {
 const {
   forceQueryParams,
   createQuickMeeting,
+  restrictQuickMeetingVisibilityUpdate,
+  refuseQuickMeetingVisibility,
+  checkManagedSession,
+  hideOthersQuickMeeting,
   forwardSessionAlias,
   forwardSessionAliasPublic,
   checkTranscriberProfileAccess,
@@ -27,7 +31,6 @@ const {
   generatPublicToken,
   filterPrivateSessions,
   hideStreamEndpoints,
-  checkSessionMatchingOrganization,
   checkTemplateMatchingOrganization,
   checkChannelsSecurityLevel,
   checkSessionMembersRight,
@@ -160,6 +163,7 @@ module.exports = (webServer) => {
             executeBeforeResult: forwardSessionAlias,
             executeAfterResult: [
               afterProxyAccess,
+              hideOthersQuickMeeting,
               hideStreamEndpoints,
               annotateSessionCaptions,
               attachOrganizationNotice,
@@ -172,6 +176,7 @@ module.exports = (webServer) => {
             executeBeforeResult: forwardSessionAlias,
             executeAfterResult: [
               afterProxyAccess,
+              hideOthersQuickMeeting,
               hideStreamEndpoints,
               annotateSessionCaptions,
             ],
@@ -235,6 +240,13 @@ module.exports = (webServer) => {
             executeBeforeResult: storeQuickMeetingFromStop.bind(webServer),
             executeAfterResult: [settleStopWithoutConversation],
           },
+          {
+            // Share (public) or stop sharing (user): no forwardParams, the
+            // visibility is the only field sent
+            path: "/organizations/:organizationId/quickMeeting/:id",
+            method: ["patch"],
+            executeBeforeResult: restrictQuickMeetingVisibilityUpdate,
+          },
         ],
         requireAuth: true,
         orgaPermissionAccess: PERMISSIONS.MICROPHONE,
@@ -274,6 +286,7 @@ module.exports = (webServer) => {
             method: ["post"],
             forwardParams: proxyForwardParams,
             executeBeforeResult: chainBeforeResult(
+              refuseQuickMeetingVisibility,
               checkSessionMembersRight,
               checkChannelsSecurityLevel,
             ),
@@ -283,7 +296,8 @@ module.exports = (webServer) => {
             method: ["put", "patch"],
             forwardParams: proxyForwardParams,
             executeBeforeResult: chainBeforeResult(
-              checkSessionMatchingOrganization,
+              refuseQuickMeetingVisibility,
+              checkManagedSession,
               checkSessionMembersRight,
             ),
           },
@@ -291,32 +305,35 @@ module.exports = (webServer) => {
             path: "/organizations/:organizationId/sessions/:id",
             method: ["delete"],
             forwardParams: proxyForwardParams,
-            executeBeforeResult: storeSessionFromStop.bind(webServer),
+            executeBeforeResult: chainBeforeResult(
+              checkManagedSession,
+              storeSessionFromStop.bind(webServer),
+            ),
             executeAfterResult: [settleStopWithoutConversation],
           },
           {
             path: "/organizations/:organizationId/sessions/:id/stop",
             method: ["put"],
             forwardParams: proxyForwardParams,
-            executeBeforeResult: checkSessionMatchingOrganization,
+            executeBeforeResult: checkManagedSession,
           },
           {
             path: "/organizations/:organizationId/sessions/:id/pause",
             method: ["put"],
             forwardParams: proxyForwardParams,
-            executeBeforeResult: checkSessionMatchingOrganization,
+            executeBeforeResult: checkManagedSession,
           },
           {
             path: "/organizations/:organizationId/sessions/:id/resume",
             method: ["put"],
             forwardParams: proxyForwardParams,
-            executeBeforeResult: checkSessionMatchingOrganization,
+            executeBeforeResult: checkManagedSession,
           },
           {
             path: "/organizations/:organizationId/sessions/:id/clear",
             method: ["put"],
             forwardParams: proxyForwardParams,
-            executeBeforeResult: checkSessionMatchingOrganization,
+            executeBeforeResult: checkManagedSession,
           },
         ],
         requireAuth: true,

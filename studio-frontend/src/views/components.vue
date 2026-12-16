@@ -152,6 +152,12 @@
         :can-buy-live-pack="banner.canBuyLivePack" />
     </div>
 
+    <h3>ShareButton - private / public</h3>
+    <div class="flex gap-medium">
+      <ShareButton :isPublic="false" />
+      <ShareButton :isPublic="true" />
+    </div>
+
     <h3>Headings - h1 to h5</h3>
     <div class="flex col gap-tiny">
       <h1>Heading 1</h1>
@@ -411,6 +417,7 @@ import PackLot from "@/components-cloud/PackLot.vue"
 import PackOffer from "@/components-cloud/PackOffer.vue"
 import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
 import SessionStatusBanner from "@/components/molecules/SessionStatusBanner.vue"
+import ShareButton from "@/components/molecules/ShareButton.vue"
 import { computePackGroups } from "@/tools/billing/pack/computePackGroups"
 import { computePackLots } from "@/tools/billing/pack/computePackLots"
 import LanguagePicker from "@/components/transcriptionCreate/LanguagePicker.vue"
@@ -757,6 +764,7 @@ export default {
     PackOffer,
     NotificationBanner,
     SessionStatusBanner,
+    ShareButton,
     LanguagePicker,
     BareModal,
     FolderPicker,

@@ -2365,7 +2365,21 @@
         "subtitle": "Vous ne pouvez enregistrer qu'une seule visioconférence à la fois. Affichez la transcription ou terminez l'enregistrement en cours pour en démarrer un nouveau.",
         "continue_button": "Afficher la transcription"
       }
-    }
+    },
+    "share": {
+      "button": "Partager",
+      "state_public": "Session publique",
+      "state_private": "Session privée",
+      "modal_title": "Partager la session",
+      "public_access_label": "Accès public",
+      "public_access_description": "Toute personne qui a le lien peut suivre cette page en direct, sans se connecter.",
+      "link_label": "Lien à partager",
+      "copy_button": "Copier le lien",
+      "now_public": "La session est publique",
+      "now_private": "Les nouveaux visiteurs ne pourront plus ouvrir le lien",
+      "update_error": "Impossible de modifier l'accès à la session"
+    },
+    "display_name": "Enregistrement"
   },
   "share_menu": {
     "invite_new_user": "Inviter un nouvel utilisateur",

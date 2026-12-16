@@ -1,5 +1,9 @@
 import { sendRequest } from "../../tools/request/sendRequest"
 import { API_ENDPOINTS } from "@/const/apiEndpoints.js"
+import { QUICK_SESSION_VISIBILITIES } from "@/const/sessionVisibility.js"
+
+// Session listings leave the quick sessions out, shared or not
+const QUICK_SESSION_VISIBILITY_FILTER = QUICK_SESSION_VISIBILITIES.join(",")
 
 const BASE_API = API_ENDPOINTS.api
 const SESSION_PAGE_SIZE = 100
@@ -242,7 +246,7 @@ export async function apiSearchSessionByName(
     {
       searchName: sessionName,
       organizationId: organizationScope,
-      excludeVisibility: "user",
+      excludeVisibility: QUICK_SESSION_VISIBILITY_FILTER,
     },
     notif,
   )
@@ -258,7 +262,7 @@ export async function apiGetActiveSessions(organizationScope, notif) {
     {
       statusList: "active, ready",
       organizationId: organizationScope,
-      excludeVisibility: "user",
+      excludeVisibility: QUICK_SESSION_VISIBILITY_FILTER,
     },
     notif,
   )
@@ -269,7 +273,10 @@ export async function apiGetActiveSessions(organizationScope, notif) {
 export async function apiGetSessionsPaginated(
   organizationScope,
   page = 0,
-  { pageSize = DEFAULT_PAGE_SIZE, excludeVisibility = "user" } = {},
+  {
+    pageSize = DEFAULT_PAGE_SIZE,
+    excludeVisibility = QUICK_SESSION_VISIBILITY_FILTER,
+  } = {},
 ) {
   const params = {
     organizationId: organizationScope,
@@ -302,7 +309,7 @@ export async function apiCountActiveSessions(organizationScope, notif) {
       limit: 1,
       statusList: "active",
       organizationId: organizationScope,
-      excludeVisibility: "user",
+      excludeVisibility: QUICK_SESSION_VISIBILITY_FILTER,
     },
     notif,
   )
@@ -317,7 +324,7 @@ export async function apiGetFutureSessions(organizationScope, notif) {
     "get",
     {
       organizationId: organizationScope,
-      excludeVisibility: "user",
+      excludeVisibility: QUICK_SESSION_VISIBILITY_FILTER,
     },
     notif,
   )
@@ -331,7 +338,7 @@ export async function apiCountFutureSessions(organizationScope, notif) {
       limit: 1,
       status: "ready",
       organizationId: organizationScope,
-      excludeVisibility: "user",
+      excludeVisibility: QUICK_SESSION_VISIBILITY_FILTER,
     },
     notif,
   )
@@ -367,7 +374,7 @@ export async function apiGetSessionsBetweenDates(
     "get",
     {
       organizationId: organizationScope,
-      excludeVisibility: "user",
+      excludeVisibility: QUICK_SESSION_VISIBILITY_FILTER,
       "scheduleOn[before]": end_date,
       "scheduleOn[after]": start_date,
     },
@@ -455,7 +462,7 @@ export async function apiDeleteSession(
   let resRequest
   if (name) {
     resRequest = await sendRequest(
-      `${BASE_API}/organizations/${organizationScope}/sessions/${sessionId}?name=${name}&force=true`,
+      `${BASE_API}/organizations/${organizationScope}/sessions/${sessionId}?name=${encodeURIComponent(name)}&force=true`,
       { method: "delete" },
       {},
       notif,
@@ -597,24 +604,31 @@ export async function apiDeleteQuickSession(
   { name, trash = false, force } = {},
   notif,
 ) {
-  let resRequest
-  if (name) {
-    resRequest = await sendRequest(
-      `${BASE_API}/organizations/${organizationScope}/quickMeeting/${sessionId}?name=${name}&trash=${trash ? "true" : "false"}&force=${force ? "true" : "false"}`,
-      { method: "delete" },
-      {},
-      notif,
-    )
-  } else {
-    resRequest = await sendRequest(
-      `${BASE_API}/organizations/${organizationScope}/quickMeeting/${sessionId}`,
-      { method: "delete" },
-      {},
-      notif,
-    )
-  }
+  const query = new URLSearchParams({
+    trash: trash ? "true" : "false",
+    force: force ? "true" : "false",
+  })
+  if (name) query.set("name", name)
 
-  return resRequest
+  return await sendRequest(
+    `${BASE_API}/organizations/${organizationScope}/quickMeeting/${sessionId}?${query}`,
+    { method: "delete" },
+    {},
+    notif,
+  )
+}
+
+// visibility: "user-public" shares the quick session, "user" stops sharing it
+export async function apiUpdateQuickSessionVisibility(
+  organizationScope,
+  sessionId,
+  visibility,
+) {
+  return await sendRequest(
+    `${BASE_API}/organizations/${organizationScope}/quickMeeting/${sessionId}`,
+    { method: "patch" },
+    { visibility },
+  )
 }
 
 export async function apiStartBot(organizationScope, payload, notif) {

@@ -8,6 +8,7 @@ import {
   apiDeleteQuickSession,
   apiPauseSession,
   apiResumeSession,
+  apiUpdateQuickSessionVisibility,
 } from "@/api/studio-api/session.js"
 import { capitalizeFirstLetter } from "@/tools/capitalizeFirstLetter.js"
 
@@ -116,6 +117,29 @@ const actions = {
       { root: true },
     )
     return true
+  },
+  // "user-public" shares the quick session, "user" stops sharing it. Shown at
+  // once, put back if the server refuses (a switch already flipped by the
+  // user flips back). Returns whether the server accepted it.
+  async updateQuickSessionVisibility({ commit, getters }, visibility) {
+    const {
+      id,
+      organizationId,
+      visibility: previousVisibility,
+    } = getters.quickSession
+    commit("sessions/updateOrCreateSession", { id, visibility }, { root: true })
+    const req = await apiUpdateQuickSessionVisibility(
+      organizationId,
+      id,
+      visibility,
+    )
+    if (req.status !== "error") return true
+    commit(
+      "sessions/updateOrCreateSession",
+      { id, visibility: previousVisibility },
+      { root: true },
+    )
+    return false
   },
   async resumeQuickSession({ commit, getters }) {
     const req = await apiResumeSession(
