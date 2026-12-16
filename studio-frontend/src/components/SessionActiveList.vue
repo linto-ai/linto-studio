@@ -30,7 +30,7 @@ import Pagination from "@/components/molecules/Pagination.vue"
 export default {
   mixins: [genericSessionList],
   props: {
-    currentOrganizationScope: {
+    organizationId: {
       type: String,
       required: true,
     },
@@ -53,7 +53,7 @@ export default {
     async fetchSessions() {
       try {
         const result = await apiGetSessionsPaginated(
-          this.currentOrganizationScope,
+          this.organizationId,
           this.currentPage,
         )
         this.setSessionList(

@@ -7,15 +7,13 @@
       v-else-if="quickSessionBot"
       :quickSessionBot="quickSessionBot"
       @onSave="saveSession"
-      :session="quickSession"
-      :currentOrganizationScope="currentOrganizationScope">
+      :session="quickSession">
     </SessionLiveVisio>
 
     <SessionLiveMicrophone
       v-else
       ref="sessionLiveMicrophone"
       @onSave="saveSession"
-      :currentOrganizationScope="currentOrganizationScope"
       :session="quickSession">
     </SessionLiveMicrophone>
     <!-- Nothing left to save once the session ended elsewhere -->
@@ -49,10 +47,6 @@ export default {
   props: {
     userInfo: {
       type: Object,
-      required: true,
-    },
-    currentOrganizationScope: {
-      type: String,
       required: true,
     },
   },

@@ -75,7 +75,9 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
+import { mapOrgActions } from "@/tools/store/mapOrgActions.js"
 import EMPTY_FIELD from "@/const/emptyField"
 import { formsMixin } from "@/mixins/forms.js"
 import FormInput from "@/components/molecules/FormInput.vue"
@@ -126,8 +128,12 @@ export default {
     }
   },
   computed: {
-    ...mapGetters("organizations", {
-      dictionaries: "getHotwordDictionaries",
+    // The organization of the prop, shown by the settings modal
+    org() {
+      return createOrganizationStoreAccessor(this.$store, this.organizationId)
+    },
+    ...mapOrgGetters({
+      dictionaries: { name: "hotwords/dictionaries", fallback: [] },
     }),
     columns() {
       return [
@@ -162,13 +168,21 @@ export default {
     this.fetchDictionaries()
   },
   methods: {
+    ...mapOrgActions({
+      reloadHotwordDictionaries: "hotwords/reload",
+    }),
     notify(message, type) {
       this.$store.dispatch("system/addNotification", { message, type })
     },
     async fetchDictionaries() {
       this.loading = true
-      await this.$store.dispatch("organizations/loadHotwordDictionaries")
-      this.loading = false
+      try {
+        await this.reloadHotwordDictionaries()
+      } catch (error) {
+        console.error("cannot load the hotword dictionaries", error)
+      } finally {
+        this.loading = false
+      }
     },
     startCreate() {
       this.openForm({ _id: null, name: "", description: "", words: [] })

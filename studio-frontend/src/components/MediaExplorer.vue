@@ -15,29 +15,30 @@
         :all-medias="medias"
         :selected-media-ids.sync="selectedMediaIds">
         <template #actions>
-          <IsMobile>
-            <div
-              class="flex gap-small"
-              v-if="
-                selectedMedias.length > 0 && !isImpersonatingCurrentOrganization
-              ">
-              <ConversationShareMultiple
-                :selectedConversations="selectedMedias"
-                :currentOrganizationScope="currentOrganizationScope"
-                :userInfo="userInfo"
-                @unselect="unselectMedias" />
-              <Button
-                @click="showDeleteModal = true"
-                :label="$t('media_explorer.delete')"
-                size="sm"
-                intent="destructive"
-                icon="trash"
-                variant="secondary" />
-            </div>
-            <template #desktop>
-              <slot name="header-actions" v-if="$slots['header-actions']" />
-            </template>
-          </IsMobile>
+          <!-- Actions on the selected medias. A list replacing them renders
+          a component even when it shows nothing: an empty slot falls back. -->
+          <slot name="selection-actions" :selectedMedias="selectedMedias">
+            <IsMobile>
+              <div
+                class="flex gap-small"
+                v-if="selectedMedias.length > 0 && !isImpersonating">
+                <ConversationShareMultiple
+                  :selectedConversations="selectedMedias"
+                  :userInfo="userInfo"
+                  @unselect="unselectMedias" />
+                <Button
+                  @click="showDeleteModal = true"
+                  :label="$t('media_explorer.delete')"
+                  size="sm"
+                  intent="destructive"
+                  icon="trash"
+                  variant="secondary" />
+              </div>
+              <template #desktop>
+                <slot name="header-actions" v-if="$slots['header-actions']" />
+              </template>
+            </IsMobile>
+          </slot>
         </template>
       </MediaExplorerHeader>
 
@@ -59,14 +60,22 @@
               </slot>
             </div>
             <!-- Media items -->
-            <MediaExplorerItem
-              v-for="(media, index) in medias"
-              :key="`media-explorer-item-${media._id}-${index}`"
-              :media="media"
-              :selected-media-ids.sync="selectedMediaIds"
-              @share="handleShareAction"
-              @details="handleDetailsAction"
-              class="media-explorer__body__item" />
+            <template v-for="(media, index) in medias">
+              <slot
+                name="item"
+                :media="media"
+                :index="index"
+                :selectedMediaIds="selectedMediaIds"
+                :setSelectedMediaIds="setSelectedMediaIds">
+                <MediaExplorerItem
+                  :key="`media-explorer-item-${media._id}-${index}`"
+                  :media="media"
+                  :selected-media-ids.sync="selectedMediaIds"
+                  @share="handleShareAction"
+                  @details="handleDetailsAction"
+                  class="media-explorer__body__item" />
+              </slot>
+            </template>
           </div>
           <div
             v-if="!loading"
@@ -82,8 +91,9 @@
         <IsMobile>
           <template #desktop>
             <MediaExplorerRightPanel
-              v-if="selectedMedias.length > 0 && currentOrganizationScope"
-              :currentOrganizationScope="currentOrganizationScope"
+              v-if="
+                withRightPanel && selectedMedias.length > 0 && organizationId
+              "
               :selected-medias="selectedMedias"
               :selected-media-ids.sync="selectedMediaIds"
               :active-tab.sync="panelActiveTab"
@@ -105,6 +115,8 @@
 import { mapGetters } from "vuex"
 
 import { mediaScopeMixin } from "@/mixins/mediaScope"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgActions } from "@/tools/store/mapOrgActions.js"
 
 import MediaExplorerHeader from "@/components/MediaExplorerHeader.vue"
 import MediaExplorerItem from "@/components/MediaExplorerItem.vue"
@@ -116,7 +128,7 @@ import Loading from "@/components/atoms/Loading.vue"
 import IsMobile from "@/components/atoms/IsMobile.vue"
 
 export default {
-  mixins: [mediaScopeMixin],
+  mixins: [mediaScopeMixin, organizationStoreMixin],
   name: "MediaExplorer",
   components: {
     MediaExplorerHeader,
@@ -145,15 +157,20 @@ export default {
       type: [String, null],
       default: null,
     },
+    // Details of the selected medias, beside the list (desktop only)
+    withRightPanel: {
+      type: Boolean,
+      default: true,
+    },
   },
   computed: {
-    ...mapGetters("tags", ["getExploreSelectedTags"]),
     ...mapGetters("user", { userInfo: "getUserInfos" }),
-    ...mapGetters("organizations", {
-      currentOrganizationScope: "getCurrentOrganizationScope",
-    }),
     ...mapGetters("system", { pageIsLoading: "isLoading" }),
-    ...mapGetters("organizations", ["isImpersonatingCurrentOrganization"]),
+    ...mapGetters("organizations", ["isImpersonating"]),
+    // The explorer shows the active organization's medias
+    organizationId() {
+      return this.activeOrganizationId
+    },
     selectedMedias() {
       return this.medias.filter((m) => this.selectedMediaIds.includes(m._id))
     },
@@ -181,7 +198,7 @@ export default {
       )
     },
     hasMore() {
-      return this.$store.state[this.storeScope].pagination.hasMore
+      return this.mediaListState?.pagination.hasMore ?? false
     },
   },
   data() {
@@ -196,17 +213,23 @@ export default {
       panelTabOverride: null,
     }
   },
-  mounted() {
-    // Lazily load M2M-augmented users so the owner of a media created by
-    // an API key (e.g. an automated Meet transcription) can be resolved
-    // with its real name and avatar instead of falling back to
-    // "Private user" + the default picture.
-    this.$store.dispatch("organizations/loadCurrentOrganizationAllUsers")
-  },
   beforeDestroy() {
     this.cleanupObserver()
   },
   watch: {
+    // Lazily load the users with the API keys so the owner of a media
+    // created by an API key (e.g. an automated Meet transcription) shows
+    // its real name and avatar instead of "Private user". Per
+    // organization: the explorer stays mounted when it changes.
+    organizationId: {
+      handler(organizationId) {
+        if (!organizationId) return
+        this.loadOrganizationAllUsers().catch((error) =>
+          console.error("Organization users load failed", error),
+        )
+      },
+      immediate: true,
+    },
     selectedMediaIds() {
       this.panelActiveTab = this.panelTabOverride ?? "overview"
       this.panelTabOverride = null
@@ -258,6 +281,7 @@ export default {
     },
   },
   methods: {
+    ...mapOrgActions({ loadOrganizationAllUsers: "members/loadAllUsers" }),
     handleShareAction(mediaId) {
       this.panelTabOverride = "share"
       this.selectedMediaIds = [mediaId]
@@ -270,6 +294,10 @@ export default {
       this.selectedMediaIds = this.selectedMediaIds.filter(
         (id) => !mediaIds.includes(id),
       )
+    },
+    // Selection setter of the items rendered through the item slot
+    setSelectedMediaIds(ids) {
+      this.selectedMediaIds = ids
     },
     reset() {
       this.selectedMediaIds = []

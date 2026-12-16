@@ -4,7 +4,7 @@
       <div class="flex1 flex align-center gap-small">
         <h1 v-if="organization" class="flex1">{{ organization.name }}</h1>
         <Button
-          @click="viewAsOrganization(organizationId)"
+          @click="viewAsOrganization(shownOrganizationId)"
           variant="tertiary"
           icon="eye"
           style="white-space: nowrap"
@@ -12,7 +12,7 @@
         <Button
           :to="{
             name: 'backoffice-activityList',
-            query: { tab: 'sessions_kpi', org: organizationId },
+            query: { tab: 'sessions_kpi', org: shownOrganizationId },
           }"
           variant="tertiary"
           icon="chart-pie"
@@ -21,21 +21,22 @@
       </div>
     </template>
     <SettingsPage v-if="organization">
-      <UpdateOrganizationForm :currentOrganization="organization" />
-      <UpdateOrganizationMediaRetention :currentOrganization="organization" />
-      <UpdateOrganizationMatchingUsers :currentOrganization="organization" />
-      <UpdateOrganizationPermissions :currentOrganization="organization" />
+      <UpdateOrganizationForm :organization="organization" />
+      <UpdateOrganizationMediaRetention :organization="organization" />
+      <UpdateOrganizationMatchingUsers :organization="organization" />
+      <UpdateOrganizationPermissions :organization="organization" />
       <UpdateOrganizationSecurityLevel
         v-if="enableSecurityLevel"
-        :currentOrganization="organization" />
+        :organization="organization" />
       <UpdateOrganizationUsers
-        :currentOrganization="organization"
+        :organization="organization"
         :userInfo="userInfo" />
-      <UpdateOrganizationTranscriberProfiles :organizationId="organizationId" />
+      <UpdateOrganizationTranscriberProfiles
+        :organizationId="shownOrganizationId" />
       <IsCloud>
-        <BackofficeOrgBilling :organizationId="organizationId" />
+        <BackofficeOrgBilling :organizationId="shownOrganizationId" />
       </IsCloud>
-      <ApiTokenSettings :organizationId="organizationId" />
+      <ApiTokenSettings :organizationId="shownOrganizationId" />
       <SettingsSection
         variant="danger"
         :title="$t('organisation.danger_zone')"
@@ -53,8 +54,8 @@
     </SettingsPage>
     <ModalDeleteOrganization
       v-if="displayDeleteModal"
-      :currentOrganization="organization"
-      :currentOrganizationScope="organizationId"
+      :organization="organization"
+      :organizationId="shownOrganizationId"
       @on-confirm="confirmDeletion"
       @on-cancel="closeDeleteModal" />
   </MainContentBackoffice>
@@ -94,7 +95,7 @@ export default {
   data() {
     return {
       loading: true,
-      organizationId: this.$route.params.organizationId,
+      shownOrganizationId: this.$route.params.shownOrganizationId,
       organization: null,
       displayDeleteModal: false,
     }
@@ -119,7 +120,7 @@ export default {
     // would reset every block and send the scroll back to the top.
     async fetchOrganization() {
       this.loading = this.organization === null
-      this.organization = await apiGetOrganizationById(this.organizationId)
+      this.organization = await apiGetOrganizationById(this.shownOrganizationId)
       this.loading = false
     },
     closeDeleteModal() {

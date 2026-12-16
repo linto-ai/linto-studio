@@ -1,22 +1,11 @@
 <template>
   <div id="app">
     <div id="app-view" class="flex col flex1">
-      <!-- <keep-alive>
-        <router-view
-          v-if="isAuthenticated"
-          name="AppHeader"
-          :currentOrganizationScope="currentOrganizationScope"
-          :userInfo="user"
-          :userOrganizations="userOrganizations"
-          :currentOrganization="currentOrganization"></router-view> 
-      </keep-alive> -->
       <div class="app-view-content flex col flex1">
         <router-view
           :key="$route.name"
           :userInfo="user"
-          :userOrganizations="userOrganizations"
-          :currentOrganizationScope="currentOrganizationScope"
-          :currentOrganization="currentOrganization" />
+          :userOrganizations="userOrganizations" />
       </div>
       <AppSettingsModal />
       <OnboardingWizard />
@@ -72,22 +61,19 @@ export default {
     ...mapGetters("system", { isLoading: "isLoading" }),
     ...mapGetters("organizations", {
       userOrganizations: "getOrganizationsAsArray",
-      currentOrganization: "getCurrentOrganization",
     }),
-    currentOrganizationScope: function () {
-      return this.$route.params.organizationId
-    },
     isPublicPage: function () {
       return this.$route.meta.public
     },
     isAuthenticated: function () {
       return this.$store.getters["auth/isLoggedIn"]
     },
-    // The scope set by the router, without the default organization fallback
-    // of getCurrentOrganizationScope: subscribing to it first, while the
-    // route's organization is still loading, would watch a stale org.
-    sessionsOrganizationId() {
-      return this.$store.state.organizations.currentOrganizationScope
+    // The active organization, kept on org-less pages. None before the
+    // first navigation is confirmed: the organization seeded at boot may be
+    // replaced by the route's at once.
+    activeOrganizationId() {
+      if (this.$route.matched.length === 0) return null
+      return this.$store.getters["organizations/activeOrganizationId"]
     },
   },
   beforeCreate() {
@@ -133,9 +119,9 @@ export default {
   },
   watch: {
     // One feed of the organization sessions for the whole app, following
-    // the current organization: pages read the sessions store and never
+    // the active organization: pages read the sessions store and never
     // subscribe themselves (public links use their own connection).
-    sessionsOrganizationId: {
+    activeOrganizationId: {
       handler(organizationId) {
         if (this.isAuthenticated && organizationId) {
           this.$apiEventWS.subscribeSessionsUpdate(organizationId)

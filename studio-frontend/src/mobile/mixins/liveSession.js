@@ -34,12 +34,14 @@ export const liveSessionMixin = {
     isVisio() {
       return this.quickSessionBot !== null
     },
-    organizationId() {
-      return this.$store.getters["organizations/getCurrentOrganizationScope"]
+    // The quick session's own organization: it may run in another
+    // organization than the workspace shown.
+    sessionOrganizationId() {
+      return this.session?.organizationId ?? null
     },
     // The organization liveCreditMixin buys live minutes for
     liveOrganizationId() {
-      return this.organizationId
+      return this.sessionOrganizationId
     },
     channel() {
       return this.session?.channels?.[0] ?? null
@@ -62,7 +64,7 @@ export const liveSessionMixin = {
       this.$router.replace({ name: "live" })
       return
     }
-    this.socket.subscribeSessionsUpdate(this.organizationId)
+    this.socket.subscribeSessionsUpdate(this.sessionOrganizationId)
     // Back from a pack payment, the live is paused (quickSessionPauseMixin)
     // and the server refuses to resume it until the webhook credits the
     // pack: the microphone, which resumes it, waits for the credit.

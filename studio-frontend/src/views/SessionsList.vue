@@ -3,10 +3,10 @@
     <Tabs v-model="activeTab" :tabs="tabs"></Tabs>
     <SessionWeekList
       v-if="activeTab == 'timeline'"
-      :currentOrganizationScope="currentOrganizationScope"></SessionWeekList>
+      :organizationId="organizationId"></SessionWeekList>
     <SessionActiveList
       v-else
-      :currentOrganizationScope="currentOrganizationScope"></SessionActiveList>
+      :organizationId="organizationId"></SessionActiveList>
   </LayoutV2>
 </template>
 <script>
@@ -25,7 +25,9 @@ import LayoutV2 from "@/layouts/v2-layout.vue"
 
 export default {
   props: {
-    currentOrganizationScope: {
+    // The route's param (route props), which the router makes the active
+    // organization
+    organizationId: {
       type: String,
       required: true,
     },
@@ -49,9 +51,7 @@ export default {
     async fetchCountActiveSessions() {
       this.loading = true
       try {
-        const count = await apiCountActiveSessions(
-          this.currentOrganizationScope,
-        )
+        const count = await apiCountActiveSessions(this.organizationId)
         this.countActiveSessions = count
       } catch (e) {
         console.error(e)
@@ -63,9 +63,7 @@ export default {
     async fetchCountFutureSessions() {
       this.loading = true
       try {
-        const count = await apiCountFutureSessions(
-          this.currentOrganizationScope,
-        )
+        const count = await apiCountFutureSessions(this.organizationId)
         this.countFutureSessions = count
       } catch (e) {
         console.error(e)
@@ -78,7 +76,7 @@ export default {
     //   this.loading = true
     //   try {
     //     const sessions = await apiGetFutureSessions(
-    //       this.currentOrganizationScope,
+    //       this.organizationId,
     //     )
     //     this.startedSessions = sessions.sessions
     //   } catch (e) {

@@ -55,7 +55,7 @@
               </a>
             </li> -->
           </ul>
-          <template v-if="!isImpersonatingCurrentOrganization">
+          <template v-if="!isImpersonating">
             <h4 class="section-caption">{{ orgaName }}</h4>
 
             <ul>
@@ -173,29 +173,30 @@
         <UserSettingsPreferences />
       </div>
 
-      <template v-if="!isImpersonatingCurrentOrganization">
+      <!-- The organization's detail may still be loading (an organization
+           whose module was just registered) -->
+      <template v-if="!isImpersonating && organization">
         <div v-if="selectedTab === 'tags'" class="app-settings__section">
-          <TagManagement />
+          <TagManagement :organizationId="organizationId" />
         </div>
         <div
           v-if="selectedTab === 'organization-information'"
           class="app-settings__section">
           <SettingsPage>
-            <UpdateOrganizationForm
-              :currentOrganization="currentOrganization" />
+            <UpdateOrganizationForm :organization="organization" />
             <UpdateOrganizationMediaRetention
               v-if="isAdmin"
-              :currentOrganization="currentOrganization" />
-            <!-- <DevSubscribeButtons :currentOrganization="currentOrganization" /> -->
+              :organization="organization" />
+            <!-- <DevSubscribeButtons :organization="organization" /> -->
             <UpdateOrganizationDeletion
               v-if="isAdmin"
-              :currentOrganization="currentOrganization" />
+              :organization="organization" />
           </SettingsPage>
         </div>
         <div v-if="selectedTab === 'members'" class="app-settings__section">
           <SettingsPage>
             <UpdateOrganizationUsers
-              :currentOrganization="currentOrganization"
+              :organization="organization"
               :userInfo="user" />
           </SettingsPage>
         </div>
@@ -216,16 +217,18 @@
         <div
           v-if="selectedTab === 'sso' && isAdmin"
           class="app-settings__section flex col">
-          <HasEntitlement capability="sso.custom" lockedPlaceholder>
-            <UpdateOrganizationSso :currentOrganization="currentOrganization" />
+          <HasEntitlement
+            capability="sso.custom"
+            :organizationId="organizationId"
+            lockedPlaceholder>
+            <UpdateOrganizationSso :organization="organization" />
           </HasEntitlement>
         </div>
         <div
           v-if="selectedTab === 'sessionNotice' && canManageSessionNotice"
           class="app-settings__section">
           <SettingsPage>
-            <UpdateOrganizationSessionNotice
-              :currentOrganization="currentOrganization" />
+            <UpdateOrganizationSessionNotice :organization="organization" />
           </SettingsPage>
         </div>
       </template>
@@ -234,9 +237,11 @@
            it, who gets an explanation instead of an empty pane. -->
       <is-cloud>
         <div v-if="selectedTab === 'billing'" class="app-settings__section">
-          <OrganizationSettingsBilling
-            v-if="canSeeBilling"
-            :currentOrganization="currentOrganization" />
+          <template v-if="canSeeBilling">
+            <OrganizationSettingsBilling
+              v-if="organization"
+              :organization="organization" />
+          </template>
           <p v-else class="app-settings__notice">
             {{ $t("billing.settings.admin_only") }}
           </p>
@@ -257,6 +262,8 @@ import { apiSendVerificationLink } from "@/api/studio-api/user.js"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { platformRoleMixin } from "@/mixins/platformRole.js"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 
 import UserSettingsPersonal from "@/components/UserSettingsPersonal.vue"
 import UserSettingsPassword from "@/components/UserSettingsPassword.vue"
@@ -284,7 +291,12 @@ import OrganizationSettingsBilling from "@/components-cloud/OrganizationSettings
 
 export default {
   name: "AppSettingsModal",
-  mixins: [orgaRoleMixin, platformRoleMixin, organizationPermissionsMixin],
+  mixins: [
+    orgaRoleMixin,
+    platformRoleMixin,
+    organizationPermissionsMixin,
+    organizationStoreMixin,
+  ],
   components: {
     UserSettingsPersonal,
     UserSettingsPassword,
@@ -332,18 +344,25 @@ export default {
       user: "user/getUserInfos",
       isAuthenticated: "user/isAuthenticated",
     }),
-    ...mapGetters("organizations", {
-      currentOrganization: "getCurrentOrganization",
-      organizationId: "getCurrentOrganizationScope",
-      orgaName: "getCurrentOrganizationDisplayName",
+    // Outside the router view and opened from org-less pages too: the
+    // settings are always the active organization's. The router ensures
+    // its module on every route.
+    organizationId() {
+      return this.$store.getters["organizations/activeOrganizationId"]
+    },
+    ...mapOrgGetters({
+      organization: { name: "organization", fallback: null },
+      orgaName: { name: "displayName", fallback: "" },
     }),
     ...mapGetters("system", ["isMobile"]),
-    ...mapGetters("organizations", ["isImpersonatingCurrentOrganization"]),
+    // The router stops impersonating on leaving the impersonated
+    // organization (another organization, the backoffice)
+    ...mapGetters("organizations", ["isImpersonating"]),
     ...mapGetters("apiStatus", ["hasSession", "hasSpeakerIdentification"]),
     // Billing is the org's Stripe account: its admins only, and not while
     // impersonating (the whole org block is hidden then).
     canSeeBilling() {
-      return this.isAdmin && !this.isImpersonatingCurrentOrganization
+      return this.isAdmin && !this.isImpersonating
     },
     // Same rule as the API: a maintainer or an admin of an organization with
     // the session permission. Not gated by the SaaS plan: a compliance text,

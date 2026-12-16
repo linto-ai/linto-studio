@@ -1,18 +1,10 @@
 import test from "ava"
 import { computeSourceNotice } from "../computeSourceNotice.js"
 
-const ALL_TIMINGS = [
-  { name: "live", disabled: false },
-  { name: "offline", disabled: false },
-  { name: "both", disabled: false },
-]
-
-function timings(...disabled) {
-  return ALL_TIMINGS.map((option) => ({
-    ...option,
-    disabled: disabled.includes(option.name),
-  }))
-}
+const ALL_AVAILABLE = { live: true, offline: true }
+const NO_LIVE = { live: false, offline: true }
+const NO_OFFLINE = { live: true, offline: false }
+const NOTHING_AVAILABLE = { live: false, offline: false }
 
 const importRefusal = {
   messages: [{ key: "billing.refusal.import_exhausted" }],
@@ -22,7 +14,8 @@ const importRefusal = {
 function notice(params) {
   return computeSourceNotice({
     source: "microphone",
-    timingOptions: ALL_TIMINGS,
+    timing: "both",
+    timingAvailability: ALL_AVAILABLE,
     refusal: null,
     refusedCapability: undefined,
     isServerRefusal: false,
@@ -45,19 +38,24 @@ test("a session has no notice, even without any minute", (t) => {
   t.is(notice({ source: "session", refusal: importRefusal }), null)
 })
 
-test("recording, live exhausted: offers a live pack and carries on", (t) => {
-  const result = notice({
-    isLiveCreditExhausted: true,
-    timingOptions: timings("live", "both"),
-  })
+test("recording, live exhausted: offers a live pack when live is chosen", (t) => {
+  function noticeFor(timing) {
+    return notice({
+      timing,
+      isLiveCreditExhausted: true,
+      timingAvailability: NO_LIVE,
+    })
+  }
+  const result = noticeFor("live")
   t.is(firstKey(result), "transcription_create.credit.live_exhausted")
   t.is(result.action, "buy_pack")
   t.is(result.packKind, "live")
-  t.false(result.blocksContinue)
+  t.is(firstKey(noticeFor("both")), firstKey(result))
+  t.is(noticeFor("offline"), null)
 })
 
-test("recording, post-recording exhausted: follows the refusal and carries on", (t) => {
-  const result = notice({
+test("recording, post-recording exhausted: follows the refusal when chosen", (t) => {
+  const params = {
     refusal: {
       messages: [
         { key: "billing.refusal.import_exhausted" },
@@ -66,36 +64,37 @@ test("recording, post-recording exhausted: follows the refusal and carries on", 
       action: "contact_admin",
     },
     refusedCapability: "import.minutes",
-    timingOptions: timings("offline", "both"),
-  })
-  t.deepEqual(result, {
+    timingAvailability: NO_OFFLINE,
+  }
+  t.deepEqual(notice({ ...params, timing: "offline" }), {
     messages: [
       { key: "transcription_create.credit.post_recording_exhausted" },
       { key: "billing.refusal.contact_admin" },
     ],
     action: "contact_admin",
     packKind: "transcription",
-    blocksContinue: false,
   })
+  t.truthy(notice({ ...params, timing: "both" }))
+  t.is(notice({ ...params, timing: "live" }), null)
 })
 
-test("recording, nothing left: one message, any pack, blocked", (t) => {
+test("recording, nothing left: one message, any pack, whatever the timing", (t) => {
   const result = notice({
+    timing: "offline",
     refusal: importRefusal,
     isLiveCreditExhausted: true,
-    timingOptions: timings("live", "offline", "both"),
+    timingAvailability: NOTHING_AVAILABLE,
   })
   t.is(firstKey(result), "transcription_create.credit.both_exhausted")
   t.is(result.action, "buy_pack")
   t.is(result.packKind, null)
-  t.true(result.blocksContinue)
 })
 
 test("recording, can't buy live minutes: told to ask an admin", (t) => {
   const result = notice({
     isLiveCreditExhausted: true,
     canBuyLivePack: false,
-    timingOptions: timings("live", "both"),
+    timingAvailability: NO_LIVE,
   })
   t.deepEqual(result.messages, [
     { key: "transcription_create.credit.live_exhausted" },
@@ -112,7 +111,6 @@ test("file, no minute left: the refusal blocks", (t) => {
   })
   t.is(firstKey(result), "billing.refusal.import_exhausted")
   t.is(result.packKind, "transcription")
-  t.true(result.blocksContinue)
 })
 
 test("files longer than what is left: says it, keeps the rest of the refusal", (t) => {
@@ -140,7 +138,6 @@ test("files longer than what is left: says it, keeps the rest of the refusal", (
     },
     { key: "billing.refusal.contact_admin" },
   ])
-  t.true(result.blocksContinue)
 })
 
 test("the message follows the number of files and what is known", (t) => {
@@ -174,22 +171,51 @@ test("server refusal: shown as is and blocks, for any source", (t) => {
   })
   t.is(firstKey(result), "billing.refusal.live_credit")
   t.is(result.packKind, "live")
-  t.true(result.blocksContinue)
 })
 
-test("no engine at this security level: blocked, nothing to buy", (t) => {
-  const result = notice({ timingOptions: timings("live", "offline", "both") })
+test("no engine at this security level: nothing to buy, whatever the timing", (t) => {
+  const result = notice({
+    timing: "live",
+    timingAvailability: NOTHING_AVAILABLE,
+  })
   t.is(firstKey(result), "conversation.transcription.no_model_for_level")
   t.is(result.action, null)
-  t.true(result.blocksContinue)
-  t.true(
-    notice({ source: "file", timingOptions: timings("offline", "both") })
-      .blocksContinue,
+  t.is(
+    firstKey(notice({ source: "file", timingAvailability: NO_OFFLINE })),
+    "conversation.transcription.no_model_for_level",
   )
 })
 
-test("no profile without credit issue: says it, carries on", (t) => {
-  const result = notice({ timingOptions: timings("live", "both") })
-  t.is(firstKey(result), "transcription_create.credit.live_unavailable")
-  t.false(result.blocksContinue)
+test("no profile without credit issue: only when live is chosen", (t) => {
+  function noticeFor(timing) {
+    return notice({ timing, timingAvailability: NO_LIVE })
+  }
+  t.is(
+    firstKey(noticeFor("live")),
+    "transcription_create.credit.live_unavailable",
+  )
+  t.is(
+    firstKey(noticeFor("both")),
+    "transcription_create.credit.live_unavailable",
+  )
+  t.is(noticeFor("offline"), null)
+})
+
+test("no service without credit issue: only when post-recording is chosen", (t) => {
+  function noticeFor(timing) {
+    return notice({ timing, timingAvailability: NO_OFFLINE })
+  }
+  t.is(
+    firstKey(noticeFor("offline")),
+    "transcription_create.credit.offline_unavailable",
+  )
+  t.is(
+    firstKey(noticeFor("both")),
+    "transcription_create.credit.offline_unavailable",
+  )
+  t.is(noticeFor("live"), null)
+})
+
+test("a file ignores the live timing", (t) => {
+  t.is(notice({ source: "file", timingAvailability: NO_LIVE }), null)
 })

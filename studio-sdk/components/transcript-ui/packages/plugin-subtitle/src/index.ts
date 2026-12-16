@@ -1,4 +1,4 @@
-import { ref, watch } from "vue"
+import { readonly, ref, watch } from "vue"
 import type {
   Core,
   CorePlugin,
@@ -27,6 +27,9 @@ export interface SubtitlePluginOptions {
   isVisible?: boolean
   watermark?: WatermarkOptions
 }
+
+const MIN_FONT_SIZE = 20
+const MAX_FONT_SIZE = 80
 
 export function createSubtitlePlugin(
   options: SubtitlePluginOptions = {},
@@ -64,7 +67,10 @@ export function createSubtitlePlugin(
       }
 
       const api: SubtitlePluginApi = {
-        fontSize,
+        fontSize: readonly(fontSize),
+        setFontSize(size: number) {
+          fontSize.value = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, size))
+        },
         isVisible,
         isFullscreen,
         enterFullscreen() {

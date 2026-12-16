@@ -97,7 +97,12 @@ export async function sendRequest(
       !INLINE_REFUSAL_CAPABILITIES.includes(error.response.data.capability) &&
       !isBackOfficePage
     ) {
-      store.dispatch("billing/openUpgradeModal", payload)
+      // On the active organization, the one the user works in (desktop and
+      // mobile)
+      store.dispatch("billing/openUpgradeModal", {
+        organizationId: store.getters["organizations/activeOrganizationId"],
+        reason: payload,
+      })
     }
     if (notif) {
       bus.$emit("app_notif", {

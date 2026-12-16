@@ -1,5 +1,5 @@
-// Backoffice route deleting the media whose retention is over, called on a
-// schedule by the studio-tasks service.
+// Backoffice route deleting for good the media whose days in the trash are
+// over, called on a schedule by the studio-tasks service.
 
 jest.mock("debug", () => () => () => {})
 jest.mock(`${process.cwd()}/lib/logger/logger`, () => ({
@@ -9,7 +9,7 @@ jest.mock(`${process.cwd()}/lib/logger/manager`, () => ({
   logRetentionEvent: jest.fn(),
 }))
 jest.mock(`${process.cwd()}/lib/mongodb/models`, () => ({
-  conversations: { listExpired: jest.fn() },
+  conversations: { listTrashExpired: jest.fn() },
 }))
 jest.mock(
   `${process.cwd()}/components/WebServer/controllers/organization/utility`,
@@ -48,8 +48,11 @@ beforeEach(() => {
 })
 
 describe("deleteExpiredConversations", () => {
-  test("deletes each expired media and writes it to the activity log", async () => {
-    model.conversations.listExpired.mockResolvedValue([media("a"), media("b")])
+  test("deletes each media over its time in the trash and writes it to the activity log", async () => {
+    model.conversations.listTrashExpired.mockResolvedValue([
+      media("a"),
+      media("b"),
+    ])
 
     const { res } = await call()
 
@@ -64,7 +67,10 @@ describe("deleteExpiredConversations", () => {
   })
 
   test("a media that cannot be deleted does not hold the others", async () => {
-    model.conversations.listExpired.mockResolvedValue([media("a"), media("b")])
+    model.conversations.listTrashExpired.mockResolvedValue([
+      media("a"),
+      media("b"),
+    ])
     deleteConversationCascade.mockRejectedValueOnce(new Error("storage down"))
 
     const { res } = await call()
@@ -77,32 +83,32 @@ describe("deleteExpiredConversations", () => {
   })
 
   test("goes on while batches come back full", async () => {
-    model.conversations.listExpired
+    model.conversations.listTrashExpired
       .mockResolvedValueOnce(batch(100, "first"))
       .mockResolvedValueOnce(batch(3, "second"))
 
     const { res } = await call()
 
-    expect(model.conversations.listExpired).toHaveBeenCalledTimes(2)
+    expect(model.conversations.listTrashExpired).toHaveBeenCalledTimes(2)
     expect(res.send).toHaveBeenCalledWith(
       expect.objectContaining({ deleted: 103, failed: 0 }),
     )
   })
 
   test("stops on a batch that could not be fully deleted", async () => {
-    model.conversations.listExpired.mockResolvedValue(batch(100, "stuck"))
+    model.conversations.listTrashExpired.mockResolvedValue(batch(100, "stuck"))
     deleteConversationCascade.mockRejectedValue(new Error("storage down"))
 
     const { res } = await call()
 
-    expect(model.conversations.listExpired).toHaveBeenCalledTimes(1)
+    expect(model.conversations.listTrashExpired).toHaveBeenCalledTimes(1)
     expect(res.send).toHaveBeenCalledWith(
       expect.objectContaining({ deleted: 0, failed: 100 }),
     )
   })
 
   test("fails when the list cannot be read", async () => {
-    model.conversations.listExpired.mockResolvedValue(
+    model.conversations.listTrashExpired.mockResolvedValue(
       new Error("database down"),
     )
 

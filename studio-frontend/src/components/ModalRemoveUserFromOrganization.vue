@@ -26,7 +26,7 @@ import { apiRemoveUserFromOrganisation } from "@/api/studio-api/user.js"
 import Modal from "@/components/molecules/Modal.vue"
 export default {
   props: {
-    currentOrganization: {
+    organization: {
       type: Object,
       required: true,
     },
@@ -46,10 +46,10 @@ export default {
   mounted() {},
   methods: {
     async deleteUserFromOrganization() {
-      //const res = await apiLeaveOrganisation(this.currentOrganization._id)
+      //const res = await apiLeaveOrganisation(this.organization._id)
 
       const res = await apiRemoveUserFromOrganisation(
-        this.currentOrganization._id,
+        this.organization._id,
         this.user._id,
       )
 

@@ -1,7 +1,14 @@
 <template>
   <LayoutV2 customClass="explore-next">
+    <MediaExplorerTrash
+      v-if="isTrash && medias"
+      :organizationId="activeOrganizationId"
+      :medias="medias"
+      :loading="loading || pageIsLoading"
+      :loadingNextPage="loadingNextPage"
+      @load-more="handleLoadMore" />
     <MediaExplorer
-      v-if="medias"
+      v-else-if="medias"
       :medias="medias"
       :loading="loading || pageIsLoading"
       :loadingNextPage="loadingNextPage"
@@ -23,7 +30,7 @@
             class="underline"
             :to="{
               name: 'explore-processing',
-              params: { organizationId: getCurrentOrganizationScope },
+              params: { organizationId: activeOrganizationId },
             }">
             {{ $t("media_explorer.processing_link") }}
           </router-link>
@@ -38,9 +45,9 @@ import { mapGetters } from "vuex"
 
 import LayoutV2 from "@/layouts/v2-layout.vue"
 import MediaExplorer from "@/components/MediaExplorer.vue"
+import MediaExplorerTrash from "@/components/MediaExplorerTrash.vue"
 import { bus } from "@/main"
 
-import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { convRoleMixin } from "@/mixins/convRole.js"
 import { mediaScopeMixin } from "@/mixins/mediaScope"
 import { computePluralChoice } from "@/tools/computePluralChoice"
@@ -54,11 +61,11 @@ export default {
   components: {
     LayoutV2,
     MediaExplorer,
+    MediaExplorerTrash,
   },
-  mixins: [orgaRoleMixin, convRoleMixin, mediaScopeMixin],
+  mixins: [convRoleMixin, mediaScopeMixin],
   props: {
     userInfo: { type: Object, required: true },
-    currentOrganizationScope: { type: String, required: true },
     processing: { type: Boolean, default: false },
   },
   data() {
@@ -76,7 +83,7 @@ export default {
       return this.$store.getters[`${this.storeScope}/search`]
     },
     sidebarFilterTagIds() {
-      return this.$store.state[this.storeScope]?.sidebarFilterTagIds ?? []
+      return this.mediaListState?.sidebarFilterTagIds ?? []
     },
     sortField() {
       return this.$store.getters[`${this.storeScope}/getSortField`]
@@ -85,14 +92,13 @@ export default {
       return this.$store.getters[`${this.storeScope}/getSortOrder`]
     },
     ...mapGetters("system", { pageIsLoading: "isLoading" }),
+    isTrash() {
+      return this.getCurrentMediaList === "trash"
+    },
     // Organization inbox or one of its folders, as opposed to a search, the
-    // processing tab, favorites or shared.
+    // processing tab, the trash, favorites or shared.
     browsingOrgFolders() {
-      return (
-        this.getCurrentScope === "organization" &&
-        !this.processing &&
-        !this.hasActiveSearch
-      )
+      return this.getCurrentMediaList === "done" && !this.hasActiveSearch
     },
     // Medias still transcribing live in the processing tab: say so instead of
     // leaving an inbox or folder looking empty.
@@ -102,7 +108,7 @@ export default {
     mediasRoute() {
       return {
         name: "explore",
-        params: { organizationId: this.getCurrentOrganizationScope },
+        params: { organizationId: this.activeOrganizationId },
       }
     },
     processingHint() {
@@ -119,9 +125,26 @@ export default {
       if (!this.browsingOrgFolders) return undefined
       return this.$route.params.folderId || null
     },
+    // Everything the list request depends on, compared by value: the list is
+    // reloaded once per change, however many of its parts change together
+    // (route, media list, search, tags, sort). The organization is the
+    // active one, which the router sets to the route's.
+    listQuery() {
+      return JSON.stringify({
+        organizationId: this.activeOrganizationId,
+        mediaList: this.getCurrentMediaList,
+        folderId: this.effectiveFolderId,
+        search: this.search,
+        tagIds: this.selectedTagsIds,
+        sidebarTagIds: this.sidebarFilterTagIds,
+        sortField: this.sortField,
+        sortOrder: this.sortOrder,
+      })
+    },
   },
   mounted() {
-    this.init()
+    this.subscribeOrganizationEvents()
+    this.reloadMedias()
     bus.$on("conversation_folder_changed", this.onConversationFolderChanged)
   },
   beforeDestroy() {
@@ -131,14 +154,25 @@ export default {
     clearTimeout(this._folderChangedTimer)
   },
   methods: {
-    async init() {
-      if (this.getCurrentScope === "organization") {
-        this.$apiEventWS.subscribeMediaUpdate(this.currentOrganizationScope)
-        this.$apiEventWS.subscribeFolderUpdate(this.currentOrganizationScope)
+    subscribeOrganizationEvents() {
+      if (this.isOrganizationMediaList) {
+        // Folder events need no subscription: ApiEventWebSocket routes them
+        // to their organization's store from the connection on
+        this.$apiEventWS.subscribeMediaUpdate(this.activeOrganizationId)
       }
-      await this.reloadMedias()
     },
-    onConversationFolderChanged({ conversationIds, fromFolderId, toFolderId }) {
+    onConversationFolderChanged({
+      conversationIds,
+      fromFolderId,
+      toFolderId,
+      organizationId,
+    }) {
+      // A move in another organization the socket also listens to: no
+      // effect on this organization's list (favorites and shared span
+      // organizations)
+      const isOtherOrganization =
+        organizationId && organizationId !== this.activeOrganizationId
+      if (this.isOrganizationMediaList && isOtherOrganization) return
       const current = this.effectiveFolderId
       const affected =
         current === undefined ||
@@ -163,12 +197,9 @@ export default {
     async reloadMedias({ silent = false } = {}) {
       this._abortCtrl?.abort()
       const ctrl = (this._abortCtrl = new AbortController())
+      this._requestedListQuery = this.listQuery
       this.nextPageFailedAttempts = 0
       if (!silent) this.loading = true
-      this.$store.dispatch(
-        "organizations/setCurrentFilterStatus",
-        this.processing ? "processing" : "done",
-      )
       try {
         await this.$store.dispatch(`${this.storeScope}/load`, {
           folderId: this.effectiveFolderId,
@@ -209,30 +240,30 @@ export default {
     },
   },
   watch: {
-    // The route's organization, like init() reads: the store one is switched
-    // by the router guard before the route is confirmed, and subscribing
-    // from its watcher picked up the previous route's organization.
-    currentOrganizationScope(newOrgId, oldOrgId) {
+    // The list is reloaded by listQuery
+    activeOrganizationId(newOrgId, oldOrgId) {
       if (newOrgId && newOrgId !== oldOrgId) {
-        this.loading = true
         this.$apiEventWS.unSubscribeMediaUdate()
-        this.$apiEventWS.unSubscribeFolderUpdate()
-        this.init()
+        this.subscribeOrganizationEvents()
       }
     },
     "medias.length"(count, previousCount) {
       if (!this.processing || this.loading) return
       if (previousCount > 0 && count === 0) this.notifyAllProcessed()
     },
+    // The sidebar tag filters do not outlive a navigation (listQuery reloads
+    // the list if some were set). A navigation that leaves the list as is,
+    // such as a query parameter opening a modal, reloads nothing: stop the
+    // loader the router started, as reloadMedias would.
     $route() {
       this.$store.dispatch(`${this.storeScope}/clearSidebarFilterTagIds`)
+      if (!this.loading && this.listQuery === this._requestedListQuery) {
+        this.$store.dispatch("system/setIsLoading", false)
+      }
+    },
+    listQuery() {
       this.reloadMedias()
     },
-    search: "reloadMedias",
-    selectedTagsIds: "reloadMedias",
-    sidebarFilterTagIds: "reloadMedias",
-    sortField: "reloadMedias",
-    sortOrder: "reloadMedias",
     // ApiEventWebSocket re-watches the media by itself after an outage, but
     // what happened during it is lost: reload the list (back to the first
     // page, accepted for such a rare event). The sidebar reloads its count.

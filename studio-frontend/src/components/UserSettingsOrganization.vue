@@ -139,7 +139,7 @@ export default {
     orgDetailRoute(organizationId) {
       return {
         name: "backoffice-organizationDetail",
-        params: { organizationId },
+        params: { shownOrganizationId: organizationId },
       }
     },
   },

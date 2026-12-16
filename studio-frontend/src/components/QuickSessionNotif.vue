@@ -69,12 +69,15 @@ export default {
     },
   },
   computed: {
-    // The quick session's own organization: the route param drives the
-    // organization whose sessions feed is watched (see App.vue).
+    sessionOrganizationId() {
+      return this.quickSession?.organizationId
+    },
+    // In the quick session's own organization: the router makes it the active
+    // one, whose sessions feed is watched (see App.vue).
     quickSessionRoute() {
       return {
         name: "quick session",
-        params: { organizationId: this.quickSession?.organizationId },
+        params: { organizationId: this.sessionOrganizationId },
       }
     },
     isVisio() {

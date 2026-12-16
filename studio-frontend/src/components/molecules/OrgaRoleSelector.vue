@@ -3,10 +3,10 @@
 </template>
 
 <script>
-import { orgaRoleMixin } from "@/mixins/orgaRole.js"
+import { roleLabelsMixin } from "@/mixins/roleLabels.js"
 import SelectorDescription from "./SelectorDescription.vue"
 export default {
-  mixins: [orgaRoleMixin],
+  mixins: [roleLabelsMixin],
   props: {
     value: {
       type: Number,

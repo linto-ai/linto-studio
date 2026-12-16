@@ -3,6 +3,11 @@ import { createDraft } from "../createDraft.js"
 import { reconcileDraft } from "../reconcileDraft.js"
 import { catalog } from "./helpers/fixtures.js"
 
+// In the modal, only the user changes the timing.
+function chosenTiming(timing) {
+  return { timing, timingChosenByUser: true }
+}
+
 function reconcile(choices, usedCatalog = catalog) {
   return reconcileDraft(
     {
@@ -21,7 +26,7 @@ test("starts on the profile hearing the most and the recommended service", (t) =
 })
 
 test("going through the file source keeps the chosen timing", (t) => {
-  const { draft } = reconcile({ source: "file", timing: "both" })
+  const { draft } = reconcile({ source: "file", ...chosenTiming("both") })
   t.is(draft.timing, "both")
 })
 
@@ -33,6 +38,19 @@ test("no profile falls back to the end version", (t) => {
 test("no service falls back to live", (t) => {
   const { draft } = reconcile({}, { ...catalog, services: [] })
   t.is(draft.timing, "live")
+})
+
+test("a timing chosen by the user stays, even unavailable", (t) => {
+  const { draft } = reconcile(chosenTiming("live"), {
+    ...catalog,
+    profiles: [],
+  })
+  t.is(draft.timing, "live")
+})
+
+test("a default timing follows what becomes available", (t) => {
+  const withoutLive = reconcile({}, { ...catalog, profiles: [] }).draft
+  t.is(reconcileDraft(withoutLive, catalog).draft.timing, "both")
 })
 
 test("a language without engine falls back to detection, out loud", (t) => {
@@ -104,7 +122,7 @@ test("languages win over translations, out loud", (t) => {
 
 test("translations wait while nothing is live", (t) => {
   const { draft, notices } = reconcile({
-    timing: "offline",
+    ...chosenTiming("offline"),
     translations: ["es"],
     languages: ["de"],
   })
@@ -113,14 +131,20 @@ test("translations wait while nothing is live", (t) => {
 })
 
 test("the end version needs the audio", (t) => {
-  t.false(reconcile({ timing: "live", keepAudio: false }).draft.keepAudio)
-  t.true(reconcile({ timing: "both", keepAudio: false }).draft.keepAudio)
-  t.true(reconcile({ timing: "offline", keepAudio: false }).draft.keepAudio)
+  t.false(
+    reconcile({ ...chosenTiming("live"), keepAudio: false }).draft.keepAudio,
+  )
+  t.true(
+    reconcile({ ...chosenTiming("both"), keepAudio: false }).draft.keepAudio,
+  )
+  t.true(
+    reconcile({ ...chosenTiming("offline"), keepAudio: false }).draft.keepAudio,
+  )
 })
 
 test("identification is dropped out loud once out of reach", (t) => {
   const { draft, notices } = reconcile({
-    timing: "live",
+    ...chosenTiming("live"),
     speakers: { isSeparated: true, count: null, collectionIds: ["team"] },
     speakersChosenByUser: true,
   })
@@ -134,7 +158,7 @@ test("identification is dropped out loud once out of reach", (t) => {
 })
 
 test("separation comes back with an engine that can", (t) => {
-  const french = reconcile({ timing: "live", languages: ["fr"] }).draft
+  const french = reconcile({ ...chosenTiming("live"), languages: ["fr"] }).draft
   t.false(french.speakers.isSeparated)
   const { draft } = reconcileDraft({ ...french, languages: ["*"] }, catalog)
   t.true(draft.speakers.isSeparated)
@@ -151,7 +175,7 @@ test("choosing not to separate sticks", (t) => {
 
 test("separation chosen by the user is lost out loud", (t) => {
   const { draft, notices } = reconcile({
-    timing: "live",
+    ...chosenTiming("live"),
     languages: ["fr"],
     speakersChosenByUser: true,
   })
@@ -161,7 +185,7 @@ test("separation chosen by the user is lost out loud", (t) => {
 
 test("separation falls back to nothing without support", (t) => {
   const { draft, notices } = reconcile({
-    timing: "live",
+    ...chosenTiming("live"),
     languages: ["fr"],
   })
   t.is(draft.profileId, "french")
@@ -185,7 +209,7 @@ test("identification starts empty without an organization collection", (t) => {
 })
 
 test("identification starts empty when out of reach", (t) => {
-  t.deepEqual(reconcile({ timing: "live" }).draft.speakers.collectionIds, [])
+  t.deepEqual(reconcile(chosenTiming("live")).draft.speakers.collectionIds, [])
 })
 
 test("identification starts empty without separation", (t) => {

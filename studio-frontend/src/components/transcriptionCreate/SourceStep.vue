@@ -21,16 +21,20 @@
       </div>
     </fieldset>
 
-    <SourceNoticeBanner
-      v-if="visibleNotice"
-      :notice="visibleNotice"
-      :refusal="refusal" />
+    <!-- The notice sits next to its cause: above the files, they don't push
+         it away; under the timing, it answers the choice just made. -->
+    <template v-if="draft.source === 'file'">
+      <SourceNoticeBanner
+        v-if="notice"
+        :notice="notice"
+        :refusal="refusal"
+        :organizationId="organizationId" />
 
-    <ConversationCreateAudio
-      v-if="draft.source === 'file'"
-      :value="files"
-      :durations="fileDurations"
-      @input="$emit('update-files', $event)" />
+      <ConversationCreateAudio
+        :value="files"
+        :durations="fileDurations"
+        @input="$emit('update-files', $event)" />
+    </template>
 
     <NotificationBanner
       v-else-if="draft.source === 'session'"
@@ -58,8 +62,14 @@
           :value="draft.timing"
           :options="timingChoices"
           :ariaLabel="$t('transcription_create.timing.label')"
-          @input="$emit('change', { timing: $event })" />
+          @input="chooseTiming" />
       </div>
+
+      <SourceNoticeBanner
+        v-if="notice"
+        :notice="notice"
+        :refusal="refusal"
+        :organizationId="organizationId" />
 
       <FormCheckbox
         v-if="draft.timing === 'live'"
@@ -94,6 +104,7 @@
 </template>
 <script>
 import EMPTY_FIELD from "@/const/emptyField.js"
+import { TIMINGS } from "@/const/transcriptionCreate.js"
 import { testVisioUrl } from "@/tools/fields/testVisioUrl"
 import { getEnv } from "@/tools/getEnv"
 import { isSourceStepComplete } from "@/tools/transcriptionCreate/isSourceStepComplete.js"
@@ -130,8 +141,6 @@ export default {
     fileDurations: { type: Object, required: true },
     // [{ name, icon, disabled }]
     sources: { type: Array, required: true },
-    // See computeTimingOptions
-    timingOptions: { type: Array, required: true },
     minSecurityLevel: { type: Number, required: true },
     // See computeSourceNotice
     notice: { type: Object, default: null },
@@ -149,18 +158,15 @@ export default {
     }
   },
   computed: {
+    // Always all offered: the notice tells what the chosen one lacks.
     timingChoices() {
-      return this.timingOptions.map((option) => ({
-        ...option,
-        label: this.$t(`transcription_create.timing.${option.name}`),
+      return TIMINGS.map((name) => ({
+        name,
+        label: this.$t(`transcription_create.timing.${name}`),
       }))
     },
     isRecording() {
       return ["microphone", "visio"].includes(this.draft.source)
-    },
-    // A running recording has its own screen, which says everything.
-    visibleNotice() {
-      return this.isRecording && this.isQuickSessionRunning ? null : this.notice
     },
     showSecurityLevel() {
       return (
@@ -172,7 +178,7 @@ export default {
     canContinue() {
       return (
         !(this.isRecording && this.isQuickSessionRunning) &&
-        !this.visibleNotice?.blocksContinue &&
+        !this.notice &&
         !this.visioUrlError &&
         isSourceStepComplete(this.draft, this.files)
       )
@@ -193,6 +199,9 @@ export default {
     },
   },
   methods: {
+    chooseTiming(timing) {
+      this.$emit("change", { timing, timingChosenByUser: true })
+    },
     submit() {
       if (this.canContinue) this.$emit("next")
     },

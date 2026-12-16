@@ -13,7 +13,7 @@
           :label="$t('media_explorer.panel.show_template_button')"
           @click="showTemplateInfo = true" />
         <Button
-          v-if="canSessionInCurrentOrganization"
+          v-if="canSessionInOrganization"
           variant="secondary"
           icon="plus"
           size="sm"
@@ -59,8 +59,6 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex"
-
 import Button from "@/components/atoms/Button.vue"
 import InfoList from "@/components/molecules/InfoList.vue"
 import Modal from "@/components/molecules/Modal.vue"
@@ -68,6 +66,8 @@ import MediaSessionInfo from "./MediaSessionInfo.vue"
 import ModalSessionTemplateInfo from "./ModalSessionTemplateInfo.vue"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
 import { formatLanguageMixin } from "@/mixins/formatLanguage"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 import resolveDiarizationCollectionName from "@/tools/voiceprint/resolveDiarizationCollectionName.js"
 
 // Models that punctuate inline: punctuation is always applied regardless of
@@ -85,7 +85,11 @@ function valuesEqual(a, b) {
 
 export default {
   name: "MediaTranscriptionInfo",
-  mixins: [organizationPermissionsMixin, formatLanguageMixin],
+  mixins: [
+    organizationPermissionsMixin,
+    formatLanguageMixin,
+    organizationStoreMixin,
+  ],
   components: {
     Button,
     InfoList,
@@ -108,9 +112,22 @@ export default {
     }
   },
   computed: {
-    ...mapGetters("organizations", {
-      currentOrganizationScope: "getCurrentOrganizationScope",
-      voiceprintCollections: "getVoiceprintCollections",
+    // The first media's organization, as for its template; the active one
+    // for a media without it
+    mediaOrganizationId() {
+      return (
+        this.medias[0]?.organization?.organizationId ??
+        this.$store.getters["organizations/activeOrganizationId"]
+      )
+    },
+    organizationId() {
+      return this.mediaOrganizationId
+    },
+    ...mapOrgGetters({
+      voiceprintCollections: {
+        name: "voiceprints/collections",
+        fallback: [],
+      },
     }),
     // Each field knows its icon, label and how to read one media. Rows reduce
     // these across the selection.
@@ -230,9 +247,7 @@ export default {
       return {
         name: first,
         id: firstMedia?.metadata?.template?.id ?? null,
-        organizationId:
-          firstMedia?.organization?.organizationId ??
-          this.currentOrganizationScope,
+        organizationId: this.organizationId,
         multiple: false,
       }
     },

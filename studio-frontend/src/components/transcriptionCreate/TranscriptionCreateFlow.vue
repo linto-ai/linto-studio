@@ -7,7 +7,6 @@
     :files="files"
     :fileDurations="fileDurations"
     :sources="sources"
-    :timingOptions="timingOptions"
     :minSecurityLevel="organizationSecurityLevel"
     :notice="sourceNotice"
     :refusal="saasRefusalToShow"
@@ -33,6 +32,7 @@
     :sourceIcon="sourceIcon"
     :offlineEngineLabel="offlineEngineLabel"
     :isFolderPrivate="isFolderPrivate"
+    :organizationId="organizationId"
     :sending="sending"
     :uploadProgress="uploadProgress"
     :error="error"
@@ -47,11 +47,14 @@ import { mapGetters } from "vuex"
 import { bus } from "@/tools/eventBus.js"
 
 import { DEFAULT_SECURITY_LEVEL } from "@/const/securityLevels"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
+import { ensureOrganizationStore } from "@/store/org/ensureOrganizationStore.js"
 import { AUTO_LANGUAGE } from "@/const/transcriptionCreate.js"
 import { livePackPurchaseMixin } from "@/mixins/livePackPurchase.js"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
 import { saasRefusalFormMixin } from "@/mixins/saasRefusalForm.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 import { loadCatalog } from "@/services/transcriptionCreate/loadCatalog.js"
 import {
   startMicrophoneSession,
@@ -73,7 +76,7 @@ import { computeServiceLanguages } from "@/tools/transcriptionCreate/computeServ
 import { computeServiceName } from "@/tools/transcriptionCreate/computeServiceName.js"
 import { computeSourceNotice } from "@/tools/transcriptionCreate/computeSourceNotice.js"
 import { computeSpeakerOptions } from "@/tools/transcriptionCreate/computeSpeakerOptions.js"
-import { computeTimingOptions } from "@/tools/transcriptionCreate/computeTimingOptions.js"
+import { computeTimingAvailability } from "@/tools/transcriptionCreate/computeTimingAvailability.js"
 import { computeTranscriptionRefusal } from "@/tools/transcriptionCreate/computeTranscriptionRefusal.js"
 import { createDraft } from "@/tools/transcriptionCreate/createDraft.js"
 import { formatLanguageList } from "@/tools/transcriptionCreate/formatLanguageList.js"
@@ -126,18 +129,33 @@ export default {
     }
   },
   computed: {
-    ...mapGetters("billing", ["isLiveCreditExhausted"]),
     ...mapGetters("quickSession", ["runningQuickSession"]),
     ...mapGetters("apiStatus", [
       "isSaas",
       "hasSession",
       "hasSpeakerIdentification",
     ]),
-    ...mapGetters("organizations", {
-      organizationId: "getCurrentOrganizationScope",
-      voiceprintCollections: "getVoiceprintCollections",
-      hotwordDictionaries: "getHotwordDictionaries",
+    // A global modal, opened from org-less pages too: it creates in the
+    // organization the user works in (`org` comes from organizationStoreMixin,
+    // through the billing mixins)
+    organizationId() {
+      return this.$store.getters["organizations/activeOrganizationId"]
+    },
+    ...mapOrgGetters({
+      isLiveCreditExhausted: {
+        name: "billing/isLiveCreditExhausted",
+        fallback: false,
+      },
+      usage: { name: "billing/usage", fallback: null },
+      creditLots: { name: "billing/creditLots", fallback: null },
+      hotwordDictionaries: { name: "hotwords/dictionaries", fallback: [] },
     }),
+    voiceprintCollections() {
+      return createOrganizationStoreAccessor(
+        this.$store,
+        this.organizationId,
+      ).get("voiceprints/collections", [])
+    },
     organizationSecurityLevel() {
       const organization = this.$store.getters[
         "organizations/getOrganizationById"
@@ -159,27 +177,27 @@ export default {
     },
     sources() {
       return [
-        { name: "file", allowed: this.canUploadInCurrentOrganization },
+        { name: "file", allowed: this.canUploadInOrganization },
         {
           name: "microphone",
           allowed:
             this.isSessionEnabled &&
             this.isAtLeastQuickMeeting &&
-            this.canMicrophoneInCurrentOrganization,
+            this.canMicrophoneInOrganization,
         },
         {
           name: "visio",
           allowed:
             this.isSessionEnabled &&
             this.isAtLeastQuickMeeting &&
-            this.canBotInCurrentOrganization,
+            this.canBotInOrganization,
         },
         {
           name: "session",
           allowed:
             this.isSessionEnabled &&
             this.isAtLeastMeetingManager &&
-            this.canSessionInCurrentOrganization,
+            this.canSessionInOrganization,
         },
       ]
         .filter((source) => source.allowed)
@@ -193,8 +211,8 @@ export default {
     sourceIcon() {
       return SOURCE_ICONS[this.draft.source]
     },
-    timingOptions() {
-      return computeTimingOptions(this.draft.securityLevel, this.catalog)
+    timingAvailability() {
+      return computeTimingAvailability(this.draft.securityLevel, this.catalog)
     },
     engines() {
       return computeDraftEngines(this.draft, this.catalog)
@@ -229,8 +247,8 @@ export default {
     },
     transcriptionRefusal() {
       return computeTranscriptionRefusal({
-        usage: this.$store.getters["billing/usage"],
-        lots: this.$store.state.billing.creditLots,
+        usage: this.usage,
+        lots: this.creditLots,
       })
     },
     isTranscriptionExhausted() {
@@ -243,8 +261,8 @@ export default {
     },
     uploadRefusal() {
       return computeTranscriptionRefusal({
-        usage: this.$store.getters["billing/usage"],
-        lots: this.$store.state.billing.creditLots,
+        usage: this.usage,
+        lots: this.creditLots,
         requiredMinutes: this.filesMinutes.minutes,
       })
     },
@@ -268,7 +286,8 @@ export default {
     sourceNotice() {
       return computeSourceNotice({
         source: this.draft.source,
-        timingOptions: this.timingOptions,
+        timing: this.draft.timing,
+        timingAvailability: this.timingAvailability,
         refusal: this.saasRefusalView,
         refusedCapability: this.saasRefusalToShow?.capability,
         isServerRefusal: Boolean(this.saasRefusal),
@@ -283,9 +302,10 @@ export default {
       return this.files.length > 1 ? this.files[0].value : null
     },
     isFolderPrivate() {
-      const folder = this.$store.getters["folders/getFolderById"](
-        this.draft.folderId,
-      )
+      const folder = createOrganizationStoreAccessor(
+        this.$store,
+        this.organizationId,
+      ).get("folders/getFolderById")?.(this.draft.folderId)
       return folder?.visibility === "private"
     },
   },
@@ -300,15 +320,24 @@ export default {
     voiceprintCollections: "reconcileWithCatalog",
   },
   async created() {
-    this.$store.dispatch("folders/fetchFolders")
-    this.$store.dispatch("organizations/loadHotwordDictionaries")
+    // Opened from an org-less page, the active organization may have no
+    // module yet
+    const organizationStore = await ensureOrganizationStore(
+      this.$store,
+      this.organizationId,
+    )
+    // The folders the media can go to, read by the summary's folder field
+    organizationStore
+      .dispatch("folders/fetchFolders")
+      .catch((error) => console.error("cannot load the folders", error))
+    // The dictionaries offered by the summary's hotword field
+    organizationStore
+      .dispatch("hotwords/load")
+      .catch((error) =>
+        console.error("cannot load the hotword dictionaries", error),
+      )
     // The session source depends on the org's plan and live on its balance.
-    if (this.isSaas) {
-      await Promise.all([
-        this.$store.dispatch("billing/fetchUsage", this.organizationId),
-        this.$store.dispatch("billing/fetchCreditLots", this.organizationId),
-      ])
-    }
+    await this.refreshUsage()
     const { profiles, services, hasAnyProfile } = await loadCatalog(
       this.organizationId,
     )
@@ -527,10 +556,16 @@ export default {
     },
     // The sidebar gauges and the next refusal read the quota and the packs
     // from the store: keep them in step with what was just used or refused.
-    refreshUsage() {
+    async refreshUsage() {
       if (!this.isSaas) return
-      this.$store.dispatch("billing/fetchUsage", this.organizationId)
-      this.$store.dispatch("billing/fetchCreditLots", this.organizationId)
+      try {
+        await Promise.all([
+          this.org.dispatch("billing/fetchUsage"),
+          this.org.dispatch("billing/fetchCreditLots"),
+        ])
+      } catch (error) {
+        console.error("Organization usage load failed", error)
+      }
     },
   },
 }

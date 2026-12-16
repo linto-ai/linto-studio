@@ -20,7 +20,7 @@
       v-if="ready"
       ref="reportPdf"
       :conversation-name="conversationName"
-      :organization-id="organizationId" />
+      :organization-id="conversationOrganizationId" />
   </div>
 </template>
 
@@ -49,7 +49,7 @@ export default {
     return {
       ready: false,
       failed: false,
-      organizationId: null,
+      conversationOrganizationId: null,
       conversationName: "",
     }
   },
@@ -74,7 +74,7 @@ export default {
       this.failed = true
       return
     }
-    this.organizationId = loaded.conversation.organizationId
+    this.conversationOrganizationId = loaded.conversation.organizationId
     this.conversationName = loaded.conversation.name
     this.ready = true
     await this.$nextTick()
@@ -124,15 +124,22 @@ export default {
     notify(type, message) {
       this.$store.dispatch("system/addNotification", { type, message })
     },
+    // The role in the conversation's own organization, not the workspace's:
+    // a conversation shared from another organization gives no admin rights.
     isOrganizationAdmin() {
       return (
-        this.$store.getters["organizations/getUserRoleInOrganization"] ===
-        ORGANIZATION_ROLES.ADMINISTRATOR
+        this.$store.getters["organizations/getRoleInOrganization"](
+          this.conversationOrganizationId,
+        ) === ORGANIZATION_ROLES.ADMINISTRATOR
       )
     },
-    // A SaaS refusal (quota, plan) offers to upgrade
+    // A SaaS refusal (quota, plan) offers to upgrade the conversation's own
+    // organization, the one whose admin rights allowed the offer
     openUpgradeModal(refusal) {
-      this.$store.dispatch("billing/openUpgradeModal", refusal)
+      this.$store.dispatch("billing/openUpgradeModal", {
+        organizationId: this.conversationOrganizationId,
+        reason: refusal,
+      })
     },
     // "Download" on a report: exported as a PDF read in the app
     openPublication(request) {

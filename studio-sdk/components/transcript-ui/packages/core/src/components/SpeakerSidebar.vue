@@ -54,6 +54,7 @@ function onToggleTts(value: boolean): void {
 // The switch is a bare checkbox with no built-in name, so the visible text
 // has to be a real <label> pointing at it.
 const partialsToggleId = useId()
+const subtitleToggleId = useId()
 const darkThemeToggleId = useId()
 
 function onToggleDarkTheme(value: boolean): void {
@@ -188,45 +189,18 @@ function onSelectVersion(versionNumber: number): void {
       </div>
     </section>
     <!-- Subtitles are a desktop surface: Layout only mounts the banner above
-         the breakpoint, and the fullscreen view is opened by the host, not
-         from here. On a phone the whole section is inert — including the font
-         size and watermark controls, which hang off the switch above them. -->
+         the breakpoint. Its settings and the fullscreen view live in the
+         banner's own title bar. On a phone the whole section is inert and the
+         fullscreen view is opened by the host. -->
     <section v-if="core.subtitle && !isMobile" class="sidebar-section">
       <h2 class="sidebar-title">{{ t("sidebar.subtitle") }}</h2>
       <div class="subtitle-toggle">
-        <span class="subtitle-toggle-label">{{ t("subtitle.show") }}</span>
-        <SwitchToggle v-model="core.subtitle.isVisible.value" />
-      </div>
-      <RangeSlider
-        v-model="core.subtitle.fontSize.value"
-        :label="t('subtitle.fontSize')"
-        :min="20"
-        :max="80"
-        :step="2"
-        :disabled="!core.subtitle.isVisible.value" />
-      <div
-        v-if="core.subtitle.watermark && !core.subtitle.watermark.readonly"
-        class="subtitle-toggle">
-        <span class="subtitle-toggle-label">{{
-          t("subtitle.showWatermark")
-        }}</span>
+        <label class="subtitle-toggle-label" :for="subtitleToggleId">
+          {{ t("subtitle.show") }}
+        </label>
         <SwitchToggle
-          v-model="core.subtitle.watermark.display.value"
-          :disabled="!core.subtitle.isVisible.value" />
-      </div>
-      <div
-        v-if="
-          core.subtitle.watermark &&
-          !core.subtitle.watermark.readonly &&
-          core.subtitle.watermark.display.value
-        "
-        class="subtitle-toggle">
-        <span class="subtitle-toggle-label">{{
-          t("subtitle.pinWatermark")
-        }}</span>
-        <SwitchToggle
-          v-model="core.subtitle.watermark.pinned.value"
-          :disabled="!core.subtitle.isVisible.value" />
+          :id="subtitleToggleId"
+          v-model="core.subtitle.isVisible.value" />
       </div>
     </section>
     <section v-if="core.live && core.live.ttsAvailable" class="sidebar-section">

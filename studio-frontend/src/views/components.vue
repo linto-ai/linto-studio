@@ -352,15 +352,18 @@
     <div class="flex col gap-tiny">
       <span>value: {{ storeFolderId }}</span>
       <FolderPickerField
+        :organization-id="demoOrganizationId"
         v-model="storeFolderId"
         title="Enregistrer « demo.m4a » dans…"
         :confirm-label="(name) => `Enregistrer dans « ${name} »`" />
       <FolderPickerField
+        :organization-id="demoOrganizationId"
         :value="null"
         mixed
         title="Déplacer 3 médias vers…"
         :confirm-label="(name) => `Déplacer dans « ${name} »`" />
       <FolderPickerField
+        :organization-id="demoOrganizationId"
         :value="storeFolderId"
         readonly
         title="Lecture seule"
@@ -373,9 +376,9 @@
       <SegmentedControl v-model="segmentedValue" :options="segmentedOptions" />
     </div>
     <div class="flex col gap-tiny">
-      <span>OrganizationSelector - value: {{ organizationId }}</span>
+      <span>OrganizationSelector - value: {{ pickedOrganizationId }}</span>
       <OrganizationSelector
-        v-model="organizationId"
+        v-model="pickedOrganizationId"
         :pinnedItems="organizationPinnedItems"
         searchPlaceholder="Rechercher une organisation" />
     </div>
@@ -676,7 +679,7 @@ export default {
       popoverSearchValue: null,
       pickerLanguages: [AUTO_LANGUAGE],
       pickerLanguageOptions: DEMO_LANGUAGE_CODES.map((code) => ({ code })),
-      organizationId: null,
+      pickedOrganizationId: null,
       organizationPinnedItems: [
         {
           id: null,
@@ -709,6 +712,12 @@ export default {
         },
       ],
     }
+  },
+  computed: {
+    // A page without an organization in its URL: the one the user works in
+    demoOrganizationId() {
+      return this.$store.getters["organizations/activeOrganizationId"]
+    },
   },
   mounted() {},
   methods: {

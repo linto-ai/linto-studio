@@ -26,7 +26,7 @@
                 "mediaRetention": {
                   "type": "object",
                   "nullable": true,
-                  "description": "How long the media created in the organization are kept. Each media gets its deletion date (expiresAt) when it is created, then it is deleted with its audio once the date is over. Changing the setting does not change the date of the media already created. null removes the retention: the media created afterwards are kept indefinitely, which is the default. Sent as JSON",
+                  "description": "How long the media created in the organization are kept. Each media gets its date (expiresAt) when it is created, then it goes to the trash of the organization once the date is over, and is deleted for good with its audio after its days in the trash. Changing the setting does not change the date of the media already created. null removes the retention: the media created afterwards are kept indefinitely, which is the default. Sent as JSON",
                   "properties": {
                     "value": {
                       "type": "integer",

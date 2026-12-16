@@ -17,6 +17,7 @@ export function createDraft({ source, securityLevel }) {
   return {
     source,
     timing: "both",
+    timingChosenByUser: false,
     securityLevel,
     keepAudio: true,
     languages: [AUTO_LANGUAGE],

@@ -110,6 +110,10 @@ export default {
     }
   },
   computed: {
+    // The list, its folders and its realtime feed are the active workspace's
+    organizationId() {
+      return this.$store.getters["organizations/activeOrganizationId"]
+    },
     selectedShareable() {
       return canShareConversation(
         this.selected,

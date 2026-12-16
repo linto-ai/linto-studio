@@ -2,6 +2,10 @@
 // transcription service lists when it can detect the language.
 export const AUTO_LANGUAGE = "*"
 
+// Values of `draft.timing`: transcribed during the recording, once it is
+// complete, or both.
+export const TIMINGS = ["live", "offline", "both"]
+
 // Languages shown first in the language and translation lists.
 export const SUGGESTED_LANGUAGES = ["fr", "en", "es", "it", "de"]
 
