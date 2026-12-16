@@ -618,16 +618,12 @@ export async function apiDeleteQuickSession(
   )
 }
 
-// visibility: "user-public" shares the quick session, "user" stops sharing it
-export async function apiUpdateQuickSessionVisibility(
-  organizationScope,
-  sessionId,
-  visibility,
-) {
+// Switches the running quick session between "user" and "user-public".
+// Answers with its new visibility and its public url
+export async function apiSwitchQuickSessionVisibility(organizationScope) {
   return await sendRequest(
-    `${BASE_API}/organizations/${organizationScope}/quickMeeting/${sessionId}`,
+    `${BASE_API}/organizations/${organizationScope}/quickMeeting/visibility`,
     { method: "patch" },
-    { visibility },
   )
 }
 

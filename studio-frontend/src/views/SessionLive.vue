@@ -257,10 +257,7 @@ export default {
     },
     // A public view page (shared link) never shows the app around the live
     isFullscreen() {
-      return (
-        (this.isMobile && !this.isAuthenticated) ||
-        this.$route.meta?.publicView === true
-      )
+      return (this.isMobile && !this.isAuthenticated) || this.isPublicViewPage
     },
     // An organization without a disclaimer has no button.
     hasOrganizationNotice() {

@@ -90,8 +90,7 @@ export const sessionMixin = {
       let sessionRequest = null
       // A public view page goes straight to the public link: a member who
       // opens it must not get the member page (settings, actions, editing)
-      const isPublicViewPage = this.$route.meta?.publicView === true
-      if (organizationId && !this.usedPassword && !isPublicViewPage) {
+      if (organizationId && !this.usedPassword && !this.isPublicViewPage) {
         sessionRequest = await apiGetSession(organizationId, this.sessionId, {
           withCaptions: false,
         })
@@ -384,6 +383,9 @@ export const sessionMixin = {
     },
   },
   computed: {
+    isPublicViewPage() {
+      return this.$route.meta?.publicView === true
+    },
     session() {
       if (!this.loadedSessionId) return null
       return (

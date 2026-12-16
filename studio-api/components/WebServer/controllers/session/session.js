@@ -3,9 +3,12 @@ const debug = require("debug")(
 )
 const logger = require(`${process.cwd()}/lib/logger/logger`)
 
-const { SessionError, SessionForbidden, SessionConflict } = require(
-  `${process.cwd()}/components/WebServer/error/exception/session`,
-)
+const {
+  SessionError,
+  SessionForbidden,
+  SessionConflict,
+  SessionNotFound,
+} = require(`${process.cwd()}/components/WebServer/error/exception/session`)
 const { Unauthorized, UnauthorizedProxy } = require(
   `${process.cwd()}/components/WebServer/error/exception/auth`,
 )
@@ -73,11 +76,6 @@ function quickMeetingName(userId) {
   return "@" + userId
 }
 
-// The visibility filter is what makes the lookup trustworthy: only the
-// quickMeeting routes write a quick meeting visibility, a name can be chosen
-// by anyone creating a session.
-const QUICK_MEETING_VISIBILITY_FILTER = VISIBILITIES.QUICK_MEETING.join(",")
-
 async function forceQueryParams(req, next) {
   try {
     if (req.body && Object.keys(req.body).length !== 0) {
@@ -89,7 +87,6 @@ async function forceQueryParams(req, next) {
         throw new SessionError("Channel is required")
     } else {
       req.query.searchName = quickMeetingName(req.payload.data.userId)
-      req.query.visibility = QUICK_MEETING_VISIBILITY_FILTER
       req.query.organizationId = req.params.organizationId || ""
     }
 
@@ -101,16 +98,21 @@ async function forceQueryParams(req, next) {
 
 const QUICK_MEETING_LIVE_STATUSES = ["ready", "active", "paused", "on_schedule"]
 
-async function createQuickMeeting(req, next) {
-  const name = quickMeetingName(req.payload.data.userId)
-  const url =
-    `${process.env.SESSION_API_ENDPOINT}/sessions` +
-    `?visibility=${QUICK_MEETING_VISIBILITY_FILTER}` +
-    `&statusList=${QUICK_MEETING_LIVE_STATUSES.join(",")}` +
-    `&searchName=${encodeURIComponent(name)}&limit=1`
+async function fetchRunningQuickMeetings(userId, organizationId) {
+  const query = new URLSearchParams({
+    visibility: `${VISIBILITIES.USER},${VISIBILITIES.USER_PUBLIC}`,
+    statusList: QUICK_MEETING_LIVE_STATUSES.join(","),
+    searchName: quickMeetingName(userId),
+  })
+  if (organizationId) query.set("organizationId", organizationId)
+  return await axios.get(
+    `${process.env.SESSION_API_ENDPOINT}/sessions?${query}`,
+  )
+}
 
+async function createQuickMeeting(req, next) {
   try {
-    const result = await axios.get(url)
+    const result = await fetchRunningQuickMeetings(req.payload.data.userId)
     if (result?.totalItems > 0) {
       return next(new SessionConflict("A quick meeting is already running"))
     }
@@ -122,88 +124,43 @@ async function createQuickMeeting(req, next) {
   return forceQueryParams(req, next)
 }
 
-function isOwnQuickMeeting(session, userId) {
-  return (
-    VISIBILITIES.isQuickMeeting(session?.visibility) && session.owner === userId
-  )
-}
-
-// The owner shares their own quick meeting ("user-public"), or stops sharing
-// it ("user"): the visibility is the only field this route changes.
-async function restrictQuickMeetingVisibilityUpdate(req, next) {
+// Switches the user's running quick meeting between "user" and "user-public"
+async function switchQuickMeetingVisibility(req, next) {
   try {
-    const visibility = req.body?.visibility
-    if (!VISIBILITIES.isQuickMeeting(visibility)) {
-      throw new SessionError(
-        `visibility must be one of: ${QUICK_MEETING_VISIBILITY_FILTER}`,
-      )
-    }
-
-    const session = await axios.get(
-      `${process.env.SESSION_API_ENDPOINT}/sessions/${req.params.id}?withCaptions=false`,
+    const { userId } = req.payload.data
+    const { sessions } = await fetchRunningQuickMeetings(
+      userId,
+      req.params.organizationId,
     )
-    if (
-      !isOwnQuickMeeting(session, req.payload.data.userId) ||
-      session.organizationId !== req.params.organizationId
-    ) {
-      throw new SessionForbidden("Only its owner can share a quick meeting")
-    }
+    const session = sessions?.find((session) => session.owner === userId)
+    if (!session) throw new SessionNotFound("No quick meeting is running")
 
-    req.body = { visibility }
+    req.url = req.url.replace(
+      "/quickMeeting/visibility",
+      `/quickMeeting/${session.id}`,
+    )
+    if (session.visibility === VISIBILITIES.USER_PUBLIC) {
+      req.body = { visibility: VISIBILITIES.USER }
+    } else {
+      req.body = { visibility: VISIBILITIES.USER_PUBLIC }
+    }
+    // The proxy only writes a body whose type is known
+    req.headers["content-type"] = "application/json"
     next()
   } catch (err) {
     next(err)
   }
 }
 
-// Sessions-mode routes never write a quick meeting visibility: only the
-// quickMeeting routes do, so that it stays a trustworthy marker.
-async function refuseQuickMeetingVisibility(req, next) {
-  if (VISIBILITIES.isQuickMeeting(req.body?.visibility)) {
-    return next(
-      new SessionForbidden(
-        "A quick meeting visibility is set by the quick meeting routes only",
-      ),
-    )
-  }
-  next()
-}
-
-// Sessions-mode management routes: the session belongs to the route's
-// organization, and a quick meeting is managed by its owner only, whatever
-// their role (a meeting manager who got its id from its public link cannot
-// stop, edit or delete it).
-async function checkManagedSession(req, next) {
-  try {
-    const session = await axios.get(
-      `${process.env.SESSION_API_ENDPOINT}/sessions/${req.params.id}?withCaptions=false`,
-    )
-    if (session?.organizationId !== req.params.organizationId) {
-      throw new Unauthorized()
-    }
-    if (
-      VISIBILITIES.isQuickMeeting(session.visibility) &&
-      session.owner !== req.payload.data.userId
-    ) {
-      throw new SessionForbidden("A quick meeting is managed by its owner only")
-    }
-    next()
-  } catch (err) {
-    next(err)
-  }
-}
-
-// Proxy after-result of the member reads: a quick meeting is read by its
-// owner only. Anyone else follows a shared one through its public link.
-async function hideOthersQuickMeeting(jsonString, req) {
+// Keep the url in step with the front route "session public view"
+async function formatQuickMeetingVisibility(jsonString) {
   const session = JSON.parse(jsonString)
-  if (
-    VISIBILITIES.isQuickMeeting(session?.visibility) &&
-    session.owner !== req.payload.data.userId
-  ) {
-    throw new UnauthorizedProxy()
-  }
-  return jsonString
+  if (!session.id) return jsonString
+  return JSON.stringify({
+    id: session.id,
+    visibility: session.visibility,
+    url: `${process.env.FRONTEND_DOMAIN || ""}/live/${session.id}`,
+  })
 }
 
 async function forwardSessionAliasPublic(req, next, res) {
@@ -287,24 +244,18 @@ async function generatPublicToken(jsonString, req) {
   return jsonString
 }
 
-// Listings never show the quick meetings of others, whatever the role, and
-// below meeting manager the private sessions of others either.
 async function filterPrivateSessions(jsonString, req) {
   try {
+    if (ROLES.hasRoleAccess(req.userRole, ROLES.MEETING_MANAGER))
+      return jsonString
+
     const body = JSON.parse(jsonString)
     const sessions = body.sessions
     if (!Array.isArray(sessions)) return jsonString
 
     const userId = req.payload.data.userId
-    const seesPrivateSessions = ROLES.hasRoleAccess(
-      req.userRole,
-      ROLES.MEETING_MANAGER,
-    )
     body.sessions = sessions.filter(
-      (session) =>
-        session.owner === userId ||
-        (!VISIBILITIES.isQuickMeeting(session.visibility) &&
-          (seesPrivateSessions || session.visibility !== VISIBILITIES.PRIVATE)),
+      (session) => session.visibility !== "private" || session.owner === userId,
     )
     body.totalItems = body.totalItems - (sessions.length - body.sessions.length)
     return JSON.stringify(body)
@@ -527,10 +478,8 @@ async function attachOrganizationNotice(jsonString) {
 module.exports = {
   forceQueryParams,
   createQuickMeeting,
-  restrictQuickMeetingVisibilityUpdate,
-  refuseQuickMeetingVisibility,
-  checkManagedSession,
-  hideOthersQuickMeeting,
+  switchQuickMeetingVisibility,
+  formatQuickMeetingVisibility,
   forwardSessionAlias,
   forwardSessionAliasPublic,
   checkTranscriberProfileAccess,

@@ -8,8 +8,9 @@ import {
   apiDeleteQuickSession,
   apiPauseSession,
   apiResumeSession,
-  apiUpdateQuickSessionVisibility,
+  apiSwitchQuickSessionVisibility,
 } from "@/api/studio-api/session.js"
+import { SESSION_VISIBILITY } from "@/const/sessionVisibility.js"
 import { capitalizeFirstLetter } from "@/tools/capitalizeFirstLetter.js"
 
 // The session object itself lives in the sessions store, kept up to date by
@@ -118,28 +119,31 @@ const actions = {
     )
     return true
   },
-  // "user-public" shares the quick session, "user" stops sharing it. Shown at
-  // once, put back if the server refuses (a switch already flipped by the
-  // user flips back). Returns whether the server accepted it.
-  async updateQuickSessionVisibility({ commit, getters }, visibility) {
+  // Shown at once, put back if the server refuses (the switch flips back).
+  // Returns whether the server accepted it.
+  async switchQuickSessionVisibility({ commit, getters }) {
     const {
       id,
       organizationId,
       visibility: previousVisibility,
     } = getters.quickSession
+    let visibility = SESSION_VISIBILITY.QUICK_PUBLIC
+    if (previousVisibility === SESSION_VISIBILITY.QUICK_PUBLIC) {
+      visibility = SESSION_VISIBILITY.QUICK_PRIVATE
+    }
     commit("sessions/updateOrCreateSession", { id, visibility }, { root: true })
-    const req = await apiUpdateQuickSessionVisibility(
-      organizationId,
-      id,
-      visibility,
-    )
-    if (req.status !== "error") return true
+    const req = await apiSwitchQuickSessionVisibility(organizationId)
+    const isUpdated = req.status !== "error"
+    // The server switches from its own state, another tab may have changed it
     commit(
       "sessions/updateOrCreateSession",
-      { id, visibility: previousVisibility },
+      {
+        id,
+        visibility: isUpdated ? req.data.visibility : previousVisibility,
+      },
       { root: true },
     )
-    return false
+    return isUpdated
   },
   async resumeQuickSession({ commit, getters }) {
     const req = await apiResumeSession(

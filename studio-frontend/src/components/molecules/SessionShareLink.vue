@@ -4,13 +4,16 @@
       <Qrcode :value="link" />
     </div>
     <div class="flex col gap-small flex1">
-      <FormInput :field="linkField" :value="link" readonly />
+      <FormInput
+        :field="{ label: $t('quick_session.share.link_label') }"
+        :value="link"
+        readonly />
       <CopyButton
         :value="link"
         variant="primary"
         size="sm"
         block
-        :label="$t('quick_session.share.copy_button')" />
+        :label="$t('session.settings_page.copy_link_button')" />
     </div>
   </div>
 </template>
@@ -24,14 +27,6 @@ export default {
   name: "SessionShareLink",
   props: {
     link: { type: String, required: true },
-  },
-  computed: {
-    linkField() {
-      return {
-        value: this.link,
-        label: this.$t("quick_session.share.link_label"),
-      }
-    },
   },
   components: { Qrcode, FormInput },
 }

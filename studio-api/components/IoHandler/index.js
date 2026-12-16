@@ -82,9 +82,6 @@ async function checkSocketAccess(socket, roomId) {
       hasPassword
     ) {
       allowed = true
-    } else if (VISIBILITIES.isQuickMeeting(session.visibility)) {
-      // A quick meeting not shared is followed by its owner only
-      allowed = session.owner === userId
     } else if (await sessionSocketAccess(session, userId)) {
       allowed = true
     } else if (session.visibility === "private" && session.owner === userId) {

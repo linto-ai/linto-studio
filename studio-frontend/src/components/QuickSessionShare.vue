@@ -15,7 +15,7 @@
               :id="switchId"
               :value="isPublic"
               :disabled="isUpdating"
-              @input="updateVisibility" />
+              @input="switchVisibility" />
           </div>
           <p class="quick-session-share__description">
             {{ $t("quick_session.share.public_access_description") }}
@@ -63,36 +63,30 @@ export default {
     },
   },
   methods: {
-    async updateVisibility(isPublic) {
+    async switchVisibility() {
       this.isUpdating = true
       const isUpdated = await this.$store.dispatch(
-        "quickSession/updateQuickSessionVisibility",
-        isPublic
-          ? SESSION_VISIBILITY.QUICK_PUBLIC
-          : SESSION_VISIBILITY.QUICK_PRIVATE,
+        "quickSession/switchQuickSessionVisibility",
       )
       this.isUpdating = false
-      this.notifyVisibilityUpdate(isUpdated, isPublic)
+      this.notifyVisibilityUpdate(isUpdated)
     },
-    notifyVisibilityUpdate(isUpdated, isPublic) {
-      switch (true) {
-        case !isUpdated:
-          this.$store.dispatch(
-            "system/showError",
-            this.$t("quick_session.share.update_error"),
-          )
-          break
-        case isPublic:
-          this.$store.dispatch(
-            "system/showSuccess",
-            this.$t("quick_session.share.now_public"),
-          )
-          break
-        default:
-          this.$store.dispatch(
-            "system/showSuccess",
-            this.$t("quick_session.share.now_private"),
-          )
+    notifyVisibilityUpdate(isUpdated) {
+      if (!isUpdated) {
+        this.$store.dispatch(
+          "system/showError",
+          this.$t("quick_session.share.update_error"),
+        )
+      } else if (this.isPublic) {
+        this.$store.dispatch(
+          "system/showSuccess",
+          this.$t("quick_session.share.now_public"),
+        )
+      } else {
+        this.$store.dispatch(
+          "system/showSuccess",
+          this.$t("quick_session.share.now_private"),
+        )
       }
     },
   },

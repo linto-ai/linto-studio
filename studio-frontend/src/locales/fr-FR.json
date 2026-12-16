@@ -405,7 +405,8 @@
       "private": "Privé",
       "organization": "Organisation",
       "public": "Public",
-      "user": "Utilisateur"
+      "user": "Utilisateur",
+      "user-public": "Utilisateur (partagée par lien)"
     },
     "remove_session_button": "Supprimer la session | Supprimer {count} sessions"
   },
@@ -2374,7 +2375,6 @@
       "public_access_label": "Accès public",
       "public_access_description": "Toute personne qui a le lien peut suivre cette page en direct, sans se connecter.",
       "link_label": "Lien à partager",
-      "copy_button": "Copier le lien",
       "now_public": "La session est publique",
       "now_private": "Les nouveaux visiteurs ne pourront plus ouvrir le lien",
       "update_error": "Impossible de modifier l'accès à la session"

@@ -1,6 +1,5 @@
 import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 import { ensureOrganizationStore } from "@/store/org/ensureOrganizationStore.js"
-import { QUICK_SESSION_VISIBILITIES } from "@/const/sessionVisibility.js"
 
 const POLL_INTERVAL_MS = 60 * 1000
 
@@ -11,20 +10,19 @@ const POLL_INTERVAL_MS = 60 * 1000
 // only read `liveCredit`.
 // The credit is the session's organization's: the host declares
 // `organizationId` (see organizationStoreMixin) returning it. Expects the
-// host component to have `session` and `isFromPublicLink` props.
+// host component to have `isFromPublicLink` and sessionModelMixin.
 export const liveCreditPollingMixin = {
   mixins: [organizationStoreMixin],
   computed: {
     // Only the org's own members watch its credit: a public viewer has no
-    // access to it. Only a microphone or visio session (quick session
-    // visibility, shared or not) spends live credit, the Sessions mode never
-    // does (SPEC-SAAS §1.2).
+    // access to it. Only a quick session (microphone, visio) spends
+    // live credit, the Sessions mode never does (SPEC-SAAS §1.2).
     isLiveCreditWatched() {
       return (
         this.$store.getters["apiStatus/isSaas"] &&
         !this.isFromPublicLink &&
         this.isLiveCreditOrganizationMember &&
-        QUICK_SESSION_VISIBILITIES.includes(this.session?.visibility)
+        this.isQuickSession
       )
     },
     // One of the user's organizations, or the impersonated one (its module

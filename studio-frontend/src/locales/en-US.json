@@ -404,7 +404,8 @@
       "private": "Private",
       "organization": "Organisation",
       "public": "Public",
-      "user": "User"
+      "user": "User",
+      "user-public": "User (shared by link)"
     },
     "remove_session_button": "Delete session | Delete {count} sessions"
   },
@@ -2383,7 +2384,6 @@
       "public_access_label": "Public access",
       "public_access_description": "Anyone with the link can follow this page live, without signing in.",
       "link_label": "Link to share",
-      "copy_button": "Copy the link",
       "now_public": "The session is public",
       "now_private": "New visitors can no longer open the link",
       "update_error": "Could not change the access to the session"
