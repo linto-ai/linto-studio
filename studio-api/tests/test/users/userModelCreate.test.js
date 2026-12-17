@@ -10,7 +10,7 @@ const moment = require("moment")
 const VALIDITY_DATE = require(
   `${process.cwd()}/lib/dao/validityDate/validityDate.js`,
 )
-const users = require(`${process.cwd()}/lib/mongodb/models/users`)
+const users = require(`${process.cwd()}/lib/mongodb/models/user/users`)
 const { isPendingAccount } = require(
   `${process.cwd()}/components/WebServer/controllers/user/invitation`,
 )

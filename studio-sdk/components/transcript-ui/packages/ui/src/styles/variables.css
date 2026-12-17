@@ -24,6 +24,9 @@
  *   --color-switch-border    Outline of a switch and of its knob
  *   --color-success          Completed / copied states
  *   --color-warning          In-progress, degraded states
+ *   --color-search-match     Background of a search match in the text
+ *   --color-search-current   Background of the current search match
+ *   --color-search-marker    Search match markers on the waveform
  *
  * Typography, spacing, radius, and shadows are also overridable.
  *
@@ -73,6 +76,11 @@
   --color-switch-border: #6c757d;
   --color-success: #2e7d32;
   --color-warning: #ed6c02;
+  /* Text keeps its own colour over these: text-primary reads 14:1 on the
+     match, 10.5:1 on the current one. The marker is a graphic: 3.6:1. */
+  --color-search-match: #ffec99;
+  --color-search-current: #ffc078;
+  --color-search-marker: #e8590c;
 
   /* Typography */
   --font-family:
@@ -164,6 +172,10 @@
   --color-switch-border: #ffffff;
   --color-success: #66bb6a;
   --color-warning: #ffa726;
+  /* text-primary reads 7.6:1 on the match, 5.7:1 on the current one. */
+  --color-search-match: #5c4600;
+  --color-search-current: #8a4b00;
+  --color-search-marker: #ffa94d;
 
   /* --color-white and --color-black keep their literal meaning: they name a
      colour, not a role (the checkmark on a primary fill stays white). */

@@ -10,15 +10,18 @@ jest.mock(`${process.cwd()}/lib/mongodb/driver`, () => ({
   constructor: { db: {}, mongoDb: {} },
 }))
 
-jest.mock(`${process.cwd()}/lib/mongodb/models/organizations`, () => ({
-  getMediaRetention: jest.fn(),
-}))
+jest.mock(
+  `${process.cwd()}/lib/mongodb/models/organization/organizations`,
+  () => ({
+    getMediaRetention: jest.fn(),
+  }),
+)
 
 const organizations = require(
-  `${process.cwd()}/lib/mongodb/models/organizations`,
+  `${process.cwd()}/lib/mongodb/models/organization/organizations`,
 )
 const conversations = require(
-  `${process.cwd()}/lib/mongodb/models/conversations`,
+  `${process.cwd()}/lib/mongodb/models/conversation/conversations`,
 )
 const EXPIRATION = require(`${process.cwd()}/lib/dao/conversation/expiration`)
 

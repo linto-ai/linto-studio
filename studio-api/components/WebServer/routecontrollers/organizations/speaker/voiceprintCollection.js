@@ -1,9 +1,10 @@
 const model = require(`${process.cwd()}/lib/mongodb/models`)
-const {
-  cascadeDeleteSampleFiles,
-  COLLECTION_TYPE,
-  STORAGE_MODE,
-} = require(`${process.cwd()}/components/WebServer/controllers/files/store`)
+const { cascadeDeleteSampleFiles } = require(
+  `${process.cwd()}/components/WebServer/controllers/files/store`,
+)
+const { COLLECTION_TYPE, STORAGE_MODE } = require(
+  `${process.cwd()}/lib/dao/speakerIdentification/types`,
+)
 
 const {
   VoiceprintCollectionError,
