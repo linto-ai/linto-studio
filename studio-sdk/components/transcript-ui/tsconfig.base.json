@@ -20,6 +20,7 @@
       "@linto-ai/transcript-ui-plugin-notice": ["./packages/plugin-notice/src/index.ts"],
       "@linto-ai/transcript-ui-plugin-live": ["./packages/plugin-live/src/index.ts"],
       "@linto-ai/transcript-ui-plugin-transcription-editor": ["./packages/plugin-transcription-editor/src/index.ts"],
+      "@linto-ai/transcript-ui-plugin-search": ["./packages/plugin-search/src/index.ts"],
       "@linto-ai/transcript-ui-webcomponent": ["./packages/webcomponent/src/index.ts"]
     }
   }

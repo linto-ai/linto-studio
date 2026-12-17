@@ -25,6 +25,7 @@ import {
 import { createLivePlugin } from "@linto-ai/transcript-ui-plugin-live"
 import { createSubtitlePlugin } from "@linto-ai/transcript-ui-plugin-subtitle"
 import { createNoticePlugin } from "@linto-ai/transcript-ui-plugin-notice"
+import { createSearchPlugin } from "@linto-ai/transcript-ui-plugin-search"
 import { Button } from "@linto-ai/transcript-ui-ui"
 import type { LivePartialEvent, LiveFinalEvent } from "@linto-ai/transcript-ui-plugin-live"
 
@@ -406,6 +407,8 @@ onMounted(async () => {
     core.use(createLivePlugin())
     core.use(createSubtitlePlugin())
     core.use(createNoticePlugin({ content: NOTICE_MARKDOWN }))
+  } else {
+    core.use(createSearchPlugin())
   }
 
   setupChatMock()

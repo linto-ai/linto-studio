@@ -216,7 +216,7 @@ function onTranslationChange(translationId: string) {
         :selected-channel-id="core.activeChannelId.value"
         :translations="translations"
         :selected-translation-id="activeTranslationId"
-        :show-speakers="showTranscription"
+        :show-transcription-sections="showTranscription"
         :show-theme-toggle="props.showThemeToggle"
         @update:selected-channel-id="onChannelChange"
         @update:selected-translation-id="onTranslationChange" />
@@ -231,7 +231,7 @@ function onTranslationChange(translationId: string) {
           :selected-channel-id="core.activeChannelId.value"
           :translations="translations"
           :selected-translation-id="activeTranslationId"
-          :show-speakers="showTranscription"
+          :show-transcription-sections="showTranscription"
         :show-theme-toggle="props.showThemeToggle"
           @update:selected-channel-id="onChannelChange"
           @update:selected-translation-id="onTranslationChange" />

@@ -55,6 +55,7 @@
         "@linto-ai/transcript-ui-plugin-live": "workspace:*",
         "@linto-ai/transcript-ui-plugin-llm-services": "workspace:*",
         "@linto-ai/transcript-ui-plugin-notice": "workspace:*",
+        "@linto-ai/transcript-ui-plugin-search": "workspace:*",
         "@linto-ai/transcript-ui-plugin-subtitle": "workspace:*",
         "@linto-ai/transcript-ui-plugin-transcription-editor": "workspace:*",
         "@linto-ai/transcript-ui-ui": "workspace:*",
@@ -129,6 +130,16 @@
         "vue": "^3.5.0",
       },
     },
+    "packages/plugin-search": {
+      "name": "@linto-ai/transcript-ui-plugin-search",
+      "version": "0.9.24",
+      "dependencies": {
+        "@linto-ai/transcript-ui-core": "workspace:*",
+      },
+      "peerDependencies": {
+        "vue": "^3.5.0",
+      },
+    },
     "packages/plugin-subtitle": {
       "name": "@linto-ai/transcript-ui-plugin-subtitle",
       "version": "0.9.24",
@@ -188,6 +199,7 @@
         "@linto-ai/transcript-ui-plugin-live": "workspace:*",
         "@linto-ai/transcript-ui-plugin-llm-services": "workspace:*",
         "@linto-ai/transcript-ui-plugin-notice": "workspace:*",
+        "@linto-ai/transcript-ui-plugin-search": "workspace:*",
         "@linto-ai/transcript-ui-plugin-subtitle": "workspace:*",
         "@linto-ai/transcript-ui-plugin-transcription-editor": "workspace:*",
         "@linto-ai/transcript-ui-ui": "workspace:*",
@@ -290,6 +302,8 @@
     "@linto-ai/transcript-ui-plugin-llm-services": ["@linto-ai/transcript-ui-plugin-llm-services@workspace:packages/plugin-llm-services"],
 
     "@linto-ai/transcript-ui-plugin-notice": ["@linto-ai/transcript-ui-plugin-notice@workspace:packages/plugin-notice"],
+
+    "@linto-ai/transcript-ui-plugin-search": ["@linto-ai/transcript-ui-plugin-search@workspace:packages/plugin-search"],
 
     "@linto-ai/transcript-ui-plugin-subtitle": ["@linto-ai/transcript-ui-plugin-subtitle@workspace:packages/plugin-subtitle"],
 

@@ -1,6 +1,7 @@
 import { ref, watch, nextTick, onMounted, onBeforeUnmount, type Ref } from "vue"
 import { useCore } from "../core"
 import { activeWordRange } from "../utils/wordRange"
+import { centerRangeInContainer } from "../utils/centerRangeInContainer"
 
 const SCROLL_KEYS = new Set([
   "ArrowUp",
@@ -32,14 +33,7 @@ export function useFollowPlayback(
     const wordId = core.audio?.activeWordId.value
     if (wordId) {
       const range = activeWordRange(container, core, wordId)
-      const rect = range?.getBoundingClientRect()
-      if (rect && (rect.height > 0 || rect.width > 0)) {
-        const containerRect = container.getBoundingClientRect()
-        const delta =
-          rect.top + rect.height / 2 - (containerRect.top + container.clientHeight / 2)
-        container.scrollBy({ top: delta, behavior })
-        return
-      }
+      if (range && centerRangeInContainer(container, range, behavior)) return
     }
 
     const turnId = core.audio?.activeTurnId.value
@@ -89,6 +83,14 @@ export function useFollowPlayback(
     nextTick(scrollToActive)
   })
 
+  // A search match brought into view is somewhere the reader asked to go,
+  // like a manual scroll: following the playback would drag the panel away
+  // from it at the next word. Selecting a match also seeks, which turns
+  // following back on just before — this listener comes after and wins.
+  const stopRevealListener = core.on("search:reveal", () => {
+    isFollowing.value = false
+  })
+
   function onManualScroll() {
     isFollowing.value = false
   }
@@ -125,6 +127,7 @@ export function useFollowPlayback(
   onBeforeUnmount(() => {
     downScrollListener(onManualScroll)
     stopSeekListener()
+    stopRevealListener()
   })
 
   function resumeFollow() {

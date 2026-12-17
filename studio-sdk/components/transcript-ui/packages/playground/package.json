@@ -20,6 +20,7 @@
     "@linto-ai/transcript-ui-plugin-subtitle": "workspace:*",
     "@linto-ai/transcript-ui-plugin-notice": "workspace:*",
     "@linto-ai/transcript-ui-plugin-transcription-editor": "workspace:*",
+    "@linto-ai/transcript-ui-plugin-search": "workspace:*",
     "prismjs": "^1.30.0",
     "vue": "^3.5.25"
   },
