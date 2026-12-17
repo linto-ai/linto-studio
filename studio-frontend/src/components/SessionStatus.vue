@@ -36,7 +36,7 @@
       <!-- <span v-if="!small">Muted</span> -->
       <!-- <span>]</span> -->
     </span>
-    <span class="session-status__name" v-if="showName">{{ name }}</span>
+    <span class="session-status__name" v-if="showName">{{ displayName }}</span>
     <span v-if="withText" class="session-status__text flex1">({{ text }})</span>
   </div>
 </template>

@@ -1,9 +1,17 @@
 <template>
-  <Button :icon="icon" iconWeight="regular" :loading="loading" @click="copy" />
+  <Button
+    v-bind="$attrs"
+    :icon="icon"
+    iconWeight="regular"
+    :loading="loading"
+    @click="copy" />
 </template>
 <script>
 export default {
   name: "CopyButton",
+  // Button props (label, variant, size, block…) are handed to Button: a
+  // plain fallthrough would only set them as DOM attributes
+  inheritAttrs: false,
   props: {
     value: {
       type: [String, Function],

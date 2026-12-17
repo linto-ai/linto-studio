@@ -3,9 +3,12 @@ const debug = require("debug")(
 )
 const logger = require(`${process.cwd()}/lib/logger/logger`)
 
-const { SessionError, SessionForbidden, SessionConflict } = require(
-  `${process.cwd()}/components/WebServer/error/exception/session`,
-)
+const {
+  SessionError,
+  SessionForbidden,
+  SessionConflict,
+  SessionNotFound,
+} = require(`${process.cwd()}/components/WebServer/error/exception/session`)
 const { Unauthorized, UnauthorizedProxy } = require(
   `${process.cwd()}/components/WebServer/error/exception/auth`,
 )
@@ -22,6 +25,7 @@ const PublicToken = require(
 )
 
 const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
+const VISIBILITIES = require(`${process.cwd()}/lib/dao/session/visibilities`)
 const RIGHTS = require(`${process.cwd()}/lib/dao/conversation/rights`)
 const axios = require(`${process.cwd()}/lib/utility/axios`)
 const model = require(`${process.cwd()}/lib/mongodb/models`)
@@ -76,7 +80,7 @@ async function forceQueryParams(req, next) {
   try {
     if (req.body && Object.keys(req.body).length !== 0) {
       req.body.name = quickMeetingName(req.payload.data.userId)
-      req.body.visibility = "user"
+      req.body.visibility = VISIBILITIES.USER
       req.query.organizationId = req.params.organizationId || ""
 
       if (req.body.channel && req.body.channels.length === 1)
@@ -94,15 +98,21 @@ async function forceQueryParams(req, next) {
 
 const QUICK_MEETING_LIVE_STATUSES = ["ready", "active", "paused", "on_schedule"]
 
-async function createQuickMeeting(req, next) {
-  const name = quickMeetingName(req.payload.data.userId)
-  const url =
-    `${process.env.SESSION_API_ENDPOINT}/sessions` +
-    `?visibility=user&statusList=${QUICK_MEETING_LIVE_STATUSES.join(",")}` +
-    `&searchName=${encodeURIComponent(name)}&limit=1`
+async function fetchRunningQuickMeetings(userId, organizationId) {
+  const query = new URLSearchParams({
+    visibility: `${VISIBILITIES.USER},${VISIBILITIES.USER_PUBLIC}`,
+    statusList: QUICK_MEETING_LIVE_STATUSES.join(","),
+    searchName: quickMeetingName(userId),
+  })
+  if (organizationId) query.set("organizationId", organizationId)
+  return await axios.get(
+    `${process.env.SESSION_API_ENDPOINT}/sessions?${query}`,
+  )
+}
 
+async function createQuickMeeting(req, next) {
   try {
-    const result = await axios.get(url)
+    const result = await fetchRunningQuickMeetings(req.payload.data.userId)
     if (result?.totalItems > 0) {
       return next(new SessionConflict("A quick meeting is already running"))
     }
@@ -112,6 +122,45 @@ async function createQuickMeeting(req, next) {
   }
 
   return forceQueryParams(req, next)
+}
+
+// Switches the user's running quick meeting between "user" and "user-public"
+async function switchQuickMeetingVisibility(req, next) {
+  try {
+    const { userId } = req.payload.data
+    const { sessions } = await fetchRunningQuickMeetings(
+      userId,
+      req.params.organizationId,
+    )
+    const session = sessions?.find((session) => session.owner === userId)
+    if (!session) throw new SessionNotFound("No quick meeting is running")
+
+    req.url = req.url.replace(
+      "/quickMeeting/visibility",
+      `/quickMeeting/${session.id}`,
+    )
+    if (session.visibility === VISIBILITIES.USER_PUBLIC) {
+      req.body = { visibility: VISIBILITIES.USER }
+    } else {
+      req.body = { visibility: VISIBILITIES.USER_PUBLIC }
+    }
+    // The proxy only writes a body whose type is known
+    req.headers["content-type"] = "application/json"
+    next()
+  } catch (err) {
+    next(err)
+  }
+}
+
+// Keep the url in step with the front route "session public view"
+async function formatQuickMeetingVisibility(jsonString) {
+  const session = JSON.parse(jsonString)
+  if (!session.id) return jsonString
+  return JSON.stringify({
+    id: session.id,
+    visibility: session.visibility,
+    url: `${process.env.FRONTEND_DOMAIN || ""}/live/${session.id}`,
+  })
 }
 
 async function forwardSessionAliasPublic(req, next, res) {
@@ -337,7 +386,7 @@ const checkTemplateMatchingOrganization =
 function cleanPublicSessionContent(jsonString) {
   try {
     let session = JSON.parse(jsonString)
-    if (session.visibility === "public") {
+    if (VISIBILITIES.isPublicLink(session.visibility)) {
       session.channels.forEach((channel) => {
         if (channel.streamEndpoints) {
           delete channel.streamEndpoints
@@ -356,7 +405,7 @@ function cleanPublicSessionContent(jsonString) {
 
 function cleanPublicChannelContent(jsonString) {
   let channel = JSON.parse(jsonString)
-  if (channel.visibility === "public") {
+  if (VISIBILITIES.isPublicLink(channel.visibility)) {
     delete channel.streamEndpoints
     return JSON.stringify(channel)
   }
@@ -429,6 +478,8 @@ async function attachOrganizationNotice(jsonString) {
 module.exports = {
   forceQueryParams,
   createQuickMeeting,
+  switchQuickMeetingVisibility,
+  formatQuickMeetingVisibility,
   forwardSessionAlias,
   forwardSessionAliasPublic,
   checkTranscriberProfileAccess,
