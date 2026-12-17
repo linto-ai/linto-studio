@@ -41,6 +41,7 @@ import { apiGetConversationWithRight } from "@/api/studio-api/conversation.d/api
 import { TranscriptionController } from "@/services/transcriptUi/TranscriptionController/index.js"
 import { SummaryController } from "@/services/transcriptUi/SummaryController/index.js"
 import { ChatController } from "@/services/transcriptUi/ChatController/index.js"
+import { createSearchPlugin } from "@linto-ai/transcript-ui-webcomponent"
 import { convRoleMixin } from "@/mixins/convRole.js"
 import { mapGetters } from "vuex"
 import { ORGANIZATION_ROLES } from "@/const/organizationRoles"
@@ -131,6 +132,8 @@ export default {
         isOrganizationAdmin: this.isOrganizationAdmin,
         openUpgradeModal: this.openUpgradeModal,
       })
+      // Search in the text: desktop only, the phone page does not install it
+      core.use(createSearchPlugin())
     },
     translate(key, params) {
       return this.$t(key, params)

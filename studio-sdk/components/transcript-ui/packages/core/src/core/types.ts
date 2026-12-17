@@ -96,6 +96,9 @@ export interface CoreEventMap {
   "llmService:saveVersion": { id: string; content: string }
   "llmService:selectGeneration": { id: string; generationId: string }
   "verbatim:export": { format: string }
+  /** A search match should be brought into view: the reader stepped to it,
+   *  or a new query landed on it. The transcription panel scrolls to it. */
+  "search:reveal": { match: SearchMatch }
   "chat:loadSessions": void
   "chat:createSession": void
   "chat:loadSession": { sessionId: string }
@@ -524,6 +527,53 @@ export interface NoticePluginApi {
   close(): void
 }
 
+// ── Search Plugin API ───────────────────────────────────────────────────
+
+/** One occurrence of the query in the displayed track. */
+export interface SearchMatch {
+  /** Unique within one result list: `${turnId}:${charStart}`. */
+  id: string
+  turnId: string
+  /** Offsets into the turn's plain text (computeTurnPlainText), UTF-16
+   *  code units — the same text the panel renders. */
+  charStart: number
+  charEnd: number
+  /** Media time to cue: the start of the word holding the match, else the
+   *  turn's. Null when neither is timed. */
+  time: number | null
+  /** A few words around the match, cut at word boundaries. */
+  excerpt: { before: string; match: string; after: string }
+}
+
+export interface SearchPluginApi {
+  readonly query: Readonly<Ref<string>>
+  /** Matches in reading order, capped (see isTruncated). */
+  readonly matches: ComputedRef<SearchMatch[]>
+  /** True when the query had more matches than the list holds. */
+  readonly isTruncated: ComputedRef<boolean>
+  /** Index of the current match in `matches` (0 when there is none). It
+   *  follows its match when the list changes (an edit adds or removes
+   *  matches before it). */
+  readonly currentIndex: ComputedRef<number>
+  readonly currentMatch: ComputedRef<SearchMatch | null>
+  /** Whether the search field is on screen. The matches are only painted
+   *  (text, waveform) while it is: the reader must be able to see and clear
+   *  the query that marks them. */
+  readonly isVisible: Readonly<Ref<boolean>>
+  /** Called by the search panel as it mounts and unmounts. Showing it
+   *  reveals the current match. */
+  setVisible(visible: boolean): void
+  /** Replaces the query; the first match becomes current and is revealed. */
+  setQuery(query: string): void
+  /** Makes a match current, reveals it and cues the audio there, paused. */
+  select(index: number): void
+  /** select() on the next match, wrapping around. */
+  next(): void
+  /** select() on the previous match, wrapping around. */
+  previous(): void
+  clear(): void
+}
+
 // ── LLM Services Plugin API ─────────────────────────────────────────────
 
 /** "loading": the host is fetching the state of the report (opening, or the
@@ -826,6 +876,7 @@ export interface Core {
   live?: LivePluginApi
   subtitle?: SubtitlePluginApi
   notice?: NoticePluginApi
+  search?: SearchPluginApi
   llmServices?: LLMServicesPluginApi
   chat?: ChatPluginApi
 

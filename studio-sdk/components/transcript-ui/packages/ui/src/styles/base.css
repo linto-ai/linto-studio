@@ -97,6 +97,45 @@
     0 1px 4px rgba(0, 0, 0, 0.1);
 }
 
+/* Search markers (plugin-audio's useSearchMarkers): zero-length regions.
+   A ::part rule outranks wavesurfer's inline style, so the marker look is
+   set here. A marker is a tick on the lower part of the waveform, never a
+   full-height line like the playback cursor: the two must not differ by
+   colour alone. The current match gets a full-height, thicker line. They
+   let clicks through to the waveform: a marker is a hint, the results list
+   is where a match is picked. */
+.transcript-ui-waveform-container ::part(search-marker) {
+  top: 55%;
+  height: 45%;
+  border-top: none;
+  border-bottom: none;
+  border-left: 2px solid var(--color-search-marker);
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.transcript-ui-waveform-container ::part(search-marker-current) {
+  top: 0;
+  height: 100%;
+  border-left-width: 4px;
+}
+
+/* Search matches in the transcript (CSS Custom Highlight API, see core's
+   useSearchHighlights): no element is added to the text. Only a few
+   properties apply to a highlight — the current match is also underlined, so
+   it never rests on colour alone. */
+::highlight(transcript-search-match) {
+  background-color: var(--color-search-match);
+  color: var(--color-text-primary);
+}
+
+::highlight(transcript-search-current) {
+  background-color: var(--color-search-current);
+  color: var(--color-text-primary);
+  text-decoration: underline 2px;
+}
+
 /* Turn nodes use `content-visibility: auto` for long-document perf, which
    implies paint containment and clips any overflow to the turn's box. The
    speaker popover floats out of the turn, so it gets cut off at the turn's

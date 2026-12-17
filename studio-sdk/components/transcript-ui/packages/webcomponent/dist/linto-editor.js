@@ -1,4 +1,4 @@
-import { L, c, a, b, d, e, f, g, h, m, i, j, r } from "./index-CltS1EqP.js";
+import { L, c, a, b, d, e, f, g, h, i, m, j, k, r } from "./index-BuzoXXhY.js";
 export {
   L as LintoEditor,
   c as computeReportTrack,
@@ -7,11 +7,12 @@ export {
   d as createLLMServicesPlugin,
   e as createLivePlugin,
   f as createNoticePlugin,
-  g as createSubtitlePlugin,
-  h as createTranscriptionEditorPlugin,
+  g as createSearchPlugin,
+  h as createSubtitlePlugin,
+  i as createTranscriptionEditorPlugin,
   m as mapApiDocument,
-  i as mapApiTurns,
-  j as mapWhisperXDocument,
+  j as mapApiTurns,
+  k as mapWhisperXDocument,
   r as register
 };
 //# sourceMappingURL=linto-editor.js.map

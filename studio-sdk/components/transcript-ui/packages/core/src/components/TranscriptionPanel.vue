@@ -15,6 +15,7 @@ import SpeechActivityIndicator from "./SpeechActivityIndicator.vue"
 import { useCore } from "../core"
 import { useI18n } from "@linto-ai/transcript-ui-i18n"
 import { useFollowPlayback } from "../composables/useFollowPlayback"
+import { useSearchHighlights } from "../composables/useSearchHighlights"
 import { throttle } from "../utils"
 import type { Turn, Speaker } from "../types/editor"
 const props = defineProps<{
@@ -73,6 +74,10 @@ const hasMoreHistory = computed(
 // ── Follow playback ────────────────────────────────────────────────────
 
 const { isFollowing, resumeFollow } = useFollowPlayback(scrollContainerRef)
+
+// ── Search matches (search plugin) ─────────────────────────────────────
+
+useSearchHighlights(scrollContainerRef)
 
 // ── Stick to bottom (live only) ────────────────────────────────────────
 

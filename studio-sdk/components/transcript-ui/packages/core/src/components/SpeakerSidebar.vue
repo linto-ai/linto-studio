@@ -2,6 +2,7 @@
 import { SpeakerIndicator, SwitchToggle, EditableText, SelectableListItem, EditorIcon, RangeSlider, SpeakerMenu } from "@linto-ai/transcript-ui-ui"
 import { computed, ref, useId } from "vue"
 import ChannelSelector from "./ChannelSelector.vue"
+import SearchPanel from "./search/SearchPanel.vue"
 import TranslationSelector from "./TranslationSelector.vue"
 import MergeDialog from "./molecules/MergeDialog.vue"
 import { useI18n } from "@linto-ai/transcript-ui-i18n"
@@ -12,17 +13,19 @@ import { computeSpeakerDisplayName } from "../utils"
 import type { Speaker } from "../types/editor"
 import type { LLMServiceGenerationStatus, TranslationInfo } from "../core"
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     speakers: Speaker[]
     channels: { id: string; name: string }[]
     selectedChannelId: string
     translations: TranslationInfo[]
     selectedTranslationId: string
-    showSpeakers?: boolean
+    /** The transcription tab is the one shown: its sections (search,
+     *  speakers) apply. */
+    showTranscriptionSections?: boolean
     showThemeToggle?: boolean
   }>(),
-  { showSpeakers: true, showThemeToggle: true },
+  { showTranscriptionSections: true, showThemeToggle: true },
 )
 
 defineEmits<{
@@ -33,6 +36,18 @@ defineEmits<{
 const core = useCore()
 const { t } = useI18n()
 const { isMobile } = useIsMobile()
+
+// Desktop only: the drawer covers the text on a phone, where the matches
+// would be out of sight.
+const isSearchShown = computed(
+  () => !!core.search && props.showTranscriptionSections && !isMobile.value,
+)
+
+// While a query is typed the search takes the whole sidebar: its results
+// replace the other sections rather than push them down.
+const isSearching = computed(
+  () => isSearchShown.value && core.search!.query.value.trim() !== "",
+)
 
 const canEditSpeakers = computed(
   () => core.capabilities.value.speakers === "edit",
@@ -143,7 +158,13 @@ function onSelectVersion(versionNumber: number): void {
 </script>
 
 <template>
-  <aside class="speaker-sidebar">
+  <aside
+    class="speaker-sidebar"
+    :class="{ 'speaker-sidebar--searching': isSearching }">
+    <SearchPanel
+      v-if="isSearchShown"
+      class="sidebar-section sidebar-section--search"
+      :search="core.search!" />
     <section
       v-if="channels.length > 1"
       class="sidebar-section sidebar-section--selector">
@@ -272,7 +293,9 @@ function onSelectVersion(versionNumber: number): void {
         </li>
       </ul>
     </section>
-    <section v-if="showSpeakers && speakers.length" class="sidebar-section">
+    <section
+      v-if="showTranscriptionSections && speakers.length"
+      class="sidebar-section">
       <h2 class="sidebar-title">{{ t("sidebar.speakers") }}</h2>
       <ul class="speaker-list">
         <li v-for="speaker in speakers" :key="speaker.id" class="speaker-item">
@@ -337,6 +360,17 @@ function onSelectVersion(versionNumber: number): void {
   color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+/* The other sections stay mounted (their state survives the search) but
+   leave the sidebar to the results, which then fill its height. */
+.speaker-sidebar--searching > .sidebar-section:not(.sidebar-section--search) {
+  display: none;
+}
+
+.speaker-sidebar--searching > .sidebar-section--search {
+  flex: 1;
+  min-height: 0;
 }
 
 .speaker-list {

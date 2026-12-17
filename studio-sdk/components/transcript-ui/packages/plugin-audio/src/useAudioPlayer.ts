@@ -12,6 +12,7 @@ import RegionsPlugin, {
 } from "wavesurfer.js/dist/plugins/regions.esm.js"
 import { utils, useCore } from "@linto-ai/transcript-ui-core"
 import type { CoreEventMap, Turn } from "@linto-ai/transcript-ui-core"
+import { useSearchMarkers } from "./useSearchMarkers"
 
 export interface UseAudioPlayerOptions {
   containerRef: Ref<HTMLElement | null>
@@ -362,6 +363,8 @@ export function useAudioPlayer(options: UseAudioPlayerOptions) {
     },
     { immediate: true },
   )
+
+  useSearchMarkers(regions, isReady)
 
   audio.setSeekHandler(seekTo)
   audio.setPauseHandler(pause)
