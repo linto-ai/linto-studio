@@ -10889,7 +10889,7 @@ const _sfc_main$Y = /* @__PURE__ */ defineComponent({
           highlighted.value = null;
           return;
         }
-        const { highlightCode } = await import("./highlight-DHldN7zJ.js");
+        const { highlightCode } = await import("./highlight-CZhwLvBH.js");
         if (run === seq) highlighted.value = highlightCode(code, lang ?? "");
       },
       { immediate: true }
@@ -26276,8 +26276,8 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$o = "\n.search-panel[data-v-ae488ef2] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xs);\n  min-height: 0;\n}\n.search-panel__status[data-v-ae488ef2] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xxs);\n}\n.search-panel__count[data-v-ae488ef2] {\n  flex: 1;\n  font-size: var(--font-size-xs);\n  color: var(--color-text-muted);\n}\n";
-const SearchPanel = /* @__PURE__ */ _export_sfc(_sfc_main$s, [["styles", [_style_0$o]], ["__scopeId", "data-v-ae488ef2"]]);
+const _style_0$o = "\n.search-panel[data-v-0d6cdc89] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xs);\n}\n.search-panel__status[data-v-0d6cdc89] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xxs);\n}\n.search-panel__count[data-v-0d6cdc89] {\n  flex: 1;\n  font-size: var(--font-size-xs);\n  color: var(--color-text-muted);\n}\n";
+const SearchPanel = /* @__PURE__ */ _export_sfc(_sfc_main$s, [["styles", [_style_0$o]], ["__scopeId", "data-v-0d6cdc89"]]);
 const _sfc_main$r = /* @__PURE__ */ defineComponent({
   __name: "TranslationSelector",
   props: {
@@ -34004,4 +34004,4 @@ export {
   purify_default as p,
   register as r
 };
-//# sourceMappingURL=index-BuzoXXhY.js.map
+//# sourceMappingURL=index-Cc-BJ4ie.js.map

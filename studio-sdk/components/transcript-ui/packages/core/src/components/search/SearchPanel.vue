@@ -84,7 +84,6 @@ function onKeydown(event: KeyboardEvent): void {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
-  min-height: 0;
 }
 
 .search-panel__status {

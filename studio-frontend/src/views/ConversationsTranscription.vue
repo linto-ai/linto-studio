@@ -133,7 +133,14 @@ export default {
         openUpgradeModal: this.openUpgradeModal,
       })
       // Search in the text: desktop only, the phone page does not install it
-      core.use(createSearchPlugin())
+      core.use(createSearchPlugin({ query: this.computeInitialSearch() }))
+    },
+    // ?search=... opens the transcription with this search already typed.
+    // vue-router gives an array for ?search=a&search=b and null for a bare
+    // ?search: only a plain string is a query.
+    computeInitialSearch() {
+      const search = this.$route.query.search
+      return typeof search === "string" ? search : ""
     },
     translate(key, params) {
       return this.$t(key, params)
