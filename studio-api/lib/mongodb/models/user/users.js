@@ -25,20 +25,23 @@ const personal_projection = {
   authLink: 0,
 }
 
-const defaultUserPayload = {
-  keyToken: null,
-  emailIsVerified: false,
-  verifiedEmail: [],
-  private: false,
-  favorites: [],
-  defaultOrganization: null,
-  onboarded: false,
-  emailNotifications: {
-    conversations: {
-      share: { update: false, delete: false, add: true },
+// A new object each time: accounts must not share the nested arrays
+function defaultUserPayload() {
+  return {
+    keyToken: null,
+    emailIsVerified: false,
+    verifiedEmail: [],
+    private: false,
+    favorites: [],
+    defaultOrganization: null,
+    onboarded: false,
+    emailNotifications: {
+      conversations: {
+        share: { update: false, delete: false, add: true },
+      },
+      organizations: { update: false, delete: false, add: true },
     },
-    organizations: { update: false, delete: false, add: true },
-  },
+  }
 }
 
 // Normalize an email address so invitation, self sign-up and OIDC login
@@ -82,7 +85,7 @@ class UsersModel extends MongoModel {
       const dateTime = this.now()
 
       const adminPayload = {
-        ...defaultUserPayload,
+        ...defaultUserPayload(),
         ...user,
         email: normalizeEmail(user.email),
         salt,
@@ -116,7 +119,7 @@ class UsersModel extends MongoModel {
       if (payload.email) payload.email = normalizeEmail(payload.email)
       if (!payload.fromSso) payload.fromSso = false
       const userPayload = {
-        ...defaultUserPayload,
+        ...defaultUserPayload(),
         ...payload,
         authLink: generateAuthLink(payload.email, linkValidity),
         role: ROLE.defaultUserRole(),
@@ -373,8 +376,13 @@ class UsersModel extends MongoModel {
       const query = {
         $or: [{ email }, { verifiedEmail: { $in: [email] } }],
       }
-      if (serverAccess) return await this.mongoRequest(query)
-      else return await this.mongoRequest(query, public_projection)
+      const users = serverAccess
+        ? await this.mongoRequest(query)
+        : await this.mongoRequest(query, public_projection)
+
+      // The primary address wins over a verified one kept by another account
+      const owners = users.filter((user) => user.email === email)
+      return owners.length > 0 ? owners : users
     } catch (error) {
       console.error(error)
       return error
