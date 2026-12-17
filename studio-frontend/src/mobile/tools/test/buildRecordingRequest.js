@@ -7,6 +7,7 @@ const transcription = {
   lang: "fr-FR",
   transcriptionConfig: { language: "fr-FR" },
   speakerIdentificationCollections: ["c1"],
+  hotwordDictionaries: ["d1"],
 }
 
 test("buildRecordingRequest() completes the settings for the sending", (t) => {
@@ -22,6 +23,7 @@ test("buildRecordingRequest() completes the settings for the sending", (t) => {
   t.is(request.serviceName, "whisper")
   t.is(request.transcriptionConfig, '{"language":"fr-FR"}')
   t.deepEqual(request.speakerIdentificationCollections, ["c1"])
+  t.deepEqual(request.hotwordDictionaries, ["d1"])
   t.is(request.membersRight, 3)
   t.is(request.folderId, undefined)
   t.deepEqual(request.tracks, [file])

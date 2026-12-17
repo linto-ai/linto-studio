@@ -2,6 +2,7 @@ import { apiGetOrganizationById } from "@/api/studio-api/organisation"
 import { orgDisplayName } from "@/tools/user/orgDisplayName"
 import { createBillingModule } from "./billing/createBillingModule.js"
 import { createFoldersModule } from "./folders/createFoldersModule.js"
+import { createHotwordDictionariesModule } from "./hotwords/createHotwordDictionariesModule.js"
 import { createMediaListsModule } from "./media/createMediaListsModule.js"
 import { createMembersModule } from "./members/createMembersModule.js"
 import { createTagsModule } from "./tags/createTagsModule.js"
@@ -18,6 +19,7 @@ export function createOrganizationModule(organizationId) {
     modules: {
       billing: createBillingModule(organizationId),
       folders: createFoldersModule(organizationId),
+      hotwords: createHotwordDictionariesModule(organizationId),
       media: createMediaListsModule(organizationId),
       members: createMembersModule(organizationId),
       tags: createTagsModule(organizationId),

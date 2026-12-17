@@ -28,6 +28,7 @@ export function buildRecordingRequest(
     transcriptionConfig: JSON.stringify(transcription.transcriptionConfig),
     speakerIdentificationCollections:
       transcription.speakerIdentificationCollections,
+    hotwordDictionaries: transcription.hotwordDictionaries,
     membersRight: sharing.membersRight,
     folderId: sharing.folderId ?? undefined,
     tracks: [file],

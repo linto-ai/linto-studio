@@ -12,6 +12,7 @@ module.exports = {
   editorRevisions: require("./editor/editorRevisions.js"),
   favorites: require("./user/favorites.js"),
   folders: require("./organization/folders.js"),
+  hotwordDictionaries: require("./organization/hotwordDictionaries.js"),
   kpi: {
     sessions: require("./activity/kpi.session.js"),
   },
