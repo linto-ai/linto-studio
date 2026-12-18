@@ -2651,6 +2651,7 @@
     "description": "Regroupez dans un dictionnaire les mots que la transcription doit reconnaître : noms propres, noms de produits, jargon. Un dictionnaire se choisit au lancement d'une transcription.",
     "add": "Ajouter un dictionnaire",
     "empty": "Aucun dictionnaire. Créez-en un pour l'utiliser dans vos transcriptions.",
+    "empty_read_only": "Aucun dictionnaire.",
     "words_count": "Aucun mot | {n} mot | {n} mots",
     "create_title": "Nouveau dictionnaire",
     "edit_title": "Modifier le dictionnaire",
@@ -2667,7 +2668,13 @@
     "save_error": "Le dictionnaire n'a pas pu être enregistré",
     "name_taken": "Un dictionnaire porte déjà ce nom",
     "delete_success": "Dictionnaire supprimé",
-    "delete_error": "Le dictionnaire n'a pas pu être supprimé"
+    "delete_error": "Le dictionnaire n'a pas pu être supprimé",
+    "add_or_search": "Ajouter ou rechercher un mot",
+    "word_placeholder": "ex. LinTO Studio",
+    "words_added": "« {word} » ajouté | {n} mots ajoutés",
+    "add_words": "Ajouter",
+    "remove_word": "Retirer « {word} »",
+    "unnamed": "Donnez un nom au dictionnaire pour y ajouter des mots."
   },
   "speaker_diarization": {
     "title": "Identification des locuteurs",

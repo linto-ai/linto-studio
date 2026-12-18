@@ -2651,6 +2651,7 @@
     "description": "Group in a dictionary the words the transcription must recognize: proper nouns, product names, jargon. A dictionary is chosen when a transcription is started.",
     "add": "Add a dictionary",
     "empty": "No dictionary. Create one to use it in your transcriptions.",
+    "empty_read_only": "No dictionary.",
     "words_count": "No word | {n} word | {n} words",
     "create_title": "New dictionary",
     "edit_title": "Edit the dictionary",
@@ -2667,7 +2668,13 @@
     "save_error": "The dictionary could not be saved",
     "name_taken": "A dictionary already has this name",
     "delete_success": "Dictionary deleted",
-    "delete_error": "The dictionary could not be deleted"
+    "delete_error": "The dictionary could not be deleted",
+    "add_or_search": "Add or search a word",
+    "word_placeholder": "e.g. LinTO Studio",
+    "words_added": "\"{word}\" added | {n} words added",
+    "add_words": "Add",
+    "remove_word": "Remove \"{word}\"",
+    "unnamed": "Name the dictionary to add words to it."
   },
   "speaker_diarization": {
     "title": "Speaker identification",

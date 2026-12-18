@@ -354,6 +354,51 @@
         </template>
       </BareModal>
     </div>
+    <h3>HotwordDictionaries - editable / readOnly</h3>
+    <div class="flex wrap gap-small">
+      <Modal title="HotwordDictionaries" size="lg" :withActions="false">
+        <template #trigger="{ open }">
+          <Button
+            variant="secondary"
+            icon="book-open"
+            label="Open the dictionaries"
+            @click="open" />
+        </template>
+        <template #content>
+          <div class="components-dictionaries">
+            <HotwordDictionaries
+              v-model="demoDictionaryId"
+              :dictionaries="demoDictionaries"
+              :nameError.sync="demoDictionaryNameError"
+              @create="createDemoDictionary"
+              @rename="renameDemoDictionary"
+              @delete="deleteDemoDictionary"
+              @add-words="addDemoWords"
+              @remove-word="removeDemoWord" />
+          </div>
+        </template>
+      </Modal>
+      <Modal
+        title="HotwordDictionaries readOnly"
+        size="lg"
+        :withActions="false">
+        <template #trigger="{ open }">
+          <Button
+            variant="secondary"
+            icon="eye"
+            label="Open the read-only dictionaries"
+            @click="open" />
+        </template>
+        <template #content>
+          <div class="components-dictionaries">
+            <HotwordDictionaries
+              v-model="demoDictionaryId"
+              :dictionaries="demoDictionaries"
+              readOnly />
+          </div>
+        </template>
+      </Modal>
+    </div>
     <h3>FolderPickerField - store folders</h3>
     <div class="flex col gap-tiny">
       <span>value: {{ storeFolderId }}</span>
@@ -421,10 +466,14 @@ import ShareButton from "@/components/molecules/ShareButton.vue"
 import { computePackGroups } from "@/tools/billing/pack/computePackGroups"
 import { computePackLots } from "@/tools/billing/pack/computePackLots"
 import LanguagePicker from "@/components/transcriptionCreate/LanguagePicker.vue"
+import { parseHotwords } from "@/tools/parseHotwords.js"
 import { AUTO_LANGUAGE } from "@/const/transcriptionCreate.js"
 import { MICROSOFT_LANGUAGES } from "@/const/microsoftLanguages.js"
 import { computeLanguageSelection } from "@/tools/transcriptionCreate/computeLanguageSelection.js"
 import BareModal from "@/components/molecules/BareModal.vue"
+import Modal from "@/components/molecules/Modal.vue"
+import HotwordDictionaries from "@/components/HotwordDictionaries.vue"
+import { generateId } from "@/tools/generateId.js"
 import FolderPicker from "@/components/folderPicker/FolderPicker.vue"
 import FolderPickerField from "@/components/folderPicker/FolderPickerField.vue"
 
@@ -489,6 +538,35 @@ const DEMO_SAVE_DELAY = 3000
 // A new folder of that name fails, to try the field staying open
 const DEMO_FAILING_FOLDER_NAME = "erreur"
 const DEMO_RECENT_FOLDER_IDS = ["weekly", "french", "visio", "live", "product"]
+
+// API-shaped hotword dictionaries
+const DEMO_DICTIONARIES = [
+  {
+    _id: "technical",
+    name: "Technique",
+    words: parseHotwords(
+      `Ansible, API Gateway, backlog, Ceph, CI/CD, diarisation, Docker,
+      Elasticsearch, FastAPI, GitLab, Grafana, Helm, Jenkins, Kafka, Keycloak,
+      Kubernetes, LinTO, LLM, MongoDB, MQTT, NATS, Nginx, OAuth, OpenID,
+      PostgreSQL, Prometheus, RabbitMQ, Redis, SAML, speech-to-text,
+      sprint review, Terraform, timecode, Traefik, Vault, Vue.js, WebSocket,
+      Yjs, 3D`,
+    ),
+  },
+  {
+    _id: "customers",
+    name: "Clients et partenaires",
+    words: parseHotwords(
+      `Airbus, Banque de France, CNRS, Dassault, EDF, Inria, La Poste, Orange,
+      Renault, SNCF, Thales, Université de Toulouse`,
+    ),
+  },
+  {
+    _id: "team",
+    name: "Équipe",
+    words: parseHotwords("Amélie, Damien, Élodie, Houda, Ilyes, Romain, Zoé"),
+  },
+]
 
 // Catalog-shaped packs and API-shaped lots, for the pack cards below
 const DEMO_PACKS = [
@@ -567,6 +645,9 @@ export default {
       demoRecentFolderIds: DEMO_RECENT_FOLDER_IDS,
       demoFolderId: "bench",
       isDemoFolderPickerOpen: false,
+      demoDictionaries: DEMO_DICTIONARIES,
+      demoDictionaryId: "technical",
+      demoDictionaryNameError: null,
       storeFolderId: null,
       buttonSizes: BUTTON_SIZES,
       notificationBanners: NOTIFICATION_BANNERS,
@@ -745,6 +826,50 @@ export default {
       this.demoFolders = [...this.demoFolders, folder]
       return folder
     },
+    createDemoDictionary(name) {
+      if (!this.checkDemoDictionaryName(name)) return
+      const dictionary = { _id: generateId(), name, words: [] }
+      this.demoDictionaries = [...this.demoDictionaries, dictionary]
+      this.demoDictionaryId = dictionary._id
+    },
+    renameDemoDictionary({ id, name }) {
+      if (!this.checkDemoDictionaryName(name, id)) return
+      this.changeDemoDictionary(id, () => ({ name }))
+    },
+    deleteDemoDictionary(id) {
+      this.demoDictionaries = this.demoDictionaries.filter(
+        ({ _id }) => _id !== id,
+      )
+    },
+    addDemoWords({ id, words }) {
+      this.changeDemoDictionary(id, (dictionary) => ({
+        words: [...dictionary.words, ...words],
+      }))
+    },
+    removeDemoWord({ id, word }) {
+      this.changeDemoDictionary(id, (dictionary) => ({
+        words: dictionary.words.filter((item) => item !== word),
+      }))
+    },
+    changeDemoDictionary(id, computeChanges) {
+      this.demoDictionaries = this.demoDictionaries.map((dictionary) =>
+        dictionary._id === id
+          ? { ...dictionary, ...computeChanges(dictionary) }
+          : dictionary,
+      )
+    },
+    // As the API does: a name is unique, whatever the case
+    checkDemoDictionaryName(name, exceptId = null) {
+      const isTaken = this.demoDictionaries.some(
+        (dictionary) =>
+          dictionary._id !== exceptId &&
+          dictionary.name.toLowerCase() === name.toLowerCase(),
+      )
+      this.demoDictionaryNameError = isTaken
+        ? this.$t("hotword_dictionaries.name_taken")
+        : null
+      return !isTaken
+    },
     changePickerLanguages(next) {
       this.pickerLanguages = computeLanguageSelection(
         this.pickerLanguages,
@@ -767,6 +892,8 @@ export default {
     ShareButton,
     LanguagePicker,
     BareModal,
+    Modal,
+    HotwordDictionaries,
     FolderPicker,
     FolderPickerField,
   },
@@ -789,6 +916,11 @@ export default {
   margin: 0;
   padding: var(--tiny-gap);
   border: none;
+}
+
+// The dictionaries fill it: the modal keeps one height whatever they hold
+.components-dictionaries {
+  height: min(40rem, calc(100vh - 12rem));
 }
 
 .components-narrow {
