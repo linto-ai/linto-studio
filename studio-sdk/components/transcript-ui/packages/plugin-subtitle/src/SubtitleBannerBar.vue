@@ -3,22 +3,31 @@ import { Button, EditorIcon } from "@linto-ai/transcript-ui-ui"
 import { useI18n } from "@linto-ai/transcript-ui-i18n"
 import SubtitleOptions from "./SubtitleOptions.vue"
 
-defineProps<{
+const props = defineProps<{
   titleId: string
   fontSize: number
   watermarkDisplay: boolean
   watermarkPinned: boolean
   showWatermarkSettings: boolean
+  canDetach: boolean
+  detached: boolean
 }>()
 
 const emit = defineEmits<{
   "update:fontSize": [value: number]
   "update:watermarkDisplay": [value: boolean]
   "update:watermarkPinned": [value: boolean]
+  detach: []
+  attach: []
   fullscreen: []
 }>()
 
 const { t } = useI18n()
+
+function toggleDetached(): void {
+  if (props.detached) emit("attach")
+  else emit("detach")
+}
 </script>
 
 <template>
@@ -36,6 +45,13 @@ const { t } = useI18n()
         @update:font-size="emit('update:fontSize', $event)"
         @update:watermark-display="emit('update:watermarkDisplay', $event)"
         @update:watermark-pinned="emit('update:watermarkPinned', $event)" />
+      <!-- One button whose label flips, so keyboard focus survives the switch. -->
+      <Button
+        v-if="canDetach || detached"
+        variant="transparent"
+        :icon="detached ? 'panel-bottom' : 'picture-in-picture-2'"
+        :label="detached ? t('subtitle.attach') : t('subtitle.detach')"
+        @click="toggleDetached" />
       <Button
         variant="transparent"
         icon="maximize"

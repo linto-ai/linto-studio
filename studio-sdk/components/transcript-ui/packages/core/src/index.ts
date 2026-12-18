@@ -43,6 +43,8 @@ export type {
   WatermarkPluginApi,
   WatermarkToken,
   NoticePluginApi,
+  SearchMatch,
+  SearchPluginApi,
   LLMService,
   LLMServiceInit,
   LLMServiceStatus,

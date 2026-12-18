@@ -41,6 +41,7 @@ import { apiGetConversationWithRight } from "@/api/studio-api/conversation.d/api
 import { TranscriptionController } from "@/services/transcriptUi/TranscriptionController/index.js"
 import { SummaryController } from "@/services/transcriptUi/SummaryController/index.js"
 import { ChatController } from "@/services/transcriptUi/ChatController/index.js"
+import { createSearchPlugin } from "@linto-ai/transcript-ui-webcomponent"
 import { convRoleMixin } from "@/mixins/convRole.js"
 import { mapGetters } from "vuex"
 import { ORGANIZATION_ROLES } from "@/const/organizationRoles"
@@ -131,6 +132,15 @@ export default {
         isOrganizationAdmin: this.isOrganizationAdmin,
         openUpgradeModal: this.openUpgradeModal,
       })
+      // Search in the text: desktop only, the phone page does not install it
+      core.use(createSearchPlugin({ query: this.computeInitialSearch() }))
+    },
+    // ?search=... opens the transcription with this search already typed.
+    // vue-router gives an array for ?search=a&search=b and null for a bare
+    // ?search: only a plain string is a query.
+    computeInitialSearch() {
+      const search = this.$route.query.search
+      return typeof search === "string" ? search : ""
     },
     translate(key, params) {
       return this.$t(key, params)

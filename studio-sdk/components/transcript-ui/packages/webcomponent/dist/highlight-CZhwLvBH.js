@@ -1,4 +1,4 @@
-import { p as purify_default } from "./index-DKZzhmQC.js";
+import { p as purify_default } from "./index-Cc-BJ4ie.js";
 var commonjsGlobal = typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : {};
 function getDefaultExportFromCjs(x) {
   return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, "default") ? x["default"] : x;
@@ -3069,4 +3069,4 @@ function highlightCode(code, lang) {
 export {
   highlightCode
 };
-//# sourceMappingURL=highlight-zGpM-x52.js.map
+//# sourceMappingURL=highlight-CZhwLvBH.js.map

@@ -216,7 +216,7 @@ function onTranslationChange(translationId: string) {
         :selected-channel-id="core.activeChannelId.value"
         :translations="translations"
         :selected-translation-id="activeTranslationId"
-        :show-speakers="showTranscription"
+        :show-transcription-sections="showTranscription"
         :show-theme-toggle="props.showThemeToggle"
         @update:selected-channel-id="onChannelChange"
         @update:selected-translation-id="onTranslationChange" />
@@ -231,7 +231,7 @@ function onTranslationChange(translationId: string) {
           :selected-channel-id="core.activeChannelId.value"
           :translations="translations"
           :selected-translation-id="activeTranslationId"
-          :show-speakers="showTranscription"
+          :show-transcription-sections="showTranscription"
         :show-theme-toggle="props.showThemeToggle"
           @update:selected-channel-id="onChannelChange"
           @update:selected-translation-id="onTranslationChange" />
@@ -252,6 +252,9 @@ function onTranslationChange(translationId: string) {
     <component
       :is="core.components.subtitleFullscreen"
       v-if="core.subtitle?.isFullscreen.value" />
+    <component
+      :is="core.components.subtitlePip"
+      v-if="core.subtitle?.detachedWindow.value" />
     <!-- Same late install as the chat: reading the reactive
          core.components first is what gets isOpen tracked when the host
          installs the plugin after this first render. -->

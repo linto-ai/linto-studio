@@ -27,7 +27,7 @@ One exception: the font. `--font-family` names "Atkinson Hyperlegible Next" as t
 
 `register(tagName?)` defines the custom element (`linto-editor` by default — pass a different name if that tag is already taken). The element exposes its `core` as a plain property (`el.core`), the same `Core` object documented in [`@linto-ai/transcript-ui-core`](https://github.com/linto-ai/linto-studio/tree/master/studio-sdk/components/transcript-ui/packages/core#readme) — activate plugins on it exactly as you would in a direct Vue integration.
 
-Every plugin factory (`createAudioPlugin`, `createChatPlugin`, `createLLMServicesPlugin`, `createLivePlugin`, `createSubtitlePlugin`, `createTranscriptionEditorPlugin`) is re-exported from this same package — see each plugin's own README (linked from the [root README](https://github.com/linto-ai/linto-studio/tree/master/studio-sdk/components/transcript-ui#readme)) for its options.
+Every plugin factory (`createAudioPlugin`, `createChatPlugin`, `createLLMServicesPlugin`, `createLivePlugin`, `createNoticePlugin`, `createSearchPlugin`, `createSubtitlePlugin`, `createTranscriptionEditorPlugin`) is re-exported from this same package — see each plugin's own README (linked from the [root README](https://github.com/linto-ai/linto-studio/tree/master/studio-sdk/components/transcript-ui#readme)) for its options.
 
 Because everything is bundled ahead of time, this package doesn't benefit from picking plugins individually the way the direct-Vue integration does — installing it gets you all of them, at whatever `dist/` weighs. If bundle size matters more than not touching Vue, use `@linto-ai/transcript-ui` + individual plugin packages instead.
 

@@ -9786,8 +9786,8 @@ function computeSummaryCapabilities(capabilities) {
 function computeCanChat(capabilities) {
   return capabilities.chat !== "disabled";
 }
-const _hoisted_1$P = ["aria-label"];
-const _sfc_main$X = /* @__PURE__ */ defineComponent({
+const _hoisted_1$U = ["aria-label"];
+const _sfc_main$10 = /* @__PURE__ */ defineComponent({
   __name: "Badge",
   props: {
     ariaLabel: { type: String }
@@ -9799,11 +9799,11 @@ const _sfc_main$X = /* @__PURE__ */ defineComponent({
         "aria-label": __props.ariaLabel
       }, [
         renderSlot(_ctx.$slots, "default", {}, void 0, true)
-      ], 8, _hoisted_1$P);
+      ], 8, _hoisted_1$U);
     };
   }
 });
-const _style_0$N = "\n.editor-badge[data-v-392808cc] {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px var(--spacing-sm);\n  font-size: var(--font-size-xs);\n  font-weight: 500;\n  color: var(--color-text-muted);\n  background-color: var(--color-surface);\n  border: 1px solid var(--color-border-light);\n  border-radius: var(--radius-sm);\n  white-space: nowrap;\n}\n";
+const _style_0$S = "\n.editor-badge[data-v-392808cc] {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px var(--spacing-sm);\n  font-size: var(--font-size-xs);\n  font-weight: 500;\n  color: var(--color-text-muted);\n  background-color: var(--color-surface);\n  border: 1px solid var(--color-border-light);\n  border-radius: var(--radius-sm);\n  white-space: nowrap;\n}\n";
 const _export_sfc = (sfc, props) => {
   const target = sfc.__vccOpts || sfc;
   for (const [key, val] of props) {
@@ -9811,7 +9811,7 @@ const _export_sfc = (sfc, props) => {
   }
   return target;
 };
-const Badge = /* @__PURE__ */ _export_sfc(_sfc_main$X, [["styles", [_style_0$N]], ["__scopeId", "data-v-392808cc"]]);
+const Badge = /* @__PURE__ */ _export_sfc(_sfc_main$10, [["styles", [_style_0$S]], ["__scopeId", "data-v-392808cc"]]);
 const hasA11yProp = (props) => {
   for (const prop in props) {
     if (prop.startsWith("aria-") || prop === "role" || prop === "title") {
@@ -9919,6 +9919,9 @@ const Captions = createLucideIcon("captions", [
 const Check = createLucideIcon("check", [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]]);
 const ChevronDown = createLucideIcon("chevron-down", [
   ["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]
+]);
+const ChevronUp = createLucideIcon("chevron-up", [
+  ["path", { d: "m18 15-6-6-6 6", key: "153udz" }]
 ]);
 const ClipboardList = createLucideIcon("clipboard-list", [
   ["rect", { width: "8", height: "4", x: "8", y: "2", rx: "1", ry: "1", key: "tgr4d6" }],
@@ -10052,6 +10055,10 @@ const Minimize = createLucideIcon("minimize", [
   ["path", { d: "M3 16h3a2 2 0 0 1 2 2v3", key: "198tvr" }],
   ["path", { d: "M16 21v-3a2 2 0 0 1 2-2h3", key: "ph8mxp" }]
 ]);
+const PanelBottom = createLucideIcon("panel-bottom", [
+  ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }],
+  ["path", { d: "M3 15h18", key: "5xshup" }]
+]);
 const PanelRight = createLucideIcon("panel-right", [
   ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }],
   ["path", { d: "M15 3v18", key: "14nvp0" }]
@@ -10069,6 +10076,10 @@ const Pencil = createLucideIcon("pencil", [
     }
   ],
   ["path", { d: "m15 5 4 4", key: "1mk7zo" }]
+]);
+const PictureInPicture2 = createLucideIcon("picture-in-picture-2", [
+  ["path", { d: "M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4", key: "daa4of" }],
+  ["rect", { width: "10", height: "7", x: "12", y: "13", rx: "2", key: "1nb8gs" }]
 ]);
 const Play = createLucideIcon("play", [
   [
@@ -10119,6 +10130,10 @@ const Save = createLucideIcon("save", [
   ],
   ["path", { d: "M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7", key: "1ydtos" }],
   ["path", { d: "M7 3v4a1 1 0 0 0 1 1h7", key: "t51u73" }]
+]);
+const Search = createLucideIcon("search", [
+  ["path", { d: "m21 21-4.34-4.34", key: "14j7rj" }],
+  ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }]
 ]);
 const SendHorizontal = createLucideIcon("send-horizontal", [
   [
@@ -10248,6 +10263,7 @@ const iconMap = {
   captions: Captions,
   check: Check,
   "chevron-down": ChevronDown,
+  "chevron-up": ChevronUp,
   "clipboard-list": ClipboardList,
   "clipboard-type": ClipboardType,
   code: Code,
@@ -10269,6 +10285,7 @@ const iconMap = {
   redo: Redo2,
   table: Table,
   save: Save,
+  search: Search,
   settings: Settings,
   "skip-back": SkipBack,
   "skip-forward": SkipForward,
@@ -10289,7 +10306,9 @@ const iconMap = {
   "message-circle": MessageCircle,
   "refresh-cw": RefreshCw,
   sparkles: Sparkles,
-  "panel-right": PanelRight
+  "panel-bottom": PanelBottom,
+  "panel-right": PanelRight,
+  "picture-in-picture-2": PictureInPicture2
 };
 function resolveIcon(name) {
   if (!name) return void 0;
@@ -10300,12 +10319,12 @@ const ICON_SIZES = {
   md: 20,
   lg: 24
 };
-const _hoisted_1$O = {
+const _hoisted_1$T = {
   key: 1,
   class: "editor-icon editor-icon--missing",
   "aria-hidden": "true"
 };
-const _sfc_main$W = /* @__PURE__ */ defineComponent({
+const _sfc_main$$ = /* @__PURE__ */ defineComponent({
   __name: "EditorIcon",
   props: {
     name: { type: String },
@@ -10324,18 +10343,18 @@ const _sfc_main$W = /* @__PURE__ */ defineComponent({
         style: normalizeStyle(style.value),
         class: normalizeClass(["editor-icon", { "editor-icon--spin": __props.spin }]),
         "aria-hidden": "true"
-      }, null, 8, ["style", "class"])) : (openBlock(), createElementBlock("span", _hoisted_1$O, "?"));
+      }, null, 8, ["style", "class"])) : (openBlock(), createElementBlock("span", _hoisted_1$T, "?"));
     };
   }
 });
-const _style_0$M = "\n.editor-icon[data-v-bdd2a2df] {\n  flex-shrink: 0;\n}\n.editor-icon--missing[data-v-bdd2a2df] {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  opacity: 0.5;\n  font-size: 1em;\n  line-height: 1;\n}\n.editor-icon--spin[data-v-bdd2a2df] {\n  animation: editor-icon-spin-bdd2a2df 1s linear infinite;\n}\n@keyframes editor-icon-spin-bdd2a2df {\nto {\n    transform: rotate(360deg);\n}\n}\n@media (prefers-reduced-motion: reduce) {\n.editor-icon--spin[data-v-bdd2a2df] {\n    animation: none;\n}\n}\n";
-const EditorIcon = /* @__PURE__ */ _export_sfc(_sfc_main$W, [["styles", [_style_0$M]], ["__scopeId", "data-v-bdd2a2df"]]);
-const _hoisted_1$N = ["type", "disabled", "aria-disabled", "aria-label"];
-const _hoisted_2$B = {
+const _style_0$R = "\n.editor-icon[data-v-bdd2a2df] {\n  flex-shrink: 0;\n}\n.editor-icon--missing[data-v-bdd2a2df] {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  opacity: 0.5;\n  font-size: 1em;\n  line-height: 1;\n}\n.editor-icon--spin[data-v-bdd2a2df] {\n  animation: editor-icon-spin-bdd2a2df 1s linear infinite;\n}\n@keyframes editor-icon-spin-bdd2a2df {\nto {\n    transform: rotate(360deg);\n}\n}\n@media (prefers-reduced-motion: reduce) {\n.editor-icon--spin[data-v-bdd2a2df] {\n    animation: none;\n}\n}\n";
+const EditorIcon = /* @__PURE__ */ _export_sfc(_sfc_main$$, [["styles", [_style_0$R]], ["__scopeId", "data-v-bdd2a2df"]]);
+const _hoisted_1$S = ["type", "disabled", "aria-disabled", "aria-label"];
+const _hoisted_2$E = {
   key: 3,
   class: "editor-btn__label"
 };
-const _sfc_main$V = /* @__PURE__ */ defineComponent({
+const _sfc_main$_ = /* @__PURE__ */ defineComponent({
   __name: "Button",
   props: {
     label: { type: String },
@@ -10388,7 +10407,7 @@ const _sfc_main$V = /* @__PURE__ */ defineComponent({
           name: __props.icon,
           size: iconSize.value
         }, null, 8, ["name", "size"])) : _ctx.$slots.icon ? renderSlot(_ctx.$slots, "icon", {}, void 0, true, 2) : createCommentVNode("", true),
-        hasLabel.value ? (openBlock(), createElementBlock("span", _hoisted_2$B, [
+        hasLabel.value ? (openBlock(), createElementBlock("span", _hoisted_2$E, [
           renderSlot(_ctx.$slots, "default", {}, () => [
             createTextVNode(toDisplayString(__props.label), 1)
           ], true)
@@ -10398,13 +10417,13 @@ const _sfc_main$V = /* @__PURE__ */ defineComponent({
           name: __props.iconRight,
           size: iconSize.value
         }, null, 8, ["name", "size"])) : _ctx.$slots["icon-right"] ? renderSlot(_ctx.$slots, "icon-right", {}, void 0, true, 5) : createCommentVNode("", true)
-      ], 10, _hoisted_1$N);
+      ], 10, _hoisted_1$S);
     };
   }
 });
-const _style_0$L = "\n.transcript-ui-root .editor-btn[data-v-050bd95b] {\n  /* Default tokens — overridden by variant/intent/size modifiers */\n  --btn-bg: transparent;\n  --btn-text: var(--color-text-secondary);\n  --btn-border-color: var(--color-border);\n  --btn-hover-bg: var(--color-surface-hover);\n  --btn-hover-text: var(--color-text-primary);\n  --btn-padding-y: 0;\n  --btn-padding-x: var(--spacing-sm);\n  --btn-font-size: var(--font-size-xs);\n  --btn-height: 32px;\n  --btn-gap: var(--spacing-xs);\n\n  /* Same reset as every other custom button in this codebase (see\n     EditableText, EditorCheckbox, Tabs, SpeakerPopover, TranscriptionTurn):\n     `all: unset` clears the UA button chrome (margin, appearance, inherited\n     font mismatches on Safari/Firefox, the Firefox ::-moz-focus-inner\n     padding) that the previous per-property overrides below left in place.\n     Every property the button actually needs is re-declared after it. */\n  all: unset;\n  box-sizing: border-box;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: var(--btn-gap);\n  height: var(--btn-height);\n  padding: var(--btn-padding-y) var(--btn-padding-x);\n  font-family: var(--font-family);\n  font-size: var(--btn-font-size);\n  font-weight: 500;\n  line-height: 1;\n  color: var(--btn-text);\n  background-color: var(--btn-bg);\n  border: 1px solid var(--btn-border-color);\n  border-radius: var(--radius-sm);\n  cursor: pointer;\n  white-space: nowrap;\n  transition:\n    background-color var(--transition-duration),\n    color var(--transition-duration),\n    border-color var(--transition-duration);\n}\n.transcript-ui-root .editor-btn[data-v-050bd95b]:hover:not(:disabled) {\n  background-color: var(--btn-hover-bg);\n  color: var(--btn-hover-text);\n}\n.transcript-ui-root .editor-btn[data-v-050bd95b]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  outline-offset: 2px;\n}\n\n/* Note: this rule is repeated lower in the file (after variants) to win the\n   cascade on the variant CSS vars. Keep this lightweight version for the\n   cursor and hover suppression. */\n.transcript-ui-root .editor-btn[data-v-050bd95b]:disabled {\n  cursor: not-allowed;\n}\n.transcript-ui-root .editor-btn[data-v-050bd95b]:disabled:hover {\n  background-color: var(--btn-bg);\n  color: var(--btn-text);\n}\n.editor-btn__label[data-v-050bd95b] {\n  /* //overflow: hidden;\n  text-overflow: ellipsis; */\n  text-overflow: ellipsis;\n  text-box: cap alphabetic;\n}\n\n/* Sizes.\n   .transcript-ui-root prefix here too — not because Nextcloud could ever\n   target --btn-* directly, but because these vars are read by the BASE\n   .editor-btn rule (also prefixed, so specificity (0,3,0)): if a variant\n   rule sets the same custom property at a lower specificity (0,2,0), the\n   base rule's default wins over it regardless of source order, silently\n   breaking every variant. All rules touching --btn-* must stay at the same\n   specificity as the base rule. */\n.transcript-ui-root .editor-btn--sm[data-v-050bd95b] {\n  /* defaults */\n}\n.transcript-ui-root .editor-btn--md[data-v-050bd95b] {\n  --btn-padding-y: 0;\n  --btn-padding-x: var(--spacing-md);\n  --btn-font-size: var(--font-size-sm);\n  --btn-height: 40px;\n}\n.transcript-ui-root .editor-btn--lg[data-v-050bd95b] {\n  --btn-padding-y: 0;\n  --btn-padding-x: var(--spacing-md);\n  --btn-font-size: var(--font-size-base);\n  --btn-height: 44px;\n}\n\n/* Icon-only: square */\n.transcript-ui-root .editor-btn--icon-only[data-v-050bd95b] {\n  width: var(--btn-height);\n  padding: 0;\n}\n.transcript-ui-root .editor-btn--block[data-v-050bd95b] {\n  display: flex;\n  width: 100%;\n}\n\n/* Variants — default intent */\n.transcript-ui-root .editor-btn--primary[data-v-050bd95b] {\n  --btn-bg: var(--color-primary);\n  --btn-text: var(--color-white);\n  --btn-border-color: var(--color-primary);\n  --btn-hover-bg: var(--color-primary-hover);\n  --btn-hover-text: var(--color-white);\n}\n.transcript-ui-root .editor-btn--secondary[data-v-050bd95b] {\n  --btn-bg: transparent;\n  --btn-text: var(--color-primary);\n  --btn-border-color: var(--color-primary);\n  --btn-hover-bg: var(--color-primary);\n  --btn-hover-text: var(--color-white);\n}\n.transcript-ui-root .editor-btn--tertiary[data-v-050bd95b] {\n  --btn-bg: transparent;\n  --btn-text: var(--color-text-primary);\n  --btn-border-color: var(--color-border);\n  --btn-hover-bg: var(--color-surface-hover);\n  --btn-hover-text: var(--color-text-primary);\n}\n.transcript-ui-root .editor-btn--transparent[data-v-050bd95b] {\n  --btn-bg: transparent;\n  --btn-text: var(--color-text-secondary);\n  --btn-border-color: transparent;\n  --btn-hover-bg: var(--color-surface-hover);\n  --btn-hover-text: var(--color-text-primary);\n}\n\n/* Literal theme inversion: background = the theme's text color and\n   vice-versa — high contrast in both light and dark themes without\n   borrowing the primary color's semantics. */\n.transcript-ui-root .editor-btn--inverse[data-v-050bd95b] {\n  --btn-bg: var(--color-text-primary);\n  --btn-text: var(--color-background);\n  --btn-border-color: transparent;\n  --btn-hover-bg: var(--color-text-secondary);\n  --btn-hover-text: var(--color-background);\n}\n\n/* Destructive intent overrides */\n.transcript-ui-root .editor-btn--destructive.editor-btn--primary[data-v-050bd95b] {\n  --btn-bg: var(--color-danger);\n  --btn-text: var(--color-white);\n  --btn-border-color: var(--color-danger);\n  --btn-hover-bg: var(--color-danger-hover);\n  --btn-hover-text: var(--color-white);\n}\n.transcript-ui-root .editor-btn--destructive.editor-btn--secondary[data-v-050bd95b] {\n  --btn-bg: transparent;\n  --btn-text: var(--color-danger);\n  --btn-border-color: var(--color-danger);\n  --btn-hover-bg: var(--color-danger);\n  --btn-hover-text: var(--color-white);\n}\n.transcript-ui-root .editor-btn--destructive.editor-btn--tertiary[data-v-050bd95b],\n.transcript-ui-root .editor-btn--destructive.editor-btn--transparent[data-v-050bd95b] {\n  --btn-text: var(--color-danger);\n  --btn-hover-bg: var(--color-danger-soft);\n  --btn-hover-text: var(--color-danger);\n}\n\n/* Disabled: gray-out regardless of variant. Placed after the variants so the\n   CSS var overrides win the cascade (same specificity, last declaration). */\n.transcript-ui-root .editor-btn[data-v-050bd95b]:disabled {\n  --btn-bg: var(--color-surface);\n  --btn-text: var(--color-text-muted);\n  --btn-border-color: var(--color-border);\n  --btn-hover-bg: var(--color-surface);\n  --btn-hover-text: var(--color-text-muted);\n}\n\n/* The transparent variant has no chrome when enabled — disabling it must not\n   ADD a box; the muted text alone carries the disabled signal. */\n.transcript-ui-root .editor-btn--transparent[data-v-050bd95b]:disabled {\n  --btn-bg: transparent;\n  --btn-border-color: transparent;\n  --btn-hover-bg: transparent;\n}\n\n/* Inverse stays a filled, borderless chip when disabled — dimmed, but the\n   silhouette must not change. */\n.transcript-ui-root .editor-btn--inverse[data-v-050bd95b]:disabled {\n  --btn-bg: var(--color-surface-hover);\n  --btn-border-color: transparent;\n  --btn-hover-bg: var(--color-surface-hover);\n}\n";
-const Button = /* @__PURE__ */ _export_sfc(_sfc_main$V, [["styles", [_style_0$L]], ["__scopeId", "data-v-050bd95b"]]);
-const _sfc_main$U = /* @__PURE__ */ defineComponent({
+const _style_0$Q = "\n.transcript-ui-root .editor-btn[data-v-050bd95b] {\n  /* Default tokens — overridden by variant/intent/size modifiers */\n  --btn-bg: transparent;\n  --btn-text: var(--color-text-secondary);\n  --btn-border-color: var(--color-border);\n  --btn-hover-bg: var(--color-surface-hover);\n  --btn-hover-text: var(--color-text-primary);\n  --btn-padding-y: 0;\n  --btn-padding-x: var(--spacing-sm);\n  --btn-font-size: var(--font-size-xs);\n  --btn-height: 32px;\n  --btn-gap: var(--spacing-xs);\n\n  /* Same reset as every other custom button in this codebase (see\n     EditableText, EditorCheckbox, Tabs, SpeakerPopover, TranscriptionTurn):\n     `all: unset` clears the UA button chrome (margin, appearance, inherited\n     font mismatches on Safari/Firefox, the Firefox ::-moz-focus-inner\n     padding) that the previous per-property overrides below left in place.\n     Every property the button actually needs is re-declared after it. */\n  all: unset;\n  box-sizing: border-box;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: var(--btn-gap);\n  height: var(--btn-height);\n  padding: var(--btn-padding-y) var(--btn-padding-x);\n  font-family: var(--font-family);\n  font-size: var(--btn-font-size);\n  font-weight: 500;\n  line-height: 1;\n  color: var(--btn-text);\n  background-color: var(--btn-bg);\n  border: 1px solid var(--btn-border-color);\n  border-radius: var(--radius-sm);\n  cursor: pointer;\n  white-space: nowrap;\n  transition:\n    background-color var(--transition-duration),\n    color var(--transition-duration),\n    border-color var(--transition-duration);\n}\n.transcript-ui-root .editor-btn[data-v-050bd95b]:hover:not(:disabled) {\n  background-color: var(--btn-hover-bg);\n  color: var(--btn-hover-text);\n}\n.transcript-ui-root .editor-btn[data-v-050bd95b]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  outline-offset: 2px;\n}\n\n/* Note: this rule is repeated lower in the file (after variants) to win the\n   cascade on the variant CSS vars. Keep this lightweight version for the\n   cursor and hover suppression. */\n.transcript-ui-root .editor-btn[data-v-050bd95b]:disabled {\n  cursor: not-allowed;\n}\n.transcript-ui-root .editor-btn[data-v-050bd95b]:disabled:hover {\n  background-color: var(--btn-bg);\n  color: var(--btn-text);\n}\n.editor-btn__label[data-v-050bd95b] {\n  /* //overflow: hidden;\n  text-overflow: ellipsis; */\n  text-overflow: ellipsis;\n  text-box: cap alphabetic;\n}\n\n/* Sizes.\n   .transcript-ui-root prefix here too — not because Nextcloud could ever\n   target --btn-* directly, but because these vars are read by the BASE\n   .editor-btn rule (also prefixed, so specificity (0,3,0)): if a variant\n   rule sets the same custom property at a lower specificity (0,2,0), the\n   base rule's default wins over it regardless of source order, silently\n   breaking every variant. All rules touching --btn-* must stay at the same\n   specificity as the base rule. */\n.transcript-ui-root .editor-btn--sm[data-v-050bd95b] {\n  /* defaults */\n}\n.transcript-ui-root .editor-btn--md[data-v-050bd95b] {\n  --btn-padding-y: 0;\n  --btn-padding-x: var(--spacing-md);\n  --btn-font-size: var(--font-size-sm);\n  --btn-height: 40px;\n}\n.transcript-ui-root .editor-btn--lg[data-v-050bd95b] {\n  --btn-padding-y: 0;\n  --btn-padding-x: var(--spacing-md);\n  --btn-font-size: var(--font-size-base);\n  --btn-height: 44px;\n}\n\n/* Icon-only: square */\n.transcript-ui-root .editor-btn--icon-only[data-v-050bd95b] {\n  width: var(--btn-height);\n  padding: 0;\n}\n.transcript-ui-root .editor-btn--block[data-v-050bd95b] {\n  display: flex;\n  width: 100%;\n}\n\n/* Variants — default intent */\n.transcript-ui-root .editor-btn--primary[data-v-050bd95b] {\n  --btn-bg: var(--color-primary);\n  --btn-text: var(--color-white);\n  --btn-border-color: var(--color-primary);\n  --btn-hover-bg: var(--color-primary-hover);\n  --btn-hover-text: var(--color-white);\n}\n.transcript-ui-root .editor-btn--secondary[data-v-050bd95b] {\n  --btn-bg: transparent;\n  --btn-text: var(--color-primary);\n  --btn-border-color: var(--color-primary);\n  --btn-hover-bg: var(--color-primary);\n  --btn-hover-text: var(--color-white);\n}\n.transcript-ui-root .editor-btn--tertiary[data-v-050bd95b] {\n  --btn-bg: transparent;\n  --btn-text: var(--color-text-primary);\n  --btn-border-color: var(--color-border);\n  --btn-hover-bg: var(--color-surface-hover);\n  --btn-hover-text: var(--color-text-primary);\n}\n.transcript-ui-root .editor-btn--transparent[data-v-050bd95b] {\n  --btn-bg: transparent;\n  --btn-text: var(--color-text-secondary);\n  --btn-border-color: transparent;\n  --btn-hover-bg: var(--color-surface-hover);\n  --btn-hover-text: var(--color-text-primary);\n}\n\n/* Literal theme inversion: background = the theme's text color and\n   vice-versa — high contrast in both light and dark themes without\n   borrowing the primary color's semantics. */\n.transcript-ui-root .editor-btn--inverse[data-v-050bd95b] {\n  --btn-bg: var(--color-text-primary);\n  --btn-text: var(--color-background);\n  --btn-border-color: transparent;\n  --btn-hover-bg: var(--color-text-secondary);\n  --btn-hover-text: var(--color-background);\n}\n\n/* Destructive intent overrides */\n.transcript-ui-root .editor-btn--destructive.editor-btn--primary[data-v-050bd95b] {\n  --btn-bg: var(--color-danger);\n  --btn-text: var(--color-white);\n  --btn-border-color: var(--color-danger);\n  --btn-hover-bg: var(--color-danger-hover);\n  --btn-hover-text: var(--color-white);\n}\n.transcript-ui-root .editor-btn--destructive.editor-btn--secondary[data-v-050bd95b] {\n  --btn-bg: transparent;\n  --btn-text: var(--color-danger);\n  --btn-border-color: var(--color-danger);\n  --btn-hover-bg: var(--color-danger);\n  --btn-hover-text: var(--color-white);\n}\n.transcript-ui-root .editor-btn--destructive.editor-btn--tertiary[data-v-050bd95b],\n.transcript-ui-root .editor-btn--destructive.editor-btn--transparent[data-v-050bd95b] {\n  --btn-text: var(--color-danger);\n  --btn-hover-bg: var(--color-danger-soft);\n  --btn-hover-text: var(--color-danger);\n}\n\n/* Disabled: gray-out regardless of variant. Placed after the variants so the\n   CSS var overrides win the cascade (same specificity, last declaration). */\n.transcript-ui-root .editor-btn[data-v-050bd95b]:disabled {\n  --btn-bg: var(--color-surface);\n  --btn-text: var(--color-text-muted);\n  --btn-border-color: var(--color-border);\n  --btn-hover-bg: var(--color-surface);\n  --btn-hover-text: var(--color-text-muted);\n}\n\n/* The transparent variant has no chrome when enabled — disabling it must not\n   ADD a box; the muted text alone carries the disabled signal. */\n.transcript-ui-root .editor-btn--transparent[data-v-050bd95b]:disabled {\n  --btn-bg: transparent;\n  --btn-border-color: transparent;\n  --btn-hover-bg: transparent;\n}\n\n/* Inverse stays a filled, borderless chip when disabled — dimmed, but the\n   silhouette must not change. */\n.transcript-ui-root .editor-btn--inverse[data-v-050bd95b]:disabled {\n  --btn-bg: var(--color-surface-hover);\n  --btn-border-color: transparent;\n  --btn-hover-bg: var(--color-surface-hover);\n}\n";
+const Button = /* @__PURE__ */ _export_sfc(_sfc_main$_, [["styles", [_style_0$Q]], ["__scopeId", "data-v-050bd95b"]]);
+const _sfc_main$Z = /* @__PURE__ */ defineComponent({
   __name: "CopyButton",
   props: {
     icon: { default: "copy", type: String },
@@ -10472,8 +10491,8 @@ const _sfc_main$U = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$K = "\n.copy-btn--copied[data-v-7cea769e] {\n  color: var(--color-success);\n}\n.copy-icon-enter-active[data-v-7cea769e],\n.copy-icon-leave-active[data-v-7cea769e] {\n  transition:\n    opacity var(--transition-duration) ease,\n    scale var(--transition-duration) ease;\n}\n.copy-icon-enter-from[data-v-7cea769e] {\n  opacity: 0;\n  scale: 0.6;\n}\n.copy-icon-leave-to[data-v-7cea769e] {\n  opacity: 0;\n  scale: 0.6;\n}\n@media (prefers-reduced-motion: reduce) {\n.copy-icon-enter-active[data-v-7cea769e],\n  .copy-icon-leave-active[data-v-7cea769e] {\n    transition: none;\n}\n}\n";
-const CopyButton = /* @__PURE__ */ _export_sfc(_sfc_main$U, [["styles", [_style_0$K]], ["__scopeId", "data-v-7cea769e"]]);
+const _style_0$P = "\n.copy-btn--copied[data-v-7cea769e] {\n  color: var(--color-success);\n}\n.copy-icon-enter-active[data-v-7cea769e],\n.copy-icon-leave-active[data-v-7cea769e] {\n  transition:\n    opacity var(--transition-duration) ease,\n    scale var(--transition-duration) ease;\n}\n.copy-icon-enter-from[data-v-7cea769e] {\n  opacity: 0;\n  scale: 0.6;\n}\n.copy-icon-leave-to[data-v-7cea769e] {\n  opacity: 0;\n  scale: 0.6;\n}\n@media (prefers-reduced-motion: reduce) {\n.copy-icon-enter-active[data-v-7cea769e],\n  .copy-icon-leave-active[data-v-7cea769e] {\n    transition: none;\n}\n}\n";
+const CopyButton = /* @__PURE__ */ _export_sfc(_sfc_main$Z, [["styles", [_style_0$P]], ["__scopeId", "data-v-7cea769e"]]);
 const fr = {
   "editor.loading": "Chargement…",
   "editor.loadError": "Erreur de chargement",
@@ -10486,6 +10505,14 @@ const fr = {
   "sidebar.renameSpeaker": "Renommer l'intervenant",
   "form.apply": "Valider",
   "form.cancel": "Annuler",
+  "searchField.clear": "Effacer la recherche",
+  "search.label": "Rechercher dans la transcription",
+  "search.placeholder": "Rechercher dans le texte",
+  "search.position": "{current} sur {total} résultat | {current} sur {total} résultats",
+  "search.noResult": "Aucun résultat",
+  "search.previous": "Résultat précédent",
+  "search.next": "Résultat suivant",
+  "search.results": "Résultats de la recherche",
   "speakerPopover.newSpeaker": "Nouvel intervenant",
   "speakerPopover.newSpeakerPlaceholder": "Nom de l'intervenant…",
   "speakerMenu.openMenu": "Ouvrir le menu",
@@ -10523,6 +10550,9 @@ const fr = {
   "subtitle.fullscreen": "Plein écran",
   "subtitle.decreaseFontSize": "Réduire le texte",
   "subtitle.increaseFontSize": "Agrandir le texte",
+  "subtitle.detach": "Détacher",
+  "subtitle.attach": "Rattacher",
+  "subtitle.detached": "Sous-titres détachés",
   "sidebar.transcription": "Transcription",
   "sidebar.appearance": "Apparence",
   "theme.highContrast": "Contraste élevé",
@@ -10640,6 +10670,14 @@ const en = {
   "sidebar.renameSpeaker": "Rename speaker",
   "form.apply": "Apply",
   "form.cancel": "Cancel",
+  "searchField.clear": "Clear the search",
+  "search.label": "Search the transcript",
+  "search.placeholder": "Search the text",
+  "search.position": "{current} of {total} result | {current} of {total} results",
+  "search.noResult": "No results",
+  "search.previous": "Previous result",
+  "search.next": "Next result",
+  "search.results": "Search results",
   "speakerPopover.newSpeaker": "New speaker",
   "speakerPopover.newSpeakerPlaceholder": "Speaker name…",
   "speakerMenu.openMenu": "Open menu",
@@ -10677,6 +10715,9 @@ const en = {
   "subtitle.fullscreen": "Fullscreen",
   "subtitle.decreaseFontSize": "Decrease text size",
   "subtitle.increaseFontSize": "Increase text size",
+  "subtitle.detach": "Detach",
+  "subtitle.attach": "Reattach",
+  "subtitle.detached": "Subtitles detached",
   "sidebar.transcription": "Transcript",
   "sidebar.appearance": "Appearance",
   "theme.highContrast": "High contrast",
@@ -10822,10 +10863,10 @@ function useI18n() {
     locale: fallbackLocale
   };
 }
-const _hoisted_1$M = { class: "code-block" };
-const _hoisted_2$A = ["innerHTML"];
-const _hoisted_3$u = { key: 1 };
-const _sfc_main$T = /* @__PURE__ */ defineComponent({
+const _hoisted_1$R = { class: "code-block" };
+const _hoisted_2$D = ["innerHTML"];
+const _hoisted_3$w = { key: 1 };
+const _sfc_main$Y = /* @__PURE__ */ defineComponent({
   __name: "CodeBlock",
   props: {
     code: { type: String },
@@ -10848,13 +10889,13 @@ const _sfc_main$T = /* @__PURE__ */ defineComponent({
           highlighted.value = null;
           return;
         }
-        const { highlightCode } = await import("./highlight-zGpM-x52.js");
+        const { highlightCode } = await import("./highlight-CZhwLvBH.js");
         if (run === seq) highlighted.value = highlightCode(code, lang ?? "");
       },
       { immediate: true }
     );
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$M, [
+      return openBlock(), createElementBlock("div", _hoisted_1$R, [
         !__props.streaming ? (openBlock(), createBlock(CopyButton, {
           key: 0,
           class: "code-block__copy",
@@ -10867,13 +10908,13 @@ const _sfc_main$T = /* @__PURE__ */ defineComponent({
           highlighted.value ? (openBlock(), createElementBlock("code", {
             key: 0,
             innerHTML: highlighted.value
-          }, null, 8, _hoisted_2$A)) : (openBlock(), createElementBlock("code", _hoisted_3$u, toDisplayString(__props.code), 1))
+          }, null, 8, _hoisted_2$D)) : (openBlock(), createElementBlock("code", _hoisted_3$w, toDisplayString(__props.code), 1))
         ])
       ]);
     };
   }
 });
-const _style_0$J = "\n.code-block[data-v-ad87d1e4] {\n  position: relative;\n}\n.code-block__copy[data-v-ad87d1e4] {\n  position: absolute;\n  top: var(--spacing-xs);\n  right: var(--spacing-xs);\n  opacity: 0;\n  transition: opacity 0.15s ease;\n}\n.code-block:hover .code-block__copy[data-v-ad87d1e4],\n.code-block:focus-within .code-block__copy[data-v-ad87d1e4] {\n  opacity: 1;\n}\n.code-block pre[data-v-ad87d1e4] {\n  margin: var(--spacing-md) 0;\n  padding: var(--spacing-md);\n  background-color: var(--color-surface);\n  border-radius: var(--radius-md);\n  overflow-x: auto;\n  border: 1px solid var(--color-border);\n}\n.code-block pre code[data-v-ad87d1e4] {\n  padding: 0;\n  background: none;\n  font-family: var(--font-family-mono);\n  font-size: 0.9em;\n}\n@media (prefers-reduced-motion: reduce) {\n.code-block__copy[data-v-ad87d1e4] {\n    transition: none;\n}\n}\n";
+const _style_0$O = "\n.code-block[data-v-ad87d1e4] {\n  position: relative;\n}\n.code-block__copy[data-v-ad87d1e4] {\n  position: absolute;\n  top: var(--spacing-xs);\n  right: var(--spacing-xs);\n  opacity: 0;\n  transition: opacity 0.15s ease;\n}\n.code-block:hover .code-block__copy[data-v-ad87d1e4],\n.code-block:focus-within .code-block__copy[data-v-ad87d1e4] {\n  opacity: 1;\n}\n.code-block pre[data-v-ad87d1e4] {\n  margin: var(--spacing-md) 0;\n  padding: var(--spacing-md);\n  background-color: var(--color-surface);\n  border-radius: var(--radius-md);\n  overflow-x: auto;\n  border: 1px solid var(--color-border);\n}\n.code-block pre code[data-v-ad87d1e4] {\n  padding: 0;\n  background: none;\n  font-family: var(--font-family-mono);\n  font-size: 0.9em;\n}\n@media (prefers-reduced-motion: reduce) {\n.code-block__copy[data-v-ad87d1e4] {\n    transition: none;\n}\n}\n";
 const _style_1 = `/**
  * prism.js default theme for JavaScript, CSS and HTML
  * Based on dabblet (http://dabblet.com)
@@ -10999,18 +11040,18 @@ pre[class*="language-"] {
 	cursor: help;
 }
 `;
-const CodeBlock = /* @__PURE__ */ _export_sfc(_sfc_main$T, [["styles", [_style_0$J, _style_1]], ["__scopeId", "data-v-ad87d1e4"]]);
-const _hoisted_1$L = {
+const CodeBlock = /* @__PURE__ */ _export_sfc(_sfc_main$Y, [["styles", [_style_0$O, _style_1]], ["__scopeId", "data-v-ad87d1e4"]]);
+const _hoisted_1$Q = {
   key: 0,
   class: "form-field__header"
 };
-const _hoisted_2$z = ["for"];
-const _hoisted_3$t = {
+const _hoisted_2$C = ["for"];
+const _hoisted_3$v = {
   key: 0,
   class: "form-field__required",
   "aria-hidden": "true"
 };
-const _hoisted_4$j = { class: "form-field__input-wrapper" };
+const _hoisted_4$k = { class: "form-field__input-wrapper" };
 const _hoisted_5$g = ["id", "disabled", "required", "aria-required", "aria-invalid", "aria-describedby"];
 const _hoisted_6$c = ["value"];
 const _hoisted_7$6 = ["type", "id", "disabled", "readonly", "placeholder", "autocomplete", "required", "aria-required", "aria-invalid", "aria-describedby"];
@@ -11025,7 +11066,7 @@ const _hoisted_9$3 = {
 };
 const _hoisted_10$3 = ["id"];
 const _hoisted_11$2 = { class: "form-field__error" };
-const _sfc_main$S = /* @__PURE__ */ defineComponent({
+const _sfc_main$X = /* @__PURE__ */ defineComponent({
   __name: "FormInput",
   props: {
     field: { type: Object },
@@ -11135,17 +11176,17 @@ const _sfc_main$S = /* @__PURE__ */ defineComponent({
       return openBlock(), createElementBlock("div", {
         class: normalizeClass(rootClasses.value)
       }, [
-        __props.field.label ? (openBlock(), createElementBlock("div", _hoisted_1$L, [
+        __props.field.label ? (openBlock(), createElementBlock("div", _hoisted_1$Q, [
           createBaseVNode("label", {
             class: "form-field__label",
             for: id.value
           }, [
             createTextVNode(toDisplayString(__props.field.label) + " ", 1),
-            isRequired.value ? (openBlock(), createElementBlock("span", _hoisted_3$t, "*")) : createCommentVNode("", true)
-          ], 8, _hoisted_2$z),
+            isRequired.value ? (openBlock(), createElementBlock("span", _hoisted_3$v, "*")) : createCommentVNode("", true)
+          ], 8, _hoisted_2$C),
           renderSlot(_ctx.$slots, "content-after-label", {}, void 0, true)
         ])) : createCommentVNode("", true),
-        createBaseVNode("div", _hoisted_4$j, [
+        createBaseVNode("div", _hoisted_4$k, [
           renderSlot(_ctx.$slots, "default", {}, void 0, true),
           _ctx.$slots["custom-input"] ? renderSlot(_ctx.$slots, "custom-input", {
             id: id.value,
@@ -11232,10 +11273,10 @@ const _sfc_main$S = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$I = "\n/* ── Root ──────────────────────────────────────────────────────────── */\n.form-field[data-v-71449c79] {\n  --field-height: 40px;\n  --field-padding-x: var(--spacing-md);\n  --field-font-size: var(--font-size-sm);\n\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xs);\n  width: 100%;\n}\n.form-field--sm[data-v-71449c79] {\n  --field-height: 32px;\n  --field-padding-x: var(--spacing-sm);\n  --field-font-size: var(--font-size-xs);\n}\n.form-field--lg[data-v-71449c79] {\n  --field-height: 44px;\n  --field-padding-x: var(--spacing-md);\n  --field-font-size: var(--font-size-base);\n}\n.form-field--disabled[data-v-71449c79] {\n  opacity: 0.7;\n}\n\n/* ── Header (label row) ────────────────────────────────────────────── */\n.form-field__header[data-v-71449c79] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--spacing-sm);\n}\n.form-field__label[data-v-71449c79] {\n  display: block;\n  margin: 0;\n  font-size: var(--font-size-sm);\n  font-weight: 600;\n  line-height: 1.2;\n  color: var(--color-text-primary);\n}\n.form-field--error .form-field__label[data-v-71449c79] {\n  color: var(--color-danger);\n}\n.form-field__required[data-v-71449c79] {\n  margin-left: 2px;\n  color: var(--color-danger);\n}\n\n/* ── Input wrapper ─────────────────────────────────────────────────── */\n.form-field__input-wrapper[data-v-71449c79] {\n  display: flex;\n  align-items: flex-start;\n  gap: var(--spacing-sm);\n  width: 100%;\n}\n\n/* ── Input ─────────────────────────────────────────────────────────── */\n.form-field__input[data-v-71449c79] {\n  flex: 1;\n  /* A flex item does not shrink below its content by default: a select as\n     wide as its longest option would overflow its container. */\n  min-width: 0;\n  box-sizing: border-box;\n  height: var(--field-height);\n  padding: 0 var(--field-padding-x);\n  font-family: inherit;\n  font-size: var(--field-font-size);\n  line-height: 1.4;\n  color: var(--color-text-primary);\n  background-color: var(--color-background);\n  border: 1px solid var(--color-border);\n  border-radius: var(--radius-sm);\n  outline: none;\n  transition:\n    border-color var(--transition-duration),\n    box-shadow var(--transition-duration);\n}\n.form-field__input[data-v-71449c79]::placeholder {\n  color: var(--color-text-muted);\n  opacity: 1;\n}\n.form-field__input[data-v-71449c79]:hover:not(:disabled) {\n  border-color: var(--color-text-muted);\n}\n.form-field__input[data-v-71449c79]:focus-visible {\n  border-color: var(--color-primary);\n  box-shadow: 0 0 0 3px\n    color-mix(in srgb, var(--color-primary) 20%, transparent);\n}\n.form-field__input[data-v-71449c79]:disabled {\n  cursor: not-allowed;\n  background-color: var(--color-surface);\n  color: var(--color-text-muted);\n}\n.form-field__input--fullwidth[data-v-71449c79] {\n  width: 100%;\n  max-width: none;\n}\n.form-field__input--select[data-v-71449c79] {\n  cursor: pointer;\n  appearance: auto;\n  /* The selected label is cut when the field is narrower than it; the\n     options list still shows it whole. */\n  text-overflow: ellipsis;\n}\n.form-field__input--error[data-v-71449c79] {\n  border-color: var(--color-danger);\n}\n.form-field__input--error[data-v-71449c79]:focus-visible {\n  border-color: var(--color-danger);\n  box-shadow: 0 0 0 3px\n    color-mix(in srgb, var(--color-danger) 20%, transparent);\n}\n\n/* ── Confirmation actions ──────────────────────────────────────────── */\n.form-field__actions[data-v-71449c79] {\n  display: flex;\n  align-items: flex-start;\n  gap: var(--spacing-xs);\n  flex-shrink: 0;\n}\n.form-field__actions--placeholder[data-v-71449c79] {\n  /* Reserve space so showing the buttons doesn't shift layout. */\n  width: calc(var(--field-height) * 2 + var(--spacing-xs));\n  height: var(--field-height);\n  pointer-events: none;\n  opacity: 0;\n}\n\n/* ── Info / error ──────────────────────────────────────────────────── */\n.form-field__info[data-v-71449c79] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm);\n}\n.form-field__error[data-v-71449c79] {\n  margin: 0;\n  font-size: var(--font-size-xs);\n  line-height: 1.2;\n  color: var(--color-danger);\n}\n\n/* ── Inline layout ─────────────────────────────────────────────────── */\n.form-field--inline[data-v-71449c79] {\n  flex-direction: row;\n  align-items: center;\n  gap: var(--spacing-md);\n}\n.form-field--inline .form-field__header[data-v-71449c79] {\n  flex-shrink: 0;\n  min-width: 120px;\n}\n.form-field--inline .form-field__input-wrapper[data-v-71449c79] {\n  flex: 1;\n}\n\n/* ── Reduced motion ────────────────────────────────────────────────── */\n@media (prefers-reduced-motion: reduce) {\n.form-field__input[data-v-71449c79] {\n    transition: none;\n}\n}\n";
-const FormInput = /* @__PURE__ */ _export_sfc(_sfc_main$S, [["styles", [_style_0$I]], ["__scopeId", "data-v-71449c79"]]);
-const _hoisted_1$K = ["disabled", "aria-label"];
-const _sfc_main$R = /* @__PURE__ */ defineComponent({
+const _style_0$N = "\n/* ── Root ──────────────────────────────────────────────────────────── */\n.form-field[data-v-71449c79] {\n  --field-height: 40px;\n  --field-padding-x: var(--spacing-md);\n  --field-font-size: var(--font-size-sm);\n\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xs);\n  width: 100%;\n}\n.form-field--sm[data-v-71449c79] {\n  --field-height: 32px;\n  --field-padding-x: var(--spacing-sm);\n  --field-font-size: var(--font-size-xs);\n}\n.form-field--lg[data-v-71449c79] {\n  --field-height: 44px;\n  --field-padding-x: var(--spacing-md);\n  --field-font-size: var(--font-size-base);\n}\n.form-field--disabled[data-v-71449c79] {\n  opacity: 0.7;\n}\n\n/* ── Header (label row) ────────────────────────────────────────────── */\n.form-field__header[data-v-71449c79] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--spacing-sm);\n}\n.form-field__label[data-v-71449c79] {\n  display: block;\n  margin: 0;\n  font-size: var(--font-size-sm);\n  font-weight: 600;\n  line-height: 1.2;\n  color: var(--color-text-primary);\n}\n.form-field--error .form-field__label[data-v-71449c79] {\n  color: var(--color-danger);\n}\n.form-field__required[data-v-71449c79] {\n  margin-left: 2px;\n  color: var(--color-danger);\n}\n\n/* ── Input wrapper ─────────────────────────────────────────────────── */\n.form-field__input-wrapper[data-v-71449c79] {\n  display: flex;\n  align-items: flex-start;\n  gap: var(--spacing-sm);\n  width: 100%;\n}\n\n/* ── Input ─────────────────────────────────────────────────────────── */\n.form-field__input[data-v-71449c79] {\n  flex: 1;\n  /* A flex item does not shrink below its content by default: a select as\n     wide as its longest option would overflow its container. */\n  min-width: 0;\n  box-sizing: border-box;\n  height: var(--field-height);\n  padding: 0 var(--field-padding-x);\n  font-family: inherit;\n  font-size: var(--field-font-size);\n  line-height: 1.4;\n  color: var(--color-text-primary);\n  background-color: var(--color-background);\n  border: 1px solid var(--color-border);\n  border-radius: var(--radius-sm);\n  outline: none;\n  transition:\n    border-color var(--transition-duration),\n    box-shadow var(--transition-duration);\n}\n.form-field__input[data-v-71449c79]::placeholder {\n  color: var(--color-text-muted);\n  opacity: 1;\n}\n.form-field__input[data-v-71449c79]:hover:not(:disabled) {\n  border-color: var(--color-text-muted);\n}\n.form-field__input[data-v-71449c79]:focus-visible {\n  border-color: var(--color-primary);\n  box-shadow: 0 0 0 3px\n    color-mix(in srgb, var(--color-primary) 20%, transparent);\n}\n.form-field__input[data-v-71449c79]:disabled {\n  cursor: not-allowed;\n  background-color: var(--color-surface);\n  color: var(--color-text-muted);\n}\n.form-field__input--fullwidth[data-v-71449c79] {\n  width: 100%;\n  max-width: none;\n}\n.form-field__input--select[data-v-71449c79] {\n  cursor: pointer;\n  appearance: auto;\n  /* The selected label is cut when the field is narrower than it; the\n     options list still shows it whole. */\n  text-overflow: ellipsis;\n}\n.form-field__input--error[data-v-71449c79] {\n  border-color: var(--color-danger);\n}\n.form-field__input--error[data-v-71449c79]:focus-visible {\n  border-color: var(--color-danger);\n  box-shadow: 0 0 0 3px\n    color-mix(in srgb, var(--color-danger) 20%, transparent);\n}\n\n/* ── Confirmation actions ──────────────────────────────────────────── */\n.form-field__actions[data-v-71449c79] {\n  display: flex;\n  align-items: flex-start;\n  gap: var(--spacing-xs);\n  flex-shrink: 0;\n}\n.form-field__actions--placeholder[data-v-71449c79] {\n  /* Reserve space so showing the buttons doesn't shift layout. */\n  width: calc(var(--field-height) * 2 + var(--spacing-xs));\n  height: var(--field-height);\n  pointer-events: none;\n  opacity: 0;\n}\n\n/* ── Info / error ──────────────────────────────────────────────────── */\n.form-field__info[data-v-71449c79] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm);\n}\n.form-field__error[data-v-71449c79] {\n  margin: 0;\n  font-size: var(--font-size-xs);\n  line-height: 1.2;\n  color: var(--color-danger);\n}\n\n/* ── Inline layout ─────────────────────────────────────────────────── */\n.form-field--inline[data-v-71449c79] {\n  flex-direction: row;\n  align-items: center;\n  gap: var(--spacing-md);\n}\n.form-field--inline .form-field__header[data-v-71449c79] {\n  flex-shrink: 0;\n  min-width: 120px;\n}\n.form-field--inline .form-field__input-wrapper[data-v-71449c79] {\n  flex: 1;\n}\n\n/* ── Reduced motion ────────────────────────────────────────────────── */\n@media (prefers-reduced-motion: reduce) {\n.form-field__input[data-v-71449c79] {\n    transition: none;\n}\n}\n";
+const FormInput = /* @__PURE__ */ _export_sfc(_sfc_main$X, [["styles", [_style_0$N]], ["__scopeId", "data-v-71449c79"]]);
+const _hoisted_1$P = ["disabled", "aria-label"];
+const _sfc_main$W = /* @__PURE__ */ defineComponent({
   __name: "EditableText",
   props: {
     modelValue: { type: String },
@@ -11309,12 +11350,12 @@ const _sfc_main$R = /* @__PURE__ */ defineComponent({
         disabled: __props.disabled,
         "aria-label": __props.ariaLabel,
         onClick: startEdit
-      }, toDisplayString(__props.modelValue || __props.placeholder), 9, _hoisted_1$K));
+      }, toDisplayString(__props.modelValue || __props.placeholder), 9, _hoisted_1$P));
     };
   }
 });
-const _style_0$H = "\n.transcript-ui-root .editable-text-display[data-v-ff6456c8] {\n  all: unset;\n  cursor: text;\n  text-align: left;\n  font: inherit;\n  color: inherit;\n  line-height: inherit;\n  padding: 0;\n  border: 1px solid transparent;\n  border-radius: var(--radius-sm);\n  min-width: 0;\n}\n.transcript-ui-root .editable-text-display[data-v-ff6456c8]:not(:disabled):hover {\n  border-color: var(--color-border);\n}\n.transcript-ui-root .editable-text-display[data-v-ff6456c8]:disabled {\n  cursor: default;\n}\n";
-const EditableText = /* @__PURE__ */ _export_sfc(_sfc_main$R, [["styles", [_style_0$H]], ["__scopeId", "data-v-ff6456c8"]]);
+const _style_0$M = "\n.transcript-ui-root .editable-text-display[data-v-ff6456c8] {\n  all: unset;\n  cursor: text;\n  text-align: left;\n  font: inherit;\n  color: inherit;\n  line-height: inherit;\n  padding: 0;\n  border: 1px solid transparent;\n  border-radius: var(--radius-sm);\n  min-width: 0;\n}\n.transcript-ui-root .editable-text-display[data-v-ff6456c8]:not(:disabled):hover {\n  border-color: var(--color-border);\n}\n.transcript-ui-root .editable-text-display[data-v-ff6456c8]:disabled {\n  cursor: default;\n}\n";
+const EditableText = /* @__PURE__ */ _export_sfc(_sfc_main$W, [["styles", [_style_0$M]], ["__scopeId", "data-v-ff6456c8"]]);
 function serialize(input) {
   if (typeof input === "string") return `'${input}'`;
   return new Serializer().serialize(input);
@@ -15850,7 +15891,7 @@ function useFloating(reference, floating, options) {
     update
   };
 }
-const _hoisted_1$J = ["dir"];
+const _hoisted_1$O = ["dir"];
 const PopperContentPropsDefaultValue = {
   side: "bottom",
   sideOffset: 0,
@@ -16143,7 +16184,7 @@ var PopperContent_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ 
         "data-align",
         "dir",
         "style"
-      ]))], 12, _hoisted_1$J);
+      ]))], 12, _hoisted_1$O);
     };
   }
 });
@@ -18753,7 +18794,7 @@ var DropdownMenuTrigger_vue_vue_type_script_setup_true_lang_default = /* @__PURE
   }
 });
 var DropdownMenuTrigger_default = DropdownMenuTrigger_vue_vue_type_script_setup_true_lang_default;
-const _sfc_main$Q = /* @__PURE__ */ defineComponent({
+const _sfc_main$V = /* @__PURE__ */ defineComponent({
   __name: "EditorCheckbox",
   props: {
     modelValue: { type: Boolean },
@@ -18786,8 +18827,8 @@ const _sfc_main$Q = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$G = '\n.transcript-ui-root .checkbox[data-v-ed0978f7] {\n  all: unset;\n  width: 16px;\n  height: 16px;\n  flex-shrink: 0;\n  border: 1.5px solid var(--color-border);\n  border-radius: var(--radius-sm);\n  background-color: var(--color-surface);\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  transition:\n    background-color var(--transition-duration),\n    border-color var(--transition-duration);\n}\n.transcript-ui-root .checkbox[data-v-ed0978f7]:hover {\n  border-color: var(--color-primary);\n}\n.transcript-ui-root .checkbox[data-v-ed0978f7]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  outline-offset: 2px;\n}\n.transcript-ui-root .checkbox[data-state="checked"][data-v-ed0978f7] {\n  background-color: var(--color-primary);\n  border-color: var(--color-primary);\n}\n.checkbox-indicator[data-v-ed0978f7] {\n  color: var(--color-white, #fff);\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n';
-const EditorCheckbox = /* @__PURE__ */ _export_sfc(_sfc_main$Q, [["styles", [_style_0$G]], ["__scopeId", "data-v-ed0978f7"]]);
+const _style_0$L = '\n.transcript-ui-root .checkbox[data-v-ed0978f7] {\n  all: unset;\n  width: 16px;\n  height: 16px;\n  flex-shrink: 0;\n  border: 1.5px solid var(--color-border);\n  border-radius: var(--radius-sm);\n  background-color: var(--color-surface);\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  transition:\n    background-color var(--transition-duration),\n    border-color var(--transition-duration);\n}\n.transcript-ui-root .checkbox[data-v-ed0978f7]:hover {\n  border-color: var(--color-primary);\n}\n.transcript-ui-root .checkbox[data-v-ed0978f7]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  outline-offset: 2px;\n}\n.transcript-ui-root .checkbox[data-state="checked"][data-v-ed0978f7] {\n  background-color: var(--color-primary);\n  border-color: var(--color-primary);\n}\n.checkbox-indicator[data-v-ed0978f7] {\n  color: var(--color-white, #fff);\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n';
+const EditorCheckbox = /* @__PURE__ */ _export_sfc(_sfc_main$V, [["styles", [_style_0$L]], ["__scopeId", "data-v-ed0978f7"]]);
 function extend(destination) {
   for (var i2 = 1; i2 < arguments.length; i2++) {
     var source = arguments[i2];
@@ -22875,10 +22916,10 @@ function getSelectionFocus(container) {
 function getShadowRootSelection(root2) {
   return root2.getSelection?.() ?? null;
 }
-const _hoisted_1$I = { class: "markdown-editor" };
-const _hoisted_2$y = ["aria-label"];
-const _hoisted_3$s = ["contenteditable"];
-const _sfc_main$P = /* @__PURE__ */ defineComponent({
+const _hoisted_1$N = { class: "markdown-editor" };
+const _hoisted_2$B = ["aria-label"];
+const _hoisted_3$u = ["contenteditable"];
+const _sfc_main$U = /* @__PURE__ */ defineComponent({
   __name: "MarkdownEditor",
   props: {
     modelValue: { type: String },
@@ -23099,7 +23140,7 @@ const _sfc_main$P = /* @__PURE__ */ defineComponent({
       }
     );
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$I, [
+      return openBlock(), createElementBlock("div", _hoisted_1$N, [
         !__props.disabled ? (openBlock(), createElementBlock("div", {
           key: 0,
           class: "markdown-editor__toolbar",
@@ -23210,7 +23251,7 @@ const _sfc_main$P = /* @__PURE__ */ defineComponent({
             title: unref(t2)("mdToolbar.redo"),
             onClick: _cache[8] || (_cache[8] = ($event) => execCmd("redo"))
           }, null, 8, ["aria-label", "title"])
-        ], 8, _hoisted_2$y)) : createCommentVNode("", true),
+        ], 8, _hoisted_2$B)) : createCommentVNode("", true),
         createBaseVNode("div", {
           ref: "editorEl",
           class: "markdown-editor__content",
@@ -23220,17 +23261,17 @@ const _sfc_main$P = /* @__PURE__ */ defineComponent({
           onPaste,
           onFocus: startSelectionListener,
           onBlur: stopSelectionListener
-        }, null, 40, _hoisted_3$s)
+        }, null, 40, _hoisted_3$u)
       ]);
     };
   }
 });
-const _style_0$F = "\n.markdown-editor[data-v-a278828c] {\n  display: flex;\n  flex-direction: column;\n  font-family: var(--font-family);\n  font-size: var(--font-size-base);\n  line-height: var(--line-height);\n  color: var(--color-text-primary);\n}\n.markdown-editor__toolbar[data-v-a278828c] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--spacing-xs);\n  padding: var(--spacing-xs) var(--spacing-md);\n  border-bottom: 1px solid var(--color-border);\n  background-color: var(--color-surface);\n  position: sticky;\n  top: var(--document-toolbar-height, 0px);\n  z-index: 1;\n}\n.markdown-editor__separator[data-v-a278828c] {\n  width: 1px;\n  height: 20px;\n  background-color: var(--color-border);\n  margin: 0 var(--spacing-xs);\n}\n.markdown-editor__content[data-v-a278828c] {\n  padding: 4rem clamp(1.5rem, 6rem, 8%);\n  outline: none;\n  min-height: 200px;\n}\n.markdown-editor__content[data-v-a278828c] > *:first-child {\n  margin-top: 0;\n}\n.markdown-editor__content[data-v-a278828c] h1,\n.markdown-editor__content[data-v-a278828c] h2,\n.markdown-editor__content[data-v-a278828c] h3,\n.markdown-editor__content[data-v-a278828c] h4 {\n  margin: var(--spacing-lg) 0 var(--spacing-sm);\n  font-weight: 700;\n  color: var(--color-text-primary);\n}\n.markdown-editor__content[data-v-a278828c] h1 {\n  font-size: var(--font-size-xl);\n}\n.markdown-editor__content[data-v-a278828c] h2 {\n  font-size: var(--font-size-lg);\n}\n.markdown-editor__content[data-v-a278828c] h3 {\n  font-size: var(--font-size-base);\n}\n.markdown-editor__content[data-v-a278828c] h4 {\n  font-size: var(--font-size-sm);\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n  color: var(--color-text-secondary);\n}\n.markdown-editor__content[data-v-a278828c] p {\n  margin: 0 0 var(--spacing-md);\n}\n.markdown-editor__content[data-v-a278828c] ul,\n.markdown-editor__content[data-v-a278828c] ol {\n  margin: 0 0 var(--spacing-md);\n  padding-left: var(--spacing-lg);\n}\n.markdown-editor__content[data-v-a278828c] li {\n  margin: var(--spacing-xs) 0;\n}\n.markdown-editor__content[data-v-a278828c] blockquote {\n  margin: var(--spacing-md) 0;\n  padding: var(--spacing-sm) var(--spacing-md);\n  border-left: 3px solid var(--color-border);\n  color: var(--color-text-secondary);\n  font-style: italic;\n}\n.markdown-editor__content[data-v-a278828c] code {\n  font-family: var(--font-family-mono);\n  font-size: 0.9em;\n  padding: 1px 4px;\n  background-color: var(--color-surface);\n  border-radius: var(--radius-sm);\n}\n.markdown-editor__content[data-v-a278828c] pre {\n  margin: var(--spacing-md) 0;\n  padding: var(--spacing-md);\n  background-color: var(--color-surface);\n  border-radius: var(--radius-md);\n  overflow-x: auto;\n}\n.markdown-editor__content[data-v-a278828c] pre code {\n  padding: 0;\n  background: none;\n}\n.markdown-editor__content[data-v-a278828c] a {\n  color: var(--color-primary);\n  text-decoration: underline;\n}\n.markdown-editor__content[data-v-a278828c] hr {\n  border: 0;\n  border-top: 1px solid var(--color-border);\n  margin: var(--spacing-lg) 0;\n}\n.markdown-editor__content[data-v-a278828c] strong {\n  font-weight: 700;\n}\n.markdown-editor__content[data-v-a278828c] table {\n  border-collapse: collapse;\n  margin: var(--spacing-md) 0;\n}\n.markdown-editor__content[data-v-a278828c] th,\n.markdown-editor__content[data-v-a278828c] td {\n  border: 1px solid var(--color-border);\n  padding: var(--spacing-xs) var(--spacing-sm);\n}\n.markdown-editor__content[data-v-a278828c] th {\n  background-color: var(--color-surface);\n  font-weight: 600;\n}\n";
-const MarkdownEditor = /* @__PURE__ */ _export_sfc(_sfc_main$P, [["styles", [_style_0$F]], ["__scopeId", "data-v-a278828c"]]);
-const _hoisted_1$H = { class: "markdown-view" };
-const _hoisted_2$x = ["innerHTML"];
-const _hoisted_3$r = ["innerHTML"];
-const _sfc_main$O = /* @__PURE__ */ defineComponent({
+const _style_0$K = "\n.markdown-editor[data-v-a278828c] {\n  display: flex;\n  flex-direction: column;\n  font-family: var(--font-family);\n  font-size: var(--font-size-base);\n  line-height: var(--line-height);\n  color: var(--color-text-primary);\n}\n.markdown-editor__toolbar[data-v-a278828c] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--spacing-xs);\n  padding: var(--spacing-xs) var(--spacing-md);\n  border-bottom: 1px solid var(--color-border);\n  background-color: var(--color-surface);\n  position: sticky;\n  top: var(--document-toolbar-height, 0px);\n  z-index: 1;\n}\n.markdown-editor__separator[data-v-a278828c] {\n  width: 1px;\n  height: 20px;\n  background-color: var(--color-border);\n  margin: 0 var(--spacing-xs);\n}\n.markdown-editor__content[data-v-a278828c] {\n  padding: 4rem clamp(1.5rem, 6rem, 8%);\n  outline: none;\n  min-height: 200px;\n}\n.markdown-editor__content[data-v-a278828c] > *:first-child {\n  margin-top: 0;\n}\n.markdown-editor__content[data-v-a278828c] h1,\n.markdown-editor__content[data-v-a278828c] h2,\n.markdown-editor__content[data-v-a278828c] h3,\n.markdown-editor__content[data-v-a278828c] h4 {\n  margin: var(--spacing-lg) 0 var(--spacing-sm);\n  font-weight: 700;\n  color: var(--color-text-primary);\n}\n.markdown-editor__content[data-v-a278828c] h1 {\n  font-size: var(--font-size-xl);\n}\n.markdown-editor__content[data-v-a278828c] h2 {\n  font-size: var(--font-size-lg);\n}\n.markdown-editor__content[data-v-a278828c] h3 {\n  font-size: var(--font-size-base);\n}\n.markdown-editor__content[data-v-a278828c] h4 {\n  font-size: var(--font-size-sm);\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n  color: var(--color-text-secondary);\n}\n.markdown-editor__content[data-v-a278828c] p {\n  margin: 0 0 var(--spacing-md);\n}\n.markdown-editor__content[data-v-a278828c] ul,\n.markdown-editor__content[data-v-a278828c] ol {\n  margin: 0 0 var(--spacing-md);\n  padding-left: var(--spacing-lg);\n}\n.markdown-editor__content[data-v-a278828c] li {\n  margin: var(--spacing-xs) 0;\n}\n.markdown-editor__content[data-v-a278828c] blockquote {\n  margin: var(--spacing-md) 0;\n  padding: var(--spacing-sm) var(--spacing-md);\n  border-left: 3px solid var(--color-border);\n  color: var(--color-text-secondary);\n  font-style: italic;\n}\n.markdown-editor__content[data-v-a278828c] code {\n  font-family: var(--font-family-mono);\n  font-size: 0.9em;\n  padding: 1px 4px;\n  background-color: var(--color-surface);\n  border-radius: var(--radius-sm);\n}\n.markdown-editor__content[data-v-a278828c] pre {\n  margin: var(--spacing-md) 0;\n  padding: var(--spacing-md);\n  background-color: var(--color-surface);\n  border-radius: var(--radius-md);\n  overflow-x: auto;\n}\n.markdown-editor__content[data-v-a278828c] pre code {\n  padding: 0;\n  background: none;\n}\n.markdown-editor__content[data-v-a278828c] a {\n  color: var(--color-primary);\n  text-decoration: underline;\n}\n.markdown-editor__content[data-v-a278828c] hr {\n  border: 0;\n  border-top: 1px solid var(--color-border);\n  margin: var(--spacing-lg) 0;\n}\n.markdown-editor__content[data-v-a278828c] strong {\n  font-weight: 700;\n}\n.markdown-editor__content[data-v-a278828c] table {\n  border-collapse: collapse;\n  margin: var(--spacing-md) 0;\n}\n.markdown-editor__content[data-v-a278828c] th,\n.markdown-editor__content[data-v-a278828c] td {\n  border: 1px solid var(--color-border);\n  padding: var(--spacing-xs) var(--spacing-sm);\n}\n.markdown-editor__content[data-v-a278828c] th {\n  background-color: var(--color-surface);\n  font-weight: 600;\n}\n";
+const MarkdownEditor = /* @__PURE__ */ _export_sfc(_sfc_main$U, [["styles", [_style_0$K]], ["__scopeId", "data-v-a278828c"]]);
+const _hoisted_1$M = { class: "markdown-view" };
+const _hoisted_2$A = ["innerHTML"];
+const _hoisted_3$t = ["innerHTML"];
+const _sfc_main$T = /* @__PURE__ */ defineComponent({
   __name: "MarkdownView",
   props: {
     source: { type: String },
@@ -23240,18 +23281,18 @@ const _sfc_main$O = /* @__PURE__ */ defineComponent({
     const props = __props;
     const segments = computed(() => renderMarkdownSegments(props.source));
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$H, [
+      return openBlock(), createElementBlock("div", _hoisted_1$M, [
         (openBlock(true), createElementBlock(Fragment, null, renderList(segments.value, (seg, i2) => {
           return openBlock(), createElementBlock(Fragment, { key: i2 }, [
             seg.type === "html" ? (openBlock(), createElementBlock("div", {
               key: 0,
               class: "markdown-view__html",
               innerHTML: seg.html
-            }, null, 8, _hoisted_2$x)) : seg.type === "table" ? (openBlock(), createElementBlock("div", {
+            }, null, 8, _hoisted_2$A)) : seg.type === "table" ? (openBlock(), createElementBlock("div", {
               key: 1,
               class: "markdown-view__table",
               innerHTML: seg.html
-            }, null, 8, _hoisted_3$r)) : (openBlock(), createBlock(CodeBlock, {
+            }, null, 8, _hoisted_3$t)) : (openBlock(), createBlock(CodeBlock, {
               key: 2,
               code: seg.code,
               lang: seg.lang,
@@ -23263,18 +23304,18 @@ const _sfc_main$O = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$E = "\n.markdown-view[data-v-b6eeece0] {\n  font-family: var(--font-family);\n  font-size: var(--font-size-base);\n  line-height: var(--line-height);\n  color: var(--color-text-primary);\n  /* Long URLs and identifiers wrap instead of running past a narrow\n     column (phones, chat), where the overflow would just be clipped. */\n  overflow-wrap: break-word;\n}\n\n/* No box: block children flow as direct children of .markdown-view so margin\n   collapsing keeps working across html/code segment boundaries. */\n.markdown-view__html[data-v-b6eeece0] {\n  display: contents;\n}\n\n/* Trim the outer margins of the first/last rendered block (reach through the\n   display:contents wrapper to the real content element). */\n.markdown-view > .markdown-view__html[data-v-b6eeece0]:first-child >  :first-child {\n  margin-top: 0;\n}\n.markdown-view > .markdown-view__html[data-v-b6eeece0]:last-child >  :last-child {\n  margin-bottom: 0;\n}\n.markdown-view > .markdown-view__table[data-v-b6eeece0]:first-child {\n  margin-top: 0;\n}\n.markdown-view > .markdown-view__table[data-v-b6eeece0]:last-child {\n  margin-bottom: 0;\n}\n.markdown-view[data-v-b6eeece0] h1,\n.markdown-view[data-v-b6eeece0] h2,\n.markdown-view[data-v-b6eeece0] h3,\n.markdown-view[data-v-b6eeece0] h4 {\n  margin: var(--spacing-lg) 0 var(--spacing-sm);\n  font-weight: 700;\n  color: var(--color-text-primary);\n}\n.markdown-view[data-v-b6eeece0] h1 {\n  font-size: var(--font-size-xl);\n}\n.markdown-view[data-v-b6eeece0] h2 {\n  font-size: var(--font-size-lg);\n}\n.markdown-view[data-v-b6eeece0] h3 {\n  font-size: var(--font-size-base);\n}\n.markdown-view[data-v-b6eeece0] h4 {\n  font-size: var(--font-size-sm);\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n  color: var(--color-text-secondary);\n}\n.markdown-view[data-v-b6eeece0] p {\n  margin: 0 0 var(--spacing-md);\n}\n.markdown-view[data-v-b6eeece0] ul,\n.markdown-view[data-v-b6eeece0] ol {\n  margin: 0 0 var(--spacing-md);\n  padding-left: var(--spacing-lg);\n}\n.markdown-view[data-v-b6eeece0] li {\n  margin: var(--spacing-xs) 0;\n}\n.markdown-view[data-v-b6eeece0] blockquote {\n  margin: var(--spacing-md) 0;\n  padding: var(--spacing-sm) var(--spacing-md);\n  border-left: 3px solid var(--color-border);\n  color: var(--color-text-secondary);\n  font-style: italic;\n}\n\n/* Inline code only — fenced blocks render via <CodeBlock>. Scoped to the html\n   wrapper so it never reaches into the CodeBlock component. */\n.markdown-view__html[data-v-b6eeece0] code {\n  font-family: var(--font-family-mono);\n  font-size: 0.9em;\n  padding: 1px 4px;\n  background-color: var(--color-surface);\n  border-radius: var(--radius-sm);\n}\n\n/* Fallback for raw <pre> written as literal HTML (not fenced code). */\n.markdown-view__html[data-v-b6eeece0] pre {\n  margin: var(--spacing-md) 0;\n  padding: var(--spacing-md);\n  background-color: var(--color-surface);\n  border-radius: var(--radius-md);\n  overflow-x: auto;\n  border: 1px solid var(--color-border);\n}\n.markdown-view__html[data-v-b6eeece0] pre code {\n  padding: 0;\n  background: none;\n}\n.markdown-view[data-v-b6eeece0] a {\n  color: var(--color-primary);\n  text-decoration: underline;\n}\n.markdown-view[data-v-b6eeece0] hr {\n  border: 0;\n  border-top: 1px solid var(--color-border);\n  margin: var(--spacing-lg) 0;\n}\n.markdown-view[data-v-b6eeece0] strong {\n  font-weight: 700;\n}\n.markdown-view[data-v-b6eeece0] img {\n  max-width: 100%;\n  height: auto;\n}\n\n/* A table wider than the column scrolls on its own, the text around it\n   keeps the column width. */\n.markdown-view__table[data-v-b6eeece0] {\n  margin: var(--spacing-md) 0;\n  overflow-x: auto;\n}\n.markdown-view[data-v-b6eeece0] table {\n  border-collapse: collapse;\n}\n.markdown-view[data-v-b6eeece0] th,\n.markdown-view[data-v-b6eeece0] td {\n  border: 1px solid var(--color-border);\n  padding: var(--spacing-xs) var(--spacing-sm);\n}\n.markdown-view[data-v-b6eeece0] th {\n  background-color: var(--color-surface);\n  font-weight: 600;\n}\n";
-const MarkdownView = /* @__PURE__ */ _export_sfc(_sfc_main$O, [["styles", [_style_0$E]], ["__scopeId", "data-v-b6eeece0"]]);
-const _hoisted_1$G = {
+const _style_0$J = "\n.markdown-view[data-v-b6eeece0] {\n  font-family: var(--font-family);\n  font-size: var(--font-size-base);\n  line-height: var(--line-height);\n  color: var(--color-text-primary);\n  /* Long URLs and identifiers wrap instead of running past a narrow\n     column (phones, chat), where the overflow would just be clipped. */\n  overflow-wrap: break-word;\n}\n\n/* No box: block children flow as direct children of .markdown-view so margin\n   collapsing keeps working across html/code segment boundaries. */\n.markdown-view__html[data-v-b6eeece0] {\n  display: contents;\n}\n\n/* Trim the outer margins of the first/last rendered block (reach through the\n   display:contents wrapper to the real content element). */\n.markdown-view > .markdown-view__html[data-v-b6eeece0]:first-child >  :first-child {\n  margin-top: 0;\n}\n.markdown-view > .markdown-view__html[data-v-b6eeece0]:last-child >  :last-child {\n  margin-bottom: 0;\n}\n.markdown-view > .markdown-view__table[data-v-b6eeece0]:first-child {\n  margin-top: 0;\n}\n.markdown-view > .markdown-view__table[data-v-b6eeece0]:last-child {\n  margin-bottom: 0;\n}\n.markdown-view[data-v-b6eeece0] h1,\n.markdown-view[data-v-b6eeece0] h2,\n.markdown-view[data-v-b6eeece0] h3,\n.markdown-view[data-v-b6eeece0] h4 {\n  margin: var(--spacing-lg) 0 var(--spacing-sm);\n  font-weight: 700;\n  color: var(--color-text-primary);\n}\n.markdown-view[data-v-b6eeece0] h1 {\n  font-size: var(--font-size-xl);\n}\n.markdown-view[data-v-b6eeece0] h2 {\n  font-size: var(--font-size-lg);\n}\n.markdown-view[data-v-b6eeece0] h3 {\n  font-size: var(--font-size-base);\n}\n.markdown-view[data-v-b6eeece0] h4 {\n  font-size: var(--font-size-sm);\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n  color: var(--color-text-secondary);\n}\n.markdown-view[data-v-b6eeece0] p {\n  margin: 0 0 var(--spacing-md);\n}\n.markdown-view[data-v-b6eeece0] ul,\n.markdown-view[data-v-b6eeece0] ol {\n  margin: 0 0 var(--spacing-md);\n  padding-left: var(--spacing-lg);\n}\n.markdown-view[data-v-b6eeece0] li {\n  margin: var(--spacing-xs) 0;\n}\n.markdown-view[data-v-b6eeece0] blockquote {\n  margin: var(--spacing-md) 0;\n  padding: var(--spacing-sm) var(--spacing-md);\n  border-left: 3px solid var(--color-border);\n  color: var(--color-text-secondary);\n  font-style: italic;\n}\n\n/* Inline code only — fenced blocks render via <CodeBlock>. Scoped to the html\n   wrapper so it never reaches into the CodeBlock component. */\n.markdown-view__html[data-v-b6eeece0] code {\n  font-family: var(--font-family-mono);\n  font-size: 0.9em;\n  padding: 1px 4px;\n  background-color: var(--color-surface);\n  border-radius: var(--radius-sm);\n}\n\n/* Fallback for raw <pre> written as literal HTML (not fenced code). */\n.markdown-view__html[data-v-b6eeece0] pre {\n  margin: var(--spacing-md) 0;\n  padding: var(--spacing-md);\n  background-color: var(--color-surface);\n  border-radius: var(--radius-md);\n  overflow-x: auto;\n  border: 1px solid var(--color-border);\n}\n.markdown-view__html[data-v-b6eeece0] pre code {\n  padding: 0;\n  background: none;\n}\n.markdown-view[data-v-b6eeece0] a {\n  color: var(--color-primary);\n  text-decoration: underline;\n}\n.markdown-view[data-v-b6eeece0] hr {\n  border: 0;\n  border-top: 1px solid var(--color-border);\n  margin: var(--spacing-lg) 0;\n}\n.markdown-view[data-v-b6eeece0] strong {\n  font-weight: 700;\n}\n.markdown-view[data-v-b6eeece0] img {\n  max-width: 100%;\n  height: auto;\n}\n\n/* A table wider than the column scrolls on its own, the text around it\n   keeps the column width. */\n.markdown-view__table[data-v-b6eeece0] {\n  margin: var(--spacing-md) 0;\n  overflow-x: auto;\n}\n.markdown-view[data-v-b6eeece0] table {\n  border-collapse: collapse;\n}\n.markdown-view[data-v-b6eeece0] th,\n.markdown-view[data-v-b6eeece0] td {\n  border: 1px solid var(--color-border);\n  padding: var(--spacing-xs) var(--spacing-sm);\n}\n.markdown-view[data-v-b6eeece0] th {\n  background-color: var(--color-surface);\n  font-weight: 600;\n}\n";
+const MarkdownView = /* @__PURE__ */ _export_sfc(_sfc_main$T, [["styles", [_style_0$J]], ["__scopeId", "data-v-b6eeece0"]]);
+const _hoisted_1$L = {
   key: 0,
   class: "transcript-ui-popover-list__items"
 };
-const _hoisted_2$w = {
+const _hoisted_2$z = {
   key: 0,
   class: "transcript-ui-popover-list__divider"
 };
-const _hoisted_3$q = { class: "transcript-ui-popover-list__footer" };
-const _sfc_main$N = /* @__PURE__ */ defineComponent({
+const _hoisted_3$s = { class: "transcript-ui-popover-list__footer" };
+const _sfc_main$S = /* @__PURE__ */ defineComponent({
   __name: "PopoverList",
   props: {
     items: { type: Array },
@@ -23327,7 +23368,7 @@ const _sfc_main$N = /* @__PURE__ */ defineComponent({
                 "side-offset": __props.sideOffset
               }, {
                 default: withCtx(() => [
-                  __props.items.length > 0 ? (openBlock(), createElementBlock("ul", _hoisted_1$G, [
+                  __props.items.length > 0 ? (openBlock(), createElementBlock("ul", _hoisted_1$L, [
                     (openBlock(true), createElementBlock(Fragment, null, renderList(__props.items, (item, index) => {
                       return openBlock(), createBlock(unref(DropdownMenuItem_default), {
                         key: keyFor(item, index),
@@ -23343,8 +23384,8 @@ const _sfc_main$N = /* @__PURE__ */ defineComponent({
                     }), 128))
                   ])) : createCommentVNode("", true),
                   _ctx.$slots.footer ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
-                    __props.items.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_2$w)) : createCommentVNode("", true),
-                    createBaseVNode("div", _hoisted_3$q, [
+                    __props.items.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_2$z)) : createCommentVNode("", true),
+                    createBaseVNode("div", _hoisted_3$s, [
                       renderSlot(_ctx.$slots, "footer")
                     ])
                   ], 64)) : createCommentVNode("", true)
@@ -23360,11 +23401,11 @@ const _sfc_main$N = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$F = { class: "range-slider" };
-const _hoisted_2$v = { class: "range-slider__label" };
-const _hoisted_3$p = { class: "range-slider__value" };
-const _hoisted_4$i = ["min", "max", "step", "value", "disabled"];
-const _sfc_main$M = /* @__PURE__ */ defineComponent({
+const _hoisted_1$K = { class: "range-slider" };
+const _hoisted_2$y = { class: "range-slider__label" };
+const _hoisted_3$r = { class: "range-slider__value" };
+const _hoisted_4$j = ["min", "max", "step", "value", "disabled"];
+const _sfc_main$R = /* @__PURE__ */ defineComponent({
   __name: "RangeSlider",
   props: {
     modelValue: { type: Number },
@@ -23382,10 +23423,10 @@ const _sfc_main$M = /* @__PURE__ */ defineComponent({
       emit2("update:modelValue", Number(event.target.value));
     }
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("label", _hoisted_1$F, [
-        createBaseVNode("span", _hoisted_2$v, [
+      return openBlock(), createElementBlock("label", _hoisted_1$K, [
+        createBaseVNode("span", _hoisted_2$y, [
           createTextVNode(toDisplayString(__props.label) + " ", 1),
-          createBaseVNode("span", _hoisted_3$p, toDisplayString(__props.modelValue) + toDisplayString(__props.unit), 1)
+          createBaseVNode("span", _hoisted_3$r, toDisplayString(__props.modelValue) + toDisplayString(__props.unit), 1)
         ]),
         createBaseVNode("input", {
           type: "range",
@@ -23395,20 +23436,20 @@ const _sfc_main$M = /* @__PURE__ */ defineComponent({
           value: __props.modelValue,
           disabled: __props.disabled,
           onInput
-        }, null, 40, _hoisted_4$i)
+        }, null, 40, _hoisted_4$j)
       ]);
     };
   }
 });
-const _style_0$D = '\n.range-slider[data-v-a6e9d302] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xs);\n  padding: var(--spacing-sm);\n}\n.range-slider__label[data-v-a6e9d302] {\n  display: flex;\n  justify-content: space-between;\n  font-size: var(--font-size-sm);\n  color: var(--color-text-primary);\n}\n.range-slider__value[data-v-a6e9d302] {\n  color: var(--color-text-muted);\n  font-variant-numeric: tabular-nums;\n}\n.range-slider input[type="range"][data-v-a6e9d302] {\n  width: 100%;\n  accent-color: var(--color-primary);\n}\n.range-slider input[type="range"][data-v-a6e9d302]:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n';
-const RangeSlider = /* @__PURE__ */ _export_sfc(_sfc_main$M, [["styles", [_style_0$D]], ["__scopeId", "data-v-a6e9d302"]]);
-const _hoisted_1$E = ["disabled", "aria-current"];
-const _hoisted_2$u = {
+const _style_0$I = '\n.range-slider[data-v-a6e9d302] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xs);\n  padding: var(--spacing-sm);\n}\n.range-slider__label[data-v-a6e9d302] {\n  display: flex;\n  justify-content: space-between;\n  font-size: var(--font-size-sm);\n  color: var(--color-text-primary);\n}\n.range-slider__value[data-v-a6e9d302] {\n  color: var(--color-text-muted);\n  font-variant-numeric: tabular-nums;\n}\n.range-slider input[type="range"][data-v-a6e9d302] {\n  width: 100%;\n  accent-color: var(--color-primary);\n}\n.range-slider input[type="range"][data-v-a6e9d302]:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n';
+const RangeSlider = /* @__PURE__ */ _export_sfc(_sfc_main$R, [["styles", [_style_0$I]], ["__scopeId", "data-v-a6e9d302"]]);
+const _hoisted_1$J = ["disabled", "aria-current"];
+const _hoisted_2$x = {
   key: 0,
   class: "selectable-list-item__leading"
 };
-const _hoisted_3$o = { class: "selectable-list-item__label" };
-const _hoisted_4$h = {
+const _hoisted_3$q = { class: "selectable-list-item__label" };
+const _hoisted_4$i = {
   key: 1,
   class: "selectable-list-item__trailing"
 };
@@ -23416,7 +23457,7 @@ const _hoisted_5$f = {
   key: 0,
   class: "selectable-list-item__actions"
 };
-const _sfc_main$L = /* @__PURE__ */ defineComponent({
+const _sfc_main$Q = /* @__PURE__ */ defineComponent({
   __name: "SelectableListItem",
   props: {
     current: { type: Boolean },
@@ -23441,18 +23482,18 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
           "aria-current": __props.current ? "true" : void 0,
           onClick: _cache[0] || (_cache[0] = ($event) => emit2("select"))
         }, [
-          _ctx.$slots.leading ? (openBlock(), createElementBlock("span", _hoisted_2$u, [
+          _ctx.$slots.leading ? (openBlock(), createElementBlock("span", _hoisted_2$x, [
             renderSlot(_ctx.$slots, "leading", {}, void 0, true)
           ])) : createCommentVNode("", true),
-          createBaseVNode("span", _hoisted_3$o, [
+          createBaseVNode("span", _hoisted_3$q, [
             renderSlot(_ctx.$slots, "default", {}, () => [
               createTextVNode(toDisplayString(__props.label), 1)
             ], true)
           ]),
-          _ctx.$slots.trailing ? (openBlock(), createElementBlock("span", _hoisted_4$h, [
+          _ctx.$slots.trailing ? (openBlock(), createElementBlock("span", _hoisted_4$i, [
             renderSlot(_ctx.$slots, "trailing", {}, void 0, true)
           ])) : createCommentVNode("", true)
-        ], 8, _hoisted_1$E),
+        ], 8, _hoisted_1$J),
         _ctx.$slots.actions ? (openBlock(), createElementBlock("div", _hoisted_5$f, [
           renderSlot(_ctx.$slots, "actions", {}, void 0, true)
         ])) : createCommentVNode("", true)
@@ -23460,9 +23501,9 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$C = "\n.selectable-list-item[data-v-46747619] {\n  position: relative;\n  display: flex;\n  border: 1px solid transparent;\n  transition:\n    background-color var(--transition-duration),\n    box-shadow var(--transition-duration);\n}\n.selectable-list-item--md[data-v-46747619] {\n  font-size: var(--font-size-sm);\n}\n.selectable-list-item--sm[data-v-46747619] {\n  font-size: var(--font-size-xs);\n}\n.selectable-list-item[data-v-46747619]:hover {\n  background-color: var(--color-surface-hover);\n}\n.selectable-list-item--current[data-v-46747619],\n.selectable-list-item--current[data-v-46747619]:hover {\n  background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);\n  box-shadow: inset 2px 0 0 var(--color-primary);\n}\n\n/* ── The selectable button ── */\n.transcript-ui-root .selectable-list-item__main[data-v-46747619] {\n  /* Full reset (same convention as Button, EditableText, Tabs…): the\n     previous partial reset (background/border/font only) left margin,\n     padding, and appearance to whatever the host page's UA/global styles\n     happened to set. */\n  all: unset;\n  box-sizing: border-box;\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm);\n  font: inherit;\n  color: var(--color-text-primary);\n  text-align: left;\n  cursor: pointer;\n}\n.transcript-ui-root .selectable-list-item--md .selectable-list-item__main[data-v-46747619] {\n  padding: var(--spacing-sm);\n}\n.transcript-ui-root .selectable-list-item--sm .selectable-list-item__main[data-v-46747619] {\n  padding: var(--spacing-xs) var(--spacing-sm);\n  color: var(--color-text-secondary);\n}\n.transcript-ui-root .selectable-list-item__main[data-v-46747619]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  outline-offset: -2px;\n}\n.transcript-ui-root .selectable-list-item__main[data-v-46747619]:disabled {\n  cursor: not-allowed;\n}\n.transcript-ui-root .selectable-list-item--current .selectable-list-item__main[data-v-46747619] {\n  color: var(--color-primary);\n  font-weight: 600;\n}\n.selectable-list-item__label[data-v-46747619] {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-variant-numeric: tabular-nums;\n}\n.selectable-list-item__leading[data-v-46747619],\n.selectable-list-item__trailing[data-v-46747619] {\n  display: inline-flex;\n  align-items: center;\n  flex-shrink: 0;\n}\n\n/* Trailing content (hints, dates) stays muted even on the active row. */\n.selectable-list-item__trailing[data-v-46747619] {\n  font-size: var(--font-size-xs);\n  color: var(--color-text-muted);\n}\n\n/* ── Trailing actions (hover / focus reveal, overlaying the row) ── */\n.selectable-list-item__actions[data-v-46747619] {\n  position: absolute;\n  inset-block: 0;\n  inset-inline-end: 0;\n  display: flex;\n  align-items: center;\n  gap: 2px;\n  padding-inline: var(--spacing-md) var(--spacing-xs);\n  /* Fade the label out behind the actions, matching the row surface. */\n  background: linear-gradient(\n    to right,\n    transparent,\n    var(--color-surface-hover) var(--spacing-md)\n  );\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity var(--transition-duration);\n}\n.selectable-list-item:hover .selectable-list-item__actions[data-v-46747619],\n.selectable-list-item:focus-within .selectable-list-item__actions[data-v-46747619] {\n  opacity: 1;\n  pointer-events: auto;\n}\n\n/* Match the fade to the selected surface on the active row. */\n.selectable-list-item--current .selectable-list-item__actions[data-v-46747619] {\n  background: linear-gradient(\n    to right,\n    transparent,\n    color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-hover))\n      var(--spacing-md)\n  );\n}\n@media (prefers-reduced-motion: reduce) {\n.selectable-list-item[data-v-46747619],\n  .selectable-list-item__actions[data-v-46747619] {\n    transition: none;\n}\n}\n";
-const SelectableListItem = /* @__PURE__ */ _export_sfc(_sfc_main$L, [["styles", [_style_0$C]], ["__scopeId", "data-v-46747619"]]);
-const _sfc_main$K = /* @__PURE__ */ defineComponent({
+const _style_0$H = "\n.selectable-list-item[data-v-46747619] {\n  position: relative;\n  display: flex;\n  border: 1px solid transparent;\n  transition:\n    background-color var(--transition-duration),\n    box-shadow var(--transition-duration);\n}\n.selectable-list-item--md[data-v-46747619] {\n  font-size: var(--font-size-sm);\n}\n.selectable-list-item--sm[data-v-46747619] {\n  font-size: var(--font-size-xs);\n}\n.selectable-list-item[data-v-46747619]:hover {\n  background-color: var(--color-surface-hover);\n}\n.selectable-list-item--current[data-v-46747619],\n.selectable-list-item--current[data-v-46747619]:hover {\n  background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);\n  box-shadow: inset 2px 0 0 var(--color-primary);\n}\n\n/* ── The selectable button ── */\n.transcript-ui-root .selectable-list-item__main[data-v-46747619] {\n  /* Full reset (same convention as Button, EditableText, Tabs…): the\n     previous partial reset (background/border/font only) left margin,\n     padding, and appearance to whatever the host page's UA/global styles\n     happened to set. */\n  all: unset;\n  box-sizing: border-box;\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm);\n  font: inherit;\n  color: var(--color-text-primary);\n  text-align: left;\n  cursor: pointer;\n}\n.transcript-ui-root .selectable-list-item--md .selectable-list-item__main[data-v-46747619] {\n  padding: var(--spacing-sm);\n}\n.transcript-ui-root .selectable-list-item--sm .selectable-list-item__main[data-v-46747619] {\n  padding: var(--spacing-xs) var(--spacing-sm);\n  color: var(--color-text-secondary);\n}\n.transcript-ui-root .selectable-list-item__main[data-v-46747619]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  outline-offset: -2px;\n}\n.transcript-ui-root .selectable-list-item__main[data-v-46747619]:disabled {\n  cursor: not-allowed;\n}\n.transcript-ui-root .selectable-list-item--current .selectable-list-item__main[data-v-46747619] {\n  color: var(--color-primary);\n  font-weight: 600;\n}\n.selectable-list-item__label[data-v-46747619] {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  font-variant-numeric: tabular-nums;\n}\n.selectable-list-item__leading[data-v-46747619],\n.selectable-list-item__trailing[data-v-46747619] {\n  display: inline-flex;\n  align-items: center;\n  flex-shrink: 0;\n}\n\n/* Trailing content (hints, dates) stays muted even on the active row. */\n.selectable-list-item__trailing[data-v-46747619] {\n  font-size: var(--font-size-xs);\n  color: var(--color-text-muted);\n}\n\n/* ── Trailing actions (hover / focus reveal, overlaying the row) ── */\n.selectable-list-item__actions[data-v-46747619] {\n  position: absolute;\n  inset-block: 0;\n  inset-inline-end: 0;\n  display: flex;\n  align-items: center;\n  gap: 2px;\n  padding-inline: var(--spacing-md) var(--spacing-xs);\n  /* Fade the label out behind the actions, matching the row surface. */\n  background: linear-gradient(\n    to right,\n    transparent,\n    var(--color-surface-hover) var(--spacing-md)\n  );\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity var(--transition-duration);\n}\n.selectable-list-item:hover .selectable-list-item__actions[data-v-46747619],\n.selectable-list-item:focus-within .selectable-list-item__actions[data-v-46747619] {\n  opacity: 1;\n  pointer-events: auto;\n}\n\n/* Match the fade to the selected surface on the active row. */\n.selectable-list-item--current .selectable-list-item__actions[data-v-46747619] {\n  background: linear-gradient(\n    to right,\n    transparent,\n    color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-hover))\n      var(--spacing-md)\n  );\n}\n@media (prefers-reduced-motion: reduce) {\n.selectable-list-item[data-v-46747619],\n  .selectable-list-item__actions[data-v-46747619] {\n    transition: none;\n}\n}\n";
+const SelectableListItem = /* @__PURE__ */ _export_sfc(_sfc_main$Q, [["styles", [_style_0$H]], ["__scopeId", "data-v-46747619"]]);
+const _sfc_main$P = /* @__PURE__ */ defineComponent({
   __name: "SpeakerIndicator",
   props: {
     color: { type: String }
@@ -23477,12 +23518,12 @@ const _sfc_main$K = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$B = "\n.speaker-indicator[data-v-324978c0] {\n  display: inline-block;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  flex-shrink: 0;\n}\n";
-const SpeakerIndicator = /* @__PURE__ */ _export_sfc(_sfc_main$K, [["styles", [_style_0$B]], ["__scopeId", "data-v-324978c0"]]);
-const _hoisted_1$D = { class: "switch" };
-const _hoisted_2$t = ["id", "checked", "disabled"];
-const _hoisted_3$n = ["for"];
-const _sfc_main$J = /* @__PURE__ */ defineComponent({
+const _style_0$G = "\n.speaker-indicator[data-v-324978c0] {\n  display: inline-block;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  flex-shrink: 0;\n}\n";
+const SpeakerIndicator = /* @__PURE__ */ _export_sfc(_sfc_main$P, [["styles", [_style_0$G]], ["__scopeId", "data-v-324978c0"]]);
+const _hoisted_1$I = { class: "switch" };
+const _hoisted_2$w = ["id", "checked", "disabled"];
+const _hoisted_3$p = ["for"];
+const _sfc_main$O = /* @__PURE__ */ defineComponent({
   __name: "SwitchToggle",
   props: {
     modelValue: { type: Boolean },
@@ -23495,30 +23536,30 @@ const _sfc_main$J = /* @__PURE__ */ defineComponent({
     const emit2 = __emit;
     const inputId = props.id ?? useId$1();
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$D, [
+      return openBlock(), createElementBlock("div", _hoisted_1$I, [
         createBaseVNode("input", {
           type: "checkbox",
           id: unref(inputId),
           checked: __props.modelValue,
           disabled: __props.disabled,
           onChange: _cache[0] || (_cache[0] = ($event) => emit2("update:modelValue", $event.target.checked))
-        }, null, 40, _hoisted_2$t),
+        }, null, 40, _hoisted_2$w),
         createBaseVNode("label", { for: unref(inputId) }, [..._cache[1] || (_cache[1] = [
           createBaseVNode("div", { class: "switch-slider" }, null, -1)
-        ])], 8, _hoisted_3$n)
+        ])], 8, _hoisted_3$p)
       ]);
     };
   }
 });
-const _style_0$A = "\n.switch[data-v-7b13995e] {\n  display: inline-block;\n  flex-shrink: 0;\n}\n.switch input[data-v-7b13995e] {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  padding: 0;\n  margin: -1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n  border: 0;\n}\n\n/* Track and outline are two roles, hence two tokens: reusing --color-border\n   for both collapsed into a white blob once that token went white for the\n   dark theme. The outline is what makes the knob readable. */\n.switch label[data-v-7b13995e] {\n  height: 20px;\n  width: 40px;\n  display: block;\n  border: 1px solid var(--color-switch-border);\n  border-radius: 20px;\n  cursor: pointer;\n  background-color: var(--color-switch-track);\n  transition: background-color var(--transition-duration);\n}\n.switch .switch-slider[data-v-7b13995e] {\n  height: 22px;\n  width: 22px;\n  border: 1px solid var(--color-switch-border);\n  border-radius: 50%;\n  position: relative;\n  top: -2px;\n  left: -2px;\n  background-color: var(--color-white);\n  transition: left var(--transition-duration);\n}\n.switch input:checked + label[data-v-7b13995e] {\n  background-color: var(--color-primary);\n  border-color: var(--color-primary);\n}\n.switch input:checked + label .switch-slider[data-v-7b13995e] {\n  left: 20px;\n  border-color: var(--color-primary);\n}\n.switch input:disabled + label[data-v-7b13995e] {\n  cursor: not-allowed;\n  opacity: 0.5;\n}\n";
-const SwitchToggle = /* @__PURE__ */ _export_sfc(_sfc_main$J, [["styles", [_style_0$A]], ["__scopeId", "data-v-7b13995e"]]);
+const _style_0$F = "\n.switch[data-v-7b13995e] {\n  display: inline-block;\n  flex-shrink: 0;\n}\n.switch input[data-v-7b13995e] {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  padding: 0;\n  margin: -1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n  border: 0;\n}\n\n/* Track and outline are two roles, hence two tokens: reusing --color-border\n   for both collapsed into a white blob once that token went white for the\n   dark theme. The outline is what makes the knob readable. */\n.switch label[data-v-7b13995e] {\n  height: 20px;\n  width: 40px;\n  display: block;\n  border: 1px solid var(--color-switch-border);\n  border-radius: 20px;\n  cursor: pointer;\n  background-color: var(--color-switch-track);\n  transition: background-color var(--transition-duration);\n}\n.switch .switch-slider[data-v-7b13995e] {\n  height: 22px;\n  width: 22px;\n  border: 1px solid var(--color-switch-border);\n  border-radius: 50%;\n  position: relative;\n  top: -2px;\n  left: -2px;\n  background-color: var(--color-white);\n  transition: left var(--transition-duration);\n}\n.switch input:checked + label[data-v-7b13995e] {\n  background-color: var(--color-primary);\n  border-color: var(--color-primary);\n}\n.switch input:checked + label .switch-slider[data-v-7b13995e] {\n  left: 20px;\n  border-color: var(--color-primary);\n}\n.switch input:disabled + label[data-v-7b13995e] {\n  cursor: not-allowed;\n  opacity: 0.5;\n}\n";
+const SwitchToggle = /* @__PURE__ */ _export_sfc(_sfc_main$O, [["styles", [_style_0$F]], ["__scopeId", "data-v-7b13995e"]]);
 function computeInitials(name) {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return "?";
   return words.slice(0, 2).map((w2) => w2[0].toUpperCase()).join("");
 }
-const _hoisted_1$C = ["title", "aria-label"];
-const _sfc_main$I = /* @__PURE__ */ defineComponent({
+const _hoisted_1$H = ["title", "aria-label"];
+const _sfc_main$N = /* @__PURE__ */ defineComponent({
   __name: "UserAvatar",
   props: {
     name: { type: String },
@@ -23534,20 +23575,20 @@ const _sfc_main$I = /* @__PURE__ */ defineComponent({
         role: "img",
         title: title.value,
         "aria-label": title.value
-      }, toDisplayString(initials.value), 9, _hoisted_1$C);
+      }, toDisplayString(initials.value), 9, _hoisted_1$H);
     };
   }
 });
-const _style_0$z = "\n.user-avatar[data-v-977a8d17] {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 24px;\n  height: 24px;\n  border-radius: 50%;\n  background-color: var(--color-primary);\n  color: var(--color-white);\n  font-size: var(--font-size-xs);\n  font-weight: 600;\n  user-select: none;\n  cursor: default;\n}\n";
-const UserAvatar = /* @__PURE__ */ _export_sfc(_sfc_main$I, [["styles", [_style_0$z]], ["__scopeId", "data-v-977a8d17"]]);
-const _hoisted_1$B = ["data-status"];
-const _hoisted_2$s = {
+const _style_0$E = "\n.user-avatar[data-v-977a8d17] {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 24px;\n  height: 24px;\n  border-radius: 50%;\n  background-color: var(--color-primary);\n  color: var(--color-white);\n  font-size: var(--font-size-xs);\n  font-weight: 600;\n  user-select: none;\n  cursor: default;\n}\n";
+const UserAvatar = /* @__PURE__ */ _export_sfc(_sfc_main$N, [["styles", [_style_0$E]], ["__scopeId", "data-v-977a8d17"]]);
+const _hoisted_1$G = ["data-status"];
+const _hoisted_2$v = {
   key: 0,
   class: "document-article__toolbar",
   role: "toolbar"
 };
-const _hoisted_3$m = { class: "document-article__toolbar-left" };
-const _hoisted_4$g = { class: "document-article__toolbar-center" };
+const _hoisted_3$o = { class: "document-article__toolbar-left" };
+const _hoisted_4$h = { class: "document-article__toolbar-center" };
 const _hoisted_5$e = { class: "document-article__toolbar-right" };
 const _hoisted_6$b = { class: "document-article__body" };
 const _hoisted_7$5 = {
@@ -23574,7 +23615,7 @@ const _hoisted_12$1 = {
   role: "alert"
 };
 const _hoisted_13$1 = { class: "document-article__error-text" };
-const _sfc_main$H = /* @__PURE__ */ defineComponent({
+const _sfc_main$M = /* @__PURE__ */ defineComponent({
   __name: "DocumentArticle",
   props: {
     status: { default: "done", type: String },
@@ -23600,11 +23641,11 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
         class: "document-article",
         "data-status": props.status
       }, [
-        _ctx.$slots["toolbar-left"] || _ctx.$slots["toolbar-center"] || _ctx.$slots["toolbar-right"] ? (openBlock(), createElementBlock("div", _hoisted_2$s, [
-          createBaseVNode("div", _hoisted_3$m, [
+        _ctx.$slots["toolbar-left"] || _ctx.$slots["toolbar-center"] || _ctx.$slots["toolbar-right"] ? (openBlock(), createElementBlock("div", _hoisted_2$v, [
+          createBaseVNode("div", _hoisted_3$o, [
             renderSlot(_ctx.$slots, "toolbar-left", {}, void 0, true)
           ]),
-          createBaseVNode("div", _hoisted_4$g, [
+          createBaseVNode("div", _hoisted_4$h, [
             renderSlot(_ctx.$slots, "toolbar-center", {}, void 0, true)
           ]),
           createBaseVNode("div", _hoisted_5$e, [
@@ -23646,13 +23687,13 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
             })) : createCommentVNode("", true)
           ])) : renderSlot(_ctx.$slots, "default", {}, void 0, true, 3)
         ])
-      ], 8, _hoisted_1$B);
+      ], 8, _hoisted_1$G);
     };
   }
 });
-const _style_0$y = "\n.document-article[data-v-77dc2cd6] {\n  /* One row of buttons plus padding and border. Declared rather than\n     measured: slot content must stay on one line (truncate, don't wrap), and\n     content stuck right under the toolbar (the markdown editor's toolbar)\n     reads this value as its offset. */\n  --document-toolbar-height: 49px;\n\n  width: min(1088px, calc(100% - 16px));\n  max-width: 1088px;\n  margin: var(--spacing-lg) auto;\n  background-color: var(--color-surface);\n  border: 1px solid var(--color-border);\n  border-radius: var(--radius-md);\n  display: flex;\n  flex-direction: column;\n}\n.document-article__toolbar[data-v-77dc2cd6] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm);\n  height: var(--document-toolbar-height);\n  padding: 0 var(--spacing-md);\n  border-bottom: 1px solid var(--color-border);\n  position: sticky;\n  top: 0;\n  background-color: var(--color-surface);\n  border-radius: var(--radius-md) var(--radius-md) 0 0;\n  z-index: 1;\n}\n.document-article__toolbar-left[data-v-77dc2cd6],\n.document-article__toolbar-right[data-v-77dc2cd6] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n  flex-shrink: 0;\n}\n.document-article__toolbar-center[data-v-77dc2cd6] {\n  flex: 1;\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  min-width: 0;\n}\n.document-article__body[data-v-77dc2cd6] {\n  flex: 1;\n  min-height: 0;\n}\n.document-article__center[data-v-77dc2cd6] {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: var(--spacing-sm);\n  padding: var(--spacing-xl) var(--spacing-md);\n  text-align: center;\n}\n.document-article__loading-text[data-v-77dc2cd6] {\n  font-size: var(--font-size-sm);\n  color: var(--color-text-secondary);\n}\n.document-article__center--processing[data-v-77dc2cd6] {\n  color: var(--color-primary);\n}\n.document-article__center--error[data-v-77dc2cd6] {\n  color: var(--color-danger, #d33);\n}\n.document-article__progress[data-v-77dc2cd6] {\n  width: min(280px, 100%);\n  height: 6px;\n}\n.document-article__progress-value[data-v-77dc2cd6] {\n  font-size: var(--font-size-xs);\n  font-variant-numeric: tabular-nums;\n  color: var(--color-text-muted);\n}\n@media (max-width: 767px) {\n.document-article[data-v-77dc2cd6] {\n    margin: var(--spacing-sm) auto;\n}\n}\n.document-article__error-text[data-v-77dc2cd6] {\n  margin: 0;\n  max-width: 480px;\n  font-size: var(--font-size-sm);\n  line-height: var(--line-height);\n  color: var(--color-text-secondary);\n}\n";
-const DocumentArticle = /* @__PURE__ */ _export_sfc(_sfc_main$H, [["styles", [_style_0$y]], ["__scopeId", "data-v-77dc2cd6"]]);
-const _sfc_main$G = /* @__PURE__ */ defineComponent({
+const _style_0$D = "\n.document-article[data-v-77dc2cd6] {\n  /* One row of buttons plus padding and border. Declared rather than\n     measured: slot content must stay on one line (truncate, don't wrap), and\n     content stuck right under the toolbar (the markdown editor's toolbar)\n     reads this value as its offset. */\n  --document-toolbar-height: 49px;\n\n  width: min(1088px, calc(100% - 16px));\n  max-width: 1088px;\n  margin: var(--spacing-lg) auto;\n  background-color: var(--color-surface);\n  border: 1px solid var(--color-border);\n  border-radius: var(--radius-md);\n  display: flex;\n  flex-direction: column;\n}\n.document-article__toolbar[data-v-77dc2cd6] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm);\n  height: var(--document-toolbar-height);\n  padding: 0 var(--spacing-md);\n  border-bottom: 1px solid var(--color-border);\n  position: sticky;\n  top: 0;\n  background-color: var(--color-surface);\n  border-radius: var(--radius-md) var(--radius-md) 0 0;\n  z-index: 1;\n}\n.document-article__toolbar-left[data-v-77dc2cd6],\n.document-article__toolbar-right[data-v-77dc2cd6] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n  flex-shrink: 0;\n}\n.document-article__toolbar-center[data-v-77dc2cd6] {\n  flex: 1;\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  min-width: 0;\n}\n.document-article__body[data-v-77dc2cd6] {\n  flex: 1;\n  min-height: 0;\n}\n.document-article__center[data-v-77dc2cd6] {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: var(--spacing-sm);\n  padding: var(--spacing-xl) var(--spacing-md);\n  text-align: center;\n}\n.document-article__loading-text[data-v-77dc2cd6] {\n  font-size: var(--font-size-sm);\n  color: var(--color-text-secondary);\n}\n.document-article__center--processing[data-v-77dc2cd6] {\n  color: var(--color-primary);\n}\n.document-article__center--error[data-v-77dc2cd6] {\n  color: var(--color-danger, #d33);\n}\n.document-article__progress[data-v-77dc2cd6] {\n  width: min(280px, 100%);\n  height: 6px;\n}\n.document-article__progress-value[data-v-77dc2cd6] {\n  font-size: var(--font-size-xs);\n  font-variant-numeric: tabular-nums;\n  color: var(--color-text-muted);\n}\n@media (max-width: 767px) {\n.document-article[data-v-77dc2cd6] {\n    margin: var(--spacing-sm) auto;\n}\n}\n.document-article__error-text[data-v-77dc2cd6] {\n  margin: 0;\n  max-width: 480px;\n  font-size: var(--font-size-sm);\n  line-height: var(--line-height);\n  color: var(--color-text-secondary);\n}\n";
+const DocumentArticle = /* @__PURE__ */ _export_sfc(_sfc_main$M, [["styles", [_style_0$D]], ["__scopeId", "data-v-77dc2cd6"]]);
+const _sfc_main$L = /* @__PURE__ */ defineComponent({
   __name: "DownloadMenu",
   props: {
     formats: { type: Array },
@@ -23668,7 +23709,7 @@ const _sfc_main$G = /* @__PURE__ */ defineComponent({
       emit2("select", item.format);
     }
     return (_ctx, _cache) => {
-      return openBlock(), createBlock(_sfc_main$N, {
+      return openBlock(), createBlock(_sfc_main$S, {
         items: props.formats,
         "item-key": (f2) => f2.format,
         align: "end",
@@ -23696,19 +23737,19 @@ const _sfc_main$G = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$A = ["aria-labelledby"];
-const _hoisted_2$r = {
+const _hoisted_1$F = ["aria-labelledby"];
+const _hoisted_2$u = {
   method: "dialog",
   class: "modal-dialog-header"
 };
-const _hoisted_3$l = ["id"];
-const _hoisted_4$f = ["aria-labelledby"];
+const _hoisted_3$n = ["id"];
+const _hoisted_4$g = ["aria-labelledby"];
 const _hoisted_5$d = {
   key: 0,
   method: "dialog",
   class: "modal-dialog-actions"
 };
-const _sfc_main$F = /* @__PURE__ */ defineComponent({
+const _sfc_main$K = /* @__PURE__ */ defineComponent({
   __name: "ModalDialog",
   props: {
     title: { type: String }
@@ -23731,11 +23772,11 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
         }, ["stop"]), ["esc"])),
         onClose: _cache[1] || (_cache[1] = ($event) => emit2("close"))
       }, [
-        createBaseVNode("form", _hoisted_2$r, [
+        createBaseVNode("form", _hoisted_2$u, [
           createBaseVNode("h2", {
             id: unref(titleId),
             class: "modal-dialog-title"
-          }, toDisplayString(__props.title), 9, _hoisted_3$l),
+          }, toDisplayString(__props.title), 9, _hoisted_3$n),
           createVNode(Button, {
             type: "submit",
             variant: "transparent",
@@ -23750,17 +23791,71 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
           "aria-labelledby": unref(titleId)
         }, [
           renderSlot(_ctx.$slots, "default", {}, void 0, true)
-        ], 8, _hoisted_4$f),
+        ], 8, _hoisted_4$g),
         _ctx.$slots.actions ? (openBlock(), createElementBlock("form", _hoisted_5$d, [
           renderSlot(_ctx.$slots, "actions", {}, void 0, true)
         ])) : createCommentVNode("", true)
-      ], 40, _hoisted_1$A);
+      ], 40, _hoisted_1$F);
     };
   }
 });
-const _style_0$x = "\n.modal-dialog[data-v-ba09def4] {\n  margin: auto;\n  max-width: 640px;\n  width: 90vw;\n  max-height: 85vh;\n  background-color: var(--color-surface);\n  border: 1px solid var(--color-border);\n  border-radius: var(--radius-md);\n  color: var(--color-text-primary);\n  box-shadow: 0 16px 48px color-mix(in srgb, var(--color-text-primary) 20%, transparent);\n}\n\n/* Only while open: a closed <dialog> must keep its native display: none. */\n.modal-dialog[open][data-v-ba09def4] {\n  display: flex;\n  flex-direction: column;\n  /*gap: var(--spacing-md);*/\n}\n.modal-dialog[data-v-ba09def4]::backdrop {\n  /* No backdrop-filter: a full-viewport backdrop blur is a large WebRender\n     render target; the dim background alone is enough. */\n  background-color: color-mix(in srgb, var(--color-text-primary) 35%, transparent);\n}\n.modal-dialog-header[data-v-ba09def4] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--spacing-md);\n  padding-bottom: var(--spacing-md);\n  border-bottom: 1px solid var(--color-border);\n  padding: var(--spacing-md) var(--spacing-lg);\n}\n.modal-dialog-title[data-v-ba09def4] {\n  margin: 0;\n  font-size: var(--font-size-lg);\n  font-weight: 600;\n}\n.modal-dialog-body[data-v-ba09def4] {\n  /* Basis auto, not 0%: the dialog has no definite height, and some WebKit\n     versions (iOS) resolve a 0% basis to 0 and collapse the body to its\n     padding. min-height: 0 lets it shrink and scroll once max-height is hit. */\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n  padding: var(--spacing-lg);\n}\n.modal-dialog-body[data-v-ba09def4]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  outline-offset: 2px;\n}\n.modal-dialog-actions[data-v-ba09def4] {\n  display: flex;\n  justify-content: flex-end;\n  padding: var(--spacing-md) var(--spacing-lg);\n  border-top: 1px solid var(--color-border);\n  border-top: 1px solid var(--color-border);\n}\n";
-const ModalDialog = /* @__PURE__ */ _export_sfc(_sfc_main$F, [["styles", [_style_0$x]], ["__scopeId", "data-v-ba09def4"]]);
-const _sfc_main$E = /* @__PURE__ */ defineComponent({
+const _style_0$C = "\n.modal-dialog[data-v-ba09def4] {\n  margin: auto;\n  max-width: 640px;\n  width: 90vw;\n  max-height: 85vh;\n  background-color: var(--color-surface);\n  border: 1px solid var(--color-border);\n  border-radius: var(--radius-md);\n  color: var(--color-text-primary);\n  box-shadow: 0 16px 48px color-mix(in srgb, var(--color-text-primary) 20%, transparent);\n}\n\n/* Only while open: a closed <dialog> must keep its native display: none. */\n.modal-dialog[open][data-v-ba09def4] {\n  display: flex;\n  flex-direction: column;\n  /*gap: var(--spacing-md);*/\n}\n.modal-dialog[data-v-ba09def4]::backdrop {\n  /* No backdrop-filter: a full-viewport backdrop blur is a large WebRender\n     render target; the dim background alone is enough. */\n  background-color: color-mix(in srgb, var(--color-text-primary) 35%, transparent);\n}\n.modal-dialog-header[data-v-ba09def4] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--spacing-md);\n  padding-bottom: var(--spacing-md);\n  border-bottom: 1px solid var(--color-border);\n  padding: var(--spacing-md) var(--spacing-lg);\n}\n.modal-dialog-title[data-v-ba09def4] {\n  margin: 0;\n  font-size: var(--font-size-lg);\n  font-weight: 600;\n}\n.modal-dialog-body[data-v-ba09def4] {\n  /* Basis auto, not 0%: the dialog has no definite height, and some WebKit\n     versions (iOS) resolve a 0% basis to 0 and collapse the body to its\n     padding. min-height: 0 lets it shrink and scroll once max-height is hit. */\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: auto;\n  padding: var(--spacing-lg);\n}\n.modal-dialog-body[data-v-ba09def4]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  outline-offset: 2px;\n}\n.modal-dialog-actions[data-v-ba09def4] {\n  display: flex;\n  justify-content: flex-end;\n  padding: var(--spacing-md) var(--spacing-lg);\n  border-top: 1px solid var(--color-border);\n  border-top: 1px solid var(--color-border);\n}\n";
+const ModalDialog = /* @__PURE__ */ _export_sfc(_sfc_main$K, [["styles", [_style_0$C]], ["__scopeId", "data-v-ba09def4"]]);
+const _hoisted_1$E = { class: "search-field" };
+const _hoisted_2$t = ["value", "aria-label", "placeholder"];
+const _sfc_main$J = /* @__PURE__ */ defineComponent({
+  __name: "SearchField",
+  props: {
+    modelValue: { type: String },
+    label: { type: String },
+    placeholder: { type: String }
+  },
+  emits: ["update:modelValue", "keydown"],
+  setup(__props, { expose: __expose, emit: __emit }) {
+    const emit2 = __emit;
+    const { t: t2 } = useI18n();
+    const inputRef = useTemplateRef("input");
+    function onInput(event) {
+      emit2("update:modelValue", event.target.value);
+    }
+    function onClear() {
+      emit2("update:modelValue", "");
+      inputRef.value?.focus();
+    }
+    __expose({ focus: () => inputRef.value?.focus() });
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock("div", _hoisted_1$E, [
+        createVNode(EditorIcon, {
+          name: "search",
+          size: 16,
+          class: "search-field__icon"
+        }),
+        createBaseVNode("input", {
+          ref: "input",
+          type: "search",
+          class: "search-field__input",
+          value: __props.modelValue,
+          "aria-label": __props.label,
+          placeholder: __props.placeholder,
+          autocomplete: "off",
+          onInput,
+          onKeydown: _cache[0] || (_cache[0] = ($event) => emit2("keydown", $event))
+        }, null, 40, _hoisted_2$t),
+        __props.modelValue ? (openBlock(), createBlock(Button, {
+          key: 0,
+          icon: "x",
+          size: "sm",
+          variant: "transparent",
+          "aria-label": unref(t2)("searchField.clear"),
+          onClick: onClear
+        }, null, 8, ["aria-label"])) : createCommentVNode("", true)
+      ]);
+    };
+  }
+});
+const _style_0$B = "\n.search-field[data-v-97d4e0ab] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n  height: 36px;\n  padding-inline: var(--spacing-sm) var(--spacing-xxs);\n  background-color: var(--color-background);\n  border: 1px solid var(--color-border);\n  border-radius: var(--radius-sm);\n  transition:\n    border-color var(--transition-duration),\n    box-shadow var(--transition-duration);\n}\n.search-field[data-v-97d4e0ab]:focus-within {\n  border-color: var(--color-primary);\n  box-shadow: 0 0 0 3px\n    color-mix(in srgb, var(--color-primary) 20%, transparent);\n}\n.search-field__icon[data-v-97d4e0ab] {\n  flex-shrink: 0;\n  color: var(--color-text-muted);\n}\n.transcript-ui-root .search-field__input[data-v-97d4e0ab] {\n  all: unset;\n  flex: 1;\n  min-width: 0;\n  height: 100%;\n  font: inherit;\n  font-size: var(--font-size-sm);\n  color: var(--color-text-primary);\n}\n.search-field__input[data-v-97d4e0ab]::placeholder {\n  color: var(--color-text-muted);\n  opacity: 1;\n}\n\n/* The clear button above replaces the browser's own, which only some\n   browsers draw. */\n.search-field__input[data-v-97d4e0ab]::-webkit-search-cancel-button {\n  appearance: none;\n}\n";
+const SearchField = /* @__PURE__ */ _export_sfc(_sfc_main$J, [["styles", [_style_0$B]], ["__scopeId", "data-v-97d4e0ab"]]);
+const _sfc_main$I = /* @__PURE__ */ defineComponent({
   __name: "SpeakerMenu",
   emits: ["merge"],
   setup(__props, { emit: __emit }) {
@@ -23773,7 +23868,7 @@ const _sfc_main$E = /* @__PURE__ */ defineComponent({
       if (action.id === "merge") emit2("merge");
     }
     return (_ctx, _cache) => {
-      return openBlock(), createBlock(_sfc_main$N, {
+      return openBlock(), createBlock(_sfc_main$S, {
         items: items.value,
         "item-key": (a4) => a4.id,
         align: "end",
@@ -23794,13 +23889,13 @@ const _sfc_main$E = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$z = ["aria-label"];
-const _hoisted_2$q = ["aria-selected", "aria-disabled", "disabled", "onClick"];
-const _hoisted_3$k = { class: "tab__label" };
-const _hoisted_4$e = ["aria-selected", "aria-label"];
+const _hoisted_1$D = ["aria-label"];
+const _hoisted_2$s = ["aria-selected", "aria-disabled", "disabled", "onClick"];
+const _hoisted_3$m = { class: "tab__label" };
+const _hoisted_4$f = ["aria-selected", "aria-label"];
 const _hoisted_5$c = { class: "tab__label" };
 const _hoisted_6$a = { class: "tab__menu-item" };
-const _sfc_main$D = /* @__PURE__ */ defineComponent({
+const _sfc_main$H = /* @__PURE__ */ defineComponent({
   __name: "Tabs",
   props: {
     tabs: { type: Array },
@@ -23850,7 +23945,7 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
               size: 16,
               class: "tab__icon"
             }, null, 8, ["name"])) : createCommentVNode("", true),
-            createBaseVNode("span", _hoisted_3$k, toDisplayString(tab.label), 1),
+            createBaseVNode("span", _hoisted_3$m, toDisplayString(tab.label), 1),
             tab.badge ? (openBlock(), createBlock(Badge, {
               key: 1,
               class: "tab__badge"
@@ -23860,9 +23955,9 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
               ]),
               _: 2
             }, 1024)) : createCommentVNode("", true)
-          ], 10, _hoisted_2$q);
+          ], 10, _hoisted_2$s);
         }), 128)),
-        collapsedTabs.value.length > 0 ? (openBlock(), createBlock(_sfc_main$N, {
+        collapsedTabs.value.length > 0 ? (openBlock(), createBlock(_sfc_main$S, {
           key: 0,
           items: collapsedTabs.value,
           "item-key": (tab) => tab.value,
@@ -23893,7 +23988,7 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
                 size: 14,
                 class: "tab__chevron"
               })
-            ], 10, _hoisted_4$e)
+            ], 10, _hoisted_4$f)
           ]),
           item: withCtx(({ item }) => [
             createBaseVNode("span", _hoisted_6$a, [
@@ -23913,12 +24008,12 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
           ]),
           _: 1
         }, 8, ["items", "item-key", "is-current"])) : createCommentVNode("", true)
-      ], 8, _hoisted_1$z);
+      ], 8, _hoisted_1$D);
     };
   }
 });
-const _style_0$w = '\n.tabs[data-v-30747b8d] {\n  display: flex;\n  align-items: stretch;\n  gap: var(--spacing-xs);\n  padding: 0 var(--spacing-lg);\n  border-bottom: 1px solid var(--color-border);\n  background-color: var(--color-surface);\n  overflow-x: auto;\n  scrollbar-width: thin;\n}\n.transcript-ui-root .tab[data-v-30747b8d] {\n  all: unset;\n  box-sizing: border-box;\n  display: inline-flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n  height: 44px;\n  padding: 0 var(--spacing-sm);\n  font-family: var(--font-family);\n  font-size: var(--font-size-sm);\n  font-weight: 500;\n  color: var(--color-text-secondary);\n  cursor: pointer;\n  white-space: nowrap;\n  border-bottom: 2px solid transparent;\n  transition:\n    color var(--transition-duration),\n    border-color var(--transition-duration);\n}\n.transcript-ui-root .tab[data-v-30747b8d]:hover:not([disabled]) {\n  color: var(--color-text-primary);\n}\n.transcript-ui-root .tab[data-v-30747b8d]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  outline-offset: -2px;\n  border-radius: var(--radius-sm);\n}\n.transcript-ui-root .tab--active[data-v-30747b8d] {\n  color: var(--color-text-primary);\n  border-bottom-color: var(--color-primary);\n}\n.transcript-ui-root .tab[disabled][data-v-30747b8d] {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n.tab__icon[data-v-30747b8d] {\n  flex-shrink: 0;\n  color: currentColor;\n}\n.tab__label[data-v-30747b8d] {\n  text-box: cap alphabetic;\n}\n.tab__badge[data-v-30747b8d] {\n  margin-left: var(--spacing-xs);\n}\n.tab__chevron[data-v-30747b8d] {\n  flex-shrink: 0;\n  color: currentColor;\n}\n.tab__menu-item[data-v-30747b8d] {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n}\n\n/* Phone: the inline tabs share the width, labels shrink with an ellipsis,\n   icons go, nothing scrolls sideways (the rest lives in the "More" menu). */\n@media (max-width: 767px) {\n.tabs[data-v-30747b8d] {\n    padding: 0 var(--spacing-sm);\n    overflow-x: hidden;\n}\n.transcript-ui-root .tab[data-v-30747b8d] {\n    flex: 1;\n    min-width: 0;\n    justify-content: center;\n    padding: 0 var(--spacing-xs);\n    font-size: var(--font-size-xs);\n}\n.tab__icon[data-v-30747b8d] {\n    display: none;\n}\n.tab__label[data-v-30747b8d] {\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n}\n';
-const Tabs = /* @__PURE__ */ _export_sfc(_sfc_main$D, [["styles", [_style_0$w]], ["__scopeId", "data-v-30747b8d"]]);
+const _style_0$A = '\n.tabs[data-v-30747b8d] {\n  display: flex;\n  align-items: stretch;\n  gap: var(--spacing-xs);\n  padding: 0 var(--spacing-lg);\n  border-bottom: 1px solid var(--color-border);\n  background-color: var(--color-surface);\n  overflow-x: auto;\n  scrollbar-width: thin;\n}\n.transcript-ui-root .tab[data-v-30747b8d] {\n  all: unset;\n  box-sizing: border-box;\n  display: inline-flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n  height: 44px;\n  padding: 0 var(--spacing-sm);\n  font-family: var(--font-family);\n  font-size: var(--font-size-sm);\n  font-weight: 500;\n  color: var(--color-text-secondary);\n  cursor: pointer;\n  white-space: nowrap;\n  border-bottom: 2px solid transparent;\n  transition:\n    color var(--transition-duration),\n    border-color var(--transition-duration);\n}\n.transcript-ui-root .tab[data-v-30747b8d]:hover:not([disabled]) {\n  color: var(--color-text-primary);\n}\n.transcript-ui-root .tab[data-v-30747b8d]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  outline-offset: -2px;\n  border-radius: var(--radius-sm);\n}\n.transcript-ui-root .tab--active[data-v-30747b8d] {\n  color: var(--color-text-primary);\n  border-bottom-color: var(--color-primary);\n}\n.transcript-ui-root .tab[disabled][data-v-30747b8d] {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n.tab__icon[data-v-30747b8d] {\n  flex-shrink: 0;\n  color: currentColor;\n}\n.tab__label[data-v-30747b8d] {\n  text-box: cap alphabetic;\n}\n.tab__badge[data-v-30747b8d] {\n  margin-left: var(--spacing-xs);\n}\n.tab__chevron[data-v-30747b8d] {\n  flex-shrink: 0;\n  color: currentColor;\n}\n.tab__menu-item[data-v-30747b8d] {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n}\n\n/* Phone: the inline tabs share the width, labels shrink with an ellipsis,\n   icons go, nothing scrolls sideways (the rest lives in the "More" menu). */\n@media (max-width: 767px) {\n.tabs[data-v-30747b8d] {\n    padding: 0 var(--spacing-sm);\n    overflow-x: hidden;\n}\n.transcript-ui-root .tab[data-v-30747b8d] {\n    flex: 1;\n    min-width: 0;\n    justify-content: center;\n    padding: 0 var(--spacing-xs);\n    font-size: var(--font-size-xs);\n}\n.tab__icon[data-v-30747b8d] {\n    display: none;\n}\n.tab__label[data-v-30747b8d] {\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n}\n';
+const Tabs = /* @__PURE__ */ _export_sfc(_sfc_main$H, [["styles", [_style_0$A]], ["__scopeId", "data-v-30747b8d"]]);
 const TEXT_NODE$1 = 3;
 function placeCaretAt(element, offset2) {
   element.focus({ preventScroll: true });
@@ -23975,8 +24070,8 @@ function computeSelectionOffset(container) {
   if (!focus2 || !container.contains(focus2.node)) return null;
   return computeTextOffsetInContainer(container, focus2.node, focus2.offset);
 }
-const _hoisted_1$y = ["aria-label", "textContent"];
-const _sfc_main$C = /* @__PURE__ */ defineComponent({
+const _hoisted_1$C = ["aria-label", "textContent"];
+const _sfc_main$G = /* @__PURE__ */ defineComponent({
   __name: "TurnTextEditor",
   props: {
     text: { type: String },
@@ -24030,23 +24125,23 @@ const _sfc_main$C = /* @__PURE__ */ defineComponent({
         onKeydown,
         onBlur,
         textContent: toDisplayString(__props.text)
-      }, null, 40, _hoisted_1$y);
+      }, null, 40, _hoisted_1$C);
     };
   }
 });
-const _style_0$v = "\n.turn-text-editor[data-v-597e2575] {\n  margin: 0;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  cursor: text;\n  outline: 2px solid var(--color-primary);\n  border-radius: var(--radius-sm);\n  background-color: var(--color-surface);\n  padding: 0;\n}\n";
-const TurnTextEditor = /* @__PURE__ */ _export_sfc(_sfc_main$C, [["styles", [_style_0$v]], ["__scopeId", "data-v-597e2575"]]);
-const _hoisted_1$x = { class: "editor-header" };
-const _hoisted_2$p = { class: "header-content" };
-const _hoisted_3$j = { class: "header-main" };
-const _hoisted_4$d = { class: "document-title" };
+const _style_0$z = "\n.turn-text-editor[data-v-597e2575] {\n  margin: 0;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  cursor: text;\n  outline: 2px solid var(--color-primary);\n  border-radius: var(--radius-sm);\n  background-color: var(--color-surface);\n  padding: 0;\n}\n";
+const TurnTextEditor = /* @__PURE__ */ _export_sfc(_sfc_main$G, [["styles", [_style_0$z]], ["__scopeId", "data-v-597e2575"]]);
+const _hoisted_1$B = { class: "editor-header" };
+const _hoisted_2$r = { class: "header-content" };
+const _hoisted_3$l = { class: "header-main" };
+const _hoisted_4$e = { class: "document-title" };
 const _hoisted_5$b = {
   key: 0,
   class: "document-meta"
 };
 const _hoisted_6$9 = { class: "header-right" };
 const _hoisted_7$4 = { key: 0 };
-const _sfc_main$B = /* @__PURE__ */ defineComponent({
+const _sfc_main$F = /* @__PURE__ */ defineComponent({
   __name: "Header",
   props: {
     title: { type: String },
@@ -24080,11 +24175,11 @@ const _sfc_main$B = /* @__PURE__ */ defineComponent({
       ].filter(Boolean)
     );
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("header", _hoisted_1$x, [
+      return openBlock(), createElementBlock("header", _hoisted_1$B, [
         renderSlot(_ctx.$slots, "start", {}, void 0, true),
-        createBaseVNode("div", _hoisted_2$p, [
-          createBaseVNode("div", _hoisted_3$j, [
-            createBaseVNode("h1", _hoisted_4$d, toDisplayString(formattedTitle.value), 1),
+        createBaseVNode("div", _hoisted_2$r, [
+          createBaseVNode("div", _hoisted_3$l, [
+            createBaseVNode("h1", _hoisted_4$e, toDisplayString(formattedTitle.value), 1),
             metaParts.value.length ? (openBlock(), createElementBlock("div", _hoisted_5$b, [
               (openBlock(true), createElementBlock(Fragment, null, renderList(metaParts.value, (part, i2) => {
                 return openBlock(), createElementBlock("span", {
@@ -24162,14 +24257,14 @@ const _sfc_main$B = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$u = '\n.editor-header[data-v-af95f1f0] {\n  display: flex;\n  min-height: var(--header-height);\n  border-bottom: 1px solid var(--color-border);\n  background-color: var(--color-surface);\n  flex-shrink: 0;\n}\n.header-content[data-v-af95f1f0] {\n  display: flex;\n  flex: 1;\n  min-width: 0;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--spacing-md);\n  padding: var(--spacing-sm) var(--spacing-lg);\n}\n.header-main[data-v-af95f1f0] {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  min-width: 0;\n  flex: 1;\n}\n.document-title[data-v-af95f1f0] {\n  font-size: var(--font-size-lg);\n  font-weight: 600;\n  color: var(--color-text-primary);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  margin: 0;\n}\n.document-meta[data-v-af95f1f0] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--spacing-xs);\n  font-size: var(--font-size-xs);\n  color: var(--color-text-muted);\n}\n.document-meta__part[data-v-af95f1f0] {\n  text-box: cap alphabetic;\n}\n.document-meta__part + .document-meta__part[data-v-af95f1f0]::before {\n  content: "·";\n  margin-right: var(--spacing-xs);\n}\n.header-right[data-v-af95f1f0] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm);\n  flex-shrink: 0;\n}\n@media (max-width: 767px) {\n.header-content[data-v-af95f1f0] {\n    padding: var(--spacing-xs) var(--spacing-md);\n}\n.document-title[data-v-af95f1f0] {\n    font-size: var(--font-size-base);\n}\n}\n';
-const Header = /* @__PURE__ */ _export_sfc(_sfc_main$B, [["styles", [_style_0$u]], ["__scopeId", "data-v-af95f1f0"]]);
+const _style_0$y = '\n.editor-header[data-v-af95f1f0] {\n  display: flex;\n  min-height: var(--header-height);\n  border-bottom: 1px solid var(--color-border);\n  background-color: var(--color-surface);\n  flex-shrink: 0;\n}\n.header-content[data-v-af95f1f0] {\n  display: flex;\n  flex: 1;\n  min-width: 0;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--spacing-md);\n  padding: var(--spacing-sm) var(--spacing-lg);\n}\n.header-main[data-v-af95f1f0] {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  min-width: 0;\n  flex: 1;\n}\n.document-title[data-v-af95f1f0] {\n  font-size: var(--font-size-lg);\n  font-weight: 600;\n  color: var(--color-text-primary);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  margin: 0;\n}\n.document-meta[data-v-af95f1f0] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--spacing-xs);\n  font-size: var(--font-size-xs);\n  color: var(--color-text-muted);\n}\n.document-meta__part[data-v-af95f1f0] {\n  text-box: cap alphabetic;\n}\n.document-meta__part + .document-meta__part[data-v-af95f1f0]::before {\n  content: "·";\n  margin-right: var(--spacing-xs);\n}\n.header-right[data-v-af95f1f0] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm);\n  flex-shrink: 0;\n}\n@media (max-width: 767px) {\n.header-content[data-v-af95f1f0] {\n    padding: var(--spacing-xs) var(--spacing-md);\n}\n.document-title[data-v-af95f1f0] {\n    font-size: var(--font-size-base);\n}\n}\n';
+const Header = /* @__PURE__ */ _export_sfc(_sfc_main$F, [["styles", [_style_0$y]], ["__scopeId", "data-v-af95f1f0"]]);
 const TRANSCRIPTION_TAB = "__transcription__";
 const VERBATIM_TAB = "__verbatim__";
 function useIsMobile() {
   return { isMobile: useCore().isMobile };
 }
-const _sfc_main$A = /* @__PURE__ */ defineComponent({
+const _sfc_main$E = /* @__PURE__ */ defineComponent({
   __name: "TabBar",
   props: {
     modelValue: { type: String },
@@ -24589,7 +24684,7 @@ function useStickToBottom(options = {}) {
   };
 }
 var StickToBottomKey = /* @__PURE__ */ Symbol("StickToBottom");
-var _hoisted_1$w = { style: {
+var _hoisted_1$A = { style: {
   "position": "relative",
   "height": "100%",
   "width": "100%",
@@ -24655,7 +24750,7 @@ var StickToBottom_default = /* @__PURE__ */ defineComponent({
       stopScroll
     }));
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", null, [createBaseVNode("div", _hoisted_1$w, [createBaseVNode("div", {
+      return openBlock(), createElementBlock("div", null, [createBaseVNode("div", _hoisted_1$A, [createBaseVNode("div", {
         ref_key: "scrollRef",
         ref: scrollRef,
         style: normalizeStyle({
@@ -24672,12 +24767,12 @@ var StickToBottom_default = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$v = ["datetime"];
-const _hoisted_2$o = {
+const _hoisted_1$z = ["datetime"];
+const _hoisted_2$q = {
   key: 3,
   class: "lang"
 };
-const _sfc_main$z = /* @__PURE__ */ defineComponent({
+const _sfc_main$D = /* @__PURE__ */ defineComponent({
   __name: "SpeakerLabel",
   props: {
     speaker: { type: Object },
@@ -24734,19 +24829,19 @@ const _sfc_main$z = /* @__PURE__ */ defineComponent({
           key: 2,
           class: "timestamp",
           datetime: timestamp.value.datetime
-        }, toDisplayString(timestamp.value.text), 9, _hoisted_1$v)) : createCommentVNode("", true),
-        __props.showLanguage && languageName.value ? (openBlock(), createElementBlock("span", _hoisted_2$o, toDisplayString(languageName.value), 1)) : createCommentVNode("", true)
+        }, toDisplayString(timestamp.value.text), 9, _hoisted_1$z)) : createCommentVNode("", true),
+        __props.showLanguage && languageName.value ? (openBlock(), createElementBlock("span", _hoisted_2$q, toDisplayString(languageName.value), 1)) : createCommentVNode("", true)
       ], 2);
     };
   }
 });
-const _style_0$t = "\n.speaker-label[data-v-c4dc411a] {\n  display: flex;\n  border-bottom: 2px solid transparent;\n  align-items: center;\n  gap: var(--spacing-sm);\n}\n.speaker-name[data-v-c4dc411a] {\n  font-size: var(--font-size-sm);\n  font-weight: 600;\n  color: var(--color-text-primary);\n}\n.speaker-name--unknown[data-v-c4dc411a] {\n  font-weight: 400;\n  font-style: italic;\n  color: var(--color-text-muted);\n}\n.speaker-label--interactive:hover .speaker-name[data-v-c4dc411a] {\n  text-decoration: underline;\n}\n.timestamp[data-v-c4dc411a] {\n  font-size: var(--font-size-xs);\n  font-family: var(--font-family-mono);\n  color: var(--color-text-muted);\n  /* not supported on firefox yet */\n  text-box: trim-both cap alphabetic;\n}\n.lang[data-v-c4dc411a] {\n  font-size: var(--font-size-xs);\n  font-weight: 400;\n  /* not supported on firefox yet */\n  text-box: trim-both cap alphabetic;\n}\n";
-const SpeakerLabel = /* @__PURE__ */ _export_sfc(_sfc_main$z, [["styles", [_style_0$t]], ["__scopeId", "data-v-c4dc411a"]]);
-const _hoisted_1$u = {
+const _style_0$x = "\n.speaker-label[data-v-c4dc411a] {\n  display: flex;\n  border-bottom: 2px solid transparent;\n  align-items: center;\n  gap: var(--spacing-sm);\n}\n.speaker-name[data-v-c4dc411a] {\n  font-size: var(--font-size-sm);\n  font-weight: 600;\n  color: var(--color-text-primary);\n}\n.speaker-name--unknown[data-v-c4dc411a] {\n  font-weight: 400;\n  font-style: italic;\n  color: var(--color-text-muted);\n}\n.speaker-label--interactive:hover .speaker-name[data-v-c4dc411a] {\n  text-decoration: underline;\n}\n.timestamp[data-v-c4dc411a] {\n  font-size: var(--font-size-xs);\n  font-family: var(--font-family-mono);\n  color: var(--color-text-muted);\n  /* not supported on firefox yet */\n  text-box: trim-both cap alphabetic;\n}\n.lang[data-v-c4dc411a] {\n  font-size: var(--font-size-xs);\n  font-weight: 400;\n  /* not supported on firefox yet */\n  text-box: trim-both cap alphabetic;\n}\n";
+const SpeakerLabel = /* @__PURE__ */ _export_sfc(_sfc_main$D, [["styles", [_style_0$x]], ["__scopeId", "data-v-c4dc411a"]]);
+const _hoisted_1$y = {
   key: 0,
   class: "merge-turns"
 };
-const _sfc_main$y = /* @__PURE__ */ defineComponent({
+const _sfc_main$C = /* @__PURE__ */ defineComponent({
   __name: "MergeTurnsButton",
   props: {
     firstTurnId: { type: String },
@@ -24766,7 +24861,7 @@ const _sfc_main$y = /* @__PURE__ */ defineComponent({
       core.transcriptionEditor.mergeTurns(props.firstTurnId, props.secondTurnId);
     }
     return (_ctx, _cache) => {
-      return canShow.value ? (openBlock(), createElementBlock("div", _hoisted_1$u, [
+      return canShow.value ? (openBlock(), createElementBlock("div", _hoisted_1$y, [
         createVNode(unref(Button), {
           size: "sm",
           variant: "inverse",
@@ -24779,8 +24874,8 @@ const _sfc_main$y = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$s = "\n.merge-turns[data-v-8d977feb] {\n  display: flex;\n  justify-content: center;\n}\n\n/* Compact: the control sits in the gap between turns without inflating it. */\n.merge-turns[data-v-8d977feb] .editor-btn {\n  --btn-height: 22px;\n}\n";
-const MergeTurnsButton = /* @__PURE__ */ _export_sfc(_sfc_main$y, [["styles", [_style_0$s]], ["__scopeId", "data-v-8d977feb"]]);
+const _style_0$w = "\n.merge-turns[data-v-8d977feb] {\n  display: flex;\n  justify-content: center;\n}\n\n/* Compact: the control sits in the gap between turns without inflating it. */\n.merge-turns[data-v-8d977feb] .editor-btn {\n  --btn-height: 22px;\n}\n";
+const MergeTurnsButton = /* @__PURE__ */ _export_sfc(_sfc_main$C, [["styles", [_style_0$w]], ["__scopeId", "data-v-8d977feb"]]);
 function renameSpeaker$1(core, speakerId, newName) {
   const trimmed = newName.trim();
   const existing = core.speakers.all.get(speakerId);
@@ -24848,12 +24943,12 @@ const helpers = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.definePrope
   switchTurnSpeaker: switchTurnSpeaker$1,
   updateTurnWords
 }, Symbol.toStringTag, { value: "Module" }));
-const _hoisted_1$t = {
+const _hoisted_1$x = {
   type: "button",
   class: "speaker-popover-trigger"
 };
-const _hoisted_2$n = { class: "speaker-popover-name" };
-const _sfc_main$x = /* @__PURE__ */ defineComponent({
+const _hoisted_2$p = { class: "speaker-popover-name" };
+const _sfc_main$B = /* @__PURE__ */ defineComponent({
   __name: "SpeakerPopover",
   props: {
     turnId: { type: String },
@@ -24919,7 +25014,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
       isCreatingNew.value = false;
     }
     return (_ctx, _cache) => {
-      return openBlock(), createBlock(unref(_sfc_main$N), {
+      return openBlock(), createBlock(unref(_sfc_main$S), {
         open: isOpen.value,
         "onUpdate:open": _cache[1] || (_cache[1] = ($event) => isOpen.value = $event),
         items: unref(speakers),
@@ -24928,7 +25023,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
         onSelect: onPickExisting
       }, {
         trigger: withCtx(() => [
-          createBaseVNode("button", _hoisted_1$t, [
+          createBaseVNode("button", _hoisted_1$x, [
             renderSlot(_ctx.$slots, "default", {}, void 0, true)
           ])
         ]),
@@ -24936,7 +25031,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
           createVNode(unref(SpeakerIndicator), {
             color: item.color
           }, null, 8, ["color"]),
-          createBaseVNode("span", _hoisted_2$n, toDisplayString(unref(computeSpeakerDisplayName)(item, unref(t2))), 1)
+          createBaseVNode("span", _hoisted_2$p, toDisplayString(unref(computeSpeakerDisplayName)(item, unref(t2))), 1)
         ]),
         footer: withCtx(() => [
           !isCreatingNew.value ? (openBlock(), createBlock(unref(Button), {
@@ -24969,8 +25064,8 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$r = "\n.transcript-ui-root .speaker-popover-trigger[data-v-fc1a34cf] {\n  all: unset;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  border-radius: var(--radius-sm);\n}\n.transcript-ui-root .speaker-popover-trigger[data-v-fc1a34cf]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  outline-offset: 2px;\n}\n.speaker-popover-name[data-v-fc1a34cf] {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n";
-const SpeakerPopover = /* @__PURE__ */ _export_sfc(_sfc_main$x, [["styles", [_style_0$r]], ["__scopeId", "data-v-fc1a34cf"]]);
+const _style_0$v = "\n.transcript-ui-root .speaker-popover-trigger[data-v-fc1a34cf] {\n  all: unset;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  border-radius: var(--radius-sm);\n}\n.transcript-ui-root .speaker-popover-trigger[data-v-fc1a34cf]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  outline-offset: 2px;\n}\n.speaker-popover-name[data-v-fc1a34cf] {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n";
+const SpeakerPopover = /* @__PURE__ */ _export_sfc(_sfc_main$B, [["styles", [_style_0$v]], ["__scopeId", "data-v-fc1a34cf"]]);
 const turnSelectionKey = /* @__PURE__ */ Symbol("turnSelection");
 function getTurnText(turn) {
   if (turn.words.length > 0) {
@@ -25117,14 +25212,14 @@ function findWordAtOffset(words, offset2) {
     (w2) => w2.charStart != null && w2.charEnd != null && w2.charStart <= offset2 && offset2 < w2.charEnd
   );
 }
-const _hoisted_1$s = ["data-turn-active", "aria-selected"];
-const _hoisted_2$m = {
+const _hoisted_1$w = ["data-turn-active", "aria-selected"];
+const _hoisted_2$o = {
   key: 4,
   class: "turn-edit-actions"
 };
-const _hoisted_3$i = ["role", "tabindex", "aria-label", "aria-disabled"];
-const _hoisted_4$c = ["data-word-active"];
-const _sfc_main$w = /* @__PURE__ */ defineComponent({
+const _hoisted_3$k = ["role", "tabindex", "aria-label", "aria-disabled"];
+const _hoisted_4$d = ["data-word-active"];
+const _sfc_main$A = /* @__PURE__ */ defineComponent({
   __name: "TranscriptionTurn",
   props: {
     turn: { type: Object },
@@ -25314,7 +25409,7 @@ const _sfc_main$w = /* @__PURE__ */ defineComponent({
             language: __props.turn.language,
             "show-language": showLanguage.value
           }, null, 8, ["speaker", "start-time", "start-date", "language", "show-language"])),
-          isEditing.value || turnLock.value ? (openBlock(), createElementBlock("div", _hoisted_2$m, [
+          isEditing.value || turnLock.value ? (openBlock(), createElementBlock("div", _hoisted_2$o, [
             isEditing.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
               createVNode(unref(Button), {
                 size: "sm",
@@ -25369,52 +25464,52 @@ const _sfc_main$w = /* @__PURE__ */ defineComponent({
               createBaseVNode("span", {
                 class: normalizeClass({ "word--active": word.id === activeWordId.value }),
                 "data-word-active": word.id === activeWordId.value || void 0
-              }, toDisplayString(word.text), 11, _hoisted_4$c),
+              }, toDisplayString(word.text), 11, _hoisted_4$d),
               createTextVNode(toDisplayString(i2 < __props.turn.words.length - 1 ? " " : ""), 1)
             ], 64);
           }), 128)) : __props.turn.text ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
             createTextVNode(toDisplayString(__props.turn.text), 1)
           ], 64)) : createCommentVNode("", true)
-        ], 42, _hoisted_3$i))
-      ], 14, _hoisted_1$s);
+        ], 42, _hoisted_3$k))
+      ], 14, _hoisted_1$w);
     };
   }
 });
-const _style_0$q = "\n.turn[data-v-e843be73] {\n  padding: var(--spacing-sm) var(--spacing-lg);\n}\n.turn-header[data-v-e843be73] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm);\n  cursor: pointer;\n  user-select: none;\n  border-radius: var(--radius-sm);\n  padding: var(--spacing-xxs) 0;\n}\n\n/* Reserve the edit-actions height (Button sm) so entering/leaving edit mode\n   never shifts the layout — but only where those actions can appear at all.\n   Read-only, the row holds a line of metadata and has no reason to be 36px\n   tall. */\n.turn-header--with-actions[data-v-e843be73] {\n  min-height: 36px;\n}\n.turn-edit-actions[data-v-e843be73] {\n  margin-left: auto;\n  display: flex;\n  gap: var(--spacing-xs);\n}\n\n/* Same reset as the popover's own trigger: the label IS the button. */\n.transcript-ui-root .speaker-trigger[data-v-e843be73] {\n  all: unset;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  border-radius: var(--radius-sm);\n}\n.transcript-ui-root .speaker-trigger[data-v-e843be73]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  outline-offset: 2px;\n}\n.turn[data-v-e843be73]:has(.turn-header:hover) {\n  background-color: var(--color-surface-hover);\n}\n.turn-text[data-v-e843be73] {\n  margin-top: var(--spacing-xs);\n  font-size: var(--transcript-font-size);\n  line-height: var(--line-height);\n  color: var(--color-text-primary);\n}\n.turn-text--editable[data-v-e843be73] {\n  cursor: text;\n}\n.turn-text--editable[data-v-e843be73]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  border-radius: var(--radius-sm);\n}\n.turn--selected[data-v-e843be73] {\n  background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);\n  border-left: 3px solid var(--color-primary);\n  padding-left: calc(var(--spacing-lg) - 3px);\n}\n.turn--active[data-v-e843be73]:not(.turn--selected) {\n  border-left: 3px solid var(--speaker-color);\n  background-color: color-mix(in srgb, var(--speaker-color) 8%, transparent);\n  padding-left: calc(var(--spacing-lg) - 3px);\n}\n.word--active[data-v-e843be73] {\n  text-decoration: underline;\n  text-decoration-color: var(--color-primary);\n  text-decoration-thickness: 2px;\n  text-underline-offset: 3px;\n  color: var(--color-primary);\n}\n.turn--partial .turn-text[data-v-e843be73] {\n  font-style: italic;\n  color: var(--color-text-muted);\n  animation: partial-fade-in-e843be73 200ms ease;\n}\n@keyframes partial-fade-in-e843be73 {\nfrom {\n    opacity: 0;\n}\nto {\n    opacity: 1;\n}\n}\n@media (prefers-reduced-motion: reduce) {\n.turn--partial .turn-text[data-v-e843be73] {\n    animation: none;\n}\n}\n@media (max-width: 767px) {\n.turn[data-v-e843be73] {\n    padding: var(--spacing-sm) var(--spacing-md);\n}\n.turn--selected[data-v-e843be73],\n  .turn--active[data-v-e843be73]:not(.turn--selected) {\n    padding-left: calc(var(--spacing-md) - 3px);\n}\n}\n";
-const TranscriptionTurn = /* @__PURE__ */ _export_sfc(_sfc_main$w, [["styles", [_style_0$q]], ["__scopeId", "data-v-e843be73"]]);
-const _sfc_main$v = {};
-const _hoisted_1$r = {
+const _style_0$u = "\n.turn[data-v-e843be73] {\n  padding: var(--spacing-sm) var(--spacing-lg);\n}\n.turn-header[data-v-e843be73] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm);\n  cursor: pointer;\n  user-select: none;\n  border-radius: var(--radius-sm);\n  padding: var(--spacing-xxs) 0;\n}\n\n/* Reserve the edit-actions height (Button sm) so entering/leaving edit mode\n   never shifts the layout — but only where those actions can appear at all.\n   Read-only, the row holds a line of metadata and has no reason to be 36px\n   tall. */\n.turn-header--with-actions[data-v-e843be73] {\n  min-height: 36px;\n}\n.turn-edit-actions[data-v-e843be73] {\n  margin-left: auto;\n  display: flex;\n  gap: var(--spacing-xs);\n}\n\n/* Same reset as the popover's own trigger: the label IS the button. */\n.transcript-ui-root .speaker-trigger[data-v-e843be73] {\n  all: unset;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  border-radius: var(--radius-sm);\n}\n.transcript-ui-root .speaker-trigger[data-v-e843be73]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  outline-offset: 2px;\n}\n.turn[data-v-e843be73]:has(.turn-header:hover) {\n  background-color: var(--color-surface-hover);\n}\n.turn-text[data-v-e843be73] {\n  margin-top: var(--spacing-xs);\n  font-size: var(--transcript-font-size);\n  line-height: var(--line-height);\n  color: var(--color-text-primary);\n}\n.turn-text--editable[data-v-e843be73] {\n  cursor: text;\n}\n.turn-text--editable[data-v-e843be73]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  border-radius: var(--radius-sm);\n}\n.turn--selected[data-v-e843be73] {\n  background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);\n  border-left: 3px solid var(--color-primary);\n  padding-left: calc(var(--spacing-lg) - 3px);\n}\n.turn--active[data-v-e843be73]:not(.turn--selected) {\n  border-left: 3px solid var(--speaker-color);\n  background-color: color-mix(in srgb, var(--speaker-color) 8%, transparent);\n  padding-left: calc(var(--spacing-lg) - 3px);\n}\n.word--active[data-v-e843be73] {\n  text-decoration: underline;\n  text-decoration-color: var(--color-primary);\n  text-decoration-thickness: 2px;\n  text-underline-offset: 3px;\n  color: var(--color-primary);\n}\n.turn--partial .turn-text[data-v-e843be73] {\n  font-style: italic;\n  color: var(--color-text-muted);\n  animation: partial-fade-in-e843be73 200ms ease;\n}\n@keyframes partial-fade-in-e843be73 {\nfrom {\n    opacity: 0;\n}\nto {\n    opacity: 1;\n}\n}\n@media (prefers-reduced-motion: reduce) {\n.turn--partial .turn-text[data-v-e843be73] {\n    animation: none;\n}\n}\n@media (max-width: 767px) {\n.turn[data-v-e843be73] {\n    padding: var(--spacing-sm) var(--spacing-md);\n}\n.turn--selected[data-v-e843be73],\n  .turn--active[data-v-e843be73]:not(.turn--selected) {\n    padding-left: calc(var(--spacing-md) - 3px);\n}\n}\n";
+const TranscriptionTurn = /* @__PURE__ */ _export_sfc(_sfc_main$A, [["styles", [_style_0$u]], ["__scopeId", "data-v-e843be73"]]);
+const _sfc_main$z = {};
+const _hoisted_1$v = {
   viewBox: "0 0 938 604",
   fill: "none",
   xmlns: "http://www.w3.org/2000/svg"
 };
 function _sfc_render(_ctx, _cache) {
-  return openBlock(), createElementBlock("svg", _hoisted_1$r, [..._cache[0] || (_cache[0] = [
+  return openBlock(), createElementBlock("svg", _hoisted_1$v, [..._cache[0] || (_cache[0] = [
     createStaticVNode('<polygon points="331.5,533.5 331.5,520.5 702.5,428.5 705.5,443.5" fill="currentColor" transform="matrix(1.8176168,0,0,1.8176168,-452.14416,-495.30213)"></polygon><polygon points="564.5,469.5 555.5,452.5 544.5,455.5 542.5,472.5" fill="currentColor" transform="matrix(1.8176168,0,0,1.8176168,-452.14416,-495.30213)"></polygon><path d="m 317.61655,19.99224 c 0,0 79.97514,-5.452851 101.78654,56.34612 21.81141,61.79897 72.70468,172.67359 92.69846,189.03214 19.99379,16.35855 41.80519,59.98136 38.16995,74.52229" stroke="currentColor" stroke-miterlimit="10" stroke-width="9.08808"></path><path d="m 329.43106,19.083431 c 0,8.532657 -9.0733,15.449743 -23.62902,15.449743 -14.55571,0 -21.8114,-6.917086 -21.8114,-15.449743 0,-8.532657 7.25569,-15.4497427 21.8114,-15.4497427 14.55572,0 23.62902,6.9170857 23.62902,15.4497427 z" fill="currentColor" style="fill:currentColor;opacity:0.6;"></path><polygon points="691.5,439.5 364.5,521.5 377.5,602.5 666.5,602.5" fill="currentColor" transform="matrix(1.8176168,0,0,1.8176168,-456.32371,-492.51252)"></polygon>', 5)
   ])]);
 }
-const MicrophoneIllustration = /* @__PURE__ */ _export_sfc(_sfc_main$v, [["render", _sfc_render]]);
-const _hoisted_1$q = { class: "transcription-empty" };
-const _hoisted_2$l = { class: "message" };
-const _sfc_main$u = /* @__PURE__ */ defineComponent({
+const MicrophoneIllustration = /* @__PURE__ */ _export_sfc(_sfc_main$z, [["render", _sfc_render]]);
+const _hoisted_1$u = { class: "transcription-empty" };
+const _hoisted_2$n = { class: "message" };
+const _sfc_main$y = /* @__PURE__ */ defineComponent({
   __name: "TranscriptionEmpty",
   setup(__props) {
     const { t: t2 } = useI18n();
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$q, [
+      return openBlock(), createElementBlock("div", _hoisted_1$u, [
         createVNode(MicrophoneIllustration, {
           class: "illustration",
           "aria-hidden": "true"
         }),
-        createBaseVNode("p", _hoisted_2$l, toDisplayString(unref(t2)("transcription.empty")), 1)
+        createBaseVNode("p", _hoisted_2$n, toDisplayString(unref(t2)("transcription.empty")), 1)
       ]);
     };
   }
 });
-const _style_0$p = "\n.transcription-empty[data-v-585c4f2b] {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: var(--spacing-lg);\n  padding: var(--spacing-xl);\n}\n.illustration[data-v-585c4f2b] {\n  width: 180px;\n  height: auto;\n  color: var(--color-text-muted);\n  opacity: 0.5;\n}\n.message[data-v-585c4f2b] {\n  color: var(--color-text-muted);\n  font-size: var(--font-size-sm);\n  text-align: center;\n  margin: 0;\n}\n";
-const TranscriptionEmpty = /* @__PURE__ */ _export_sfc(_sfc_main$u, [["styles", [_style_0$p]], ["__scopeId", "data-v-585c4f2b"]]);
-const _hoisted_1$p = ["aria-label"];
-const _sfc_main$t = /* @__PURE__ */ defineComponent({
+const _style_0$t = "\n.transcription-empty[data-v-585c4f2b] {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: var(--spacing-lg);\n  padding: var(--spacing-xl);\n}\n.illustration[data-v-585c4f2b] {\n  width: 180px;\n  height: auto;\n  color: var(--color-text-muted);\n  opacity: 0.5;\n}\n.message[data-v-585c4f2b] {\n  color: var(--color-text-muted);\n  font-size: var(--font-size-sm);\n  text-align: center;\n  margin: 0;\n}\n";
+const TranscriptionEmpty = /* @__PURE__ */ _export_sfc(_sfc_main$y, [["styles", [_style_0$t]], ["__scopeId", "data-v-585c4f2b"]]);
+const _hoisted_1$t = ["aria-label"];
+const _sfc_main$x = /* @__PURE__ */ defineComponent({
   __name: "SpeechActivityIndicator",
   props: {
     active: { type: Boolean }
@@ -25430,12 +25525,45 @@ const _sfc_main$t = /* @__PURE__ */ defineComponent({
         createBaseVNode("span", { class: "speech-activity-dot" }, null, -1),
         createBaseVNode("span", { class: "speech-activity-dot" }, null, -1),
         createBaseVNode("span", { class: "speech-activity-dot" }, null, -1)
-      ])], 10, _hoisted_1$p);
+      ])], 10, _hoisted_1$t);
     };
   }
 });
-const _style_0$o = "\n/* Typing bubble, as in messaging apps. The box never changes size, only the\n   dots move inside it, so the transcript above stays still. */\n.speech-activity[data-v-c0396c58] {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  width: fit-content;\n  margin: var(--spacing-sm) var(--spacing-lg);\n  padding: var(--spacing-sm) var(--spacing-md);\n  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg)\n    var(--radius-sm);\n  background-color: var(--color-surface-hover);\n  transition:\n    opacity 0.4s ease,\n    visibility 0.4s;\n}\n.speech-activity-dot[data-v-c0396c58] {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background-color: var(--color-text-muted);\n  animation: speech-activity-hop-c0396c58 1.2s infinite ease-in-out;\n}\n.speech-activity-dot[data-v-c0396c58]:nth-child(2) {\n  animation-delay: 0.15s;\n}\n.speech-activity-dot[data-v-c0396c58]:nth-child(3) {\n  animation-delay: 0.3s;\n}\n@keyframes speech-activity-hop-c0396c58 {\n0%,\n  60%,\n  100% {\n    transform: translateY(0);\n    opacity: 0.55;\n}\n30% {\n    transform: translateY(-5px);\n    opacity: 1;\n}\n}\n.speech-activity--idle[data-v-c0396c58] {\n  opacity: 0;\n  visibility: hidden;\n}\n@media (prefers-reduced-motion: reduce) {\n.speech-activity-dot[data-v-c0396c58] {\n    animation: none;\n    opacity: 0.8;\n}\n}\n@media (max-width: 767px) {\n.speech-activity[data-v-c0396c58] {\n    margin-inline: var(--spacing-md);\n}\n}\n";
-const SpeechActivityIndicator = /* @__PURE__ */ _export_sfc(_sfc_main$t, [["styles", [_style_0$o]], ["__scopeId", "data-v-c0396c58"]]);
+const _style_0$s = "\n/* Typing bubble, as in messaging apps. The box never changes size, only the\n   dots move inside it, so the transcript above stays still. */\n.speech-activity[data-v-c0396c58] {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  width: fit-content;\n  margin: var(--spacing-sm) var(--spacing-lg);\n  padding: var(--spacing-sm) var(--spacing-md);\n  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg)\n    var(--radius-sm);\n  background-color: var(--color-surface-hover);\n  transition:\n    opacity 0.4s ease,\n    visibility 0.4s;\n}\n.speech-activity-dot[data-v-c0396c58] {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background-color: var(--color-text-muted);\n  animation: speech-activity-hop-c0396c58 1.2s infinite ease-in-out;\n}\n.speech-activity-dot[data-v-c0396c58]:nth-child(2) {\n  animation-delay: 0.15s;\n}\n.speech-activity-dot[data-v-c0396c58]:nth-child(3) {\n  animation-delay: 0.3s;\n}\n@keyframes speech-activity-hop-c0396c58 {\n0%,\n  60%,\n  100% {\n    transform: translateY(0);\n    opacity: 0.55;\n}\n30% {\n    transform: translateY(-5px);\n    opacity: 1;\n}\n}\n.speech-activity--idle[data-v-c0396c58] {\n  opacity: 0;\n  visibility: hidden;\n}\n@media (prefers-reduced-motion: reduce) {\n.speech-activity-dot[data-v-c0396c58] {\n    animation: none;\n    opacity: 0.8;\n}\n}\n@media (max-width: 767px) {\n.speech-activity[data-v-c0396c58] {\n    margin-inline: var(--spacing-md);\n}\n}\n";
+const SpeechActivityIndicator = /* @__PURE__ */ _export_sfc(_sfc_main$x, [["styles", [_style_0$s]], ["__scopeId", "data-v-c0396c58"]]);
+function findTextRanges(container, spans) {
+  const nodes = [];
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  let offset2 = 0;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const end = offset2 + (node.nodeValue?.length ?? 0);
+    nodes.push({ node, start: offset2, end });
+    offset2 = end;
+  }
+  let first = 0;
+  return spans.map(({ charStart, charEnd }) => {
+    while (first < nodes.length && nodes[first].end <= charStart) first++;
+    let last = first;
+    while (last < nodes.length && nodes[last].end < charEnd) last++;
+    const startNode = nodes[first];
+    const endNode = nodes[last];
+    if (!startNode || !endNode) return null;
+    const range = document.createRange();
+    range.setStart(startNode.node, charStart - startNode.start);
+    range.setEnd(endNode.node, charEnd - endNode.start);
+    return range;
+  });
+}
+function findTextRange(root2, turnId, charStart, charEnd) {
+  const container = root2.querySelector(
+    `[data-turn-id="${cssEscape(turnId)}"] .turn-text`
+  );
+  if (!container) return null;
+  return findTextRanges(container, [{ charStart, charEnd }])[0] ?? null;
+}
+function cssEscape(value) {
+  return typeof CSS !== "undefined" && CSS.escape ? CSS.escape(value) : value.replace(/["\\]/g, "\\$&");
+}
 function activeWordRange(root2, core, wordId2) {
   const parsed = parseWordId(wordId2);
   if (!parsed) return null;
@@ -25447,31 +25575,15 @@ function activeWordRange(root2, core, wordId2) {
 function findWordRange(root2, turn, index) {
   const word = turn.words[index];
   if (!word || word.charStart == null || word.charEnd == null) return null;
-  const container = root2.querySelector(
-    `[data-turn-id="${cssEscape(turn.id)}"] .turn-text`
-  );
-  if (!container) return null;
-  const range = document.createRange();
-  let offset2 = 0;
-  let startSet = false;
-  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const len = node.nodeValue?.length ?? 0;
-    if (!startSet && word.charStart < offset2 + len) {
-      range.setStart(node, word.charStart - offset2);
-      startSet = true;
-    }
-    if (word.charEnd <= offset2 + len) {
-      if (!startSet) return null;
-      range.setEnd(node, word.charEnd - offset2);
-      return range;
-    }
-    offset2 += len;
-  }
-  return null;
+  return findTextRange(root2, turn.id, word.charStart, word.charEnd);
 }
-function cssEscape(value) {
-  return typeof CSS !== "undefined" && CSS.escape ? CSS.escape(value) : value.replace(/["\\]/g, "\\$&");
+function centerRangeInContainer(container, range, behavior) {
+  const rect = range.getBoundingClientRect();
+  if (rect.height === 0 && rect.width === 0) return false;
+  const containerRect = container.getBoundingClientRect();
+  const delta = rect.top + rect.height / 2 - (containerRect.top + container.clientHeight / 2);
+  container.scrollBy({ top: delta, behavior });
+  return true;
 }
 const SCROLL_KEYS = /* @__PURE__ */ new Set([
   "ArrowUp",
@@ -25496,13 +25608,7 @@ function useFollowPlayback(scrollContainer) {
     const wordId2 = core.audio?.activeWordId.value;
     if (wordId2) {
       const range = activeWordRange(container, core, wordId2);
-      const rect = range?.getBoundingClientRect();
-      if (rect && (rect.height > 0 || rect.width > 0)) {
-        const containerRect = container.getBoundingClientRect();
-        const delta = rect.top + rect.height / 2 - (containerRect.top + container.clientHeight / 2);
-        container.scrollBy({ top: delta, behavior });
-        return;
-      }
+      if (range && centerRangeInContainer(container, range, behavior)) return;
     }
     const turnId = core.audio?.activeTurnId.value;
     const target = (
@@ -25536,6 +25642,9 @@ function useFollowPlayback(scrollContainer) {
     isFollowing.value = true;
     nextTick(scrollToActive);
   });
+  const stopRevealListener = core.on("search:reveal", () => {
+    isFollowing.value = false;
+  });
   function onManualScroll() {
     isFollowing.value = false;
   }
@@ -25564,6 +25673,7 @@ function useFollowPlayback(scrollContainer) {
   onBeforeUnmount(() => {
     downScrollListener(onManualScroll);
     stopSeekListener();
+    stopRevealListener();
   });
   function resumeFollow() {
     isFollowing.value = true;
@@ -25571,17 +25681,130 @@ function useFollowPlayback(scrollContainer) {
   }
   return { isFollowing, resumeFollow };
 }
-const _hoisted_1$o = {
+function computeMatchRanges(container, matches, skippedTurnId) {
+  const textElements = /* @__PURE__ */ new Map();
+  for (const element of container.querySelectorAll("[data-turn-id] .turn-text")) {
+    const turnId = element.closest("[data-turn-id]")?.dataset.turnId;
+    if (turnId) textElements.set(turnId, element);
+  }
+  const matchesByTurn = /* @__PURE__ */ new Map();
+  for (const match of matches) {
+    if (match.turnId === skippedTurnId) continue;
+    const turnMatches = matchesByTurn.get(match.turnId);
+    if (turnMatches) turnMatches.push(match);
+    else matchesByTurn.set(match.turnId, [match]);
+  }
+  const ranges = /* @__PURE__ */ new Map();
+  for (const [turnId, turnMatches] of matchesByTurn) {
+    const element = textElements.get(turnId);
+    if (!element) continue;
+    findTextRanges(element, turnMatches).forEach((range, i2) => {
+      if (range) ranges.set(turnMatches[i2].id, range);
+    });
+  }
+  return ranges;
+}
+function updateHighlight(name, { remove: remove2 = [], add = [] }) {
+  if (typeof CSS === "undefined" || !("highlights" in CSS)) return;
+  let highlight = CSS.highlights.get(name);
+  if (!highlight) {
+    highlight = new Highlight();
+    CSS.highlights.set(name, highlight);
+  }
+  for (const range of remove2) highlight.delete(range);
+  for (const range of add) highlight.add(range);
+  if (highlight.size === 0) CSS.highlights.delete(name);
+}
+const MATCH_HIGHLIGHT = "transcript-search-match";
+const CURRENT_HIGHLIGHT = "transcript-search-current";
+function useSearchHighlights(scrollContainer) {
+  const core = useCore();
+  const search = core.search;
+  if (!search) return;
+  let ranges = /* @__PURE__ */ new Map();
+  let currentRange = null;
+  function paintAll() {
+    erase();
+    const container = scrollContainer.value;
+    if (!container || !search.isVisible.value) return;
+    ranges = computeMatchRanges(
+      container,
+      search.matches.value,
+      editingTurnId()
+    );
+    currentRange = findCurrentRange();
+    const others = [...ranges.values()].filter((r2) => r2 !== currentRange);
+    updateHighlight(MATCH_HIGHLIGHT, { add: others });
+    updateHighlight(CURRENT_HIGHLIGHT, { add: toList(currentRange) });
+  }
+  function paintCurrent() {
+    const previous = currentRange;
+    const next2 = findCurrentRange();
+    if (next2 === previous) return;
+    updateHighlight(MATCH_HIGHLIGHT, { remove: toList(next2), add: toList(previous) });
+    updateHighlight(CURRENT_HIGHLIGHT, { remove: toList(previous), add: toList(next2) });
+    currentRange = next2;
+  }
+  function erase() {
+    updateHighlight(MATCH_HIGHLIGHT, { remove: [...ranges.values()] });
+    updateHighlight(CURRENT_HIGHLIGHT, { remove: toList(currentRange) });
+    ranges = /* @__PURE__ */ new Map();
+    currentRange = null;
+  }
+  function findCurrentRange() {
+    const id = search.currentMatch.value?.id;
+    return id ? ranges.get(id) ?? null : null;
+  }
+  function reveal(match) {
+    const container = scrollContainer.value;
+    if (!container) return;
+    revealMatch(container, match);
+  }
+  function editingTurnId() {
+    return core.transcriptionEditor?.editingTurnId.value ?? null;
+  }
+  watch([search.matches, search.isVisible, editingTurnId], paintAll, {
+    flush: "post"
+  });
+  watch(search.currentMatch, paintCurrent, { flush: "post" });
+  const offReveal = core.on("search:reveal", ({ match }) => {
+    nextTick(() => reveal(match));
+  });
+  onMounted(paintAll);
+  onBeforeUnmount(() => {
+    offReveal();
+    erase();
+  });
+}
+function toList(range) {
+  return range ? [range] : [];
+}
+function revealMatch(container, match) {
+  const range = findTextRange(
+    container,
+    match.turnId,
+    match.charStart,
+    match.charEnd
+  );
+  if (range && centerRangeInContainer(container, range, "instant")) {
+    requestAnimationFrame(
+      () => centerRangeInContainer(container, range, "instant")
+    );
+    return;
+  }
+  container.querySelector(`[data-turn-id="${CSS.escape(match.turnId)}"]`)?.scrollIntoView({ block: "center" });
+}
+const _hoisted_1$s = {
   ref: "scrollContainer",
   class: "scroll-container"
 };
-const _hoisted_2$k = { class: "turns-container" };
-const _hoisted_3$h = {
+const _hoisted_2$m = { class: "turns-container" };
+const _hoisted_3$j = {
   key: 0,
   class: "history-loading",
   role: "status"
 };
-const _hoisted_4$b = {
+const _hoisted_4$c = {
   key: 1,
   class: "history-start"
 };
@@ -25589,7 +25812,7 @@ const _hoisted_5$a = {
   key: 0,
   class: "resume-scroll-anchor"
 };
-const _sfc_main$s = /* @__PURE__ */ defineComponent({
+const _sfc_main$w = /* @__PURE__ */ defineComponent({
   __name: "TranscriptionPanel",
   props: {
     turns: { type: Array },
@@ -25631,6 +25854,7 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
       () => activeChannel.value?.hasMoreHistory.value ?? false
     );
     const { isFollowing, resumeFollow } = useFollowPlayback(scrollContainerRef);
+    useSearchHighlights(scrollContainerRef);
     const { scrollRef, contentRef, isAtBottom, scrollToBottom } = useStickToBottom();
     onMounted(() => {
       if (!core.live) return;
@@ -25695,12 +25919,12 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
         class: "transcription-panel",
         style: normalizeStyle({ "--transcript-font-size": transcriptFontSize.value })
       }, [
-        createBaseVNode("div", _hoisted_1$o, [
-          createBaseVNode("div", _hoisted_2$k, [
-            isLoadingHistory.value ? (openBlock(), createElementBlock("div", _hoisted_3$h, [..._cache[2] || (_cache[2] = [
+        createBaseVNode("div", _hoisted_1$s, [
+          createBaseVNode("div", _hoisted_2$m, [
+            isLoadingHistory.value ? (openBlock(), createElementBlock("div", _hoisted_3$j, [..._cache[2] || (_cache[2] = [
               createBaseVNode("progress", null, null, -1)
             ])])) : createCommentVNode("", true),
-            !hasMoreHistory.value && __props.turns.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_4$b, toDisplayString(unref(t2)("transcription.historyStart")), 1)) : createCommentVNode("", true),
+            !hasMoreHistory.value && __props.turns.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_4$c, toDisplayString(unref(t2)("transcription.historyStart")), 1)) : createCommentVNode("", true),
             __props.turns.length === 0 && !isLoadingHistory.value && !partialTurn.value ? (openBlock(), createBlock(TranscriptionEmpty, {
               key: 2,
               class: "transcription-empty"
@@ -25758,12 +25982,12 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$n = "\n.transcription-panel[data-v-2325c72c] {\n  min-height: 0;\n  overflow: hidden;\n  background-color: var(--color-surface);\n}\n.scroll-container[data-v-2325c72c] {\n  height: 100%;\n  overflow: auto;\n  position: relative;\n}\n.turns-container[data-v-2325c72c] {\n  max-width: 80ch;\n  margin-inline: auto;\n  padding: var(--spacing-lg);\n}\n.turns-container[data-v-2325c72c]:has(.transcription-empty) {\n  display: flex;\n  flex-direction: column;\n  min-height: 100%;\n}\n.history-loading[data-v-2325c72c] {\n  text-align: center;\n  padding: var(--spacing-md);\n}\n.history-loading progress[data-v-2325c72c] {\n  width: 120px;\n}\n.history-start[data-v-2325c72c] {\n  text-align: center;\n  padding: var(--spacing-md);\n  color: var(--color-text-muted);\n  font-size: var(--font-size-sm);\n}\n\n/* Resume scroll button — placement lives on this wrapper, never on the\n   button itself: Button.vue's `.editor-btn` base rule resets `position` via\n   `all: unset` (and, in the webcomponent build, gets re-injected a second\n   time after everything else to reach teleported popovers/dialogs — see\n   packages/webcomponent/src/index.ts), so any positioning put directly on\n   the button is one rebuild away from being silently overridden again. */\n.resume-scroll-anchor[data-v-2325c72c] {\n  position: sticky;\n  bottom: var(--spacing-lg);\n  z-index: var(--z-sticky);\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n}\n.transcript-ui-root .resume-scroll-btn[data-v-2325c72c] {\n  /* No backdrop-filter: this button is sticky inside the tall scroll\n     container, where a backdrop-filter makes WebRender allocate a render\n     target spanning the whole scroll height — multi-GB on a long transcript. */\n  background: var(--color-surface) !important;\n  border: 1px solid var(--color-border);\n  box-shadow: var(--shadow-sm);\n}\n\n/* Transition */\n.fade-slide-enter-active[data-v-2325c72c],\n.fade-slide-leave-active[data-v-2325c72c] {\n  transition:\n    opacity 200ms ease,\n    translate 200ms ease;\n}\n.fade-slide-enter-from[data-v-2325c72c],\n.fade-slide-leave-to[data-v-2325c72c] {\n  opacity: 0;\n  translate: 0 8px;\n}\n@media (prefers-reduced-motion: reduce) {\n.fade-slide-enter-active[data-v-2325c72c],\n  .fade-slide-leave-active[data-v-2325c72c] {\n    transition: none;\n}\n}\n@media (max-width: 767px) {\n.turns-container[data-v-2325c72c] {\n    padding: var(--spacing-md);\n}\n}\n";
-const TranscriptionPanel = /* @__PURE__ */ _export_sfc(_sfc_main$s, [["styles", [_style_0$n]], ["__scopeId", "data-v-2325c72c"]]);
-const _hoisted_1$n = { class: "verbatim-panel" };
-const _hoisted_2$j = { class: "verbatim-panel__content" };
-const _hoisted_3$g = { class: "verbatim-panel__header" };
-const _hoisted_4$a = { class: "verbatim-panel__doc-title" };
+const _style_0$r = "\n.transcription-panel[data-v-80da92a8] {\n  min-height: 0;\n  overflow: hidden;\n  background-color: var(--color-surface);\n}\n.scroll-container[data-v-80da92a8] {\n  height: 100%;\n  overflow: auto;\n  position: relative;\n}\n.turns-container[data-v-80da92a8] {\n  max-width: 80ch;\n  margin-inline: auto;\n  padding: var(--spacing-lg);\n}\n.turns-container[data-v-80da92a8]:has(.transcription-empty) {\n  display: flex;\n  flex-direction: column;\n  min-height: 100%;\n}\n.history-loading[data-v-80da92a8] {\n  text-align: center;\n  padding: var(--spacing-md);\n}\n.history-loading progress[data-v-80da92a8] {\n  width: 120px;\n}\n.history-start[data-v-80da92a8] {\n  text-align: center;\n  padding: var(--spacing-md);\n  color: var(--color-text-muted);\n  font-size: var(--font-size-sm);\n}\n\n/* Resume scroll button — placement lives on this wrapper, never on the\n   button itself: Button.vue's `.editor-btn` base rule resets `position` via\n   `all: unset` (and, in the webcomponent build, gets re-injected a second\n   time after everything else to reach teleported popovers/dialogs — see\n   packages/webcomponent/src/index.ts), so any positioning put directly on\n   the button is one rebuild away from being silently overridden again. */\n.resume-scroll-anchor[data-v-80da92a8] {\n  position: sticky;\n  bottom: var(--spacing-lg);\n  z-index: var(--z-sticky);\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n}\n.transcript-ui-root .resume-scroll-btn[data-v-80da92a8] {\n  /* No backdrop-filter: this button is sticky inside the tall scroll\n     container, where a backdrop-filter makes WebRender allocate a render\n     target spanning the whole scroll height — multi-GB on a long transcript. */\n  background: var(--color-surface) !important;\n  border: 1px solid var(--color-border);\n  box-shadow: var(--shadow-sm);\n}\n\n/* Transition */\n.fade-slide-enter-active[data-v-80da92a8],\n.fade-slide-leave-active[data-v-80da92a8] {\n  transition:\n    opacity 200ms ease,\n    translate 200ms ease;\n}\n.fade-slide-enter-from[data-v-80da92a8],\n.fade-slide-leave-to[data-v-80da92a8] {\n  opacity: 0;\n  translate: 0 8px;\n}\n@media (prefers-reduced-motion: reduce) {\n.fade-slide-enter-active[data-v-80da92a8],\n  .fade-slide-leave-active[data-v-80da92a8] {\n    transition: none;\n}\n}\n@media (max-width: 767px) {\n.turns-container[data-v-80da92a8] {\n    padding: var(--spacing-md);\n}\n}\n";
+const TranscriptionPanel = /* @__PURE__ */ _export_sfc(_sfc_main$w, [["styles", [_style_0$r]], ["__scopeId", "data-v-80da92a8"]]);
+const _hoisted_1$r = { class: "verbatim-panel" };
+const _hoisted_2$l = { class: "verbatim-panel__content" };
+const _hoisted_3$i = { class: "verbatim-panel__header" };
+const _hoisted_4$b = { class: "verbatim-panel__doc-title" };
 const _hoisted_5$9 = { class: "verbatim-panel__turns" };
 const _hoisted_6$8 = { class: "verbatim-panel__turn-header" };
 const _hoisted_7$3 = { class: "verbatim-panel__speaker-name" };
@@ -25776,7 +26000,7 @@ const _hoisted_9$1 = {
   class: "verbatim-panel__meta"
 };
 const _hoisted_10$1 = { class: "verbatim-panel__text" };
-const _sfc_main$r = /* @__PURE__ */ defineComponent({
+const _sfc_main$v = /* @__PURE__ */ defineComponent({
   __name: "VerbatimPanel",
   setup(__props) {
     const core = useCore();
@@ -25823,18 +26047,18 @@ const _sfc_main$r = /* @__PURE__ */ defineComponent({
       core.emit("verbatim:export", { format: format2 });
     }
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("section", _hoisted_1$n, [
+      return openBlock(), createElementBlock("section", _hoisted_1$r, [
         createVNode(unref(DocumentArticle), null, {
           "toolbar-right": withCtx(() => [
-            createVNode(unref(_sfc_main$G), {
+            createVNode(unref(_sfc_main$L), {
               formats: unref(core).verbatimFormats.value,
               onSelect: onExport
             }, null, 8, ["formats"])
           ]),
           default: withCtx(() => [
-            createBaseVNode("article", _hoisted_2$j, [
-              createBaseVNode("header", _hoisted_3$g, [
-                createBaseVNode("h1", _hoisted_4$a, toDisplayString(title.value), 1)
+            createBaseVNode("article", _hoisted_2$l, [
+              createBaseVNode("header", _hoisted_3$i, [
+                createBaseVNode("h1", _hoisted_4$b, toDisplayString(title.value), 1)
               ]),
               createBaseVNode("ul", _hoisted_5$9, [
                 (openBlock(true), createElementBlock(Fragment, null, renderList(turns.value, (turn) => {
@@ -25871,9 +26095,9 @@ const _sfc_main$r = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$m = "\n.verbatim-panel[data-v-fd715e06] {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n  overflow-y: auto;\n  overflow-x: hidden;\n}\n.verbatim-panel__content[data-v-fd715e06] {\n  padding: 4rem clamp(1.5rem, 6rem, 8%);\n}\n.verbatim-panel__header[data-v-fd715e06] {\n  margin-bottom: var(--spacing-lg);\n  padding-bottom: var(--spacing-md);\n  border-bottom: 1px solid var(--color-border);\n}\n.verbatim-panel__doc-title[data-v-fd715e06] {\n  font-size: var(--font-size-xl);\n  font-weight: 700;\n  margin: 0;\n  color: var(--color-text-primary);\n}\n.verbatim-panel__turns[data-v-fd715e06] {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-lg);\n}\n.verbatim-panel__turn[data-v-fd715e06] {\n  display: block;\n}\n.verbatim-panel__turn-header[data-v-fd715e06] {\n  margin: 0 0 var(--spacing-xs);\n  font-size: var(--font-size-base);\n  line-height: 1.4;\n}\n.verbatim-panel__speaker-name[data-v-fd715e06] {\n  font-weight: 700;\n  color: var(--color-text-primary);\n}\n.verbatim-panel__meta[data-v-fd715e06] {\n  color: var(--color-text-muted);\n  font-weight: 400;\n}\n.verbatim-panel__sep[data-v-fd715e06] {\n  margin: 0 0.35em;\n}\n.verbatim-panel__text[data-v-fd715e06] {\n  margin: 0;\n  font-size: var(--font-size-base);\n  line-height: 1.6;\n  color: var(--color-text-primary);\n}\n\n";
-const VerbatimPanel = /* @__PURE__ */ _export_sfc(_sfc_main$r, [["styles", [_style_0$m]], ["__scopeId", "data-v-fd715e06"]]);
-const _sfc_main$q = /* @__PURE__ */ defineComponent({
+const _style_0$q = "\n.verbatim-panel[data-v-fd715e06] {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n  overflow-y: auto;\n  overflow-x: hidden;\n}\n.verbatim-panel__content[data-v-fd715e06] {\n  padding: 4rem clamp(1.5rem, 6rem, 8%);\n}\n.verbatim-panel__header[data-v-fd715e06] {\n  margin-bottom: var(--spacing-lg);\n  padding-bottom: var(--spacing-md);\n  border-bottom: 1px solid var(--color-border);\n}\n.verbatim-panel__doc-title[data-v-fd715e06] {\n  font-size: var(--font-size-xl);\n  font-weight: 700;\n  margin: 0;\n  color: var(--color-text-primary);\n}\n.verbatim-panel__turns[data-v-fd715e06] {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-lg);\n}\n.verbatim-panel__turn[data-v-fd715e06] {\n  display: block;\n}\n.verbatim-panel__turn-header[data-v-fd715e06] {\n  margin: 0 0 var(--spacing-xs);\n  font-size: var(--font-size-base);\n  line-height: 1.4;\n}\n.verbatim-panel__speaker-name[data-v-fd715e06] {\n  font-weight: 700;\n  color: var(--color-text-primary);\n}\n.verbatim-panel__meta[data-v-fd715e06] {\n  color: var(--color-text-muted);\n  font-weight: 400;\n}\n.verbatim-panel__sep[data-v-fd715e06] {\n  margin: 0 0.35em;\n}\n.verbatim-panel__text[data-v-fd715e06] {\n  margin: 0;\n  font-size: var(--font-size-base);\n  line-height: 1.6;\n  color: var(--color-text-primary);\n}\n\n";
+const VerbatimPanel = /* @__PURE__ */ _export_sfc(_sfc_main$v, [["styles", [_style_0$q]], ["__scopeId", "data-v-fd715e06"]]);
+const _sfc_main$u = /* @__PURE__ */ defineComponent({
   __name: "ChannelSelector",
   props: {
     channels: { type: Array },
@@ -25899,7 +26123,162 @@ const _sfc_main$q = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _sfc_main$p = /* @__PURE__ */ defineComponent({
+const _hoisted_1$q = ["aria-label"];
+const _hoisted_2$k = ["aria-current", "tabindex", "onClick"];
+const _hoisted_3$h = ["datetime"];
+const _hoisted_4$a = { class: "search-result__excerpt" };
+const _sfc_main$t = /* @__PURE__ */ defineComponent({
+  __name: "SearchResultList",
+  props: {
+    search: { type: Object }
+  },
+  setup(__props) {
+    const props = __props;
+    const { t: t2 } = useI18n();
+    const listRef = useTemplateRef("list");
+    watch(props.search.currentIndex, scrollCurrentIntoView, { flush: "post" });
+    function scrollCurrentIntoView() {
+      listRef.value?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+    }
+    function onListKeydown(event) {
+      const rows = [
+        ...listRef.value?.querySelectorAll(".search-result") ?? []
+      ];
+      const from = rows.indexOf(event.target);
+      if (from === -1) return;
+      const last = rows.length - 1;
+      const targets = {
+        ArrowDown: Math.min(from + 1, last),
+        ArrowUp: Math.max(from - 1, 0),
+        Home: 0,
+        End: last
+      };
+      const to = targets[event.key];
+      if (to === void 0) return;
+      event.preventDefault();
+      rows[to].focus();
+    }
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock("ol", {
+        ref: "list",
+        class: "search-results",
+        "aria-label": unref(t2)("search.results"),
+        onKeydown: onListKeydown
+      }, [
+        (openBlock(true), createElementBlock(Fragment, null, renderList(__props.search.matches.value, (match, i2) => {
+          return openBlock(), createElementBlock("li", {
+            key: match.id
+          }, [
+            createBaseVNode("button", {
+              type: "button",
+              class: "search-result",
+              "aria-current": i2 === __props.search.currentIndex.value ? "true" : void 0,
+              tabindex: i2 === __props.search.currentIndex.value ? 0 : -1,
+              onClick: ($event) => __props.search.select(i2)
+            }, [
+              match.time !== null ? (openBlock(), createElementBlock("time", {
+                key: 0,
+                class: "search-result__time",
+                datetime: `PT${Math.floor(match.time)}S`
+              }, toDisplayString(unref(formatTime)(match.time)), 9, _hoisted_3$h)) : createCommentVNode("", true),
+              createBaseVNode("span", _hoisted_4$a, [
+                createTextVNode(toDisplayString(match.excerpt.before), 1),
+                createBaseVNode("mark", null, toDisplayString(match.excerpt.match), 1),
+                createTextVNode(toDisplayString(match.excerpt.after), 1)
+              ])
+            ], 8, _hoisted_2$k)
+          ]);
+        }), 128))
+      ], 40, _hoisted_1$q);
+    };
+  }
+});
+const _style_0$p = '\n/* Fills the rest of the panel and scrolls on its own: stepping through the\n   matches keeps the current row in view (scrollIntoView) without scrolling\n   the field and the arrows out of the sidebar. */\n.search-results[data-v-9e9f92dc] {\n  flex: 1;\n  min-height: 0;\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xxs);\n  overflow-y: auto;\n  overscroll-behavior: contain;\n}\n.transcript-ui-root .search-result[data-v-9e9f92dc] {\n  all: unset;\n  box-sizing: border-box;\n  display: flex;\n  align-items: baseline;\n  gap: var(--spacing-sm);\n  width: 100%;\n  padding: var(--spacing-xs) var(--spacing-sm);\n  border: 1px solid transparent;\n  border-radius: var(--radius-md);\n  font-size: var(--font-size-xs);\n  color: var(--color-text-secondary);\n  cursor: pointer;\n  transition: background-color var(--transition-duration);\n}\n.transcript-ui-root .search-result[data-v-9e9f92dc]:hover {\n  background-color: var(--color-surface-hover);\n}\n.transcript-ui-root .search-result[data-v-9e9f92dc]:focus-visible {\n  outline: 2px solid var(--color-primary);\n  outline-offset: -2px;\n}\n.transcript-ui-root .search-result[aria-current="true"][data-v-9e9f92dc] {\n  border-color: var(--color-primary);\n  background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);\n  color: var(--color-text-primary);\n}\n\n/* text-secondary, not muted: muted falls under 4.5:1 on the hover and\n   current backgrounds at this size. */\n.search-result__time[data-v-9e9f92dc] {\n  flex-shrink: 0;\n  font-family: var(--font-family-mono);\n  font-variant-numeric: tabular-nums;\n  color: var(--color-text-secondary);\n}\n\n/* A long unbroken word (an address) wraps instead of widening the list. */\n.search-result__excerpt[data-v-9e9f92dc] {\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n.search-result__excerpt mark[data-v-9e9f92dc] {\n  background: none;\n  color: inherit;\n  font-weight: 700;\n}\n';
+const SearchResultList = /* @__PURE__ */ _export_sfc(_sfc_main$t, [["styles", [_style_0$p]], ["__scopeId", "data-v-9e9f92dc"]]);
+const _hoisted_1$p = ["aria-label"];
+const _hoisted_2$j = { class: "search-panel__status" };
+const _hoisted_3$g = {
+  class: "search-panel__count",
+  "aria-live": "polite"
+};
+const _sfc_main$s = /* @__PURE__ */ defineComponent({
+  __name: "SearchPanel",
+  props: {
+    search: { type: Object }
+  },
+  setup(__props) {
+    const props = __props;
+    const { t: t2 } = useI18n();
+    const matchCount = computed(() => props.search.matches.value.length);
+    const hasQuery = computed(() => props.search.query.value.trim() !== "");
+    onMounted(() => props.search.setVisible(true));
+    onBeforeUnmount(() => props.search.setVisible(false));
+    const status = computed(() => {
+      if (!hasQuery.value) return "";
+      if (matchCount.value === 0) return t2("search.noResult");
+      const total = props.search.isTruncated.value ? `${matchCount.value}+` : matchCount.value;
+      return t2("search.position", {
+        count: matchCount.value,
+        current: props.search.currentIndex.value + 1,
+        total
+      });
+    });
+    function onKeydown(event) {
+      if (event.key === "Enter" && event.shiftKey) {
+        event.preventDefault();
+        props.search.previous();
+      } else if (event.key === "Escape" && props.search.query.value !== "") {
+        event.stopPropagation();
+        props.search.clear();
+      }
+    }
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock("section", {
+        class: "search-panel",
+        role: "search",
+        "aria-label": unref(t2)("search.label")
+      }, [
+        createBaseVNode("form", {
+          onSubmit: _cache[1] || (_cache[1] = withModifiers(($event) => __props.search.next(), ["prevent"]))
+        }, [
+          createVNode(unref(SearchField), {
+            "model-value": __props.search.query.value,
+            label: unref(t2)("search.label"),
+            placeholder: unref(t2)("search.placeholder"),
+            "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => __props.search.setQuery($event)),
+            onKeydown
+          }, null, 8, ["model-value", "label", "placeholder"])
+        ], 32),
+        createBaseVNode("div", _hoisted_2$j, [
+          createBaseVNode("p", _hoisted_3$g, toDisplayString(status.value), 1),
+          matchCount.value > 0 ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+            createVNode(unref(Button), {
+              icon: "chevron-up",
+              size: "sm",
+              variant: "transparent",
+              "aria-label": unref(t2)("search.previous"),
+              onClick: _cache[2] || (_cache[2] = ($event) => __props.search.previous())
+            }, null, 8, ["aria-label"]),
+            createVNode(unref(Button), {
+              icon: "chevron-down",
+              size: "sm",
+              variant: "transparent",
+              "aria-label": unref(t2)("search.next"),
+              onClick: _cache[3] || (_cache[3] = ($event) => __props.search.next())
+            }, null, 8, ["aria-label"])
+          ], 64)) : createCommentVNode("", true)
+        ]),
+        matchCount.value > 0 ? (openBlock(), createBlock(SearchResultList, {
+          key: 0,
+          search: __props.search
+        }, null, 8, ["search"])) : createCommentVNode("", true)
+      ], 8, _hoisted_1$p);
+    };
+  }
+});
+const _style_0$o = "\n.search-panel[data-v-0d6cdc89] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xs);\n}\n.search-panel__status[data-v-0d6cdc89] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xxs);\n}\n.search-panel__count[data-v-0d6cdc89] {\n  flex: 1;\n  font-size: var(--font-size-xs);\n  color: var(--color-text-muted);\n}\n";
+const SearchPanel = /* @__PURE__ */ _export_sfc(_sfc_main$s, [["styles", [_style_0$o]], ["__scopeId", "data-v-0d6cdc89"]]);
+const _sfc_main$r = /* @__PURE__ */ defineComponent({
   __name: "TranslationSelector",
   props: {
     translations: { type: Array },
@@ -25931,10 +26310,10 @@ const _sfc_main$p = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$m = { class: "merge-dialog-title" };
+const _hoisted_1$o = { class: "merge-dialog-title" };
 const _hoisted_2$i = { class: "merge-dialog-description" };
 const _hoisted_3$f = { class: "merge-dialog-actions" };
-const _sfc_main$o = /* @__PURE__ */ defineComponent({
+const _sfc_main$q = /* @__PURE__ */ defineComponent({
   __name: "MergeDialog",
   props: {
     open: { type: Boolean },
@@ -26005,7 +26384,7 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
           class: "merge-dialog-form",
           onSubmit: withModifiers(onConfirm, ["prevent"])
         }, [
-          createBaseVNode("h2", _hoisted_1$m, toDisplayString(unref(t2)("mergeDialog.title")), 1),
+          createBaseVNode("h2", _hoisted_1$o, toDisplayString(unref(t2)("mergeDialog.title")), 1),
           createBaseVNode("p", _hoisted_2$i, [
             createBaseVNode("strong", null, toDisplayString(unref(computeSpeakerDisplayName)(fromSpeaker.value, unref(t2))), 1),
             createTextVNode(" · " + toDisplayString(affectedCount.value) + " " + toDisplayString(unref(t2)("mergeDialog.turnsAffected")), 1)
@@ -26044,62 +26423,61 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$l = "\n.merge-dialog[data-v-6dca25b7] {\n  margin: auto;\n  max-width: 420px;\n  width: 90vw;\n  padding: var(--spacing-lg);\n  background-color: var(--color-surface);\n  border: 1px solid var(--color-border);\n  border-radius: var(--radius-md);\n  color: var(--color-text-primary);\n  box-shadow: 0 16px 48px color-mix(in srgb, var(--color-text-primary) 20%, transparent);\n}\n.merge-dialog[data-v-6dca25b7]::backdrop {\n  /* No backdrop-filter: a full-viewport backdrop blur is a large WebRender\n     render target; the dim background alone is enough. */\n  background-color: color-mix(in srgb, var(--color-text-primary) 35%, transparent);\n}\n.merge-dialog-form[data-v-6dca25b7] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-md);\n}\n.merge-dialog-title[data-v-6dca25b7] {\n  margin: 0;\n  font-size: var(--font-size-lg);\n  font-weight: 600;\n}\n.merge-dialog-description[data-v-6dca25b7] {\n  margin: 0;\n  font-size: var(--font-size-sm);\n  color: var(--color-text-secondary);\n}\n.merge-dialog-actions[data-v-6dca25b7] {\n  display: flex;\n  justify-content: flex-end;\n  gap: var(--spacing-sm);\n}\n";
-const MergeDialog = /* @__PURE__ */ _export_sfc(_sfc_main$o, [["styles", [_style_0$l]], ["__scopeId", "data-v-6dca25b7"]]);
-const _hoisted_1$l = { class: "speaker-sidebar" };
-const _hoisted_2$h = {
-  key: 0,
-  class: "sidebar-section sidebar-section--selector"
-};
-const _hoisted_3$e = { class: "sidebar-title" };
-const _hoisted_4$9 = {
+const _style_0$n = "\n.merge-dialog[data-v-6dca25b7] {\n  margin: auto;\n  max-width: 420px;\n  width: 90vw;\n  padding: var(--spacing-lg);\n  background-color: var(--color-surface);\n  border: 1px solid var(--color-border);\n  border-radius: var(--radius-md);\n  color: var(--color-text-primary);\n  box-shadow: 0 16px 48px color-mix(in srgb, var(--color-text-primary) 20%, transparent);\n}\n.merge-dialog[data-v-6dca25b7]::backdrop {\n  /* No backdrop-filter: a full-viewport backdrop blur is a large WebRender\n     render target; the dim background alone is enough. */\n  background-color: color-mix(in srgb, var(--color-text-primary) 35%, transparent);\n}\n.merge-dialog-form[data-v-6dca25b7] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-md);\n}\n.merge-dialog-title[data-v-6dca25b7] {\n  margin: 0;\n  font-size: var(--font-size-lg);\n  font-weight: 600;\n}\n.merge-dialog-description[data-v-6dca25b7] {\n  margin: 0;\n  font-size: var(--font-size-sm);\n  color: var(--color-text-secondary);\n}\n.merge-dialog-actions[data-v-6dca25b7] {\n  display: flex;\n  justify-content: flex-end;\n  gap: var(--spacing-sm);\n}\n";
+const MergeDialog = /* @__PURE__ */ _export_sfc(_sfc_main$q, [["styles", [_style_0$n]], ["__scopeId", "data-v-6dca25b7"]]);
+const _hoisted_1$n = {
   key: 1,
   class: "sidebar-section sidebar-section--selector"
 };
-const _hoisted_5$8 = { class: "sidebar-title" };
-const _hoisted_6$7 = {
+const _hoisted_2$h = { class: "sidebar-title" };
+const _hoisted_3$e = {
   key: 2,
-  class: "sidebar-section"
+  class: "sidebar-section sidebar-section--selector"
 };
-const _hoisted_7$2 = { class: "sidebar-title" };
-const _hoisted_8$1 = { class: "subtitle-toggle" };
-const _hoisted_9 = ["for"];
-const _hoisted_10 = {
+const _hoisted_4$9 = { class: "sidebar-title" };
+const _hoisted_5$8 = {
   key: 3,
   class: "sidebar-section"
 };
-const _hoisted_11 = { class: "sidebar-title" };
-const _hoisted_12 = { class: "subtitle-toggle" };
-const _hoisted_13 = ["for"];
-const _hoisted_14 = {
+const _hoisted_6$7 = { class: "sidebar-title" };
+const _hoisted_7$2 = { class: "subtitle-toggle" };
+const _hoisted_8$1 = ["for"];
+const _hoisted_9 = {
   key: 4,
   class: "sidebar-section"
 };
-const _hoisted_15 = { class: "sidebar-title" };
-const _hoisted_16 = { class: "subtitle-toggle" };
-const _hoisted_17 = { class: "subtitle-toggle-label" };
-const _hoisted_18 = { class: "sidebar-title" };
-const _hoisted_19 = { class: "history-list" };
-const _hoisted_20 = ["datetime"];
-const _hoisted_21 = {
+const _hoisted_10 = { class: "sidebar-title" };
+const _hoisted_11 = { class: "subtitle-toggle" };
+const _hoisted_12 = ["for"];
+const _hoisted_13 = {
+  key: 5,
+  class: "sidebar-section"
+};
+const _hoisted_14 = { class: "sidebar-title" };
+const _hoisted_15 = { class: "subtitle-toggle" };
+const _hoisted_16 = { class: "subtitle-toggle-label" };
+const _hoisted_17 = { class: "sidebar-title" };
+const _hoisted_18 = { class: "history-list" };
+const _hoisted_19 = ["datetime"];
+const _hoisted_20 = {
   key: 0,
   class: "history-version-list"
 };
-const _hoisted_22 = ["datetime"];
-const _hoisted_23 = {
-  key: 6,
-  class: "sidebar-section"
-};
-const _hoisted_24 = { class: "sidebar-title" };
-const _hoisted_25 = { class: "speaker-list" };
-const _hoisted_26 = {
+const _hoisted_21 = ["datetime"];
+const _hoisted_22 = {
   key: 7,
   class: "sidebar-section"
 };
-const _hoisted_27 = { class: "sidebar-title" };
-const _hoisted_28 = { class: "subtitle-toggle" };
-const _hoisted_29 = ["for"];
-const _sfc_main$n = /* @__PURE__ */ defineComponent({
+const _hoisted_23 = { class: "sidebar-title" };
+const _hoisted_24 = { class: "speaker-list" };
+const _hoisted_25 = {
+  key: 8,
+  class: "sidebar-section"
+};
+const _hoisted_26 = { class: "sidebar-title" };
+const _hoisted_27 = { class: "subtitle-toggle" };
+const _hoisted_28 = ["for"];
+const _sfc_main$p = /* @__PURE__ */ defineComponent({
   __name: "SpeakerSidebar",
   props: {
     speakers: { type: Array },
@@ -26107,14 +26485,21 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
     selectedChannelId: { type: String },
     translations: { type: Array },
     selectedTranslationId: { type: String },
-    showSpeakers: { type: Boolean, default: true },
+    showTranscriptionSections: { type: Boolean, default: true },
     showThemeToggle: { type: Boolean, default: true }
   },
   emits: ["update:selectedChannelId", "update:selectedTranslationId"],
   setup(__props) {
+    const props = __props;
     const core = useCore();
     const { t: t2 } = useI18n();
     const { isMobile } = useIsMobile();
+    const isSearchShown = computed(
+      () => !!core.search && props.showTranscriptionSections && !isMobile.value
+    );
+    const isSearching = computed(
+      () => isSearchShown.value && core.search.query.value.trim() !== ""
+    );
     const canEditSpeakers = computed(
       () => core.capabilities.value.speakers === "edit"
     );
@@ -26197,25 +26582,32 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
       core.emit("llmService:selectVersion", { id: service.id, versionNumber });
     }
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("aside", _hoisted_1$l, [
-        __props.channels.length > 1 ? (openBlock(), createElementBlock("section", _hoisted_2$h, [
-          createBaseVNode("h2", _hoisted_3$e, toDisplayString(unref(t2)("sidebar.channel")), 1),
-          createVNode(_sfc_main$q, {
+      return openBlock(), createElementBlock("aside", {
+        class: normalizeClass(["speaker-sidebar", { "speaker-sidebar--searching": isSearching.value }])
+      }, [
+        isSearchShown.value ? (openBlock(), createBlock(SearchPanel, {
+          key: 0,
+          class: "sidebar-section sidebar-section--search",
+          search: unref(core).search
+        }, null, 8, ["search"])) : createCommentVNode("", true),
+        __props.channels.length > 1 ? (openBlock(), createElementBlock("section", _hoisted_1$n, [
+          createBaseVNode("h2", _hoisted_2$h, toDisplayString(unref(t2)("sidebar.channel")), 1),
+          createVNode(_sfc_main$u, {
             channels: __props.channels,
             "selected-channel-id": __props.selectedChannelId,
             "onUpdate:selectedChannelId": _cache[0] || (_cache[0] = ($event) => _ctx.$emit("update:selectedChannelId", $event))
           }, null, 8, ["channels", "selected-channel-id"])
         ])) : createCommentVNode("", true),
-        __props.translations.length > 1 ? (openBlock(), createElementBlock("section", _hoisted_4$9, [
-          createBaseVNode("h2", _hoisted_5$8, toDisplayString(unref(t2)("sidebar.translation")), 1),
-          createVNode(_sfc_main$p, {
+        __props.translations.length > 1 ? (openBlock(), createElementBlock("section", _hoisted_3$e, [
+          createBaseVNode("h2", _hoisted_4$9, toDisplayString(unref(t2)("sidebar.translation")), 1),
+          createVNode(_sfc_main$r, {
             translations: __props.translations,
             "selected-translation-id": __props.selectedTranslationId,
             "onUpdate:selectedTranslationId": _cache[1] || (_cache[1] = ($event) => _ctx.$emit("update:selectedTranslationId", $event))
           }, null, 8, ["translations", "selected-translation-id"])
         ])) : createCommentVNode("", true),
-        unref(core).live ? (openBlock(), createElementBlock("section", _hoisted_6$7, [
-          createBaseVNode("h2", _hoisted_7$2, toDisplayString(unref(t2)("sidebar.transcription")), 1),
+        unref(core).live ? (openBlock(), createElementBlock("section", _hoisted_5$8, [
+          createBaseVNode("h2", _hoisted_6$7, toDisplayString(unref(t2)("sidebar.transcription")), 1),
           createVNode(unref(RangeSlider), {
             modelValue: unref(core).transcriptFontSize.value,
             "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => unref(core).transcriptFontSize.value = $event),
@@ -26224,11 +26616,11 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
             max: 28,
             step: 2
           }, null, 8, ["modelValue", "label"]),
-          createBaseVNode("div", _hoisted_8$1, [
+          createBaseVNode("div", _hoisted_7$2, [
             createBaseVNode("label", {
               class: "subtitle-toggle-label",
               for: unref(partialsToggleId)
-            }, toDisplayString(unref(t2)("live.showPartials")), 9, _hoisted_9),
+            }, toDisplayString(unref(t2)("live.showPartials")), 9, _hoisted_8$1),
             createVNode(unref(SwitchToggle), {
               id: unref(partialsToggleId),
               "model-value": unref(core).live.partialsVisible.value,
@@ -26236,24 +26628,24 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
             }, null, 8, ["id", "model-value"])
           ])
         ])) : createCommentVNode("", true),
-        unref(core).subtitle && !unref(isMobile) ? (openBlock(), createElementBlock("section", _hoisted_10, [
-          createBaseVNode("h2", _hoisted_11, toDisplayString(unref(t2)("sidebar.subtitle")), 1),
-          createBaseVNode("div", _hoisted_12, [
+        unref(core).subtitle && !unref(isMobile) ? (openBlock(), createElementBlock("section", _hoisted_9, [
+          createBaseVNode("h2", _hoisted_10, toDisplayString(unref(t2)("sidebar.subtitle")), 1),
+          createBaseVNode("div", _hoisted_11, [
             createBaseVNode("label", {
               class: "subtitle-toggle-label",
               for: unref(subtitleToggleId)
-            }, toDisplayString(unref(t2)("subtitle.show")), 9, _hoisted_13),
+            }, toDisplayString(unref(t2)("subtitle.show")), 9, _hoisted_12),
             createVNode(unref(SwitchToggle), {
               id: unref(subtitleToggleId),
-              modelValue: unref(core).subtitle.isVisible.value,
-              "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => unref(core).subtitle.isVisible.value = $event)
-            }, null, 8, ["id", "modelValue"])
+              "model-value": unref(core).subtitle.isVisible.value,
+              "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => unref(core).subtitle?.setVisible($event))
+            }, null, 8, ["id", "model-value"])
           ])
         ])) : createCommentVNode("", true),
-        unref(core).live && unref(core).live.ttsAvailable ? (openBlock(), createElementBlock("section", _hoisted_14, [
-          createBaseVNode("h2", _hoisted_15, toDisplayString(unref(t2)("sidebar.voicePlayback")), 1),
-          createBaseVNode("div", _hoisted_16, [
-            createBaseVNode("span", _hoisted_17, toDisplayString(unref(t2)("voicePlayback.enable")), 1),
+        unref(core).live && unref(core).live.ttsAvailable ? (openBlock(), createElementBlock("section", _hoisted_13, [
+          createBaseVNode("h2", _hoisted_14, toDisplayString(unref(t2)("sidebar.voicePlayback")), 1),
+          createBaseVNode("div", _hoisted_15, [
+            createBaseVNode("span", _hoisted_16, toDisplayString(unref(t2)("voicePlayback.enable")), 1),
             createVNode(unref(SwitchToggle), {
               "model-value": unref(core).live.ttsEnabled.value,
               disabled: !ttsReady.value,
@@ -26265,11 +26657,11 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
           }, toDisplayString(ttsHint.value), 3)
         ])) : createCommentVNode("", true),
         activeService.value && generations.value.length ? (openBlock(), createElementBlock("section", {
-          key: 5,
+          key: 6,
           class: normalizeClass(["sidebar-section", { "sidebar-section--busy": serviceBusy.value }])
         }, [
-          createBaseVNode("h2", _hoisted_18, toDisplayString(unref(t2)("sidebar.history")), 1),
-          createBaseVNode("ul", _hoisted_19, [
+          createBaseVNode("h2", _hoisted_17, toDisplayString(unref(t2)("sidebar.history")), 1),
+          createBaseVNode("ul", _hoisted_18, [
             (openBlock(true), createElementBlock(Fragment, null, renderList(generations.value, (gen) => {
               return openBlock(), createElementBlock("li", {
                 key: gen.generationId,
@@ -26296,11 +26688,11 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
                   default: withCtx(() => [
                     createBaseVNode("time", {
                       datetime: new Date(gen.createdAt).toISOString()
-                    }, toDisplayString(unref(dateFormat).format(gen.createdAt)), 9, _hoisted_20)
+                    }, toDisplayString(unref(dateFormat).format(gen.createdAt)), 9, _hoisted_19)
                   ]),
                   _: 2
                 }, 1032, ["current", "disabled", "onSelect"]),
-                gen.generationId === currentGenerationId.value && versions.value.length ? (openBlock(), createElementBlock("ul", _hoisted_21, [
+                gen.generationId === currentGenerationId.value && versions.value.length ? (openBlock(), createElementBlock("ul", _hoisted_20, [
                   (openBlock(true), createElementBlock(Fragment, null, renderList(versions.value, (v2) => {
                     return openBlock(), createElementBlock("li", {
                       key: v2.versionNumber
@@ -26314,7 +26706,7 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
                         trailing: withCtx(() => [
                           createBaseVNode("time", {
                             datetime: new Date(v2.createdAt).toISOString()
-                          }, toDisplayString(unref(dateFormat).format(v2.createdAt)), 9, _hoisted_22)
+                          }, toDisplayString(unref(dateFormat).format(v2.createdAt)), 9, _hoisted_21)
                         ]),
                         default: withCtx(() => [
                           createTextVNode(" v" + toDisplayString(v2.versionNumber) + " ", 1)
@@ -26328,9 +26720,9 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
             }), 128))
           ])
         ], 2)) : createCommentVNode("", true),
-        __props.showSpeakers && __props.speakers.length ? (openBlock(), createElementBlock("section", _hoisted_23, [
-          createBaseVNode("h2", _hoisted_24, toDisplayString(unref(t2)("sidebar.speakers")), 1),
-          createBaseVNode("ul", _hoisted_25, [
+        __props.showTranscriptionSections && __props.speakers.length ? (openBlock(), createElementBlock("section", _hoisted_22, [
+          createBaseVNode("h2", _hoisted_23, toDisplayString(unref(t2)("sidebar.speakers")), 1),
+          createBaseVNode("ul", _hoisted_24, [
             (openBlock(true), createElementBlock(Fragment, null, renderList(__props.speakers, (speaker) => {
               return openBlock(), createElementBlock("li", {
                 key: speaker.id,
@@ -26347,7 +26739,7 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
                   "aria-label": unref(t2)("sidebar.renameSpeaker"),
                   onCommit: ($event) => onRename(speaker.id, $event)
                 }, null, 8, ["model-value", "placeholder", "disabled", "aria-label", "onCommit"]),
-                canEditSpeakers.value && __props.speakers.length > 1 ? (openBlock(), createBlock(unref(_sfc_main$E), {
+                canEditSpeakers.value && __props.speakers.length > 1 ? (openBlock(), createBlock(unref(_sfc_main$I), {
                   key: 0,
                   "speaker-name": speaker.name,
                   onMerge: ($event) => onOpenMerge(speaker.id)
@@ -26356,13 +26748,13 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
             }), 128))
           ])
         ])) : createCommentVNode("", true),
-        __props.showThemeToggle ? (openBlock(), createElementBlock("section", _hoisted_26, [
-          createBaseVNode("h2", _hoisted_27, toDisplayString(unref(t2)("sidebar.appearance")), 1),
-          createBaseVNode("div", _hoisted_28, [
+        __props.showThemeToggle ? (openBlock(), createElementBlock("section", _hoisted_25, [
+          createBaseVNode("h2", _hoisted_26, toDisplayString(unref(t2)("sidebar.appearance")), 1),
+          createBaseVNode("div", _hoisted_27, [
             createBaseVNode("label", {
               class: "subtitle-toggle-label",
               for: unref(darkThemeToggleId)
-            }, toDisplayString(unref(t2)("theme.highContrast")), 9, _hoisted_29),
+            }, toDisplayString(unref(t2)("theme.highContrast")), 9, _hoisted_28),
             createVNode(unref(SwitchToggle), {
               id: unref(darkThemeToggleId),
               "model-value": unref(core).theme.value === "dark",
@@ -26371,18 +26763,18 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
           ])
         ])) : createCommentVNode("", true),
         canEditSpeakers.value ? (openBlock(), createBlock(MergeDialog, {
-          key: 8,
+          key: 9,
           open: mergeOpen.value,
           "onUpdate:open": _cache[4] || (_cache[4] = ($event) => mergeOpen.value = $event),
           "from-speaker-id": mergeFromId.value
         }, null, 8, ["open", "from-speaker-id"])) : createCommentVNode("", true)
-      ]);
+      ], 2);
     };
   }
 });
-const _style_0$k = "\n.speaker-sidebar[data-v-a5fd0c02] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-lg);\n  padding: var(--spacing-lg);\n  border-left: 1px solid var(--color-border);\n  background-color: var(--color-surface);\n  overflow-y: auto;\n}\n.sidebar-section[data-v-a5fd0c02] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-sm);\n}\n.sidebar-title[data-v-a5fd0c02] {\n  font-size: var(--font-size-sm);\n  font-weight: 600;\n  color: var(--color-text-muted);\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n}\n.speaker-list[data-v-a5fd0c02] {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xs);\n}\n.speaker-item[data-v-a5fd0c02] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm);\n  padding: var(--spacing-sm);\n  border-radius: var(--radius-md);\n  transition: background-color var(--transition-duration);\n}\n.speaker-item[data-v-a5fd0c02]:hover {\n  background-color: var(--color-surface-hover);\n}\n.speaker-name[data-v-a5fd0c02] {\n  flex: 1;\n  font-size: var(--font-size-sm);\n  font-weight: 500;\n  color: var(--color-text-primary);\n}\n.subtitle-toggle[data-v-a5fd0c02] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: var(--spacing-sm);\n  border-radius: var(--radius-md);\n}\n.subtitle-toggle-label[data-v-a5fd0c02] {\n  font-size: var(--font-size-sm);\n  color: var(--color-text-primary);\n}\nlabel.subtitle-toggle-label[data-v-a5fd0c02] {\n  cursor: pointer;\n}\n.voice-playback-hint[data-v-a5fd0c02] {\n  padding: 0 var(--spacing-sm);\n  font-size: var(--font-size-xs);\n  color: var(--color-text-muted);\n}\n.voice-playback-hint--warning[data-v-a5fd0c02] {\n  color: var(--color-danger);\n}\n\n/* ── History (LLM generations + versions) ──────────────────────────── */\n.sidebar-section--busy[data-v-a5fd0c02] {\n  opacity: 0.6;\n  pointer-events: none;\n}\n.history-list[data-v-a5fd0c02] {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xs);\n  margin: 0;\n  padding: 0;\n}\n.history-generation[data-v-a5fd0c02] {\n  display: flex;\n  flex-direction: column;\n}\n.history-generation__status--completed[data-v-a5fd0c02] {\n  color: var(--color-success);\n}\n.history-generation__status--error[data-v-a5fd0c02] {\n  color: var(--color-danger, #d33);\n}\n.history-generation__status--processing[data-v-a5fd0c02],\n.history-generation__status--queued[data-v-a5fd0c02] {\n  color: var(--color-primary);\n}\n.history-version-list[data-v-a5fd0c02] {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin: var(--spacing-xs) 0 0 var(--spacing-md);\n  padding: 0;\n  border-left: 1px solid var(--color-border);\n}\n\n/* Nudge nested version rows off the connecting border line. */\n.history-version-list[data-v-a5fd0c02] .selectable-list-item {\n  margin-left: var(--spacing-xs);\n}\n@media (max-width: 767px) {\n.speaker-sidebar[data-v-a5fd0c02] {\n    border-left: none;\n}\n.sidebar-section--selector[data-v-a5fd0c02] {\n    display: none;\n}\n}\n";
-const SpeakerSidebar = /* @__PURE__ */ _export_sfc(_sfc_main$n, [["styles", [_style_0$k]], ["__scopeId", "data-v-a5fd0c02"]]);
-const _sfc_main$m = /* @__PURE__ */ defineComponent({
+const _style_0$m = "\n.speaker-sidebar[data-v-72ec0a8c] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-lg);\n  padding: var(--spacing-lg);\n  border-left: 1px solid var(--color-border);\n  background-color: var(--color-surface);\n  overflow-y: auto;\n}\n.sidebar-section[data-v-72ec0a8c] {\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-sm);\n}\n.sidebar-title[data-v-72ec0a8c] {\n  font-size: var(--font-size-sm);\n  font-weight: 600;\n  color: var(--color-text-muted);\n  text-transform: uppercase;\n  letter-spacing: 0.05em;\n}\n\n/* The other sections stay mounted (their state survives the search) but\n   leave the sidebar to the results, which then fill its height. */\n.speaker-sidebar--searching > .sidebar-section[data-v-72ec0a8c]:not(.sidebar-section--search) {\n  display: none;\n}\n.speaker-sidebar--searching > .sidebar-section--search[data-v-72ec0a8c] {\n  flex: 1;\n  min-height: 0;\n}\n.speaker-list[data-v-72ec0a8c] {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xs);\n}\n.speaker-item[data-v-72ec0a8c] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-sm);\n  padding: var(--spacing-sm);\n  border-radius: var(--radius-md);\n  transition: background-color var(--transition-duration);\n}\n.speaker-item[data-v-72ec0a8c]:hover {\n  background-color: var(--color-surface-hover);\n}\n.speaker-name[data-v-72ec0a8c] {\n  flex: 1;\n  font-size: var(--font-size-sm);\n  font-weight: 500;\n  color: var(--color-text-primary);\n}\n.subtitle-toggle[data-v-72ec0a8c] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: var(--spacing-sm);\n  border-radius: var(--radius-md);\n}\n.subtitle-toggle-label[data-v-72ec0a8c] {\n  font-size: var(--font-size-sm);\n  color: var(--color-text-primary);\n}\nlabel.subtitle-toggle-label[data-v-72ec0a8c] {\n  cursor: pointer;\n}\n.voice-playback-hint[data-v-72ec0a8c] {\n  padding: 0 var(--spacing-sm);\n  font-size: var(--font-size-xs);\n  color: var(--color-text-muted);\n}\n.voice-playback-hint--warning[data-v-72ec0a8c] {\n  color: var(--color-danger);\n}\n\n/* ── History (LLM generations + versions) ──────────────────────────── */\n.sidebar-section--busy[data-v-72ec0a8c] {\n  opacity: 0.6;\n  pointer-events: none;\n}\n.history-list[data-v-72ec0a8c] {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: var(--spacing-xs);\n  margin: 0;\n  padding: 0;\n}\n.history-generation[data-v-72ec0a8c] {\n  display: flex;\n  flex-direction: column;\n}\n.history-generation__status--completed[data-v-72ec0a8c] {\n  color: var(--color-success);\n}\n.history-generation__status--error[data-v-72ec0a8c] {\n  color: var(--color-danger, #d33);\n}\n.history-generation__status--processing[data-v-72ec0a8c],\n.history-generation__status--queued[data-v-72ec0a8c] {\n  color: var(--color-primary);\n}\n.history-version-list[data-v-72ec0a8c] {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  margin: var(--spacing-xs) 0 0 var(--spacing-md);\n  padding: 0;\n  border-left: 1px solid var(--color-border);\n}\n\n/* Nudge nested version rows off the connecting border line. */\n.history-version-list[data-v-72ec0a8c] .selectable-list-item {\n  margin-left: var(--spacing-xs);\n}\n@media (max-width: 767px) {\n.speaker-sidebar[data-v-72ec0a8c] {\n    border-left: none;\n}\n.sidebar-section--selector[data-v-72ec0a8c] {\n    display: none;\n}\n}\n";
+const SpeakerSidebar = /* @__PURE__ */ _export_sfc(_sfc_main$p, [["styles", [_style_0$m]], ["__scopeId", "data-v-72ec0a8c"]]);
+const _sfc_main$o = /* @__PURE__ */ defineComponent({
   __name: "SidebarDrawer",
   props: {
     "open": { type: Boolean, ...{ required: true } },
@@ -26431,10 +26823,10 @@ const _sfc_main$m = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$k = ["aria-label"];
+const _hoisted_1$m = ["aria-label"];
 const _hoisted_2$g = { class: "selection-count" };
 const _hoisted_3$d = { class: "selection-actions" };
-const _sfc_main$l = /* @__PURE__ */ defineComponent({
+const _sfc_main$n = /* @__PURE__ */ defineComponent({
   __name: "SelectionActionBar",
   setup(__props) {
     const selection = useTurnSelection();
@@ -26478,18 +26870,18 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
             _: 1
           })
         ])
-      ], 8, _hoisted_1$k)) : createCommentVNode("", true);
+      ], 8, _hoisted_1$m)) : createCommentVNode("", true);
     };
   }
 });
-const _style_0$j = "\n.selection-bar[data-v-9bad1410] {\n  flex-shrink: 0;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: var(--spacing-xs) var(--spacing-lg);\n  /* No backdrop-filter: it forces a WebRender backdrop render target sized to\n     the content behind, a heavy GPU-memory cost on long transcripts. The\n     semi-opaque glass background stays legible without the blur. */\n  background: var(--glass-background);\n  border-bottom: 1px solid var(--color-border);\n  animation: bar-slide-down-9bad1410 var(--transition-duration) ease;\n}\n.selection-count[data-v-9bad1410] {\n  font-size: var(--font-size-sm);\n  font-weight: 600;\n  color: var(--color-primary);\n}\n.selection-actions[data-v-9bad1410] {\n  display: flex;\n  gap: var(--spacing-xs);\n}\n@keyframes bar-slide-down-9bad1410 {\nfrom {\n    opacity: 0;\n    translate: 0 -4px;\n}\nto {\n    opacity: 1;\n    translate: 0 0;\n}\n}\n@media (prefers-reduced-motion: reduce) {\n.selection-bar[data-v-9bad1410] {\n    animation: none;\n}\n}\n@media (max-width: 767px) {\n.selection-bar[data-v-9bad1410] {\n    padding: var(--spacing-xs) var(--spacing-md);\n    flex-wrap: wrap;\n    gap: var(--spacing-xs);\n}\n}\n";
-const SelectionActionBar = /* @__PURE__ */ _export_sfc(_sfc_main$l, [["styles", [_style_0$j]], ["__scopeId", "data-v-9bad1410"]]);
-const _hoisted_1$j = { class: "editor-layout" };
+const _style_0$l = "\n.selection-bar[data-v-9bad1410] {\n  flex-shrink: 0;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: var(--spacing-xs) var(--spacing-lg);\n  /* No backdrop-filter: it forces a WebRender backdrop render target sized to\n     the content behind, a heavy GPU-memory cost on long transcripts. The\n     semi-opaque glass background stays legible without the blur. */\n  background: var(--glass-background);\n  border-bottom: 1px solid var(--color-border);\n  animation: bar-slide-down-9bad1410 var(--transition-duration) ease;\n}\n.selection-count[data-v-9bad1410] {\n  font-size: var(--font-size-sm);\n  font-weight: 600;\n  color: var(--color-primary);\n}\n.selection-actions[data-v-9bad1410] {\n  display: flex;\n  gap: var(--spacing-xs);\n}\n@keyframes bar-slide-down-9bad1410 {\nfrom {\n    opacity: 0;\n    translate: 0 -4px;\n}\nto {\n    opacity: 1;\n    translate: 0 0;\n}\n}\n@media (prefers-reduced-motion: reduce) {\n.selection-bar[data-v-9bad1410] {\n    animation: none;\n}\n}\n@media (max-width: 767px) {\n.selection-bar[data-v-9bad1410] {\n    padding: var(--spacing-xs) var(--spacing-md);\n    flex-wrap: wrap;\n    gap: var(--spacing-xs);\n}\n}\n";
+const SelectionActionBar = /* @__PURE__ */ _export_sfc(_sfc_main$n, [["styles", [_style_0$l]], ["__scopeId", "data-v-9bad1410"]]);
+const _hoisted_1$l = { class: "editor-layout" };
 const _hoisted_2$f = {
-  key: 7,
+  key: 8,
   class: "mobile-selectors"
 };
-const _sfc_main$k = /* @__PURE__ */ defineComponent({
+const _sfc_main$m = /* @__PURE__ */ defineComponent({
   __name: "Layout",
   props: {
     showHeader: { type: Boolean, default: true },
@@ -26584,7 +26976,7 @@ const _sfc_main$k = /* @__PURE__ */ defineComponent({
       core.activeChannel.value?.setActiveTranslation(translationId);
     }
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$j, [
+      return openBlock(), createElementBlock("div", _hoisted_1$l, [
         props.showHeader ? (openBlock(), createBlock(Header, {
           key: 0,
           title: unref(core).title.value,
@@ -26605,7 +26997,7 @@ const _sfc_main$k = /* @__PURE__ */ defineComponent({
           ]),
           _: 3
         }, 8, ["title", "date", "duration", "speaker-count", "is-mobile", "can-ask", "can-undo", "can-redo"])) : createCommentVNode("", true),
-        createVNode(_sfc_main$A, {
+        createVNode(_sfc_main$E, {
           "model-value": activeTab.value,
           "show-verbatim": props.showVerbatim,
           "onUpdate:modelValue": _cache[4] || (_cache[4] = (tab) => shownPanels.value = [tab])
@@ -26641,12 +27033,12 @@ const _sfc_main$k = /* @__PURE__ */ defineComponent({
             "selected-channel-id": unref(core).activeChannelId.value,
             translations: translations.value,
             "selected-translation-id": activeTranslationId.value,
-            "show-speakers": showTranscription.value,
+            "show-transcription-sections": showTranscription.value,
             "show-theme-toggle": props.showThemeToggle,
             "onUpdate:selectedChannelId": onChannelChange,
             "onUpdate:selectedTranslationId": onTranslationChange
-          }, null, 8, ["speakers", "channels", "selected-channel-id", "translations", "selected-translation-id", "show-speakers", "show-theme-toggle"])) : createCommentVNode("", true),
-          unref(isMobile) && panels.value.length === 1 ? (openBlock(), createBlock(_sfc_main$m, {
+          }, null, 8, ["speakers", "channels", "selected-channel-id", "translations", "selected-translation-id", "show-transcription-sections", "show-theme-toggle"])) : createCommentVNode("", true),
+          unref(isMobile) && panels.value.length === 1 ? (openBlock(), createBlock(_sfc_main$o, {
             key: 1,
             open: unref(core).sidebarOpen.value,
             "onUpdate:open": _cache[6] || (_cache[6] = ($event) => unref(core).setSidebarOpen($event))
@@ -26658,11 +27050,11 @@ const _sfc_main$k = /* @__PURE__ */ defineComponent({
                 "selected-channel-id": unref(core).activeChannelId.value,
                 translations: translations.value,
                 "selected-translation-id": activeTranslationId.value,
-                "show-speakers": showTranscription.value,
+                "show-transcription-sections": showTranscription.value,
                 "show-theme-toggle": props.showThemeToggle,
                 "onUpdate:selectedChannelId": onChannelChange,
                 "onUpdate:selectedTranslationId": onTranslationChange
-              }, null, 8, ["speakers", "channels", "selected-channel-id", "translations", "selected-translation-id", "show-speakers", "show-theme-toggle"])
+              }, null, 8, ["speakers", "channels", "selected-channel-id", "translations", "selected-translation-id", "show-transcription-sections", "show-theme-toggle"])
             ]),
             _: 1
           }, 8, ["open"])) : createCommentVNode("", true)
@@ -26675,16 +27067,17 @@ const _sfc_main$k = /* @__PURE__ */ defineComponent({
         ]) : createCommentVNode("", true),
         unref(core).subtitle?.isVisible.value && !unref(isMobile) && !unref(core).subtitle.isFullscreen.value ? (openBlock(), createBlock(resolveDynamicComponent(unref(core).components.subtitleBanner), { key: 3 })) : createCommentVNode("", true),
         unref(core).subtitle?.isFullscreen.value ? (openBlock(), createBlock(resolveDynamicComponent(unref(core).components.subtitleFullscreen), { key: 4 })) : createCommentVNode("", true),
-        unref(core).components.noticeDialog && unref(core).notice?.isOpen.value ? (openBlock(), createBlock(resolveDynamicComponent(unref(core).components.noticeDialog), { key: 5 })) : createCommentVNode("", true),
-        chatOffered.value && !!unref(core).chat ? (openBlock(), createBlock(resolveDynamicComponent(unref(core).components.chatDrawer), { key: 6 })) : createCommentVNode("", true),
+        unref(core).subtitle?.detachedWindow.value ? (openBlock(), createBlock(resolveDynamicComponent(unref(core).components.subtitlePip), { key: 5 })) : createCommentVNode("", true),
+        unref(core).components.noticeDialog && unref(core).notice?.isOpen.value ? (openBlock(), createBlock(resolveDynamicComponent(unref(core).components.noticeDialog), { key: 6 })) : createCommentVNode("", true),
+        chatOffered.value && !!unref(core).chat ? (openBlock(), createBlock(resolveDynamicComponent(unref(core).components.chatDrawer), { key: 7 })) : createCommentVNode("", true),
         unref(isMobile) && (channels.value.length > 1 || translations.value.length > 1) ? (openBlock(), createElementBlock("div", _hoisted_2$f, [
-          channels.value.length > 1 ? (openBlock(), createBlock(_sfc_main$q, {
+          channels.value.length > 1 ? (openBlock(), createBlock(_sfc_main$u, {
             key: 0,
             channels: channels.value,
             "selected-channel-id": unref(core).activeChannelId.value,
             "onUpdate:selectedChannelId": onChannelChange
           }, null, 8, ["channels", "selected-channel-id"])) : createCommentVNode("", true),
-          translations.value.length > 1 ? (openBlock(), createBlock(_sfc_main$p, {
+          translations.value.length > 1 ? (openBlock(), createBlock(_sfc_main$r, {
             key: 1,
             translations: translations.value,
             "selected-translation-id": activeTranslationId.value,
@@ -26695,20 +27088,20 @@ const _sfc_main$k = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$i = "\n.editor-layout[data-v-a6a650b1] {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  overflow: hidden;\n  background-color: var(--color-background);\n}\n.editor-body[data-v-a6a650b1] {\n  display: grid;\n  grid-template-columns: 1fr var(--sidebar-width);\n  flex: 1;\n  min-height: 0;\n}\n\n/* Split mode: two panels already share the body between them, no room (or\n   need) for the speaker sidebar too — see Layout's panels/isSplit state. */\n.editor-body--no-sidebar[data-v-a6a650b1] {\n  grid-template-columns: 1fr;\n}\n.editor-body__panels[data-v-a6a650b1] {\n  display: flex;\n  min-width: 0;\n  min-height: 0;\n}\n.editor-body__panels[data-v-a6a650b1] > * {\n  flex: 1;\n  min-width: 0;\n}\n.editor-body__panels--split[data-v-a6a650b1] > * + * {\n  border-left: 1px solid var(--color-border);\n}\n.mobile-selectors[data-v-a6a650b1] {\n  display: flex;\n  gap: var(--spacing-sm);\n  padding: var(--spacing-sm) var(--spacing-md);\n  border-top: 1px solid var(--color-border);\n  background-color: var(--color-surface);\n  flex-shrink: 0;\n  box-shadow: var(--shadow-md);\n  align-items: end;\n}\n.mobile-selectors[data-v-a6a650b1] > * {\n  flex: 1;\n  min-width: 0;\n}\n@media (max-width: 767px) {\n.editor-body[data-v-a6a650b1] {\n    grid-template-columns: 1fr;\n}\n}\n";
-const Layout = /* @__PURE__ */ _export_sfc(_sfc_main$k, [["styles", [_style_0$i]], ["__scopeId", "data-v-a6a650b1"]]);
-const _hoisted_1$i = {
+const _style_0$k = "\n.editor-layout[data-v-572cf306] {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  overflow: hidden;\n  background-color: var(--color-background);\n}\n.editor-body[data-v-572cf306] {\n  display: grid;\n  grid-template-columns: 1fr var(--sidebar-width);\n  flex: 1;\n  min-height: 0;\n}\n\n/* Split mode: two panels already share the body between them, no room (or\n   need) for the speaker sidebar too — see Layout's panels/isSplit state. */\n.editor-body--no-sidebar[data-v-572cf306] {\n  grid-template-columns: 1fr;\n}\n.editor-body__panels[data-v-572cf306] {\n  display: flex;\n  min-width: 0;\n  min-height: 0;\n}\n.editor-body__panels[data-v-572cf306] > * {\n  flex: 1;\n  min-width: 0;\n}\n.editor-body__panels--split[data-v-572cf306] > * + * {\n  border-left: 1px solid var(--color-border);\n}\n.mobile-selectors[data-v-572cf306] {\n  display: flex;\n  gap: var(--spacing-sm);\n  padding: var(--spacing-sm) var(--spacing-md);\n  border-top: 1px solid var(--color-border);\n  background-color: var(--color-surface);\n  flex-shrink: 0;\n  box-shadow: var(--shadow-md);\n  align-items: end;\n}\n.mobile-selectors[data-v-572cf306] > * {\n  flex: 1;\n  min-width: 0;\n}\n@media (max-width: 767px) {\n.editor-body[data-v-572cf306] {\n    grid-template-columns: 1fr;\n}\n}\n";
+const Layout = /* @__PURE__ */ _export_sfc(_sfc_main$m, [["styles", [_style_0$k]], ["__scopeId", "data-v-572cf306"]]);
+const _hoisted_1$k = {
   class: "editor-loading",
   role: "status",
   "aria-live": "polite"
 };
 const _hoisted_2$e = { class: "editor-loading__label" };
-const _sfc_main$j = /* @__PURE__ */ defineComponent({
+const _sfc_main$l = /* @__PURE__ */ defineComponent({
   __name: "EditorLoadingOverlay",
   setup(__props) {
     const { t: t2 } = useI18n();
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$i, [
+      return openBlock(), createElementBlock("div", _hoisted_1$k, [
         _cache[0] || (_cache[0] = createBaseVNode("span", {
           class: "editor-loading__spinner",
           "aria-hidden": "true"
@@ -26718,9 +27111,9 @@ const _sfc_main$j = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$h = "\n.editor-loading[data-v-f56c39db] {\n  position: absolute;\n  inset: 0;\n  z-index: 20;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: var(--spacing-md);\n  /* Opaque so the half-built layout never flashes behind while collab syncs.\n     No backdrop-filter: it is banned in this package (WebRender GTT freeze). */\n  background-color: var(--color-background);\n  color: var(--color-text-secondary);\n  font-family: var(--font-family);\n  font-size: var(--font-size-sm);\n}\n.editor-loading__spinner[data-v-f56c39db] {\n  width: 32px;\n  height: 32px;\n  border: 3px solid var(--color-border);\n  border-top-color: var(--color-primary);\n  border-radius: 50%;\n  animation: editor-loading-spin-f56c39db 0.8s linear infinite;\n}\n@keyframes editor-loading-spin-f56c39db {\nto {\n    transform: rotate(360deg);\n}\n}\n@media (prefers-reduced-motion: reduce) {\n.editor-loading__spinner[data-v-f56c39db] {\n    animation: none;\n}\n}\n";
-const EditorLoadingOverlay = /* @__PURE__ */ _export_sfc(_sfc_main$j, [["styles", [_style_0$h]], ["__scopeId", "data-v-f56c39db"]]);
-const _hoisted_1$h = {
+const _style_0$j = "\n.editor-loading[data-v-f56c39db] {\n  position: absolute;\n  inset: 0;\n  z-index: 20;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: var(--spacing-md);\n  /* Opaque so the half-built layout never flashes behind while collab syncs.\n     No backdrop-filter: it is banned in this package (WebRender GTT freeze). */\n  background-color: var(--color-background);\n  color: var(--color-text-secondary);\n  font-family: var(--font-family);\n  font-size: var(--font-size-sm);\n}\n.editor-loading__spinner[data-v-f56c39db] {\n  width: 32px;\n  height: 32px;\n  border: 3px solid var(--color-border);\n  border-top-color: var(--color-primary);\n  border-radius: 50%;\n  animation: editor-loading-spin-f56c39db 0.8s linear infinite;\n}\n@keyframes editor-loading-spin-f56c39db {\nto {\n    transform: rotate(360deg);\n}\n}\n@media (prefers-reduced-motion: reduce) {\n.editor-loading__spinner[data-v-f56c39db] {\n    animation: none;\n}\n}\n";
+const EditorLoadingOverlay = /* @__PURE__ */ _export_sfc(_sfc_main$l, [["styles", [_style_0$j]], ["__scopeId", "data-v-f56c39db"]]);
+const _hoisted_1$j = {
   class: "editor-error",
   role: "alert"
 };
@@ -26729,7 +27122,7 @@ const _hoisted_3$c = {
   key: 0,
   class: "editor-error__detail"
 };
-const _sfc_main$i = /* @__PURE__ */ defineComponent({
+const _sfc_main$k = /* @__PURE__ */ defineComponent({
   __name: "EditorErrorOverlay",
   props: {
     message: { type: [String, null] }
@@ -26737,7 +27130,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
   setup(__props) {
     const { t: t2 } = useI18n();
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$h, [
+      return openBlock(), createElementBlock("div", _hoisted_1$j, [
         createVNode(unref(EditorIcon), {
           name: "warning",
           size: 40,
@@ -26749,8 +27142,8 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$g = "\n.editor-error[data-v-eefc2d23] {\n  position: absolute;\n  inset: 0;\n  z-index: 20;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: var(--spacing-sm);\n  padding: var(--spacing-xl);\n  text-align: center;\n  /* Opaque so the half-built layout never shows behind. No backdrop-filter:\n     it is banned in this package (WebRender GTT freeze). */\n  background-color: var(--color-background);\n  font-family: var(--font-family);\n}\n.editor-error__icon[data-v-eefc2d23] {\n  color: var(--color-danger);\n}\n.editor-error__title[data-v-eefc2d23] {\n  margin: 0;\n  font-size: var(--font-size-lg);\n  font-weight: 600;\n  color: var(--color-text-primary);\n}\n.editor-error__detail[data-v-eefc2d23] {\n  margin: 0;\n  font-size: var(--font-size-sm);\n  color: var(--color-text-muted);\n}\n";
-const EditorErrorOverlay = /* @__PURE__ */ _export_sfc(_sfc_main$i, [["styles", [_style_0$g]], ["__scopeId", "data-v-eefc2d23"]]);
+const _style_0$i = "\n.editor-error[data-v-eefc2d23] {\n  position: absolute;\n  inset: 0;\n  z-index: 20;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: var(--spacing-sm);\n  padding: var(--spacing-xl);\n  text-align: center;\n  /* Opaque so the half-built layout never shows behind. No backdrop-filter:\n     it is banned in this package (WebRender GTT freeze). */\n  background-color: var(--color-background);\n  font-family: var(--font-family);\n}\n.editor-error__icon[data-v-eefc2d23] {\n  color: var(--color-danger);\n}\n.editor-error__title[data-v-eefc2d23] {\n  margin: 0;\n  font-size: var(--font-size-lg);\n  font-weight: 600;\n  color: var(--color-text-primary);\n}\n.editor-error__detail[data-v-eefc2d23] {\n  margin: 0;\n  font-size: var(--font-size-sm);\n  color: var(--color-text-muted);\n}\n";
+const EditorErrorOverlay = /* @__PURE__ */ _export_sfc(_sfc_main$k, [["styles", [_style_0$i]], ["__scopeId", "data-v-eefc2d23"]]);
 const READY_TIMEOUT_MS = 2e4;
 function useEditorReady(core) {
   const isLoading = /* @__PURE__ */ ref(true);
@@ -26784,8 +27177,8 @@ function useEditorReady(core) {
   });
   return { isLoading, error };
 }
-const _hoisted_1$g = ["data-theme"];
-const _sfc_main$h = /* @__PURE__ */ defineComponent({
+const _hoisted_1$i = ["data-theme"];
+const _sfc_main$j = /* @__PURE__ */ defineComponent({
   __name: "TranscriptUI",
   props: {
     locale: { default: "fr", type: String },
@@ -26835,11 +27228,11 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
           key: 1,
           message: unref(error)
         }, null, 8, ["message"])) : unref(isLoading) ? (openBlock(), createBlock(EditorLoadingOverlay, { key: 2 })) : createCommentVNode("", true)
-      ], 12, _hoisted_1$g);
+      ], 12, _hoisted_1$i);
     };
   }
 });
-const _style_0$f = `
+const _style_0$h = `
 /* NOT fonts.css: a @font-face declared inside a shadow root isn't reliably
  * applied by browsers (document.fonts never registers it) — dead weight in
  * the webcomponent bundle specifically, which always runs shadow-DOM'd. The
@@ -26873,6 +27266,9 @@ const _style_0$f = `
  *   --color-switch-border    Outline of a switch and of its knob
  *   --color-success          Completed / copied states
  *   --color-warning          In-progress, degraded states
+ *   --color-search-match     Background of a search match in the text
+ *   --color-search-current   Background of the current search match
+ *   --color-search-marker    Search match markers on the waveform
  *
  * Typography, spacing, radius, and shadows are also overridable.
  *
@@ -26921,6 +27317,11 @@ const _style_0$f = `
   --color-switch-border: #6c757d;
   --color-success: #2e7d32;
   --color-warning: #ed6c02;
+  /* Text keeps its own colour over these: text-primary reads 14:1 on the
+     match, 10.5:1 on the current one. The marker is a graphic: 3.6:1. */
+  --color-search-match: #ffec99;
+  --color-search-current: #ffc078;
+  --color-search-marker: #e8590c;
 
   /* Typography */
   --font-family:
@@ -27012,6 +27413,10 @@ const _style_0$f = `
   --color-switch-border: #ffffff;
   --color-success: #66bb6a;
   --color-warning: #ffa726;
+  /* text-primary reads 7.6:1 on the match, 5.7:1 on the current one. */
+  --color-search-match: #5c4600;
+  --color-search-current: #8a4b00;
+  --color-search-marker: #ffa94d;
 
   /* --color-white and --color-black keep their literal meaning: they name a
      colour, not a role (the checkmark on a primary fill stays white). */
@@ -27154,6 +27559,43 @@ to {
     0 1px 4px rgba(0, 0, 0, 0.1);
 }
 
+/* Search markers (plugin-audio's useSearchMarkers): zero-length regions.
+   A ::part rule outranks wavesurfer's inline style, so the marker look is
+   set here. A marker is a tick on the lower part of the waveform, never a
+   full-height line like the playback cursor: the two must not differ by
+   colour alone. The current match gets a full-height, thicker line. They
+   let clicks through to the waveform: a marker is a hint, the results list
+   is where a match is picked. */
+.transcript-ui-waveform-container ::part(search-marker) {
+  top: 55%;
+  height: 45%;
+  border-top: none;
+  border-bottom: none;
+  border-left: 2px solid var(--color-search-marker);
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+.transcript-ui-waveform-container ::part(search-marker-current) {
+  top: 0;
+  height: 100%;
+  border-left-width: 4px;
+}
+
+/* Search matches in the transcript (CSS Custom Highlight API, see core's
+   useSearchHighlights): no element is added to the text. Only a few
+   properties apply to a highlight — the current match is also underlined, so
+   it never rests on colour alone. */
+::highlight(transcript-search-match) {
+  background-color: var(--color-search-match);
+  color: var(--color-text-primary);
+}
+::highlight(transcript-search-current) {
+  background-color: var(--color-search-current);
+  color: var(--color-text-primary);
+  text-decoration: underline 2px;
+}
+
 /* Turn nodes use \`content-visibility: auto\` for long-document perf, which
    implies paint containment and clips any overflow to the turn's box. The
    speaker popover floats out of the turn, so it gets cut off at the turn's
@@ -27231,7 +27673,7 @@ section.turn:has([data-state="open"]) {
   height: 100%;
 }
 `;
-const TranscriptUI = /* @__PURE__ */ _export_sfc(_sfc_main$h, [["styles", [_style_0$f]]]);
+const TranscriptUI = /* @__PURE__ */ _export_sfc(_sfc_main$j, [["styles", [_style_0$h]]]);
 function mapApiTurns(apiTurns) {
   return apiTurns.map((t2) => {
     const words = wordsFromApi$2(t2.turn_id, t2.words);
@@ -27649,14 +28091,14 @@ function createLivePlugin(options = {}) {
     }
   };
 }
-const _hoisted_1$f = { class: "player-controls" };
+const _hoisted_1$h = { class: "player-controls" };
 const _hoisted_2$c = { class: "controls-left" };
 const _hoisted_3$b = { class: "controls-time" };
 const _hoisted_4$8 = { class: "time-display" };
 const _hoisted_5$7 = { class: "time-display" };
 const _hoisted_6$6 = { class: "controls-right" };
 const _hoisted_7$1 = ["value", "aria-label", "disabled"];
-const _sfc_main$g = /* @__PURE__ */ defineComponent({
+const _sfc_main$i = /* @__PURE__ */ defineComponent({
   __name: "AudioPlayerControls",
   props: {
     isPlaying: { type: Boolean },
@@ -27677,7 +28119,7 @@ const _sfc_main$g = /* @__PURE__ */ defineComponent({
       emit2("update:volume", parseFloat(target.value));
     }
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$f, [
+      return openBlock(), createElementBlock("div", _hoisted_1$h, [
         createBaseVNode("div", _hoisted_2$c, [
           createVNode(unref(Button), {
             variant: "transparent",
@@ -27786,8 +28228,8 @@ const _sfc_main$g = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$e = "\n.player-controls[data-v-fb293305] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-md);\n  padding: var(--spacing-xs) var(--spacing-lg);\n  height: 44px;\n}\n.controls-left[data-v-fb293305] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n}\n.controls-time[data-v-fb293305] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xxs);\n  font-family: var(--font-family-mono);\n  font-size: var(--font-size-sm);\n  color: var(--color-text-muted);\n  user-select: none;\n}\n.time-separator[data-v-fb293305] {\n  color: var(--color-text-muted);\n  opacity: 0.5;\n}\n.controls-right[data-v-fb293305] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n  margin-left: auto;\n}\n.volume-group[data-v-fb293305] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n}\n.volume-slider[data-v-fb293305] {\n  width: 80px;\n  height: 4px;\n  accent-color: var(--color-primary);\n  cursor: pointer;\n}\n.volume-slider[data-v-fb293305]:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n.play-button[data-v-fb293305] {\n  width: 40px;\n  height: 40px;\n}\n.speed-button[data-v-fb293305] {\n  font-size: var(--font-size-sm);\n  font-family: var(--font-family-mono);\n}\n@media (max-width: 767px) {\n.skip-button[data-v-fb293305] {\n    display: none;\n}\n.volume-slider[data-v-fb293305] {\n    display: none;\n}\n.player-controls[data-v-fb293305] {\n    padding: var(--spacing-xs) var(--spacing-md);\n    gap: var(--spacing-sm);\n}\n}\n";
-const AudioPlayerControls = /* @__PURE__ */ _export_sfc(_sfc_main$g, [["styles", [_style_0$e]], ["__scopeId", "data-v-fb293305"]]);
+const _style_0$g = "\n.player-controls[data-v-fb293305] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-md);\n  padding: var(--spacing-xs) var(--spacing-lg);\n  height: 44px;\n}\n.controls-left[data-v-fb293305] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n}\n.controls-time[data-v-fb293305] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xxs);\n  font-family: var(--font-family-mono);\n  font-size: var(--font-size-sm);\n  color: var(--color-text-muted);\n  user-select: none;\n}\n.time-separator[data-v-fb293305] {\n  color: var(--color-text-muted);\n  opacity: 0.5;\n}\n.controls-right[data-v-fb293305] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n  margin-left: auto;\n}\n.volume-group[data-v-fb293305] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n}\n.volume-slider[data-v-fb293305] {\n  width: 80px;\n  height: 4px;\n  accent-color: var(--color-primary);\n  cursor: pointer;\n}\n.volume-slider[data-v-fb293305]:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n.play-button[data-v-fb293305] {\n  width: 40px;\n  height: 40px;\n}\n.speed-button[data-v-fb293305] {\n  font-size: var(--font-size-sm);\n  font-family: var(--font-family-mono);\n}\n@media (max-width: 767px) {\n.skip-button[data-v-fb293305] {\n    display: none;\n}\n.volume-slider[data-v-fb293305] {\n    display: none;\n}\n.player-controls[data-v-fb293305] {\n    padding: var(--spacing-xs) var(--spacing-md);\n    gap: var(--spacing-sm);\n}\n}\n";
+const AudioPlayerControls = /* @__PURE__ */ _export_sfc(_sfc_main$i, [["styles", [_style_0$g]], ["__scopeId", "data-v-fb293305"]]);
 function t$1(t2, e3, i2, n2) {
   return new (i2 || (i2 = Promise))((function(s2, r2) {
     function o2(t3) {
@@ -29428,6 +29870,60 @@ class d2 extends e2 {
     this.clearRegions(), super.destroy(), this.regionsContainer.remove();
   }
 }
+const CURRENT_PART = "search-marker-current";
+function useSearchMarkers(regions, isReady) {
+  const core = useCore();
+  const search = core.search;
+  if (!search) return;
+  let markers = /* @__PURE__ */ new Map();
+  let currentId = null;
+  function sync() {
+    const plugin = regions.value;
+    const shown = plugin && isReady.value && search.isVisible.value;
+    const wanted = shown ? search.matches.value : [];
+    const next2 = /* @__PURE__ */ new Map();
+    for (const match of wanted) {
+      if (match.time === null) continue;
+      const marker = markers.get(match.id) ?? addMarker(plugin, match);
+      if (marker.start !== match.time) {
+        marker.setOptions({ start: match.time, end: match.time });
+      }
+      next2.set(match.id, marker);
+    }
+    for (const [id, marker] of markers) if (!next2.has(id)) marker.remove();
+    markers = next2;
+    markCurrent();
+  }
+  function markCurrent() {
+    const id = search.currentMatch.value?.id ?? null;
+    if (currentId !== null) {
+      markers.get(currentId)?.element?.part.remove(CURRENT_PART);
+    }
+    if (id !== null) markers.get(id)?.element?.part.add(CURRENT_PART);
+    currentId = id;
+  }
+  function reset() {
+    markers = /* @__PURE__ */ new Map();
+    currentId = null;
+    sync();
+  }
+  watch(regions, reset);
+  watch([isReady, search.matches, search.isVisible], sync, { immediate: true });
+  watch(search.currentMatch, markCurrent);
+  onBeforeUnmount(() => {
+    for (const marker of markers.values()) marker.remove();
+    markers = /* @__PURE__ */ new Map();
+  });
+}
+function addMarker(plugin, match) {
+  const marker = plugin.addRegion({
+    start: match.time,
+    drag: false,
+    resize: false
+  });
+  marker.element?.part.add("search-marker");
+  return marker;
+}
 const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
 function useAudioPlayer(options) {
   const { containerRef, audioSrc } = options;
@@ -29693,6 +30189,7 @@ function useAudioPlayer(options) {
     },
     { immediate: true }
   );
+  useSearchMarkers(regions, isReady);
   audio.setSeekHandler(seekTo);
   audio.setPauseHandler(pause);
   onBeforeUnmount(() => {
@@ -29723,8 +30220,8 @@ function useAudioPlayer(options) {
     toggleMute
   };
 }
-const _hoisted_1$e = { class: "audio-player" };
-const _sfc_main$f = /* @__PURE__ */ defineComponent({
+const _hoisted_1$g = { class: "audio-player" };
+const _sfc_main$h = /* @__PURE__ */ defineComponent({
   __name: "AudioPlayer",
   props: {
     audioSrc: { type: String }
@@ -29754,7 +30251,7 @@ const _sfc_main$f = /* @__PURE__ */ defineComponent({
     });
     __expose({ seekTo, pause });
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("footer", _hoisted_1$e, [
+      return openBlock(), createElementBlock("footer", _hoisted_1$g, [
         createBaseVNode("div", {
           ref_key: "waveformRef",
           ref: waveformRef,
@@ -29779,8 +30276,8 @@ const _sfc_main$f = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$d = "\n.audio-player[data-v-580c393d] {\n  border-top: 1px solid var(--color-border);\n  background-color: var(--color-surface);\n  flex-shrink: 0;\n}\n.transcript-ui-waveform-container[data-v-580c393d] {\n  min-height: 32px;\n}\n.transcript-ui-waveform-container--loading[data-v-580c393d] {\n  background: linear-gradient(\n    90deg,\n    var(--color-border-light, var(--color-border)) 25%,\n    var(--color-border) 50%,\n    var(--color-border-light, var(--color-border)) 75%\n  );\n  background-size: 200% 100%;\n  animation: shimmer-580c393d 1.5s ease-in-out infinite;\n  border-radius: var(--radius-sm);\n}\n@keyframes shimmer-580c393d {\n0% {\n    background-position: 200% 0;\n}\n100% {\n    background-position: -200% 0;\n}\n}\n@media (prefers-reduced-motion: reduce) {\n.transcript-ui-waveform-container--loading[data-v-580c393d] {\n    animation: none;\n}\n}\n";
-const AudioPlayer = /* @__PURE__ */ _export_sfc(_sfc_main$f, [["styles", [_style_0$d]], ["__scopeId", "data-v-580c393d"]]);
+const _style_0$f = "\n.audio-player[data-v-580c393d] {\n  border-top: 1px solid var(--color-border);\n  background-color: var(--color-surface);\n  flex-shrink: 0;\n}\n.transcript-ui-waveform-container[data-v-580c393d] {\n  min-height: 32px;\n}\n.transcript-ui-waveform-container--loading[data-v-580c393d] {\n  background: linear-gradient(\n    90deg,\n    var(--color-border-light, var(--color-border)) 25%,\n    var(--color-border) 50%,\n    var(--color-border-light, var(--color-border)) 75%\n  );\n  background-size: 200% 100%;\n  animation: shimmer-580c393d 1.5s ease-in-out infinite;\n  border-radius: var(--radius-sm);\n}\n@keyframes shimmer-580c393d {\n0% {\n    background-position: 200% 0;\n}\n100% {\n    background-position: -200% 0;\n}\n}\n@media (prefers-reduced-motion: reduce) {\n.transcript-ui-waveform-container--loading[data-v-580c393d] {\n    animation: none;\n}\n}\n";
+const AudioPlayer = /* @__PURE__ */ _export_sfc(_sfc_main$h, [["styles", [_style_0$f]], ["__scopeId", "data-v-580c393d"]]);
 const { findActiveWord, firstWordStart, lastWordEnd } = utils;
 const WORD_TRACK_INTERVAL = 0.05;
 function createAudioPlugin(options = {}) {
@@ -29889,6 +30386,171 @@ function createAudioPlugin(options = {}) {
     }
   };
 }
+const _hoisted_1$f = { class: "subtitle-options__toggle" };
+const _hoisted_2$b = ["for"];
+const _hoisted_3$a = {
+  key: 0,
+  class: "subtitle-options__toggle"
+};
+const _hoisted_4$7 = ["for"];
+const _sfc_main$g = /* @__PURE__ */ defineComponent({
+  __name: "SubtitleOptions",
+  props: {
+    fontSize: { type: Number },
+    watermarkDisplay: { type: Boolean },
+    watermarkPinned: { type: Boolean },
+    showWatermarkSettings: { type: Boolean }
+  },
+  emits: ["update:fontSize", "update:watermarkDisplay", "update:watermarkPinned"],
+  setup(__props, { emit: __emit }) {
+    const emit2 = __emit;
+    const { t: t2 } = useI18n();
+    const watermarkDisplayId = useId$1();
+    const watermarkPinnedId = useId$1();
+    const eventsInsideOptions = /* @__PURE__ */ new WeakSet();
+    function rememberEventInsideOptions(event) {
+      eventsInsideOptions.add(event);
+    }
+    function keepOpenOnEventInsideOptions(event) {
+      if (eventsInsideOptions.has(event.detail.originalEvent)) {
+        event.preventDefault();
+      }
+    }
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock("div", {
+        class: "subtitle-options",
+        onPointerdown: rememberEventInsideOptions,
+        onFocusin: rememberEventInsideOptions
+      }, [
+        createVNode(unref(PopoverRoot_default), null, {
+          default: withCtx(() => [
+            createVNode(unref(PopoverTrigger_default), { "as-child": "" }, {
+              default: withCtx(() => [
+                createVNode(unref(Button), {
+                  variant: "transparent",
+                  icon: "a-large-small",
+                  label: unref(t2)("subtitle.options")
+                }, null, 8, ["label"])
+              ]),
+              _: 1
+            }),
+            createVNode(unref(PopoverPortal_default), { disabled: "" }, {
+              default: withCtx(() => [
+                createVNode(unref(PopoverContent_default), {
+                  class: "subtitle-options__panel",
+                  "position-strategy": "absolute",
+                  side: "top",
+                  align: "end",
+                  "side-offset": 4,
+                  onInteractOutside: keepOpenOnEventInsideOptions
+                }, {
+                  default: withCtx(() => [
+                    createVNode(unref(RangeSlider), {
+                      "model-value": __props.fontSize,
+                      label: unref(t2)("subtitle.fontSize"),
+                      min: 20,
+                      max: 80,
+                      step: 2,
+                      "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => emit2("update:fontSize", $event))
+                    }, null, 8, ["model-value", "label"]),
+                    __props.showWatermarkSettings ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+                      createBaseVNode("div", _hoisted_1$f, [
+                        createBaseVNode("label", { for: unref(watermarkDisplayId) }, toDisplayString(unref(t2)("subtitle.showWatermark")), 9, _hoisted_2$b),
+                        createVNode(unref(SwitchToggle), {
+                          id: unref(watermarkDisplayId),
+                          "model-value": __props.watermarkDisplay,
+                          "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => emit2("update:watermarkDisplay", $event))
+                        }, null, 8, ["id", "model-value"])
+                      ]),
+                      __props.watermarkDisplay ? (openBlock(), createElementBlock("div", _hoisted_3$a, [
+                        createBaseVNode("label", { for: unref(watermarkPinnedId) }, toDisplayString(unref(t2)("subtitle.pinWatermark")), 9, _hoisted_4$7),
+                        createVNode(unref(SwitchToggle), {
+                          id: unref(watermarkPinnedId),
+                          "model-value": __props.watermarkPinned,
+                          "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => emit2("update:watermarkPinned", $event))
+                        }, null, 8, ["id", "model-value"])
+                      ])) : createCommentVNode("", true)
+                    ], 64)) : createCommentVNode("", true)
+                  ]),
+                  _: 1
+                })
+              ]),
+              _: 1
+            })
+          ]),
+          _: 1
+        })
+      ], 32);
+    };
+  }
+});
+const _style_0$e = "\n.transcript-ui-root .subtitle-options__panel {\n  display: flex;\n  flex-direction: column;\n  min-width: 260px;\n  padding: var(--spacing-xs);\n  background-color: var(--color-surface);\n  border: 1px solid var(--color-border);\n  border-radius: var(--radius-md);\n  box-shadow: 0 8px 24px\n    color-mix(in srgb, var(--color-text-primary) 15%, transparent);\n  z-index: var(--z-dropdown);\n}\n.transcript-ui-root .subtitle-options__toggle {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--spacing-md);\n  padding: var(--spacing-sm);\n  font-size: var(--font-size-sm);\n  color: var(--color-text-primary);\n}\n.transcript-ui-root .subtitle-options__toggle label {\n  cursor: pointer;\n}\n";
+const SubtitleOptions = /* @__PURE__ */ _export_sfc(_sfc_main$g, [["styles", [_style_0$e]]]);
+const _hoisted_1$e = { class: "subtitle-banner-bar" };
+const _hoisted_2$a = ["id"];
+const _hoisted_3$9 = { class: "subtitle-banner-bar__actions" };
+const _sfc_main$f = /* @__PURE__ */ defineComponent({
+  __name: "SubtitleBannerBar",
+  props: {
+    titleId: { type: String },
+    fontSize: { type: Number },
+    watermarkDisplay: { type: Boolean },
+    watermarkPinned: { type: Boolean },
+    showWatermarkSettings: { type: Boolean },
+    canDetach: { type: Boolean },
+    detached: { type: Boolean }
+  },
+  emits: ["update:fontSize", "update:watermarkDisplay", "update:watermarkPinned", "detach", "attach", "fullscreen"],
+  setup(__props, { emit: __emit }) {
+    const props = __props;
+    const emit2 = __emit;
+    const { t: t2 } = useI18n();
+    function toggleDetached() {
+      if (props.detached) emit2("attach");
+      else emit2("detach");
+    }
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock("header", _hoisted_1$e, [
+        createBaseVNode("h2", {
+          id: __props.titleId,
+          class: "subtitle-banner-bar__title"
+        }, [
+          createVNode(unref(EditorIcon), {
+            name: "captions",
+            size: 16
+          }),
+          createTextVNode(" " + toDisplayString(unref(t2)("subtitle.title")), 1)
+        ], 8, _hoisted_2$a),
+        createBaseVNode("div", _hoisted_3$9, [
+          createVNode(SubtitleOptions, {
+            "font-size": __props.fontSize,
+            "watermark-display": __props.watermarkDisplay,
+            "watermark-pinned": __props.watermarkPinned,
+            "show-watermark-settings": __props.showWatermarkSettings,
+            "onUpdate:fontSize": _cache[0] || (_cache[0] = ($event) => emit2("update:fontSize", $event)),
+            "onUpdate:watermarkDisplay": _cache[1] || (_cache[1] = ($event) => emit2("update:watermarkDisplay", $event)),
+            "onUpdate:watermarkPinned": _cache[2] || (_cache[2] = ($event) => emit2("update:watermarkPinned", $event))
+          }, null, 8, ["font-size", "watermark-display", "watermark-pinned", "show-watermark-settings"]),
+          __props.canDetach || __props.detached ? (openBlock(), createBlock(unref(Button), {
+            key: 0,
+            variant: "transparent",
+            icon: __props.detached ? "panel-bottom" : "picture-in-picture-2",
+            label: __props.detached ? unref(t2)("subtitle.attach") : unref(t2)("subtitle.detach"),
+            onClick: toggleDetached
+          }, null, 8, ["icon", "label"])) : createCommentVNode("", true),
+          createVNode(unref(Button), {
+            variant: "transparent",
+            icon: "maximize",
+            label: unref(t2)("subtitle.fullscreen"),
+            onClick: _cache[3] || (_cache[3] = ($event) => emit2("fullscreen"))
+          }, null, 8, ["label"])
+        ])
+      ]);
+    };
+  }
+});
+const _style_0$d = "\n.subtitle-banner-bar[data-v-40838ae3] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--spacing-md);\n  padding: var(--spacing-xxs) var(--spacing-sm);\n  background-color: var(--color-surface);\n  border-top: 1px solid var(--color-border);\n}\n.subtitle-banner-bar__title[data-v-40838ae3] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n  margin: 0;\n  font-size: var(--font-size-xs);\n  font-weight: 600;\n  color: var(--color-text-primary);\n}\n.subtitle-banner-bar__actions[data-v-40838ae3] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n}\n";
+const SubtitleBannerBar = /* @__PURE__ */ _export_sfc(_sfc_main$f, [["styles", [_style_0$d]], ["__scopeId", "data-v-40838ae3"]]);
 class Diff {
   diff(oldStr, newStr, options = {}) {
     let callback;
@@ -30280,9 +30942,10 @@ class SubtitleDrawer {
   // Sizes the bitmap in device pixels so text stays sharp on high-density
   // screens, then scales the context back so callers keep drawing in CSS
   // pixels. Assigning canvas.width resets the context, hence the transform
-  // being set again on every call.
+  // being set again on every call. The ratio is the canvas's own window's:
+  // a detached (picture-in-picture) window may sit on another screen.
   resizeBitmap() {
-    const pixelRatio = window.devicePixelRatio || 1;
+    const pixelRatio = this.canvas.ownerDocument.defaultView?.devicePixelRatio || 1;
     this.width = this.canvas.clientWidth;
     this.height = this.canvas.clientHeight;
     this.canvas.width = Math.round(this.width * pixelRatio);
@@ -30507,157 +31170,6 @@ function useWatermarkCycle(api) {
   onBeforeUnmount(clearTimers);
   return { visible };
 }
-const _hoisted_1$d = { class: "subtitle-options__toggle" };
-const _hoisted_2$b = ["for"];
-const _hoisted_3$a = {
-  key: 0,
-  class: "subtitle-options__toggle"
-};
-const _hoisted_4$7 = ["for"];
-const _sfc_main$e = /* @__PURE__ */ defineComponent({
-  __name: "SubtitleOptions",
-  props: {
-    fontSize: { type: Number },
-    watermarkDisplay: { type: Boolean },
-    watermarkPinned: { type: Boolean },
-    showWatermarkSettings: { type: Boolean }
-  },
-  emits: ["update:fontSize", "update:watermarkDisplay", "update:watermarkPinned"],
-  setup(__props, { emit: __emit }) {
-    const emit2 = __emit;
-    const { t: t2 } = useI18n();
-    const watermarkDisplayId = useId$1();
-    const watermarkPinnedId = useId$1();
-    const eventsInsideOptions = /* @__PURE__ */ new WeakSet();
-    function rememberEventInsideOptions(event) {
-      eventsInsideOptions.add(event);
-    }
-    function keepOpenOnEventInsideOptions(event) {
-      if (eventsInsideOptions.has(event.detail.originalEvent)) {
-        event.preventDefault();
-      }
-    }
-    return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", {
-        class: "subtitle-options",
-        onPointerdown: rememberEventInsideOptions,
-        onFocusin: rememberEventInsideOptions
-      }, [
-        createVNode(unref(PopoverRoot_default), null, {
-          default: withCtx(() => [
-            createVNode(unref(PopoverTrigger_default), { "as-child": "" }, {
-              default: withCtx(() => [
-                createVNode(unref(Button), {
-                  variant: "transparent",
-                  icon: "a-large-small",
-                  label: unref(t2)("subtitle.options")
-                }, null, 8, ["label"])
-              ]),
-              _: 1
-            }),
-            createVNode(unref(PopoverPortal_default), { disabled: "" }, {
-              default: withCtx(() => [
-                createVNode(unref(PopoverContent_default), {
-                  class: "subtitle-options__panel",
-                  "position-strategy": "absolute",
-                  side: "top",
-                  align: "end",
-                  "side-offset": 4,
-                  onInteractOutside: keepOpenOnEventInsideOptions
-                }, {
-                  default: withCtx(() => [
-                    createVNode(unref(RangeSlider), {
-                      "model-value": __props.fontSize,
-                      label: unref(t2)("subtitle.fontSize"),
-                      min: 20,
-                      max: 80,
-                      step: 2,
-                      "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => emit2("update:fontSize", $event))
-                    }, null, 8, ["model-value", "label"]),
-                    __props.showWatermarkSettings ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-                      createBaseVNode("div", _hoisted_1$d, [
-                        createBaseVNode("label", { for: unref(watermarkDisplayId) }, toDisplayString(unref(t2)("subtitle.showWatermark")), 9, _hoisted_2$b),
-                        createVNode(unref(SwitchToggle), {
-                          id: unref(watermarkDisplayId),
-                          "model-value": __props.watermarkDisplay,
-                          "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => emit2("update:watermarkDisplay", $event))
-                        }, null, 8, ["id", "model-value"])
-                      ]),
-                      __props.watermarkDisplay ? (openBlock(), createElementBlock("div", _hoisted_3$a, [
-                        createBaseVNode("label", { for: unref(watermarkPinnedId) }, toDisplayString(unref(t2)("subtitle.pinWatermark")), 9, _hoisted_4$7),
-                        createVNode(unref(SwitchToggle), {
-                          id: unref(watermarkPinnedId),
-                          "model-value": __props.watermarkPinned,
-                          "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => emit2("update:watermarkPinned", $event))
-                        }, null, 8, ["id", "model-value"])
-                      ])) : createCommentVNode("", true)
-                    ], 64)) : createCommentVNode("", true)
-                  ]),
-                  _: 1
-                })
-              ]),
-              _: 1
-            })
-          ]),
-          _: 1
-        })
-      ], 32);
-    };
-  }
-});
-const _style_0$c = "\n.transcript-ui-root .subtitle-options__panel {\n  display: flex;\n  flex-direction: column;\n  min-width: 260px;\n  padding: var(--spacing-xs);\n  background-color: var(--color-surface);\n  border: 1px solid var(--color-border);\n  border-radius: var(--radius-md);\n  box-shadow: 0 8px 24px\n    color-mix(in srgb, var(--color-text-primary) 15%, transparent);\n  z-index: var(--z-dropdown);\n}\n.transcript-ui-root .subtitle-options__toggle {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--spacing-md);\n  padding: var(--spacing-sm);\n  font-size: var(--font-size-sm);\n  color: var(--color-text-primary);\n}\n.transcript-ui-root .subtitle-options__toggle label {\n  cursor: pointer;\n}\n";
-const SubtitleOptions = /* @__PURE__ */ _export_sfc(_sfc_main$e, [["styles", [_style_0$c]]]);
-const _hoisted_1$c = { class: "subtitle-banner-bar" };
-const _hoisted_2$a = ["id"];
-const _hoisted_3$9 = { class: "subtitle-banner-bar__actions" };
-const _sfc_main$d = /* @__PURE__ */ defineComponent({
-  __name: "SubtitleBannerBar",
-  props: {
-    titleId: { type: String },
-    fontSize: { type: Number },
-    watermarkDisplay: { type: Boolean },
-    watermarkPinned: { type: Boolean },
-    showWatermarkSettings: { type: Boolean }
-  },
-  emits: ["update:fontSize", "update:watermarkDisplay", "update:watermarkPinned", "fullscreen"],
-  setup(__props, { emit: __emit }) {
-    const emit2 = __emit;
-    const { t: t2 } = useI18n();
-    return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("header", _hoisted_1$c, [
-        createBaseVNode("h2", {
-          id: __props.titleId,
-          class: "subtitle-banner-bar__title"
-        }, [
-          createVNode(unref(EditorIcon), {
-            name: "captions",
-            size: 16
-          }),
-          createTextVNode(" " + toDisplayString(unref(t2)("subtitle.title")), 1)
-        ], 8, _hoisted_2$a),
-        createBaseVNode("div", _hoisted_3$9, [
-          createVNode(SubtitleOptions, {
-            "font-size": __props.fontSize,
-            "watermark-display": __props.watermarkDisplay,
-            "watermark-pinned": __props.watermarkPinned,
-            "show-watermark-settings": __props.showWatermarkSettings,
-            "onUpdate:fontSize": _cache[0] || (_cache[0] = ($event) => emit2("update:fontSize", $event)),
-            "onUpdate:watermarkDisplay": _cache[1] || (_cache[1] = ($event) => emit2("update:watermarkDisplay", $event)),
-            "onUpdate:watermarkPinned": _cache[2] || (_cache[2] = ($event) => emit2("update:watermarkPinned", $event))
-          }, null, 8, ["font-size", "watermark-display", "watermark-pinned", "show-watermark-settings"]),
-          createVNode(unref(Button), {
-            variant: "transparent",
-            icon: "maximize",
-            label: unref(t2)("subtitle.fullscreen"),
-            onClick: _cache[3] || (_cache[3] = ($event) => emit2("fullscreen"))
-          }, null, 8, ["label"])
-        ])
-      ]);
-    };
-  }
-});
-const _style_0$b = "\n.subtitle-banner-bar[data-v-1b4bb726] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--spacing-md);\n  padding: var(--spacing-xxs) var(--spacing-sm);\n  background-color: var(--color-surface);\n  border-top: 1px solid var(--color-border);\n}\n.subtitle-banner-bar__title[data-v-1b4bb726] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n  margin: 0;\n  font-size: var(--font-size-xs);\n  font-weight: 600;\n  color: var(--color-text-primary);\n}\n.subtitle-banner-bar__actions[data-v-1b4bb726] {\n  display: flex;\n  align-items: center;\n  gap: var(--spacing-xs);\n}\n";
-const SubtitleBannerBar = /* @__PURE__ */ _export_sfc(_sfc_main$d, [["styles", [_style_0$b]], ["__scopeId", "data-v-1b4bb726"]]);
 const TOKEN_RE = /\$(\w+)/g;
 function parseWatermark(content, tokens) {
   const parts = [];
@@ -30682,14 +31194,14 @@ function parseWatermark(content, tokens) {
   }
   return parts;
 }
-const _hoisted_1$b = {
+const _hoisted_1$d = {
   key: 0,
   class: "watermark",
   "aria-hidden": "true"
 };
 const _hoisted_2$9 = ["src", "alt"];
 const _hoisted_3$8 = { key: 1 };
-const _sfc_main$c = /* @__PURE__ */ defineComponent({
+const _sfc_main$e = /* @__PURE__ */ defineComponent({
   __name: "SubtitleWatermark",
   props: {
     visible: { type: Boolean }
@@ -30704,7 +31216,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
     return (_ctx, _cache) => {
       return openBlock(), createBlock(Transition, { name: "watermark" }, {
         default: withCtx(() => [
-          __props.visible && unref(watermark) ? (openBlock(), createElementBlock("div", _hoisted_1$b, [
+          __props.visible && unref(watermark) ? (openBlock(), createElementBlock("div", _hoisted_1$d, [
             (openBlock(true), createElementBlock(Fragment, null, renderList(parts.value, (part, i2) => {
               return openBlock(), createElementBlock(Fragment, { key: i2 }, [
                 part.type === "token" ? (openBlock(), createElementBlock("img", {
@@ -30722,29 +31234,51 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$a = "\n.watermark[data-v-eb604a8e] {\n  position: absolute;\n  right: var(--spacing-md, 16px);\n  bottom: 4px;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25em;\n  font-size: 1.2rem;\n  color: var(--color-white, #fff);\n  pointer-events: none;\n  line-height: 1;\n}\n.watermark__img[data-v-eb604a8e] {\n  height: 1em;\n  vertical-align: middle;\n}\n.watermark-enter-active[data-v-eb604a8e],\n.watermark-leave-active[data-v-eb604a8e] {\n  transition:\n    opacity 0.4s ease,\n    transform 0.4s ease;\n}\n.watermark-enter-from[data-v-eb604a8e],\n.watermark-leave-to[data-v-eb604a8e] {\n  opacity: 0;\n  transform: translate(6px, 6px);\n}\n@media (prefers-reduced-motion: reduce) {\n.watermark-enter-active[data-v-eb604a8e],\n  .watermark-leave-active[data-v-eb604a8e] {\n    transition: opacity 0.01s;\n    transform: none;\n}\n}\n";
-const SubtitleWatermark = /* @__PURE__ */ _export_sfc(_sfc_main$c, [["styles", [_style_0$a]], ["__scopeId", "data-v-eb604a8e"]]);
-const _hoisted_1$a = ["aria-labelledby"];
-const _sfc_main$b = /* @__PURE__ */ defineComponent({
-  __name: "SubtitleBanner",
+const _style_0$c = "\n.watermark[data-v-eb604a8e] {\n  position: absolute;\n  right: var(--spacing-md, 16px);\n  bottom: 4px;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25em;\n  font-size: 1.2rem;\n  color: var(--color-white, #fff);\n  pointer-events: none;\n  line-height: 1;\n}\n.watermark__img[data-v-eb604a8e] {\n  height: 1em;\n  vertical-align: middle;\n}\n.watermark-enter-active[data-v-eb604a8e],\n.watermark-leave-active[data-v-eb604a8e] {\n  transition:\n    opacity 0.4s ease,\n    transform 0.4s ease;\n}\n.watermark-enter-from[data-v-eb604a8e],\n.watermark-leave-to[data-v-eb604a8e] {\n  opacity: 0;\n  transform: translate(6px, 6px);\n}\n@media (prefers-reduced-motion: reduce) {\n.watermark-enter-active[data-v-eb604a8e],\n  .watermark-leave-active[data-v-eb604a8e] {\n    transition: opacity 0.01s;\n    transform: none;\n}\n}\n";
+const SubtitleWatermark = /* @__PURE__ */ _export_sfc(_sfc_main$e, [["styles", [_style_0$c]], ["__scopeId", "data-v-eb604a8e"]]);
+const _hoisted_1$c = { class: "subtitle-stage" };
+const _sfc_main$d = /* @__PURE__ */ defineComponent({
+  __name: "SubtitleStage",
   setup(__props) {
     const core = useCore();
-    const bannerRef = useTemplateRef("banner");
     const canvasRef = useTemplateRef("canvas");
-    const titleId = useId$1();
     const fontSize = computed(() => core.subtitle?.fontSize.value ?? 40);
     const lineHeight = computed(() => 1.2 * fontSize.value);
-    const canvasHeight = computed(() => 2.4 * fontSize.value);
-    const watermark = core.subtitle?.watermark;
-    const showWatermarkSettings = !!watermark && !watermark.readonly;
-    const watermarkDisplay = computed(() => watermark?.display.value ?? false);
-    const watermarkPinned = computed(() => watermark?.pinned.value ?? false);
     useSubtitleScroller({
       canvasRef,
       fontSize,
       lineHeight
     });
-    const { visible: watermarkVisible } = useWatermarkCycle(watermark);
+    const { visible: watermarkVisible } = useWatermarkCycle(core.subtitle?.watermark);
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock("div", _hoisted_1$c, [
+        createBaseVNode("canvas", {
+          ref: "canvas",
+          class: normalizeClass(["subtitle-stage__canvas", { "subtitle-stage__canvas--shrunk": unref(watermarkVisible) }])
+        }, null, 2),
+        createVNode(SubtitleWatermark, { visible: unref(watermarkVisible) }, null, 8, ["visible"])
+      ]);
+    };
+  }
+});
+const _style_0$b = "\n/* Clips the shrunk canvas and anchors the watermark. */\n.subtitle-stage[data-v-36b20e17] {\n  position: relative;\n  background-color: var(--color-black);\n  overflow: hidden;\n}\n.subtitle-stage__canvas[data-v-36b20e17] {\n  display: block;\n  width: 100%;\n  height: 100%;\n  transition: transform 0.4s ease;\n  transform-origin: top center;\n}\n.subtitle-stage__canvas--shrunk[data-v-36b20e17] {\n  transform: scale(0.8) translateY(-8%);\n}\n@media (prefers-reduced-motion: reduce) {\n.subtitle-stage__canvas[data-v-36b20e17] {\n    transition: none;\n}\n}\n";
+const SubtitleStage = /* @__PURE__ */ _export_sfc(_sfc_main$d, [["styles", [_style_0$b]], ["__scopeId", "data-v-36b20e17"]]);
+const _hoisted_1$b = ["aria-labelledby"];
+const _sfc_main$c = /* @__PURE__ */ defineComponent({
+  __name: "SubtitleBanner",
+  setup(__props) {
+    const core = useCore();
+    const { t: t2 } = useI18n();
+    const bannerRef = useTemplateRef("banner");
+    const titleId = useId$1();
+    const fontSize = computed(() => core.subtitle?.fontSize.value ?? 40);
+    const stageHeight = computed(() => 2.4 * fontSize.value);
+    const canDetach = core.subtitle?.canDetach ?? false;
+    const isDetached = computed(() => !!core.subtitle?.detachedWindow.value);
+    const watermark = core.subtitle?.watermark;
+    const showWatermarkSettings = !!watermark && !watermark.readonly;
+    const watermarkDisplay = computed(() => watermark?.display.value ?? false);
+    const watermarkPinned = computed(() => watermark?.pinned.value ?? false);
     function setWatermarkDisplay(display) {
       if (watermark) watermark.display.value = display;
     }
@@ -30777,28 +31311,32 @@ const _sfc_main$b = /* @__PURE__ */ defineComponent({
           "watermark-display": watermarkDisplay.value,
           "watermark-pinned": watermarkPinned.value,
           "show-watermark-settings": unref(showWatermarkSettings),
+          "can-detach": unref(canDetach),
+          detached: isDetached.value,
           "onUpdate:fontSize": _cache[0] || (_cache[0] = ($event) => unref(core).subtitle?.setFontSize($event)),
           "onUpdate:watermarkDisplay": setWatermarkDisplay,
           "onUpdate:watermarkPinned": setWatermarkPinned,
-          onFullscreen: _cache[1] || (_cache[1] = ($event) => unref(core).subtitle?.enterFullscreen())
-        }, null, 8, ["title-id", "font-size", "watermark-display", "watermark-pinned", "show-watermark-settings"]),
-        createBaseVNode("div", {
+          onDetach: _cache[1] || (_cache[1] = ($event) => unref(core).subtitle?.detach()),
+          onAttach: _cache[2] || (_cache[2] = ($event) => unref(core).subtitle?.attach()),
+          onFullscreen: _cache[3] || (_cache[3] = ($event) => unref(core).subtitle?.enterFullscreen())
+        }, null, 8, ["title-id", "font-size", "watermark-display", "watermark-pinned", "show-watermark-settings", "can-detach", "detached"]),
+        isDetached.value ? (openBlock(), createElementBlock("p", {
+          key: 0,
+          class: "subtitle-banner__detached",
+          role: "status",
+          style: normalizeStyle({ height: stageHeight.value + "px" })
+        }, toDisplayString(unref(t2)("subtitle.detached")), 5)) : (openBlock(), createBlock(SubtitleStage, {
+          key: 1,
           class: "subtitle-banner__stage",
-          style: normalizeStyle({ height: canvasHeight.value + "px" })
-        }, [
-          createBaseVNode("canvas", {
-            ref: "canvas",
-            class: normalizeClass(["subtitle-canvas", { "subtitle-canvas--shrunk": unref(watermarkVisible) }])
-          }, null, 2),
-          createVNode(SubtitleWatermark, { visible: unref(watermarkVisible) }, null, 8, ["visible"])
-        ], 4)
-      ], 8, _hoisted_1$a);
+          style: normalizeStyle({ height: stageHeight.value + "px" })
+        }, null, 8, ["style"]))
+      ], 8, _hoisted_1$b);
     };
   }
 });
-const _style_0$9 = "\n.subtitle-banner[data-v-7df9bba6] {\n  position: fixed;\n  bottom: 0;\n  left: 0;\n  right: 0;\n  display: flex;\n  flex-direction: column;\n  z-index: 1001;\n}\n\n/* Clips the shrunk canvas; kept off the banner itself so the options\n   popover can open above the bar. Anchors the watermark. */\n.subtitle-banner__stage[data-v-7df9bba6] {\n  position: relative;\n  flex-shrink: 0;\n  background-color: var(--color-black);\n  overflow: hidden;\n}\n.subtitle-canvas[data-v-7df9bba6] {\n  display: block;\n  width: 100%;\n  height: 100%;\n  transition: transform 0.4s ease;\n  transform-origin: top center;\n}\n.subtitle-canvas--shrunk[data-v-7df9bba6] {\n  transform: scale(0.8) translateY(-8%);\n}\n@media (prefers-reduced-motion: reduce) {\n.subtitle-canvas[data-v-7df9bba6] {\n    transition: none;\n}\n}\n";
-const SubtitleBanner = /* @__PURE__ */ _export_sfc(_sfc_main$b, [["styles", [_style_0$9]], ["__scopeId", "data-v-7df9bba6"]]);
-const _hoisted_1$9 = {
+const _style_0$a = "\n.subtitle-banner[data-v-276dd623] {\n  position: fixed;\n  bottom: 0;\n  left: 0;\n  right: 0;\n  display: flex;\n  flex-direction: column;\n  z-index: 1001;\n}\n.subtitle-banner__stage[data-v-276dd623] {\n  flex-shrink: 0;\n}\n.subtitle-banner__detached[data-v-276dd623] {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n  margin: 0;\n  background-color: var(--color-black);\n  color: var(--color-white);\n  font-size: var(--font-size-sm);\n}\n";
+const SubtitleBanner = /* @__PURE__ */ _export_sfc(_sfc_main$c, [["styles", [_style_0$a]], ["__scopeId", "data-v-276dd623"]]);
+const _hoisted_1$a = {
   ref: "container",
   class: "subtitle-fullscreen"
 };
@@ -30807,7 +31345,7 @@ const _hoisted_3$7 = { class: "subtitle-fullscreen__controls" };
 const _hoisted_4$6 = ["aria-label", "disabled"];
 const _hoisted_5$6 = ["aria-label", "disabled"];
 const _hoisted_6$5 = ["aria-label"];
-const _sfc_main$a = /* @__PURE__ */ defineComponent({
+const _sfc_main$b = /* @__PURE__ */ defineComponent({
   __name: "SubtitleFullscreen",
   setup(__props) {
     const core = useCore();
@@ -30873,7 +31411,7 @@ const _sfc_main$a = /* @__PURE__ */ defineComponent({
       }
     });
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$9, [
+      return openBlock(), createElementBlock("div", _hoisted_1$a, [
         createBaseVNode("div", _hoisted_2$8, [
           createBaseVNode("div", _hoisted_3$7, [
             createBaseVNode("button", {
@@ -30924,7 +31462,7 @@ const _sfc_main$a = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _style_0$8 = `
+const _style_0$9 = `
 /* Fixed to the viewport on its own: when requestFullscreen() is refused
    (iPhone Safari, WebViews), the view must still cover the editor instead of
    sitting as one more flex child of the layout. */
@@ -31024,17 +31562,133 @@ const _style_0$8 = `
 }
 }
 `;
-const SubtitleFullscreen = /* @__PURE__ */ _export_sfc(_sfc_main$a, [["styles", [_style_0$8]], ["__scopeId", "data-v-bd78e651"]]);
+const SubtitleFullscreen = /* @__PURE__ */ _export_sfc(_sfc_main$b, [["styles", [_style_0$9]], ["__scopeId", "data-v-bd78e651"]]);
+const _hoisted_1$9 = {
+  ref: "anchor",
+  hidden: ""
+};
+const PIP_DOCUMENT_STYLES = ":root { font-size: 100%; } body { margin: 0; background-color: var(--color-black); }";
+const _sfc_main$a = /* @__PURE__ */ defineComponent({
+  __name: "SubtitlePip",
+  setup(__props) {
+    const core = useCore();
+    const { t: t2, locale } = useI18n();
+    const anchorRef = useTemplateRef("anchor");
+    const pipDocument = computed(() => core.subtitle?.detachedWindow.value?.document ?? null);
+    function copyStyles(root2, target) {
+      for (const node of root2.querySelectorAll('style, link[rel="stylesheet"]')) {
+        if (node.tagName === "STYLE") {
+          const style = target.createElement("style");
+          style.textContent = (node.textContent ?? "").replace(/:host\b/g, ":root");
+          target.head.append(style);
+        } else {
+          target.head.append(target.importNode(node, true));
+        }
+      }
+      const base = target.createElement("style");
+      base.textContent = PIP_DOCUMENT_STYLES;
+      target.head.append(base);
+    }
+    function copyFontStylesheets(target) {
+      for (const sheet of Array.from(document.styleSheets)) {
+        if (sheet.ownerNode instanceof HTMLLinkElement && isFontStylesheet(sheet)) {
+          target.head.append(target.importNode(sheet.ownerNode, true));
+        }
+      }
+    }
+    function isFontStylesheet(sheet) {
+      try {
+        const rules2 = Array.from(sheet.cssRules);
+        return rules2.length > 0 && rules2.every((rule) => rule instanceof CSSFontFaceRule);
+      } catch {
+        return false;
+      }
+    }
+    function prepareDocument(source, target) {
+      target.title = t2("subtitle.title");
+      target.documentElement.lang = locale.value;
+      const root2 = source.getRootNode();
+      if (root2 !== document) copyFontStylesheets(target);
+      copyStyles(root2, target);
+    }
+    onMounted(() => {
+      if (anchorRef.value && pipDocument.value) prepareDocument(anchorRef.value, pipDocument.value);
+    });
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock(Fragment, null, [
+        createBaseVNode("span", _hoisted_1$9, null, 512),
+        pipDocument.value ? (openBlock(), createBlock(Teleport, {
+          key: 0,
+          to: pipDocument.value.body
+        }, [
+          createVNode(SubtitleStage, { class: "subtitle-pip" })
+        ], 8, ["to"])) : createCommentVNode("", true)
+      ], 64);
+    };
+  }
+});
+const _style_0$8 = "\n.subtitle-pip[data-v-012f51a8] {\n  height: 100vh;\n}\n";
+const SubtitlePip = /* @__PURE__ */ _export_sfc(_sfc_main$a, [["styles", [_style_0$8]], ["__scopeId", "data-v-012f51a8"]]);
+class SubtitlePipWindow {
+  current = /* @__PURE__ */ shallowRef(null);
+  /** Identifies the request awaiting the browser, if any: close() clears it
+   *  so the window that request brings back is closed, not kept. */
+  pendingRequest = null;
+  /** The open window, or null. A computed, not readonly(): readonly() would
+   *  wrap the Window in a proxy, which DOM calls reject. */
+  window = computed(() => this.current.value);
+  /** The browser only opens one from a top-level page, never in an iframe. */
+  static isSupported() {
+    return typeof window !== "undefined" && !!window.documentPictureInPicture && window.top === window;
+  }
+  /** Must be called from a click handler, before any await: the browser
+   *  only opens the window during the click's user activation. */
+  async open(size2) {
+    const pip = window.documentPictureInPicture;
+    if (!pip || this.current.value || this.pendingRequest) return;
+    const request = /* @__PURE__ */ Symbol("pip-request");
+    this.pendingRequest = request;
+    try {
+      const opened = await pip.requestWindow(size2);
+      if (this.pendingRequest !== request) {
+        opened.close();
+        return;
+      }
+      opened.addEventListener("pagehide", () => this.forget(opened), { once: true });
+      this.current.value = opened;
+    } catch (error) {
+      console.error("Subtitle picture-in-picture window refused:", error);
+    } finally {
+      if (this.pendingRequest === request) this.pendingRequest = null;
+    }
+  }
+  /** Also cancels a request still awaiting the browser. */
+  close() {
+    this.pendingRequest = null;
+    const opened = this.current.value;
+    this.current.value = null;
+    opened?.close();
+  }
+  forget(closed) {
+    if (this.current.value === closed) this.current.value = null;
+  }
+}
 const MIN_FONT_SIZE = 20;
 const MAX_FONT_SIZE = 80;
+const PIP_TITLE_BAR_ALLOWANCE = 60;
 function createSubtitlePlugin(options = {}) {
   return {
     name: "subtitle",
-    components: { subtitleBanner: SubtitleBanner, subtitleFullscreen: SubtitleFullscreen },
+    components: {
+      subtitleBanner: SubtitleBanner,
+      subtitleFullscreen: SubtitleFullscreen,
+      subtitlePip: SubtitlePip
+    },
     install(core) {
       const fontSize = /* @__PURE__ */ ref(options.fontSize ?? 40);
       const isVisible = /* @__PURE__ */ ref(options.isVisible ?? false);
       const isFullscreen = /* @__PURE__ */ ref(false);
+      const pipWindow = new SubtitlePipWindow();
       let watermark;
       const unwatchers = [];
       if (options.watermark) {
@@ -31064,13 +31718,31 @@ function createSubtitlePlugin(options = {}) {
         setFontSize(size2) {
           fontSize.value = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, size2));
         },
-        isVisible,
-        isFullscreen,
+        isVisible: /* @__PURE__ */ readonly(isVisible),
+        setVisible(visible) {
+          isVisible.value = visible;
+          if (!visible) pipWindow.close();
+        },
+        isFullscreen: /* @__PURE__ */ readonly(isFullscreen),
+        // Fullscreen and the detached window never coexist.
         enterFullscreen() {
+          pipWindow.close();
           isFullscreen.value = true;
         },
         exitFullscreen() {
           isFullscreen.value = false;
+        },
+        canDetach: SubtitlePipWindow.isSupported(),
+        detachedWindow: pipWindow.window,
+        detach() {
+          isFullscreen.value = false;
+          return pipWindow.open({
+            width: window.screen.availWidth,
+            height: Math.round(2.4 * fontSize.value) + PIP_TITLE_BAR_ALLOWANCE
+          });
+        },
+        attach() {
+          pipWindow.close();
         },
         watermark
       };
@@ -31078,6 +31750,7 @@ function createSubtitlePlugin(options = {}) {
       return () => {
         isVisible.value = false;
         isFullscreen.value = false;
+        pipWindow.close();
         unwatchers.forEach((stop) => stop());
         core.subtitle = void 0;
       };
@@ -31151,6 +31824,233 @@ function createNoticePlugin(options) {
       return () => {
         isOpen.value = false;
         core.notice = void 0;
+      };
+    }
+  };
+}
+const LATIN_DIACRITICS = /[̀-ͯ]/g;
+function normalizeForSearch(text2) {
+  let folded = "";
+  const sourceOffsets = [];
+  let offset2 = 0;
+  for (const char of text2) {
+    const foldedChar = char.charCodeAt(0) < 128 ? char.toLowerCase() : char.toLowerCase().normalize("NFD").replace(LATIN_DIACRITICS, "").normalize("NFC");
+    for (let i2 = 0; i2 < foldedChar.length; i2++) sourceOffsets.push(offset2);
+    folded += foldedChar;
+    offset2 += char.length;
+  }
+  sourceOffsets.push(offset2);
+  return { text: folded, sourceOffsets };
+}
+const CONTEXT_LENGTH = 30;
+function computeMatchExcerpt(text2, charStart, charEnd) {
+  const beforeStart = charStart - CONTEXT_LENGTH;
+  let before = text2.slice(Math.max(0, beforeStart), charStart);
+  if (beforeStart > 0) {
+    const firstSpace = before.indexOf(" ");
+    before = `…${firstSpace === -1 ? before : before.slice(firstSpace + 1)}`;
+  }
+  const afterEnd = charEnd + CONTEXT_LENGTH;
+  let after = text2.slice(charEnd, afterEnd);
+  if (afterEnd < text2.length) {
+    const lastSpace = after.lastIndexOf(" ");
+    after = `${lastSpace <= 0 ? after : after.slice(0, lastSpace)}…`;
+  }
+  return { before, match: text2.slice(charStart, charEnd), after };
+}
+function computeMatchTimes(words, spans) {
+  let wordIndex = 0;
+  return spans.map(({ charStart, charEnd }) => {
+    while (wordIndex < words.length && (words[wordIndex].charEnd ?? 0) <= charStart) {
+      wordIndex++;
+    }
+    const word = words[wordIndex];
+    const overlaps = word?.charStart != null && word.charStart < charEnd;
+    return overlaps ? word.startTime : void 0;
+  });
+}
+function mapFoldedSpanToSource({ sourceOffsets }, foldedStart, foldedEnd) {
+  let end = foldedEnd;
+  while (sourceOffsets[end] === sourceOffsets[end - 1]) end++;
+  return { charStart: sourceOffsets[foldedStart], charEnd: sourceOffsets[end] };
+}
+function findTurnMatches(turn, { plain, folded }, needle, limit) {
+  const spans = [];
+  let at2 = folded.text.indexOf(needle);
+  while (at2 !== -1 && spans.length < limit) {
+    spans.push(mapFoldedSpanToSource(folded, at2, at2 + needle.length));
+    at2 = folded.text.indexOf(needle, at2 + needle.length);
+  }
+  const times = computeMatchTimes(turn.words, spans);
+  return spans.map(({ charStart, charEnd }, i2) => ({
+    id: `${turn.id}:${charStart}`,
+    turnId: turn.id,
+    charStart,
+    charEnd,
+    time: times[i2] ?? turn.startTime ?? null,
+    excerpt: computeMatchExcerpt(plain, charStart, charEnd)
+  }));
+}
+function computeSearchableText(turn) {
+  const plain = computeTurnPlainText$2(turn);
+  return { plain, folded: normalizeForSearch(plain) };
+}
+function computeSearchMatches(turns, query, limit, getSearchableText = computeSearchableText) {
+  const needle = normalizeForSearch(query).text;
+  if (needle.trim() === "") return { matches: [], isTruncated: false };
+  const matches = [];
+  for (const turn of turns) {
+    const remaining = limit + 1 - matches.length;
+    matches.push(
+      ...findTurnMatches(turn, getSearchableText(turn), needle, remaining)
+    );
+    if (matches.length > limit) {
+      return { matches: matches.slice(0, limit), isTruncated: true };
+    }
+  }
+  return { matches, isTruncated: false };
+}
+const MAX_MATCHES = 999;
+class TranscriptSearch {
+  query;
+  matches;
+  isTruncated;
+  currentIndex;
+  currentMatch;
+  isVisible = /* @__PURE__ */ ref(false);
+  #core;
+  #scope;
+  #offTrackChange;
+  /** The match the reader is on, by id: it keeps its place when an edit
+   *  adds or removes matches before it. */
+  #selectedId = /* @__PURE__ */ ref(null);
+  /** Its index when selected: the fallback once the match itself is gone
+   *  (its text was edited away). */
+  #selectedIndex = /* @__PURE__ */ ref(0);
+  /** An initial query whose matches are not there yet (the track content
+   *  is still loading): reveal the first one when it arrives. */
+  #revealWhenMatchesArrive;
+  /** Each turn's text, folded once: a keystroke only changes the query.
+   *  Keyed by the turn object, which the store replaces on every change, so
+   *  an edited turn is folded again and a dropped one is let go. */
+  #searchableTexts = /* @__PURE__ */ new WeakMap();
+  constructor(core, initialQuery) {
+    this.#core = core;
+    this.query = /* @__PURE__ */ ref(initialQuery);
+    this.#scope = effectScope(true);
+    const result = computed(
+      () => computeSearchMatches(
+        computeDisplayedTurns(core),
+        this.query.value,
+        MAX_MATCHES,
+        (turn) => this.#getSearchableText(turn)
+      )
+    );
+    this.matches = computed(() => result.value.matches);
+    this.isTruncated = computed(() => result.value.isTruncated);
+    this.currentIndex = computed(() => this.#computeCurrentIndex());
+    this.currentMatch = computed(
+      () => this.matches.value[this.currentIndex.value] ?? null
+    );
+    this.#revealWhenMatchesArrive = initialQuery.trim() !== "" && this.matches.value.length === 0;
+    this.#scope.run(() => {
+      watch(
+        () => this.matches.value.length > 0,
+        (hasMatches) => this.#revealFirstArrivedMatch(hasMatches)
+      );
+    });
+    this.#offTrackChange = core.on("activeTrack:change", () => {
+      this.#selectFirst();
+    });
+  }
+  setQuery(query) {
+    if (query === this.query.value) return;
+    this.query.value = query;
+    this.#selectFirst();
+    this.#revealWhenMatchesArrive = false;
+    this.#revealCurrent();
+  }
+  select(index) {
+    const match = this.matches.value[index];
+    if (!match) return;
+    this.#selectedId.value = match.id;
+    this.#selectedIndex.value = index;
+    this.#cueAudio(match);
+    this.#revealCurrent();
+  }
+  next() {
+    const count2 = this.matches.value.length;
+    if (count2 === 0) return;
+    this.select((this.currentIndex.value + 1) % count2);
+  }
+  previous() {
+    const count2 = this.matches.value.length;
+    if (count2 === 0) return;
+    this.select((this.currentIndex.value - 1 + count2) % count2);
+  }
+  clear() {
+    this.setQuery("");
+  }
+  // Showing up again (first load, back from another tab, the transcription
+  // panel remounted at the top of the track): bring the reader back to the
+  // current match.
+  setVisible(visible) {
+    if (visible === this.isVisible.value) return;
+    this.isVisible.value = visible;
+    if (visible) this.#revealCurrent();
+  }
+  destroy() {
+    this.#scope.stop();
+    this.#offTrackChange();
+  }
+  #getSearchableText(turn) {
+    let text2 = this.#searchableTexts.get(turn);
+    if (!text2) {
+      text2 = computeSearchableText(turn);
+      this.#searchableTexts.set(turn, text2);
+    }
+    return text2;
+  }
+  #computeCurrentIndex() {
+    const matches = this.matches.value;
+    const id = this.#selectedId.value;
+    const index = id === null ? -1 : matches.findIndex((m2) => m2.id === id);
+    if (index !== -1) return index;
+    return Math.min(this.#selectedIndex.value, Math.max(0, matches.length - 1));
+  }
+  #selectFirst() {
+    this.#selectedId.value = null;
+    this.#selectedIndex.value = 0;
+  }
+  #revealFirstArrivedMatch(hasMatches) {
+    if (!hasMatches || !this.#revealWhenMatchesArrive) return;
+    this.#revealWhenMatchesArrive = false;
+    this.#revealCurrent();
+  }
+  #revealCurrent() {
+    const match = this.currentMatch.value;
+    if (match) this.#core.emit("search:reveal", { match });
+  }
+  // Same gesture as clicking a word: cue the audio there, paused.
+  #cueAudio(match) {
+    const audio = this.#core.audio;
+    if (!audio || match.time === null) return;
+    audio.seekTo(match.time);
+    audio.pause();
+  }
+}
+function computeDisplayedTurns(core) {
+  return core.activeChannel.value?.activeTranslation.value.turns.value ?? [];
+}
+function createSearchPlugin(options = {}) {
+  return {
+    name: "search",
+    install(core) {
+      const search = new TranscriptSearch(core, options.query ?? "");
+      core.search = search;
+      return () => {
+        search.destroy();
+        core.search = void 0;
       };
     }
   };
@@ -33095,12 +33995,13 @@ export {
   createLLMServicesPlugin as d,
   createLivePlugin as e,
   createNoticePlugin as f,
-  createSubtitlePlugin as g,
-  createTranscriptionEditorPlugin as h,
-  mapApiTurns as i,
-  mapWhisperXDocument as j,
+  createSearchPlugin as g,
+  createSubtitlePlugin as h,
+  createTranscriptionEditorPlugin as i,
+  mapApiTurns as j,
+  mapWhisperXDocument as k,
   mapApiDocument as m,
   purify_default as p,
   register as r
 };
-//# sourceMappingURL=index-DKZzhmQC.js.map
+//# sourceMappingURL=index-Cc-BJ4ie.js.map
