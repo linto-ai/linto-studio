@@ -17,6 +17,7 @@ export function buildConversationRequest(draft, service, fileField) {
     serviceName: config.serviceName,
     transcriptionConfig: JSON.stringify(config.config),
     speakerIdentificationCollections: config.speakerIdentificationCollections,
+    hotwordDictionaries: draft.hotwordDictionaryIds,
     lang: config.lang,
     endpoint: config.endpoint,
     tracks: [fileField.file],
