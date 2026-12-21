@@ -24,7 +24,13 @@ export function buildQuickSessionRequest(draft, { profile, service }) {
     selectedProfile: live
       ? { ...profile, translations: draft.translations }
       : null,
-    transcriptionService: offline ? buildServiceConfig(draft, service) : null,
+    // The server reads the dictionaries when the recording is transcribed
+    transcriptionService: offline
+      ? {
+          ...buildServiceConfig(draft, service),
+          hotwordDictionaryIds: draft.hotwordDictionaryIds,
+        }
+      : null,
   })
   return {
     channels: [channel],

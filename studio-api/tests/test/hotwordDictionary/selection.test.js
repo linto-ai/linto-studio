@@ -3,7 +3,7 @@ const mockModel = {
 }
 jest.mock(`${process.cwd()}/lib/mongodb/models`, () => mockModel)
 
-const { readHotwords } = require(
+const { readHotwords, injectHotwords } = require(
   `${process.cwd()}/components/WebServer/controllers/hotwordDictionary/selection`,
 )
 
@@ -62,5 +62,68 @@ describe("readHotwords", () => {
         readHotwords({ hotwordDictionaries: value }, ORG_ID),
       ).rejects.toMatchObject({ status: 400 })
     }
+  })
+})
+
+describe("injectHotwords", () => {
+  beforeEach(() => {
+    mockModel.hotwordDictionaries.getByIdInOrganization.mockImplementation(
+      async (id, organizationId) => {
+        if (organizationId !== ORG_ID || !dictionaries[id]) return []
+        return [dictionaries[id]]
+      },
+    )
+  })
+
+  function recordingTranscription(hotwordDictionaryIds) {
+    return {
+      transcriptionConfig: { language: "fr-FR" },
+      hotwordDictionaryIds,
+    }
+  }
+
+  it("adds the words of the chosen dictionaries to the config, and a copy of each one", async () => {
+    const transcription = recordingTranscription(["products", "people"])
+    await injectHotwords(transcription, ORG_ID)
+    expect(transcription.transcriptionConfig).toEqual({
+      language: "fr-FR",
+      hotwords: ["LinTO", "Ada Lovelace"],
+    })
+    expect(transcription.hotwordDictionaries).toEqual([
+      { name: "Products", words: ["LinTO"] },
+      { name: "People", words: ["linto", "Ada Lovelace"] },
+    ])
+  })
+
+  it("leaves out a dictionary deleted since, or of another organization", async () => {
+    const transcription = recordingTranscription(["missing", "products"])
+    await injectHotwords(transcription, ORG_ID)
+    expect(transcription.transcriptionConfig.hotwords).toEqual(["LinTO"])
+    expect(transcription.hotwordDictionaries).toEqual([
+      { name: "Products", words: ["LinTO"] },
+    ])
+
+    const elsewhere = recordingTranscription(["products"])
+    await injectHotwords(elsewhere, "another")
+    expect(elsewhere).toEqual(recordingTranscription(["products"]))
+  })
+
+  it("changes nothing without a chosen dictionary", async () => {
+    for (const ids of [undefined, []]) {
+      const transcription = recordingTranscription(ids)
+      await injectHotwords(transcription, ORG_ID)
+      expect(transcription).toEqual(recordingTranscription(ids))
+    }
+  })
+
+  it("keeps the copy of an empty dictionary but sends no word", async () => {
+    dictionaries.empty = { name: "Empty", words: [] }
+    const transcription = recordingTranscription(["empty"])
+    await injectHotwords(transcription, ORG_ID)
+    delete dictionaries.empty
+    expect(transcription.transcriptionConfig).toEqual({ language: "fr-FR" })
+    expect(transcription.hotwordDictionaries).toEqual([
+      { name: "Empty", words: [] },
+    ])
   })
 })

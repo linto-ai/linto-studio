@@ -4,11 +4,12 @@
     :title="$t('media_explorer.panel.dictionaries_modal_title')"
     :withActions="false"
     size="lg"
+    :withBodyPadding="false"
     customModalClass="modal-transcription-dictionaries"
     @input="$emit('input', $event)">
     <HotwordDictionaries
       v-model="openDictionaryId"
-      class="modal-transcription-dictionaries__dictionaries flex1"
+      class="flex1"
       :dictionaries="identifiedDictionaries"
       readOnly />
   </Modal>
@@ -42,13 +43,6 @@ export default {
   },
 }
 </script>
-
-<style lang="scss" scoped>
-.modal-transcription-dictionaries__dictionaries {
-  border: 1px solid var(--neutral-20);
-  border-radius: var(--border-radius-sm);
-}
-</style>
 
 <style lang="scss">
 // One height whatever the dictionary: its words scroll inside

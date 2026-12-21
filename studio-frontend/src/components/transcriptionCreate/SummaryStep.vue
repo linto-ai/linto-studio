@@ -150,13 +150,15 @@
       </SummaryRow>
 
       <SummaryRow
-        v-if="draft.source === 'file' && dictionaryItems.length > 0"
+        v-if="isOffline && dictionaryItems.length > 0"
         icon="book-open"
         :label="$t('transcription_create.summary.hotword_dictionaries')">
         <PopoverList
           selection
           multiple
           fullWidth
+          width="ref"
+          cropDescriptions
           :selectAll="false"
           :items="dictionaryItems"
           :value="draft.hotwordDictionaryIds"

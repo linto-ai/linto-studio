@@ -32,7 +32,9 @@
           animation="spin"
           color="primary"></ph-icon>
       </div>
-      <div class="modal-body flex col flex1">
+      <div
+        class="modal-body flex col flex1"
+        :class="{ 'modal-body--flush': !withBodyPadding }">
         <v-node-renderer
           v-if="renderedDefaultSlots.length"
           :nodes="renderedDefaultSlots" />
@@ -129,6 +131,8 @@ export default {
     withActionCancel: { type: Boolean, default: true },
     withActionApply: { type: Boolean, default: true },
     withClose: { type: Boolean, default: true },
+    // false: the content touches the edges and handles its own spacing
+    withBodyPadding: { type: Boolean, default: true },
     customModalClass: { type: String, default: "" },
     isForm: { type: Boolean, default: false },
     size: { type: String, default: "md" },
@@ -416,7 +420,7 @@ now, let's copy them over.
     max-height: 100%;
 
     @media (max-width: 1100px) {
-      .modal-body {
+      .modal-body:not(.modal-body--flush) {
         padding: 1em 0.5em;
         overflow-y: auto;
       }
@@ -456,6 +460,15 @@ now, let's copy them over.
   padding: 1em;
   overflow-y: auto;
   flex: 1;
+}
+
+.modal-body--flush {
+  padding: 0;
+}
+
+// Without a footer, the modal's own border closes it
+.modal-body:last-child {
+  border-bottom: none;
 }
 
 .modal-footer {
