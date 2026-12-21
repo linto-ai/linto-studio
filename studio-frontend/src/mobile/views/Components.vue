@@ -158,6 +158,34 @@
       </section>
 
       <section class="flex col gap-small">
+        <h2 class="m-section-title">SelectField</h2>
+        <SelectField
+          v-model="selectedDictionaries"
+          multiple
+          cropDescriptions
+          label="Dictionaries"
+          placeholder="None"
+          :items="dictionaryItems" />
+        <SelectField
+          v-model="emptySelection"
+          multiple
+          label="Nothing chosen"
+          placeholder="None"
+          :items="dictionaryItems" />
+        <SelectField
+          multiple
+          disabled
+          :value="['presidents']"
+          label="Disabled"
+          placeholder="None"
+          :items="dictionaryItems" />
+        <SelectField
+          v-model="chosenModel"
+          label="Single choice"
+          :items="modelItems" />
+      </section>
+
+      <section class="flex col gap-small">
         <h2 class="m-section-title">SessionStatusBanner - live credit</h2>
         <SessionStatusBanner
           v-for="banner in liveCreditBanners"
@@ -174,6 +202,7 @@
 import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
 import PageHeader from "@/mobile/components/PageHeader.vue"
 import SessionStatusBanner from "@/components/molecules/SessionStatusBanner.vue"
+import SelectField from "@/mobile/components/SelectField.vue"
 
 const VARIANTS = [
   "primary",
@@ -193,6 +222,31 @@ const LIVE_CREDIT_BANNERS = [
   { name: "none-admin", liveCredit: NO_LIVE_CREDIT, canBuyLivePack: true },
   { name: "none-member", liveCredit: NO_LIVE_CREDIT, canBuyLivePack: false },
 ]
+// Items as computeDictionaryItems gives them
+const DICTIONARY_ITEMS = [
+  {
+    id: "presidents",
+    name: "Présidents",
+    description: "Macron, Sarkozy, Hollande, Chirac",
+  },
+  {
+    id: "free-software",
+    name: "logiciel libre",
+    description: "Krita, Gimp, Nautilus, Firefox, Chromium",
+  },
+  {
+    id: "linto",
+    name: "Linto",
+    description:
+      "LinTO, Linagora, JDLL, Zapolsky, Whisper, Point collab, transcription, diarisation",
+  },
+  { id: "team", name: "Équipe", description: "Ada, Grace, Linus" },
+  { id: "no-description", name: "Without description" },
+]
+const MODEL_ITEMS = [
+  { id: "whisper", name: "Whisper Large V3", description: "Multilingual" },
+  { id: "kaldi", name: "Kaldi French", description: "French" },
+]
 const NOTIFICATION_BANNERS = [
   { variant: "info", icon: "info" },
   { variant: "warning", icon: "warning" },
@@ -205,13 +259,23 @@ const NOTIFICATION_BANNERS = [
 // eye (the classic app has the same page at /components).
 export default {
   name: "MobileComponents",
-  components: { NotificationBanner, PageHeader, SessionStatusBanner },
+  components: {
+    NotificationBanner,
+    PageHeader,
+    SelectField,
+    SessionStatusBanner,
+  },
   data() {
     return {
       variants: VARIANTS,
       sizes: SIZES,
       notificationBanners: NOTIFICATION_BANNERS,
       liveCreditBanners: LIVE_CREDIT_BANNERS,
+      dictionaryItems: DICTIONARY_ITEMS,
+      selectedDictionaries: ["presidents", "free-software", "linto"],
+      emptySelection: [],
+      modelItems: MODEL_ITEMS,
+      chosenModel: "whisper",
     }
   },
 }

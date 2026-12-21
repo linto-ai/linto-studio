@@ -5,23 +5,11 @@
 </template>
 
 <script>
+// The component holds the markup; each app brings its own stylesheet for it
+// (classic app: style/components/count-badge.scss, mobile app:
+// mobile/style/count-badge.css). What a stylesheet styles is this contract:
+// - root: .count-badge, holding the number
 export default {
   name: "CountBadge",
 }
 </script>
-
-<style lang="scss" scoped>
-.count-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.25rem;
-  height: 1.25rem;
-  padding: 0 0.375rem;
-  border-radius: 999px;
-  background: var(--neutral-10);
-  color: var(--text-secondary);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-</style>

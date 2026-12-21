@@ -1,0 +1,60 @@
+/* The fields of the mobile forms: a label above a control in a frame, the
+   same for a native select and for a SelectField (whose
+   PopoverListTriggerMultiple gets .m-field__control). A native select goes
+   in .m-field__select with a .m-field__caret after it. Class selectors
+   only. */
+
+.m-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--m-space-1);
+  min-width: 0;
+}
+
+.m-field__label {
+  font-size: var(--m-font-size-sm);
+  color: var(--m-text-muted);
+}
+
+.m-field__control {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius-sm);
+  background: var(--m-surface);
+  color: var(--m-text);
+  font: inherit;
+  font-size: var(--m-font-size);
+}
+
+/* A native select draws the caret of SelectField instead of its own: both
+   sit in the one cell of a grid, the caret in the select's right zone. */
+.m-field__select {
+  display: grid;
+}
+
+.m-field__select > * {
+  grid-area: 1 / 1;
+}
+
+select.m-field__control {
+  appearance: none;
+  padding: 0 var(--m-tap) 0 var(--m-space-3);
+}
+
+.m-field__caret {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  width: var(--m-tap);
+  /* Inside the frame's border, as SelectField's caret */
+  margin-right: 1px;
+  color: var(--m-text-muted);
+  pointer-events: none;
+}
+
+select.m-field__control:disabled {
+  color: var(--m-text-disabled);
+}

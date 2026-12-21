@@ -244,9 +244,6 @@ import SECURITY_LEVELS_LIST from "@/const/securityLevelsList"
 import { AUTO_LANGUAGE } from "@/const/transcriptionCreate.js"
 import formatLanguage from "@/tools/formatLanguage"
 import { getEnv } from "@/tools/getEnv"
-import resolveDiarizationCollectionName from "@/tools/voiceprint/resolveDiarizationCollectionName.js"
-import { sortCollectionsOrganizationFirst } from "@/tools/voiceprint/sortCollectionsOrganizationFirst.js"
-import { COLLECTION_TYPE } from "@/tools/voiceprint/voiceprintConstants.js"
 import { computeOfferedLanguageCodes } from "@/tools/transcriptionCreate/computeOfferedLanguageCodes.js"
 import { computeTranslationOptions } from "@/tools/transcriptionCreate/computeTranslationOptions.js"
 import { formatLanguageList } from "@/tools/transcriptionCreate/formatLanguageList.js"
@@ -256,6 +253,8 @@ import { isOfflineRequested } from "@/tools/transcriptionCreate/isOfflineRequest
 
 import FolderPickerField from "@/components/folderPicker/FolderPickerField.vue"
 import { computePluralChoice } from "@/tools/computePluralChoice.js"
+import { computeDictionaryItems } from "@/tools/hotwords/computeDictionaryItems.js"
+import { computeVoiceCollectionItems } from "@/tools/voiceprint/computeVoiceCollectionItems.js"
 import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
 import PopoverList from "@/components/atoms/PopoverList.vue"
 import SwitchInput from "@/components/atoms/SwitchInput.vue"
@@ -383,30 +382,12 @@ export default {
     // The organization collection is auto-managed: its stored name and
     // description mean nothing to users.
     collectionItems() {
-      const collections = sortCollectionsOrganizationFirst(
-        this.catalog.collections,
+      return computeVoiceCollectionItems(this.catalog.collections, (key) =>
+        this.$t(key),
       )
-      return collections.map((collection) => ({
-        id: collection._id,
-        name: resolveDiarizationCollectionName(collection, (key) =>
-          this.$t(key),
-        ),
-        description:
-          collection.type === COLLECTION_TYPE.ORGANIZATION
-            ? this.$t("speaker_diarization.organization_collection_description")
-            : collection.description,
-      }))
     },
-    // An empty dictionary would change nothing to the transcription
     dictionaryItems() {
-      const dictionaries = this.hotwordDictionaries.filter(
-        ({ words }) => words.length > 0,
-      )
-      return dictionaries.map(({ _id, name, words }) => ({
-        id: _id,
-        name,
-        description: words.join(", "),
-      }))
+      return computeDictionaryItems(this.hotwordDictionaries)
     },
     rightItems() {
       return RIGHTS_LIST(this.$t.bind(this)).map(({ value, txt }) => ({

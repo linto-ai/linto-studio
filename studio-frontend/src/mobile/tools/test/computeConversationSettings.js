@@ -15,7 +15,7 @@ const whisper = {
 
 const choices = {
   serviceName: "whisper",
-  language: "en-US",
+  language: "en",
   diarization: true,
   speakerCount: 2,
   voiceCollections: ["c1"],
@@ -39,6 +39,16 @@ test("computeConversationSettings() turns the choices into request fields", (t) 
   t.deepEqual(transcription.hotwordDictionaries, ["d1"])
   t.false("diarization" in transcription)
   t.deepEqual(sharing, { membersRight: 3, folderId: "f1" })
+})
+
+test("computeConversationSettings() gives the service its own code of the language, or detection", (t) => {
+  const detecting = { ...whisper, language: "*,fr-FR" }
+  const lang = (language) =>
+    computeConversationSettings([detecting], { ...choices, language }, true)
+      .transcription.lang
+  t.is(lang("fr"), "fr-FR")
+  t.is(lang("it"), "*")
+  t.is(lang("*"), "*")
 })
 
 test("computeConversationSettings() drops the voices the service cannot recognize", (t) => {

@@ -1,8 +1,29 @@
 <template>
   <div class="m-options">
-    <TranscriptionModelField
+    <label class="m-field">
+      <span class="m-field__label">{{ $t("mobile.settings.language") }}</span>
+      <span class="m-field__select">
+        <select
+          class="m-field__control"
+          :value="value.language"
+          @change="update('language', $event.target.value)">
+          <option
+            v-for="language in languageOptions"
+            :key="language.code"
+            :value="language.code">
+            {{ language.label }}
+          </option>
+        </select>
+        <span class="m-field__caret" aria-hidden="true">
+          <PhIcon name="caret-down" size="xs" />
+        </span>
+      </span>
+    </label>
+    <SelectField
+      v-if="modelItems.length > 1"
+      :label="$t('mobile.send.model')"
+      :items="modelItems"
       :value="value.serviceName"
-      :services="services"
       @input="update('serviceName', $event)" />
     <ToggleRow
       :value="value.diarization"
@@ -14,41 +35,35 @@
       "
       :disabled="!supportsDiarization"
       @input="update('diarization', $event)" />
-    <div class="m-options__pair">
-      <label class="m-options__field">
-        <span>{{ $t("mobile.settings.language") }}</span>
+    <label v-if="speakersSeparated" class="m-field">
+      <span class="m-field__label">{{ $t("mobile.send.speaker_count") }}</span>
+      <span class="m-field__select">
         <select
-          :value="value.language"
-          @change="update('language', $event.target.value)">
-          <option
-            v-for="language in languages"
-            :key="language"
-            :value="language">
-            {{ languageLabel(language) }}
-          </option>
-        </select>
-      </label>
-      <label class="m-options__field">
-        <span>{{ $t("mobile.send.speaker_count") }}</span>
-        <select
+          class="m-field__control"
           :value="value.speakerCount"
-          :disabled="!speakersSeparated"
           @change="update('speakerCount', Number($event.target.value))">
           <option :value="0">{{ $t("mobile.send.speaker_count_auto") }}</option>
           <option v-for="count in speakerCounts" :key="count" :value="count">
             {{ count }}
           </option>
         </select>
-      </label>
-    </div>
-    <VoiceCollectionsField
-      v-if="voiceIdentificationCapable && speakersSeparated"
+        <span class="m-field__caret" aria-hidden="true">
+          <PhIcon name="caret-down" size="xs" />
+        </span>
+      </span>
+    </label>
+    <SelectField
+      v-if="
+        voiceIdentificationCapable && speakersSeparated && voiceItems.length > 0
+      "
+      multiple
+      cropDescriptions
+      :label="$t('mobile.settings.speaker_identification')"
+      :items="voiceItems"
       :value="value.voiceCollections"
-      :collections="voiceCollections"
-      :organization-id="organizationId"
+      :placeholder="$t('mobile.settings.speaker_identification_none')"
       @input="update('voiceCollections', $event)" />
     <HotwordDictionariesField
-      v-if="hotwordDictionaries.length > 0"
       :value="value.hotwordDictionaries"
       :dictionaries="hotwordDictionaries"
       @input="update('hotwordDictionaries', $event)" />
@@ -56,41 +71,69 @@
 </template>
 
 <script>
+import PhIcon from "@/components/atoms/PhIcon.vue"
+import { AUTO_LANGUAGE } from "@/const/transcriptionCreate.js"
+import SelectField from "@/mobile/components/SelectField.vue"
 import ToggleRow from "@/mobile/components/ToggleRow.vue"
-import TranscriptionModelField from "@/mobile/components/record/send/TranscriptionModelField.vue"
-import VoiceCollectionsField from "@/mobile/components/record/send/VoiceCollectionsField.vue"
 import HotwordDictionariesField from "@/mobile/components/record/send/HotwordDictionariesField.vue"
+import { computeLanguageServices } from "@/mobile/tools/computeLanguageServices.js"
+import { computeOfferedLanguages } from "@/mobile/tools/computeOfferedLanguages.js"
 import { pickRecommendedService } from "@/mobile/tools/pickRecommendedService.js"
+import { computeLanguageCode } from "@/tools/computeLanguageCode.js"
+import formatLanguage from "@/tools/formatLanguage.js"
+import getDescriptionByLanguage from "@/tools/getDescriptionByLanguage.js"
+import { computeServiceLanguages } from "@/tools/transcriptionCreate/computeServiceLanguages.js"
+import { computeLanguageGroups } from "@/tools/transcriptionCreate/computeLanguageGroups.js"
+import { computeVoiceCollectionItems } from "@/tools/voiceprint/computeVoiceCollectionItems.js"
 
 const MAX_SPEAKER_COUNT = 10
+// Services shown up to this many languages by name; more is "multilingual".
+const MAX_NAMED_LANGUAGES = 2
 
-// How a recording is transcribed: service, speaker separation, language,
-// expected number of speakers, the enrolled voices to recognize and the
-// dictionaries of words to favour.
+// How a recording is transcribed: the language first, which decides the
+// models offered (the field shows only when there is a choice), speaker
+// separation, expected number of speakers, the enrolled voices to recognize
+// and the dictionaries of words to favour. The parent keeps the model able
+// to take the language (see pickLanguageService).
 // v-model: TranscriptionChoices; every edit emits the whole choices.
 export default {
   name: "TranscriptionOptionsFields",
-  components: {
-    ToggleRow,
-    TranscriptionModelField,
-    VoiceCollectionsField,
-    HotwordDictionariesField,
-  },
+  components: { HotwordDictionariesField, PhIcon, SelectField, ToggleRow },
   props: {
     value: { type: Object, required: true },
     services: { type: Array, required: true },
     voiceCollections: { type: Array, default: () => [] },
     voiceIdentificationCapable: { type: Boolean, default: false },
     hotwordDictionaries: { type: Array, default: () => [] },
-    // Whose voice collections these are.
-    organizationId: { type: String, required: true },
   },
   computed: {
+    // Detection first, then the suggested languages, then by name
+    languageOptions() {
+      const locale = this.$i18n.locale
+      const offered = computeOfferedLanguages(this.services)
+      const explicit = offered
+        .filter((code) => code !== AUTO_LANGUAGE)
+        .map((code) => ({ code }))
+      const detection = offered.includes(AUTO_LANGUAGE)
+        ? [{ code: AUTO_LANGUAGE, label: this.$t("lang.automatic") }]
+        : []
+      return [...detection, ...computeLanguageGroups(explicit, locale)]
+    },
+    modelItems() {
+      return computeLanguageServices(this.services, this.value.language).map(
+        (service) => ({
+          id: service.serviceName,
+          name: getDescriptionByLanguage(
+            service.desc,
+            this.$i18n.locale,
+            service.serviceName,
+          ),
+          description: this.serviceLanguagesLabel(service),
+        }),
+      )
+    },
     currentService() {
       return pickRecommendedService(this.services, this.value.serviceName)
-    },
-    languages() {
-      return (this.currentService?.language || "*").split(",")
     },
     supportsDiarization() {
       return (this.currentService?.sub_services?.diarization?.length ?? 0) > 0
@@ -101,15 +144,30 @@ export default {
     speakerCounts() {
       return Array.from({ length: MAX_SPEAKER_COUNT }, (_, index) => index + 1)
     },
+    voiceItems() {
+      return computeVoiceCollectionItems(this.voiceCollections, (key) =>
+        this.$t(key),
+      )
+    },
   },
   methods: {
     update(key, fieldValue) {
       this.$emit("input", { ...this.value, [key]: fieldValue })
     },
-    languageLabel(language) {
-      return language === "*"
-        ? this.$t("lang.automatic")
-        : this.$t(`lang.${language.slice(0, 2)}`)
+    serviceLanguagesLabel(service) {
+      const languages = computeServiceLanguages(service)
+      const multilingual =
+        languages.includes(AUTO_LANGUAGE) ||
+        languages.length > MAX_NAMED_LANGUAGES
+      return multilingual
+        ? this.$t("mobile.send.multilingual")
+        : languages
+            .map((code) =>
+              formatLanguage(computeLanguageCode(code), {
+                locale: this.$i18n.locale,
+              }),
+            )
+            .join(", ")
     },
   },
 }
@@ -119,36 +177,6 @@ export default {
 .m-options {
   display: flex;
   flex-direction: column;
-  gap: var(--m-space-3);
-}
-
-.m-options__pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--m-space-3);
-}
-
-.m-options__field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--m-space-1);
-  min-width: 0;
-  font-size: var(--m-font-size-sm);
-  color: var(--m-text-muted);
-}
-
-.m-options__field select {
-  font: inherit;
-  font-size: var(--m-font-size);
-  color: var(--m-text);
-  min-height: 48px;
-  padding: 0 var(--m-space-3);
-  border: 1px solid var(--m-border);
-  border-radius: var(--m-radius-sm);
-  background: var(--m-surface);
-}
-
-.m-options__field select:disabled {
-  color: var(--m-text-disabled);
+  gap: var(--m-space-4);
 }
 </style>

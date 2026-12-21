@@ -24,12 +24,7 @@
           :voice-collections="voiceCollections"
           :voice-identification-capable="voiceIdentificationCapable"
           :hotword-dictionaries="hotwordDictionaries"
-          :organization-id="recordingOrganizationId"
           @input="updateChoices" />
-        <ToggleRow
-          v-model="keepAudio"
-          :label="$t('mobile.send.keep_copy')"
-          :hint="$t('mobile.library.keep_audio_hint')" />
         <footer class="m-send__footer">
           <NotificationBanner
             v-if="!online"
@@ -66,7 +61,6 @@
 import PhIcon from "@/components/atoms/PhIcon.vue"
 import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
 import PageHeader from "@/mobile/components/PageHeader.vue"
-import ToggleRow from "@/mobile/components/ToggleRow.vue"
 import OrganizationTarget from "@/mobile/components/record/send/OrganizationTarget.vue"
 import TranscriptionOptionsFields from "@/mobile/components/record/send/TranscriptionOptionsFields.vue"
 import UploadableOrganizationPicker from "@/mobile/components/record/send/UploadableOrganizationPicker.vue"
@@ -78,11 +72,11 @@ import {
   readTranscriptionPreferences,
   saveTranscriptionPreferences,
 } from "@/api/localStorage/transcriptionPreferences.js"
-import { saveKeepAudioPreference } from "@/api/localStorage/keepAudioPreference.js"
 import { computeTranscriptionChoices } from "@/mobile/tools/computeTranscriptionChoices.js"
 import { computeConversationSettings } from "@/mobile/tools/computeConversationSettings.ts"
 import { isSpeakerIdentificationCapable } from "@/mobile/tools/isSpeakerIdentificationCapable.js"
 import { pickRecommendedService } from "@/mobile/tools/pickRecommendedService.js"
+import { pickLanguageService } from "@/mobile/tools/pickLanguageService.js"
 import { listSendOrganizations } from "@/mobile/tools/listSendOrganizations.js"
 import { formatDurationShort } from "@/mobile/tools/formatDurationShort.js"
 import { pickDefaultSendOrganization } from "@/mobile/tools/pickDefaultSendOrganization.js"
@@ -106,7 +100,6 @@ export default {
     PhIcon,
     NotificationBanner,
     PageHeader,
-    ToggleRow,
     OrganizationTarget,
     TranscriptionOptionsFields,
     UploadableOrganizationPicker,
@@ -122,7 +115,9 @@ export default {
       hotwordDictionaries: [],
       credit: null,
       loadedOrganizationId: null,
-      keepAudio: true,
+      // Whether the model was picked in its field rather than defaulted: a
+      // picked one is kept through a change of language when it can.
+      serviceChosenByUser: false,
       organizationPickerOpen: false,
       sending: false,
       // Opened from the Record page (stop sheet or library sheet): going
@@ -249,7 +244,6 @@ export default {
       this.leave()
       return
     }
-    this.keepAudio = this.recording.keepAudio
     this.services = await loadTranscriptionServices()
     switch (true) {
       case this.left:
@@ -290,19 +284,32 @@ export default {
         this.recording.locale,
         collections,
       )
+      this.serviceChosenByUser = false
       this.loadedOrganizationId = organizationId
     },
-    // A new service starts again from its own languages.
+    // The model follows the language, as in the "new transcription" modal:
+    // one the user picked stays when it takes the new language, otherwise
+    // the recommended one for it replaces it.
     updateChoices(choices) {
-      const serviceChanged = choices.serviceName !== this.choices.serviceName
-      this.choices = serviceChanged
-        ? computeTranscriptionChoices(
+      if (choices.serviceName !== this.choices.serviceName) {
+        this.serviceChosenByUser = true
+      }
+      switch (true) {
+        case choices.language === this.choices.language:
+          this.choices = choices
+          break
+        default: {
+          const service = pickLanguageService(
             this.services,
-            { ...choices, language: null },
-            this.recording.locale,
-            this.voiceCollections,
+            choices.language,
+            this.serviceChosenByUser ? choices.serviceName : null,
           )
-        : choices
+          this.choices = {
+            ...choices,
+            serviceName: service?.serviceName ?? null,
+          }
+        }
+      }
     },
     showOrganizationPicker() {
       this.organizationPickerOpen = true
@@ -327,8 +334,6 @@ export default {
     async send() {
       if (!this.canSend) return
       this.sending = true
-      // Read before: once sent itself, the recording is no longer local.
-      const sendsCopy = this.sendsCopy
       const queued = await this.queueRecording()
       switch (true) {
         case !queued:
@@ -343,10 +348,6 @@ export default {
             this.recordingOrganizationId,
             this.sentChoices,
           )
-          // For a copy, the toggle only says whether the copy stays: the
-          // source is kept anyway, so it is not a choice for the next
-          // recordings.
-          if (!sendsCopy) saveKeepAudioPreference(this.keepAudio)
           this.leave()
       }
     },
@@ -356,7 +357,7 @@ export default {
         return await this.$store.dispatch("mobileRecordings/send", {
           id: this.recording.id,
           name: this.sentName,
-          keepAudio: this.keepAudio,
+          keepAudio: this.recording.keepAudio,
           organizationId: this.recordingOrganizationId,
           settings: this.conversationSettings,
         })
@@ -380,13 +381,17 @@ export default {
 </script>
 
 <style scoped>
+/* The form takes the page's height: the footer and its button sit at the
+   bottom of the screen, after the fields when they run longer. */
 .m-send {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: var(--m-space-4);
 }
 
 .m-send__footer {
+  margin-top: auto;
   display: flex;
   flex-direction: column;
   gap: var(--m-space-2);

@@ -1,0 +1,18 @@
+/* The mobile look of the shared CountBadge component
+   (components/atoms/CountBadge.vue documents the class contract). Class
+   selectors only. */
+
+.count-badge {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--m-space-6);
+  height: var(--m-space-6);
+  padding: 0 var(--m-space-2);
+  border-radius: var(--m-radius-round);
+  background: var(--m-divider);
+  color: var(--m-text-muted);
+  font-size: var(--m-font-size-sm);
+  font-weight: 600;
+}

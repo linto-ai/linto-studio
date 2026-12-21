@@ -41,7 +41,6 @@ import RecordingNotice from "@/mobile/components/record/RecordingNotice.vue"
 import { createRecorder } from "@/mobile/services/recording/recorders/createRecorder.ts"
 import { screenWakeLock } from "@/services/screenWakeLock/ScreenWakeLock.ts"
 import { requestPersistentStorage } from "@/api/device/requestPersistentStorage.js"
-import { readKeepAudioPreference } from "@/api/localStorage/keepAudioPreference.js"
 import { buildRecordingName } from "@/mobile/tools/buildRecordingName.js"
 import { buildLocalRecording } from "@/mobile/tools/buildLocalRecording.ts"
 import { pickRecordingNotice } from "@/mobile/tools/pickRecordingNotice.js"
@@ -256,7 +255,9 @@ export default {
             this.$i18n.locale,
             this.$t("mobile.record.default_name"),
           ),
-          keepAudio: readKeepAudioPreference(),
+          // Kept after sending: the library of recordings is the point of
+          // the app. Each one can drop its audio from the library.
+          keepAudio: true,
           locale: this.$i18n.locale,
           mimeType,
           storage,
