@@ -8,13 +8,14 @@ function dictionariesUrl(organizationId, dictionaryId) {
   return dictionaryId ? `${base}/${dictionaryId}` : base
 }
 
+// null on a failure
 export async function apiGetHotwordDictionaries(organizationId) {
   const requestRes = await sendRequest(
     dictionariesUrl(organizationId),
     { method: "get" },
     {},
   )
-  return requestRes?.data || []
+  return requestRes?.data ?? null
 }
 
 export async function apiCreateHotwordDictionary(organizationId, payload) {
@@ -42,5 +43,21 @@ export async function apiDeleteHotwordDictionary(organizationId, dictionaryId) {
     dictionariesUrl(organizationId, dictionaryId),
     { method: "delete" },
     {},
+  )
+}
+
+export async function apiAddHotwords(organizationId, dictionaryId, words) {
+  return await sendRequest(
+    `${dictionariesUrl(organizationId, dictionaryId)}/words`,
+    { method: "post" },
+    { words },
+  )
+}
+
+export async function apiRemoveHotwords(organizationId, dictionaryId, words) {
+  return await sendRequest(
+    `${dictionariesUrl(organizationId, dictionaryId)}/words`,
+    { method: "delete" },
+    { words },
   )
 }

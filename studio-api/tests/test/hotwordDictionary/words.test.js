@@ -1,5 +1,6 @@
 const {
   sanitizeWords,
+  withoutKnownWords,
   mergeDictionaries,
   MAX_WORD_LENGTH,
   MAX_WORDS_PER_TRANSCRIPTION,
@@ -41,6 +42,14 @@ describe("sanitizeWords", () => {
 
   it("accepts an empty list", () => {
     expect(sanitizeWords([])).toEqual([])
+  })
+})
+
+describe("withoutKnownWords", () => {
+  it("keeps the new words only, whatever the case and accents", () => {
+    expect(
+      withoutKnownWords(["linto", "Twake", "école"], ["LinTO", "École"]),
+    ).toEqual(["Twake"])
   })
 })
 

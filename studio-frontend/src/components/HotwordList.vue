@@ -71,7 +71,7 @@ export default {
 
 .hotword-list__group {
   break-inside: avoid;
-  padding-bottom: var(--medium-gap);
+  padding: 0 0 var(--medium-gap);
 }
 
 .hotword-list__initial {

@@ -282,7 +282,7 @@ export default {
       ])
       if (organizationId !== this.recordingOrganizationId) return
       this.voiceCollections = collections
-      this.hotwordDictionaries = dictionaries
+      this.hotwordDictionaries = dictionaries ?? []
       this.credit = credit
       this.choices = computeTranscriptionChoices(
         this.services,

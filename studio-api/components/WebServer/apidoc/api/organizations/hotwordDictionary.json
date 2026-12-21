@@ -206,5 +206,133 @@
         }
       }
     }
+  },
+  "/api/organizations/{organizationId}/hotword-dictionaries/{dictionaryId}/words": {
+    "post": {
+      "tags": ["hotword dictionaries - organization"],
+      "summary": "Add words to a hotword dictionary",
+      "description": "The other words are kept. A word already there, whatever the case, is ignored.",
+      "parameters": [
+        {
+          "name": "organizationId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "dictionaryId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "words": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 60
+                  }
+                }
+              },
+              "required": ["words"]
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Dictionary updated",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HotwordDictionary"
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/BadRequest"
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "404": {
+          "$ref": "#/components/responses/NotFound"
+        }
+      }
+    },
+    "delete": {
+      "tags": ["hotword dictionaries - organization"],
+      "summary": "Remove words from a hotword dictionary",
+      "description": "The other words are kept. Words are matched with their exact spelling; an unknown one is ignored.",
+      "parameters": [
+        {
+          "name": "organizationId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "dictionaryId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "words": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 60
+                  }
+                }
+              },
+              "required": ["words"]
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Dictionary updated",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HotwordDictionary"
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/BadRequest"
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "404": {
+          "$ref": "#/components/responses/NotFound"
+        }
+      }
+    }
   }
 }

@@ -79,6 +79,33 @@ class HotwordDictionaryModel extends MongoModel {
     }
   }
 
+  // Changes the given words only: two people editing the same dictionary do
+  // not overwrite each other
+  async addWords(id, words) {
+    return await this.updateWords(id, {
+      $addToSet: { words: { $each: words } },
+    })
+  }
+
+  async removeWords(id, words) {
+    return await this.updateWords(id, { $pull: { words: { $in: words } } })
+  }
+
+  async updateWords(id, change) {
+    try {
+      const query = {
+        _id: this.getObjectId(id),
+      }
+      return await this.getCollection().updateOne(query, {
+        ...change,
+        $set: { last_update: this.now() },
+      })
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
   async delete(id) {
     try {
       const query = {

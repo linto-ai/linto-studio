@@ -210,9 +210,9 @@
         <div
           v-if="selectedTab === 'hotwordDictionaries' && isAtLeastMaintainer"
           class="app-settings__section">
-          <SettingsPage>
-            <HotwordDictionarySettings :organizationId="organizationId" />
-          </SettingsPage>
+          <HotwordDictionarySettings
+            :key="organizationId"
+            :organizationId="organizationId" />
         </div>
         <div
           v-if="selectedTab === 'sso' && isAdmin"

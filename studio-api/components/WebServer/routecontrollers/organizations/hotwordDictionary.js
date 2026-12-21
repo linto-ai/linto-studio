@@ -7,7 +7,7 @@ const {
   `${process.cwd()}/components/WebServer/error/exception/hotwordDictionary`,
 )
 const { throwIfError } = require(`${process.cwd()}/lib/utility/throwIfError`)
-const { sanitizeWords, MAX_WORD_LENGTH } = require(
+const { sanitizeWords, withoutKnownWords, MAX_WORD_LENGTH } = require(
   `${process.cwd()}/lib/dao/hotwordDictionary/words`,
 )
 
@@ -136,6 +136,35 @@ async function updateHotwordDictionary(req, res, next) {
   }
 }
 
+async function addHotwords(req, res, next) {
+  try {
+    const dictionary = await findDictionary(req)
+    const newWords = withoutKnownWords(
+      readWords(req.body.words),
+      dictionary.words,
+    )
+    throwIfError(
+      await model.hotwordDictionaries.addWords(dictionary._id, newWords),
+    )
+    res.status(200).send(await findDictionary(req))
+  } catch (err) {
+    next(err)
+  }
+}
+
+async function removeHotwords(req, res, next) {
+  try {
+    const dictionary = await findDictionary(req)
+    const words = readWords(req.body.words)
+    throwIfError(
+      await model.hotwordDictionaries.removeWords(dictionary._id, words),
+    )
+    res.status(200).send(await findDictionary(req))
+  } catch (err) {
+    next(err)
+  }
+}
+
 async function deleteHotwordDictionary(req, res, next) {
   try {
     await findDictionary(req)
@@ -157,5 +186,7 @@ module.exports = {
   getHotwordDictionaries,
   createHotwordDictionary,
   updateHotwordDictionary,
+  addHotwords,
+  removeHotwords,
   deleteHotwordDictionary,
 }

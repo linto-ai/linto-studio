@@ -1,4 +1,23 @@
-import { apiGetHotwordDictionaries } from "@/api/studio-api/hotwordDictionary"
+import { pickWords } from "@/tools/hotwords/pickWords.js"
+import {
+  apiAddHotwords,
+  apiCreateHotwordDictionary,
+  apiDeleteHotwordDictionary,
+  apiGetHotwordDictionaries,
+  apiRemoveHotwords,
+  apiUpdateHotwordDictionary,
+} from "@/api/studio-api/hotwordDictionary"
+
+function withWordsAdded(dictionary, words) {
+  return { ...dictionary, words: [...new Set([...dictionary.words, ...words])] }
+}
+
+function withWordsRemoved(dictionary, words) {
+  return {
+    ...dictionary,
+    words: dictionary.words.filter((word) => !words.includes(word)),
+  }
+}
 
 // Hotword dictionaries of one organization, at
 // ["org", organizationId, "hotwords"]. Shared by the settings UI and the
@@ -19,23 +38,84 @@ export function createHotwordDictionariesModule(organizationId) {
     },
     mutations: {
       setDictionaries(state, dictionaries) {
-        state.dictionaries = Array.isArray(dictionaries) ? dictionaries : []
+        state.dictionaries = dictionaries
         state.loaded = true
+      },
+      // The newest first, as the API lists them
+      addDictionary(state, dictionary) {
+        // Already there when the list was loaded meanwhile
+        const others = state.dictionaries.filter(
+          ({ _id }) => _id !== dictionary._id,
+        )
+        state.dictionaries = [dictionary, ...others]
+      },
+      changeDictionary(state, { id, change }) {
+        state.dictionaries = state.dictionaries.map((dictionary) =>
+          dictionary._id === id ? change(dictionary) : dictionary,
+        )
+      },
+      removeDictionary(state, id) {
+        state.dictionaries = state.dictionaries.filter(({ _id }) => _id !== id)
       },
     },
     actions: {
-      // Cached list once loaded. An empty list is fetched again: the API
-      // answers [] on a failure too, which must not stick
+      // Cached list once loaded
       async load({ state, dispatch }) {
-        if (state.loaded && state.dictionaries.length > 0) {
-          return state.dictionaries
-        }
+        if (state.loaded) return state.dictionaries
         return dispatch("reload")
       },
       async reload({ commit, state }) {
         const dictionaries = await apiGetHotwordDictionaries(organizationId)
+        if (!dictionaries) throw new Error("hotword dictionaries not loaded")
         commit("setDictionaries", dictionaries)
         return state.dictionaries
+      },
+      // Each write answers the request result, for the caller to tell a failure.
+      // Only what was asked changes here, not the whole dictionary answered:
+      // two answers may land in the other order.
+      async create({ commit }, name) {
+        const res = await apiCreateHotwordDictionary(organizationId, { name })
+        if (res.status === "success") commit("addDictionary", res.data)
+        return res
+      },
+      async rename({ commit }, { id, name }) {
+        const res = await apiUpdateHotwordDictionary(organizationId, id, {
+          name,
+        })
+        if (res.status === "success") {
+          commit("changeDictionary", {
+            id,
+            change: (dictionary) => ({ ...dictionary, name: res.data.name }),
+          })
+        }
+        return res
+      },
+      async remove({ commit }, id) {
+        const res = await apiDeleteHotwordDictionary(organizationId, id)
+        if (res.status === "success") commit("removeDictionary", id)
+        return res
+      },
+      async addWords({ commit }, { id, words }) {
+        const res = await apiAddHotwords(organizationId, id, words)
+        if (res.status === "success") {
+          // As the server spells them: it keeps a word it already had
+          const addedWords = pickWords(res.data.words, words)
+          commit("changeDictionary", {
+            id,
+            change: (dictionary) => withWordsAdded(dictionary, addedWords),
+          })
+        }
+        return res
+      },
+      async removeWords({ commit }, { id, words }) {
+        const res = await apiRemoveHotwords(organizationId, id, words)
+        if (res.status === "success") {
+          commit("changeDictionary", {
+            id,
+            change: (dictionary) => withWordsRemoved(dictionary, words),
+          })
+        }
+        return res
       },
     },
   }

@@ -28,6 +28,12 @@ function sanitizeWords(words) {
   return withoutDuplicates(cleaned)
 }
 
+// The words not in the known ones yet, whatever the case
+function withoutKnownWords(words, knownWords) {
+  const known = new Set(knownWords.map((word) => word.toLowerCase()))
+  return words.filter((word) => !known.has(word.toLowerCase()))
+}
+
 function mergeDictionaries(dictionaries) {
   const words = dictionaries.flatMap((dictionary) => dictionary.words || [])
   return withoutDuplicates(words).slice(0, MAX_WORDS_PER_TRANSCRIPTION)
@@ -37,5 +43,6 @@ module.exports = {
   MAX_WORD_LENGTH,
   MAX_WORDS_PER_TRANSCRIPTION,
   sanitizeWords,
+  withoutKnownWords,
   mergeDictionaries,
 }

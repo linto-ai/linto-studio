@@ -1,57 +1,32 @@
 <template>
-  <article class="hotword-dictionary flex col">
+  <article class="hotword-dictionary flex col" :aria-labelledby="labelId">
     <header
-      class="hotword-dictionary__header flex col gap-medium"
+      class="hotword-dictionary__header"
       :class="{ 'hotword-dictionary__header--editable': !readOnly }">
       <h3 v-if="readOnly" class="hotword-dictionary__title">
         {{ dictionary.name }}
       </h3>
 
-      <template v-else>
+      <form v-else @submit.prevent="addWords">
         <FormInput
-          ref="nameInput"
-          :key="nameFieldKey"
-          :field="nameField"
-          :value="dictionary.name"
-          :save="submitName"
-          :focus="focusName"
-          :confirmWithoutChange="isDraft"
-          inputFullWidth
-          withConfirmation
-          @input.native="resetNameError"
-          @on-cancel="cancelName">
-          <template v-if="!isDraft" #content-after-input>
+          ref="wordsInput"
+          v-model="text"
+          :field="wordsField"
+          :disabled="isDraft"
+          inputFullWidth>
+          <template #content-after-input>
             <Button
-              type="button"
-              icon="trash"
-              variant="secondary"
-              intent="destructive"
-              :label="$t('hotword_dictionaries.delete_title')"
-              @click="$emit('delete')" />
+              type="submit"
+              icon="plus"
+              variant="primary"
+              :disabled="!canAdd"
+              :label="$t('hotword_dictionaries.add_words')" />
+          </template>
+          <template #content-bottom-input>
+            <TemporaryMessage v-model="addedMessage" />
           </template>
         </FormInput>
-
-        <form @submit.prevent="addWords">
-          <FormInput
-            ref="wordsInput"
-            v-model="text"
-            :field="wordsField"
-            :disabled="isDraft"
-            inputFullWidth>
-            <template #content-after-input>
-              <Button
-                type="submit"
-                icon="plus"
-                variant="primary"
-                :disabled="!canAdd"
-                :label="$t('hotword_dictionaries.add_words')" />
-            </template>
-            <template #content-bottom-input>
-              <TemporaryMessage v-model="addedMessage" />
-            </template>
-          </FormInput>
-        </form>
-      </template>
+      </form>
     </header>
 
     <section class="hotword-dictionary__words">
@@ -71,7 +46,6 @@
 
 <script>
 import EMPTY_FIELD from "@/const/emptyField"
-import { MAX_DICTIONARY_NAME_LENGTH } from "@/const/hotwords.js"
 import TemporaryMessage from "@/components/atoms/TemporaryMessage.vue"
 import FormInput from "@/components/molecules/FormInput.vue"
 import HotwordList from "@/components/HotwordList.vue"
@@ -80,10 +54,10 @@ import { computeRemovedWords } from "@/tools/hotwords/computeRemovedWords.js"
 import { filterWordsByText } from "@/tools/hotwords/filterWordsByText.js"
 import { parseHotwords } from "@/tools/parseHotwords.js"
 
-// One dictionary of hotwords. Changes nothing itself: it emits "rename" (name),
-// "cancel-rename", "delete", "add-words" (words) and "remove-word" (word), and
-// waits for the updated dictionary. Without _id the dictionary is not created
-// yet: it takes a name before any word.
+// The words of one dictionary, its name being shown elsewhere (labelId).
+// Changes nothing itself: it emits "add-words" (words) and "remove-word"
+// (word), and waits for the updated dictionary. Without _id the dictionary is
+// not created yet: it takes a name before any word.
 export default {
   name: "HotwordDictionary",
   components: { FormInput, HotwordList, TemporaryMessage },
@@ -91,8 +65,8 @@ export default {
     // { _id, name, words }
     dictionary: { type: Object, required: true },
     readOnly: { type: Boolean, default: false },
-    // Why the parent refused the name, reset here with .sync
-    nameError: { type: String, default: null },
+    // Id of the element holding the name of the dictionary
+    labelId: { type: String, default: null },
   },
   data() {
     return {
@@ -101,24 +75,11 @@ export default {
       addedMessage: "",
       // Removed since the dictionary is open: still shown, to be restored
       removedWords: [],
-      isNameMissing: false,
-      // Changed to start the field again from the name of the dictionary
-      nameFieldKey: 0,
-      focusName: !this.dictionary._id,
     }
   },
   computed: {
     isDraft() {
       return !this.dictionary._id
-    },
-    nameField() {
-      return {
-        ...EMPTY_FIELD,
-        label: this.$t("hotword_dictionaries.name"),
-        placeholder: this.$t("hotword_dictionaries.name_placeholder"),
-        error: this.isNameMissing ? this.$t("error.required") : this.nameError,
-        customParams: { maxlength: MAX_DICTIONARY_NAME_LENGTH },
-      }
     },
     wordsField() {
       const field = {
@@ -149,9 +110,6 @@ export default {
     },
   },
   watch: {
-    "dictionary.name"() {
-      this.restartNameField()
-    },
     // Changes are told once done, in case the request fails
     "dictionary.words"(words, previousWords) {
       const addedWords = words.filter((word) => !previousWords.includes(word))
@@ -163,36 +121,7 @@ export default {
       )
     },
   },
-  created() {
-    // An error left by the dictionary shown before
-    this.resetNameError()
-  },
   methods: {
-    // Never confirms the field itself: the new name of the dictionary does
-    submitName(value) {
-      const name = value.trim()
-      if (name === "") {
-        this.isNameMissing = true
-      } else if (name === this.dictionary.name) {
-        this.restartNameField()
-      } else {
-        this.$emit("rename", name)
-      }
-      return false
-    },
-    cancelName() {
-      this.resetNameError()
-      this.$emit("cancel-rename")
-    },
-    restartNameField() {
-      const field = this.$refs.nameInput?.$el
-      this.focusName = !!field?.contains(document.activeElement)
-      this.nameFieldKey += 1
-    },
-    resetNameError() {
-      this.isNameMissing = false
-      if (this.nameError) this.$emit("update:nameError", null)
-    },
     addWords() {
       if (!this.canAdd) return
       // The button is disabled once the words are in: it would lose the focus
@@ -206,13 +135,12 @@ export default {
         (word) =>
           !this.removedWords.includes(word) || typedWords.includes(word),
       )
-      if (wordsToTell.length > 0) {
-        this.addedMessage = this.$tc(
-          "hotword_dictionaries.words_added",
-          wordsToTell.length,
-          { word: wordsToTell[0] },
-        )
-      }
+      if (wordsToTell.length === 0) return
+      this.addedMessage = this.$tc(
+        "hotword_dictionaries.words_added",
+        wordsToTell.length,
+        { word: wordsToTell[0] },
+      )
       if (this.newWords.length === 0) this.text = ""
     },
     focusWords() {
