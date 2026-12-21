@@ -23,6 +23,7 @@
     :files="files"
     :fileDurations="fileDurations"
     :catalog="catalog"
+    :hotwordDictionaries="hotwordDictionaries"
     :engines="engines"
     :notices="notices"
     :speakerOptions="speakerOptions"
@@ -147,6 +148,7 @@ export default {
       },
       usage: { name: "billing/usage", fallback: null },
       creditLots: { name: "billing/creditLots", fallback: null },
+      hotwordDictionaries: { name: "hotwords/dictionaries", fallback: [] },
     }),
     voiceprintCollections() {
       return createOrganizationStoreAccessor(
@@ -328,6 +330,12 @@ export default {
     organizationStore
       .dispatch("folders/fetchFolders")
       .catch((error) => console.error("cannot load the folders", error))
+    // The dictionaries offered by the summary's hotword field
+    organizationStore
+      .dispatch("hotwords/load")
+      .catch((error) =>
+        console.error("cannot load the hotword dictionaries", error),
+      )
     // The session source depends on the org's plan and live on its balance.
     await this.refreshUsage()
     const { profiles, services, hasAnyProfile } = await loadCatalog(

@@ -3,7 +3,8 @@
     v-model="isModalOpen"
     :with-actions="false"
     :title="$t('app_settings_modal.title')"
-    :size="computedSize">
+    :size="computedSize"
+    customModalClass="app-settings-modal">
     <div class="app-settings-verify-email" v-if="verifyEmailMessage">
       <p>{{ verifyEmailMessage }}</p>
 
@@ -17,7 +18,7 @@
 
     <div class="app-settings flex1">
       <aside>
-        <div class="flex1">
+        <div class="app-settings__menu flex1">
           <h4 class="section-caption">
             {{ $t("app_settings_modal.account_title") }}
           </h4>
@@ -99,6 +100,16 @@
                   <ph-icon name="microphone" weight="bold"></ph-icon>
                   <span>{{
                     $t("app_settings_modal.speaker_identification")
+                  }}</span>
+                </a>
+              </li>
+              <li
+                v-if="isAtLeastMaintainer"
+                :class="{ active: selectedTab === 'hotwordDictionaries' }">
+                <a href="#" @click="selectTab('hotwordDictionaries')">
+                  <ph-icon name="book-open" weight="bold"></ph-icon>
+                  <span>{{
+                    $t("app_settings_modal.hotword_dictionaries")
                   }}</span>
                 </a>
               </li>
@@ -198,6 +209,13 @@
             @quit="leaveSpeakerIdentification" />
         </div>
         <div
+          v-if="selectedTab === 'hotwordDictionaries' && isAtLeastMaintainer"
+          class="app-settings__section">
+          <HotwordDictionarySettings
+            :key="organizationId"
+            :organizationId="organizationId" />
+        </div>
+        <div
           v-if="selectedTab === 'sso' && isAdmin"
           class="app-settings__section flex col">
           <HasEntitlement
@@ -268,6 +286,7 @@ import Modal from "@/components/molecules/Modal.vue"
 import SettingsPage from "@/components/molecules/SettingsPage.vue"
 import ApiTokenSettings from "@/components/ApiTokenSettings.vue"
 import SpeakerIdentificationSettings from "@/components/SpeakerIdentificationSettings.vue"
+import HotwordDictionarySettings from "@/components/HotwordDictionarySettings.vue"
 import UserSettingsVoiceOptIn from "@/components/UserSettingsVoiceOptIn.vue"
 import OrganizationSettingsBilling from "@/components-cloud/OrganizationSettingsBilling.vue"
 
@@ -300,6 +319,7 @@ export default {
     Modal,
     ApiTokenSettings,
     SpeakerIdentificationSettings,
+    HotwordDictionarySettings,
     UserSettingsVoiceOptIn,
     OrganizationSettingsBilling,
   },
@@ -477,8 +497,8 @@ export default {
         border-top-right-radius: 0;
         border-bottom-right-radius: 0;
         border: 1px solid transparent;
+        // Drawn over the border of the section, which the open tab covers
         position: relative;
-        left: 1px;
 
         &.active {
           background-color: var(--background-primary);
@@ -500,6 +520,15 @@ export default {
     }
   }
 
+  // Scrolls when the tabs are higher than the modal. Reaches over the left
+  // border of the section, for the open tab to cover it
+  &__menu {
+    overflow-x: hidden;
+    overflow-y: auto;
+    margin-right: -1px;
+    scrollbar-width: thin;
+  }
+
   &__notice {
     margin: 0;
     color: var(--text-secondary);
@@ -513,9 +542,8 @@ export default {
     box-sizing: border-box;
     padding: 1em;
     //display: none;
+    // Takes the height of the modal, the same for every tab
     overflow-y: auto;
-    align-self: stretch;
-    height: min(800px, calc(100vh - 14rem));
 
     // &.active {
     //   display: block;
@@ -578,9 +606,16 @@ export default {
 }
 
 @media (max-width: 1100px) {
+  // One above the other: the modal scrolls as a whole
   .app-settings {
     flex-direction: column;
+    flex-shrink: 0;
     gap: 1rem;
+
+    &__menu {
+      overflow: visible;
+      margin-right: 0;
+    }
 
     aside {
       flex-direction: column;
@@ -706,5 +741,12 @@ export default {
       }
     }
   }
+}
+</style>
+
+<style lang="scss">
+// The settings keep one height whatever the tab, given to the open tab
+.app-settings-modal.xl {
+  height: min(60rem, calc(100% - 4rem));
 }
 </style>

@@ -47,6 +47,11 @@
       :collections="voiceCollections"
       :organization-id="organizationId"
       @input="update('voiceCollections', $event)" />
+    <HotwordDictionariesField
+      v-if="hotwordDictionaries.length > 0"
+      :value="value.hotwordDictionaries"
+      :dictionaries="hotwordDictionaries"
+      @input="update('hotwordDictionaries', $event)" />
   </div>
 </template>
 
@@ -54,21 +59,29 @@
 import ToggleRow from "@/mobile/components/ToggleRow.vue"
 import TranscriptionModelField from "@/mobile/components/record/send/TranscriptionModelField.vue"
 import VoiceCollectionsField from "@/mobile/components/record/send/VoiceCollectionsField.vue"
+import HotwordDictionariesField from "@/mobile/components/record/send/HotwordDictionariesField.vue"
 import { pickRecommendedService } from "@/mobile/tools/pickRecommendedService.js"
 
 const MAX_SPEAKER_COUNT = 10
 
 // How a recording is transcribed: service, speaker separation, language,
-// expected number of speakers and the enrolled voices to recognize.
+// expected number of speakers, the enrolled voices to recognize and the
+// dictionaries of words to favour.
 // v-model: TranscriptionChoices; every edit emits the whole choices.
 export default {
   name: "TranscriptionOptionsFields",
-  components: { ToggleRow, TranscriptionModelField, VoiceCollectionsField },
+  components: {
+    ToggleRow,
+    TranscriptionModelField,
+    VoiceCollectionsField,
+    HotwordDictionariesField,
+  },
   props: {
     value: { type: Object, required: true },
     services: { type: Array, required: true },
     voiceCollections: { type: Array, default: () => [] },
     voiceIdentificationCapable: { type: Boolean, default: false },
+    hotwordDictionaries: { type: Array, default: () => [] },
     // Whose voice collections these are.
     organizationId: { type: String, required: true },
   },

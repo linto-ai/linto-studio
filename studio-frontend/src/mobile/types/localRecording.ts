@@ -70,6 +70,8 @@ export interface TranscriptionSettings {
   lang: string
   transcriptionConfig: Record<string, unknown>
   speakerIdentificationCollections: string[]
+  // Missing on a row queued before dictionaries existed.
+  hotwordDictionaries?: string[]
 }
 
 // The sharing fields of the conversation request.

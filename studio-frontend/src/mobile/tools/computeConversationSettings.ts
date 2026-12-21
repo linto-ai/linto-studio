@@ -66,5 +66,6 @@ function computeTranscription(
     transcriptionConfig: transcription.config,
     speakerIdentificationCollections:
       transcription.speakerIdentificationCollections,
+    hotwordDictionaries: choices.hotwordDictionaries,
   }
 }

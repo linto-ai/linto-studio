@@ -19,6 +19,7 @@ const choices = {
   diarization: true,
   speakerCount: 2,
   voiceCollections: ["c1"],
+  hotwordDictionaries: ["d1"],
   membersRight: 3,
   folderId: "f1",
 }
@@ -35,6 +36,7 @@ test("computeConversationSettings() turns the choices into request fields", (t) 
   t.true(transcription.transcriptionConfig.diarizationConfig.enableDiarization)
   t.is(transcription.transcriptionConfig.diarizationConfig.numberOfSpeaker, 2)
   t.deepEqual(transcription.speakerIdentificationCollections, ["c1"])
+  t.deepEqual(transcription.hotwordDictionaries, ["d1"])
   t.false("diarization" in transcription)
   t.deepEqual(sharing, { membersRight: 3, folderId: "f1" })
 })

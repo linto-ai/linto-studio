@@ -24,6 +24,14 @@
             query: { template: templateDisplay.id },
           }" />
       </template>
+      <template v-if="shownDictionaries" #actions-hotwordDictionaries>
+        <Button
+          variant="secondary"
+          icon="eye"
+          size="sm"
+          :label="$t('media_explorer.panel.show_dictionaries_button')"
+          @click="showDictionaries = true" />
+      </template>
     </InfoList>
 
     <MediaSessionInfo v-if="medias.length === 1" :media="medias[0]" />
@@ -33,6 +41,11 @@
       v-model="showTemplateInfo"
       :templateId="templateDisplay.id"
       :organizationId="templateDisplay.organizationId" />
+
+    <ModalTranscriptionDictionaries
+      v-if="shownDictionaries"
+      v-model="showDictionaries"
+      :dictionaries="shownDictionaries" />
   </div>
 </template>
 
@@ -40,6 +53,7 @@
 import Button from "@/components/atoms/Button.vue"
 import InfoList from "@/components/molecules/InfoList.vue"
 import MediaSessionInfo from "./MediaSessionInfo.vue"
+import ModalTranscriptionDictionaries from "./ModalTranscriptionDictionaries.vue"
 import ModalSessionTemplateInfo from "./ModalSessionTemplateInfo.vue"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
 import { formatLanguageMixin } from "@/mixins/formatLanguage"
@@ -67,7 +81,13 @@ export default {
     formatLanguageMixin,
     organizationStoreMixin,
   ],
-  components: { Button, InfoList, MediaSessionInfo, ModalSessionTemplateInfo },
+  components: {
+    Button,
+    InfoList,
+    MediaSessionInfo,
+    ModalSessionTemplateInfo,
+    ModalTranscriptionDictionaries,
+  },
   props: {
     // One or more medias. Single media renders its values; multiple medias
     // collapse each field to a common value or the "multiple values" sentinel.
@@ -79,6 +99,7 @@ export default {
   data() {
     return {
       showTemplateInfo: false,
+      showDictionaries: false,
     }
   },
   computed: {
@@ -145,6 +166,14 @@ export default {
           get: (m) => this.formatIdentification(m),
         },
       ]
+      if (this.medias.some((m) => this.hotwordDictionaries(m))) {
+        defs.push({
+          id: "hotwordDictionaries",
+          icon: "book-open",
+          label: this.$t("transcription_create.summary.hotword_dictionaries"),
+          get: (m) => this.dictionaryNames(m),
+        })
+      }
       // Session media show the language in MediaSessionInfo.
       if (this.isSessionMedia) {
         return defs.filter((def) => def.id !== "language")
@@ -212,6 +241,11 @@ export default {
         organizationId: this.organizationId,
         multiple: false,
       }
+    },
+    // Their words are shown for one media: they may differ under a same name
+    shownDictionaries() {
+      if (this.medias.length !== 1) return null
+      return this.hotwordDictionaries(this.medias[0])
     },
     isSessionMedia() {
       return (
@@ -282,6 +316,15 @@ export default {
       }
       // An array renders one collection per line (see InfoRow).
       return names
+    },
+    // The dictionaries as they were when the transcription was started
+    hotwordDictionaries(media) {
+      return media?.metadata?.transcription?.hotwordDictionaries ?? null
+    },
+    dictionaryNames(media) {
+      const dictionaries = this.hotwordDictionaries(media)
+      if (!dictionaries) return null
+      return dictionaries.map((dictionary) => dictionary.name)
     },
     // The config references collections by their `qdrantCollectionName`; resolve
     // it to the human collection name from the org store.
