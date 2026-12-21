@@ -159,6 +159,15 @@ test("quick session: recognition stays plain diarization in live", (t) => {
   t.deepEqual(service.speakerIdentificationCollections, ["team"])
 })
 
+test("quick session: the chosen dictionaries go with the end service", (t) => {
+  const { channels } = buildQuickSessionRequest(
+    microphoneDraft({ timing: "offline", hotwordDictionaryIds: ["products"] }),
+    engines,
+  )
+  const service = channels[0].meta.transcriptionService
+  t.deepEqual(service.hotwordDictionaryIds, ["products"])
+})
+
 function visioDraft(choices) {
   return {
     ...createDraft({ source: "visio", securityLevel: 1 }),

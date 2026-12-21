@@ -1,0 +1,56 @@
+/* The mobile look of the shared PopoverListTriggerMultiple component
+   (components/atoms/PopoverListTriggerMultiple.vue documents the class
+   contract): the chosen items as chips. Its frame is the one of every form
+   field, .m-field__control in fields.css. Class selectors only. */
+
+.popover-list-trigger-multiple {
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.popover-list-trigger-multiple--disabled {
+  color: var(--m-text-disabled);
+  background: var(--m-surface-muted);
+  cursor: not-allowed;
+}
+
+/* The fade tells there are more chips than what fits. */
+.popover-list-trigger-multiple__values {
+  min-width: 0;
+  padding: var(--m-space-2) var(--m-space-3);
+  overflow: hidden;
+  mask-image: linear-gradient(to left, transparent, black var(--m-space-6));
+}
+
+.popover-list-trigger-multiple__chip {
+  flex-shrink: 0;
+  max-width: 12em;
+}
+
+.popover-list-trigger-multiple__text {
+  font-weight: 500;
+}
+
+.popover-list-trigger-multiple__placeholder {
+  color: var(--m-text-muted);
+}
+
+.popover-list-trigger-multiple__clear,
+.popover-list-trigger-multiple__toggle {
+  flex-shrink: 0;
+  align-self: stretch;
+  min-width: var(--m-tap);
+  justify-content: center;
+  padding: 0 var(--m-space-3);
+  border: 0;
+  background: transparent;
+  color: var(--m-text-muted);
+  font: inherit;
+  cursor: inherit;
+}
+
+.popover-list-trigger-multiple__clear:focus-visible,
+.popover-list-trigger-multiple__toggle:focus-visible {
+  outline: 2px solid var(--m-primary);
+  outline-offset: -2px;
+}

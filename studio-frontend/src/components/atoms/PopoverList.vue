@@ -166,7 +166,9 @@
                     }}</span>
                     <span
                       v-if="item.description"
-                      class="popover-list__item__description">
+                      class="popover-list__item__description"
+                      :class="{ 'text-cut': cropDescriptions }"
+                      :title="cropDescriptions ? item.description : null">
                       {{ item.description }}
                     </span>
                   </slot>
@@ -203,6 +205,8 @@
                     }}</span>
                     <span
                       class="popover-list__item__description"
+                      :class="{ 'text-cut': cropDescriptions }"
+                      :title="cropDescriptions ? item.description : null"
                       v-if="item.description">
                       {{ item.description }}
                     </span>
@@ -398,6 +402,14 @@ export default {
      * If true, the popover will take the full width of the trigger element.
      */
     fullWidth: {
+      type: Boolean,
+      default: false,
+    },
+    /**
+     * Cuts each description to one line, the whole of it in a tooltip: for
+     * long ones, such as the words of a dictionary.
+     */
+    cropDescriptions: {
       type: Boolean,
       default: false,
     },

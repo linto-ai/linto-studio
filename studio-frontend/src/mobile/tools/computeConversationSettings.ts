@@ -1,6 +1,8 @@
 import { pickRecommendedService } from "./pickRecommendedService.js"
 import { buildTranscriptionSettings } from "./buildTranscriptionSettings.js"
 import { isSpeakerIdentificationCapable } from "./isSpeakerIdentificationCapable.js"
+import { computeServiceLanguage } from "../../tools/transcriptionCreate/computeServiceLanguage.js"
+import { AUTO_LANGUAGE } from "../../const/transcriptionCreate.js"
 import type {
   ConversationSettings,
   TranscriptionSettings,
@@ -52,7 +54,10 @@ function computeTranscription(
     speakerIdentificationEnabled,
   )
   const transcription = buildTranscriptionSettings(service, {
-    language: choices.language,
+    // What the service takes for the language: its own code, or detection.
+    // The choices pair a language with a service able to take it.
+    language:
+      computeServiceLanguage(service, [choices.language]) ?? AUTO_LANGUAGE,
     diarization: choices.diarization,
     speakerCount: choices.speakerCount,
     speakerIdentificationCollections: voicesRecognized

@@ -22,6 +22,9 @@ const { addFileMetadataToConversation } = require(
 const { applySpeakerIdentification } = require(
   `${process.cwd()}/components/WebServer/controllers/speakerIdentification/injection`,
 )
+const { injectHotwords } = require(
+  `${process.cwd()}/components/WebServer/controllers/hotwordDictionary/selection`,
+)
 const { ConversationError } = require(
   `${process.cwd()}/components/WebServer/error/exception/conversation`,
 )
@@ -38,6 +41,10 @@ async function offline(conversation, isConversation = true) {
       true,
     )
 
+    await injectHotwords(
+      conversation.metadata.transcription,
+      conversation.organization?.organizationId?.toString(),
+    )
     // Inject the server-built speaker identification config, as in transcriptor.js
     const speakerIdHeaders = await injectSpeakerIdentification(conversation)
     const options = await prepareTranscriptionRequest(

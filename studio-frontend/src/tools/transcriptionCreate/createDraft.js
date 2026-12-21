@@ -11,7 +11,8 @@ import { DEFAULT_MEMBERS_RIGHT } from "../../mobile/const/defaultMembersRight.js
  *   languages: [AUTO_LANGUAGE] or bare language codes (["fr", "en"])
  *   speakers.count: fixed number of speakers, null to leave it automatic
  *   speakers.collectionIds: lists naming the speakers, see computeSpeakersMode
- *   hotwordDictionaryIds: dictionaries of words to favour, for a file
+ *   hotwordDictionaryIds: dictionaries of words to favour, for a
+ *     transcription once the audio is complete
  */
 export function createDraft({ source, securityLevel }) {
   return {

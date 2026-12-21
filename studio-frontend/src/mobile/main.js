@@ -30,6 +30,10 @@ import "@/mobile/style/base.css"
 import "@/style/_utilities.scss"
 import "@/mobile/style/buttons.css"
 import "@/mobile/style/notification-banner.css"
+import "@/mobile/style/fields.css"
+import "@/mobile/style/chip.css"
+import "@/mobile/style/count-badge.css"
+import "@/mobile/style/popover-list-trigger-multiple.css"
 import "@/mobile/style/api-unreachable.css"
 
 // Global atoms (Button, PhIcon…) are what the shared live component expects.
