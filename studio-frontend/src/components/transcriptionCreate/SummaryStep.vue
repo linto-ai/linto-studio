@@ -150,7 +150,7 @@
       </SummaryRow>
 
       <SummaryRow
-        v-if="draft.source === 'file' && hotwordDictionaries.length > 0"
+        v-if="draft.source === 'file' && dictionaryItems.length > 0"
         icon="book-open"
         :label="$t('transcription_create.summary.hotword_dictionaries')">
         <PopoverList
@@ -395,10 +395,15 @@ export default {
             : collection.description,
       }))
     },
+    // An empty dictionary would change nothing to the transcription
     dictionaryItems() {
-      return this.hotwordDictionaries.map(({ _id, name }) => ({
+      const dictionaries = this.hotwordDictionaries.filter(
+        ({ words }) => words.length > 0,
+      )
+      return dictionaries.map(({ _id, name, words }) => ({
         id: _id,
         name,
+        description: words.join(", "),
       }))
     },
     rightItems() {

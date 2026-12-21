@@ -34,7 +34,7 @@
       </li>
     </ul>
     <Button
-      v-if="!readOnly"
+      v-if="!readOnly && !isCreating"
       ref="createButton"
       type="button"
       icon="plus"

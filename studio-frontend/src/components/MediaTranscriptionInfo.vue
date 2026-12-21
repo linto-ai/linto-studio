@@ -42,27 +42,18 @@
       :templateId="templateDisplay.id"
       :organizationId="templateDisplay.organizationId" />
 
-    <Modal
+    <ModalTranscriptionDictionaries
       v-if="shownDictionaries"
       v-model="showDictionaries"
-      :title="$t('media_explorer.panel.dictionaries_modal_title')"
-      :withActions="false">
-      <section
-        v-for="dictionary in shownDictionaries"
-        :key="dictionary.name"
-        class="media-transcription-info__dictionary">
-        <h4>{{ dictionary.name }}</h4>
-        <p>{{ dictionary.words.join(", ") }}</p>
-      </section>
-    </Modal>
+      :dictionaries="shownDictionaries" />
   </div>
 </template>
 
 <script>
 import Button from "@/components/atoms/Button.vue"
 import InfoList from "@/components/molecules/InfoList.vue"
-import Modal from "@/components/molecules/Modal.vue"
 import MediaSessionInfo from "./MediaSessionInfo.vue"
+import ModalTranscriptionDictionaries from "./ModalTranscriptionDictionaries.vue"
 import ModalSessionTemplateInfo from "./ModalSessionTemplateInfo.vue"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
 import { formatLanguageMixin } from "@/mixins/formatLanguage"
@@ -93,9 +84,9 @@ export default {
   components: {
     Button,
     InfoList,
-    Modal,
     MediaSessionInfo,
     ModalSessionTemplateInfo,
+    ModalTranscriptionDictionaries,
   },
   props: {
     // One or more medias. Single media renders its values; multiple medias
@@ -351,9 +342,5 @@ export default {
 .media-transcription-info {
   overflow-y: auto;
   padding: 1rem;
-}
-
-.media-transcription-info__dictionary + .media-transcription-info__dictionary {
-  margin-top: 1rem;
 }
 </style>

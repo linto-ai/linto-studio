@@ -1,13 +1,7 @@
 <template>
   <article class="hotword-dictionary flex col" :aria-labelledby="labelId">
-    <header
-      class="hotword-dictionary__header"
-      :class="{ 'hotword-dictionary__header--editable': !readOnly }">
-      <h3 v-if="readOnly" class="hotword-dictionary__title">
-        {{ dictionary.name }}
-      </h3>
-
-      <form v-else @submit.prevent="addWords">
+    <header v-if="!readOnly" class="hotword-dictionary__header">
+      <form @submit.prevent="addWords">
         <FormInput
           ref="wordsInput"
           v-model="text"
@@ -155,18 +149,9 @@ export default {
   overflow-wrap: anywhere;
 }
 
-.hotword-dictionary__title {
-  font-size: var(--text-lg);
-  font-weight: 600;
-}
-
 .hotword-dictionary__header {
-  padding: var(--medium-gap);
+  padding: var(--medium-gap) var(--medium-gap) var(--small-gap);
   border-bottom: 1px solid var(--neutral-20);
-
-  &--editable {
-    padding-bottom: var(--small-gap);
-  }
 }
 
 // Holds its own padding, so that the words scroll right up to the header
