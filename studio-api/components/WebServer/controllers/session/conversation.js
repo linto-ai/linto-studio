@@ -159,6 +159,7 @@ async function initCaptionsForConversation(sessionData, name) {
             lang,
             config,
             speakerIdentificationCollections,
+            hotwordDictionaryIds,
           } = channel.meta.transcriptionService
           caption.metadata.transcription = {
             serviceName,
@@ -166,6 +167,8 @@ async function initCaptionsForConversation(sessionData, name) {
             lang,
             transcriptionConfig: config,
             speakerIdentificationCollections,
+            // Read when the recording is transcribed, see injectHotwords
+            hotwordDictionaryIds,
           }
           caption.metadata.normalize.filter = extractSegmentFilter(
             channel.meta.transcriptionService,

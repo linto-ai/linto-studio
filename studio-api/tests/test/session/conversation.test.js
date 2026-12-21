@@ -255,4 +255,26 @@ describe("initCaptionsForConversation offline recording", () => {
       "audios/session-dual-rec-0.mp3",
     )
   })
+
+  test("the dictionaries chosen for the recording are kept for its transcription", async () => {
+    const session = buildDualRecognizerSession()
+    session.channels[0].compressAudio = false
+    session.channels[0].keepAudio = true
+    session.channels[0].meta = {
+      transcriptionService: {
+        serviceName: "whisper",
+        endpoint: "whisper",
+        lang: "fr-FR",
+        config: {},
+        hotwordDictionaryIds: ["products"],
+      },
+    }
+    const captions = await initCaptionsForConversation(session)
+    const offline = captions.find(
+      (c) => c.jobs.transcription.state === "waiting",
+    )
+    expect(offline.metadata.transcription.hotwordDictionaryIds).toEqual([
+      "products",
+    ])
+  })
 })

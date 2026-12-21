@@ -27,6 +27,8 @@ export default {
     withActionCancel: { type: Boolean, default: true },
     withActionApply: { type: Boolean, default: true },
     withClose: { type: Boolean, default: true },
+    // false: the content touches the edges and handles its own spacing
+    withBodyPadding: { type: Boolean, default: true },
     customModalClass: { type: String, default: "" },
     isForm: { type: Boolean, default: false },
     size: { type: String, default: "md" },

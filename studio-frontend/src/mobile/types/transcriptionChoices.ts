@@ -3,6 +3,7 @@
 // computeConversationSettings.
 export interface TranscriptionChoices {
   serviceName: string | null
+  // A bare code ("fr") or "*" for detection; the service gets its own code.
   language: string
   diarization: boolean
   // Expected number of speakers; 0: found by the service.

@@ -22,6 +22,12 @@
 </template>
 <script>
 import { Fragment } from "vue-fragment"
+// The component holds the markup; each app brings its own stylesheet for it
+// (classic app: style/components/chip.scss, mobile app: mobile/style/chip.css).
+// What a stylesheet styles is this contract:
+// - root: .chip, with the variant as an attribute (primary, soft, red,
+//   yellow) and .chip--removable when it offers its remove button
+// - inside: .chip__value (the text), .chip__remove (the button)
 export default {
   name: "Chip",
   props: {
@@ -52,71 +58,3 @@ export default {
   components: { Fragment },
 }
 </script>
-
-<style lang="scss" scoped>
-.chip {
-  display: inline-block;
-  border: 1px solid var(--neutral-30);
-  border-radius: 50px;
-  padding: 0 0.5rem;
-  background-color: var(--background-primary);
-  color: var(--text-secondary);
-  font-weight: 500;
-  white-space: nowrap;
-
-  &[primary] {
-    //border: 2px solid;
-    background-color: var(--primary-color);
-    color: var(--primary-contrast);
-  }
-
-  // Mixed with the text color: the primary color alone isn't readable on its
-  // soft background, in light as in dark themes.
-  &[soft] {
-    background-color: var(--primary-soft);
-    border-color: color-mix(
-      in srgb,
-      var(--primary-color) 30%,
-      var(--primary-soft)
-    );
-    color: color-mix(in srgb, var(--primary-color) 50%, var(--text-primary));
-  }
-
-  &--removable {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--tiny-gap);
-    min-width: 0;
-  }
-
-  &[red] {
-    background-color: var(--danger-soft);
-    border-color: var(--danger-color);
-    color: var(--danger-color);
-  }
-
-  &[yellow] {
-    background-color: var(--warning-soft);
-    border-color: var(--warning-color);
-    color: var(--warning-text);
-  }
-}
-
-.chip__value {
-  min-width: 0;
-}
-
-.chip__remove {
-  flex-shrink: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-
-  &:disabled {
-    cursor: not-allowed;
-  }
-}
-</style>
