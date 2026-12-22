@@ -6,7 +6,24 @@ test("gives each dictionary its words as description", (t) => {
     computeDictionaryItems([
       { _id: "a", name: "Presidents", words: ["Macron", "Chirac"] },
     ]),
-    [{ id: "a", name: "Presidents", description: "Macron, Chirac" }],
+    [
+      {
+        id: "a",
+        name: "Presidents",
+        description: "Macron, Chirac",
+        locked: false,
+      },
+    ],
+  )
+})
+
+test("locks the favorite only", (t) => {
+  t.deepEqual(
+    computeDictionaryItems([
+      { _id: "a", name: "Company", words: ["Linagora"], favorite: true },
+      { _id: "b", name: "Tools", words: ["Krita"], favorite: false },
+    ]).map(({ locked }) => locked),
+    [true, false],
   )
 })
 

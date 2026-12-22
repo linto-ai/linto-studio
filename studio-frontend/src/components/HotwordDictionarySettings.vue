@@ -19,6 +19,7 @@
       :isSavingName="isSavingName"
       @create="createDictionary"
       @rename="renameDictionary"
+      @set-favorite="setFavorite"
       @delete="deletingDictionaryId = $event"
       @add-words="addWords"
       @remove-word="removeWord" />
@@ -91,6 +92,7 @@ export default {
       reload: "hotwords/reload",
       sendCreation: "hotwords/create",
       sendName: "hotwords/rename",
+      sendFavorite: "hotwords/setFavorite",
       sendDeletion: "hotwords/remove",
       sendAddedWords: "hotwords/addWords",
       sendRemovedWords: "hotwords/removeWords",
@@ -132,6 +134,10 @@ export default {
         this.notifySaveError()
       }
       return res
+    },
+    async setFavorite({ id, favorite }) {
+      const res = await this.sendFavorite({ id, favorite })
+      if (res.status !== "success") this.notifySaveError()
     },
     async addWords({ id, words }) {
       const res = await this.sendAddedWords({ id, words })

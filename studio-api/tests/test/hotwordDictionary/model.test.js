@@ -45,6 +45,36 @@ describe("hotword dictionary model", () => {
     )
   })
 
+  it("creates a dictionary that is not the favorite", async () => {
+    model.mongoInsert = jest.fn().mockResolvedValue({ insertedCount: 1 })
+    await model.create({ name: "Products", organizationId: "org1", words: [] })
+    expect(model.mongoInsert).toHaveBeenCalledWith(
+      expect.objectContaining({ organizationId: "id:org1", favorite: false }),
+    )
+  })
+
+  it("reads the favorite of an organization", async () => {
+    model.mongoRequest = jest.fn().mockResolvedValue([])
+    await model.getFavoriteByOrganizationId("org1")
+    expect(model.mongoRequest).toHaveBeenCalledWith({
+      organizationId: "id:org1",
+      favorite: true,
+    })
+  })
+
+  it("unmarks the other favorites of the organization only", async () => {
+    model.mongoUpdateMany = jest.fn().mockResolvedValue({ modifiedCount: 1 })
+    await model.unmarkOtherFavorites("dict1", "org1")
+    expect(model.mongoUpdateMany).toHaveBeenCalledWith(
+      {
+        _id: { $ne: "id:dict1" },
+        organizationId: "id:org1",
+        favorite: true,
+      },
+      { favorite: false },
+    )
+  })
+
   it("returns a failure as a value", async () => {
     const log = jest.spyOn(console, "error").mockImplementation(() => {})
     updateOne.mockRejectedValue(new Error("down"))

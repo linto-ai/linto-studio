@@ -39,6 +39,13 @@ function readWords(words) {
   return sanitized
 }
 
+function readFavorite(favorite) {
+  if (typeof favorite !== "boolean") {
+    throw new HotwordDictionaryError("favorite must be a boolean")
+  }
+  return favorite
+}
+
 async function findDictionary(req) {
   const result = await model.hotwordDictionaries.getByIdInOrganization(
     req.params.dictionaryId,
@@ -127,7 +134,18 @@ async function updateHotwordDictionary(req, res, next) {
     if (req.body.words !== undefined) {
       changes.words = readWords(req.body.words)
     }
+    if (req.body.favorite !== undefined) {
+      changes.favorite = readFavorite(req.body.favorite)
+    }
 
+    if (changes.favorite === true) {
+      throwIfError(
+        await model.hotwordDictionaries.unmarkOtherFavorites(
+          dictionary._id,
+          req.params.organizationId,
+        ),
+      )
+    }
     throwIfError(await model.hotwordDictionaries.update(changes))
     const updated = await findDictionary(req)
     res.status(200).send(updated)

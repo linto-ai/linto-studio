@@ -147,14 +147,17 @@
                 :class="{
                   'popover-list__item--highlighted':
                     hasKeyboardNavigation && highlightedIndex === index,
+                  'popover-list__item--locked': isLocked(item),
                 }"
                 role="option"
                 :aria-selected="isSelected(item)"
+                :aria-disabled="isLocked(item) ? 'true' : null"
                 @mouseenter="highlightedIndex = index"
                 @click="onSelectionItemClick(item, $event)">
                 <Checkbox
                   :id="getCheckboxId(index)"
                   :value="isSelected(item)"
+                  :disabled="isLocked(item)"
                   @input="handleClickItem(item)"
                   class="popover-list__checkbox" />
                 <label
@@ -173,6 +176,9 @@
                     </span>
                   </slot>
                 </label>
+                <span v-if="isLocked(item)" class="popover-list__item__locked">
+                  {{ $t("popover_list.locked") }}
+                </span>
               </div>
             </template>
           </template>
@@ -270,6 +276,7 @@ export default {
      * @property {string} iconRight? - The right icon of the item (optional)
      * @property {string} group? - Heading of the item's group, in selection mode (optional)
      * @property {boolean} exclusive? - Replaces the other items when selected: the multi-selection trigger shows it as plain text, without a way to remove it (optional)
+     * @property {boolean} locked? - Always selected in a multi-selection, without a way to remove it. The v-model says nothing of it: it neither has to hold it nor gets it (optional)
      */
     items: {
       type: Array,
@@ -467,7 +474,11 @@ export default {
       }
       return value === item.id
     },
+    isLocked(item) {
+      return this.multiple && item.locked === true
+    },
     isSelected(item) {
+      if (this.isLocked(item)) return true
       if (this.multiple) {
         const current = Array.isArray(this.value) ? this.value : []
         return current.some((v) => this.isSame(v, item))
@@ -483,6 +494,7 @@ export default {
       this.$emit("input", value)
     },
     toggleSelection(item) {
+      if (this.isLocked(item)) return
       if (this.multiple) {
         const current = Array.isArray(this.value) ? [...this.value] : []
         const selected = this.isSelected(item)
@@ -994,6 +1006,12 @@ export default {
   cursor: pointer;
 }
 
+.popover-list__item__locked {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
 .popover-list__item__description {
   font-weight: 400;
 }
@@ -1012,6 +1030,11 @@ export default {
   // Not the size and line height of the form labels (forms.scss).
   font-size: inherit;
   line-height: inherit;
+}
+
+.popover-list__item--locked,
+.popover-list__item--locked .popover-list__checkbox-label {
+  cursor: default;
 }
 
 .popover-list__mobile {

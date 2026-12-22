@@ -2742,6 +2742,7 @@
     "no_results": "No results",
     "select_all": "Select all",
     "remove_all": "Remove all",
+    "locked": "Always included",
     "placeholder": "Select..."
   },
   "actions": "Actions",
@@ -2778,6 +2779,7 @@
     "new_name": "Name of the new dictionary",
     "rename": "Rename",
     "actions": "Actions on \"{name}\"",
+    "favorite": "Always include \"{name}\" in transcriptions",
     "name_placeholder": "e.g. Product names",
     "too_long": "\"{word}\" is longer than {max} characters.",
     "load_error": "The dictionaries could not be loaded",

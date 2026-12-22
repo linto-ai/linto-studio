@@ -22,8 +22,9 @@ jest.mock(`${process.cwd()}/lib/mongodb/models`, () => ({
   categories: { createDefaultCategories: jest.fn(async () => {}) },
   hotwordDictionaries: {
     getByIdInOrganization: jest.fn(async () => [
-      { name: "Products", words: ["LinTO", "Twake"] },
+      { _id: "dict-1", name: "Products", words: ["LinTO", "Twake"] },
     ]),
+    getFavoriteByOrganizationId: jest.fn(async () => []),
   },
 }))
 jest.mock(`${process.cwd()}/lib/logger/manager`, () => ({
@@ -271,6 +272,23 @@ describe("create with hotword dictionaries", () => {
     expect(
       mockCreated.metadata.transcription.hotwordDictionaries,
     ).toBeUndefined()
+  })
+
+  test("sends the favorite of the organization, named or not", async () => {
+    const favorite = { _id: "dict-2", name: "Company", words: ["Linagora"] }
+    model.hotwordDictionaries.getFavoriteByOrganizationId
+      .mockResolvedValueOnce([favorite])
+      .mockResolvedValueOnce([favorite])
+
+    await create(request())
+    expect(sentConfig().hotwords).toEqual(["Linagora"])
+    expect(mockCreated.metadata.transcription.hotwordDictionaries).toEqual([
+      { name: "Company", words: ["Linagora"] },
+    ])
+
+    upload.dispatchUpload.mockClear()
+    await create(request(dictionaries))
+    expect(sentConfig().hotwords).toEqual(["LinTO", "Twake", "Linagora"])
   })
 
   test("refuses the dictionary of another organization", async () => {

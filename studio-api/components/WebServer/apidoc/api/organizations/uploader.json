@@ -40,7 +40,7 @@
                 },
                 "hotwordDictionaries": {
                   "type": "string",
-                  "description": "JSON array of hotword dictionary ids of the organization. Their words are sent to the transcription as its hotwords. The conversation keeps each dictionary as it was then in metadata.transcription.hotwordDictionaries: [{ name, words }]"
+                  "description": "JSON array of hotword dictionary ids of the organization. Their words are sent to the transcription as its hotwords. The favorite dictionary of the organization is always added to them, even when the field is absent. The conversation keeps each dictionary as it was then in metadata.transcription.hotwordDictionaries: [{ name, words }]"
                 },
                 "description": {
                   "type": "string",

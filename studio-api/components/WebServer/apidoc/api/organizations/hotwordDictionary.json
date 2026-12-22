@@ -103,7 +103,7 @@
     "patch": {
       "tags": ["hotword dictionaries - organization"],
       "summary": "Update a hotword dictionary",
-      "description": "Only the given fields change. `words` replaces the whole list.",
+      "description": "Only the given fields change. `words` replaces the whole list. `favorite: true` makes the dictionary the favorite of the organization, in place of the previous one: its words are sent with every transcription, whatever the dictionaries chosen.",
       "parameters": [
         {
           "name": "organizationId",
@@ -142,6 +142,9 @@
                     "type": "string",
                     "maxLength": 60
                   }
+                },
+                "favorite": {
+                  "type": "boolean"
                 }
               }
             }
