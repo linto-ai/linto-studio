@@ -5,6 +5,7 @@
     @click.native.stop.prevent="$emit('input', !value)"
     icon="star"
     :title="title"
+    :aria-pressed="String(value)"
     :iconWeight="value ? 'fill' : 'regular'"
     variant="transparent"
     size="sm" />

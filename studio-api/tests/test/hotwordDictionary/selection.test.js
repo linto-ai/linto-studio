@@ -1,5 +1,8 @@
 const mockModel = {
-  hotwordDictionaries: { getByIdInOrganization: jest.fn() },
+  hotwordDictionaries: {
+    getByIdInOrganization: jest.fn(),
+    getFavoriteByOrganizationId: jest.fn(),
+  },
 }
 jest.mock(`${process.cwd()}/lib/mongodb/models`, () => mockModel)
 
@@ -9,9 +12,23 @@ const { readHotwords, injectHotwords } = require(
 
 const ORG_ID = "0123456789abcdef01234567"
 const dictionaries = {
-  products: { name: "Products", words: ["LinTO"] },
-  people: { name: "People", words: ["linto", "Ada Lovelace"] },
+  products: { _id: "products", name: "Products", words: ["LinTO"] },
+  people: { _id: "people", name: "People", words: ["linto", "Ada Lovelace"] },
 }
+const company = { _id: "company", name: "Company", words: ["Linagora"] }
+
+function setFavorite(dictionary) {
+  mockModel.hotwordDictionaries.getFavoriteByOrganizationId.mockResolvedValue([
+    dictionary,
+  ])
+}
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  mockModel.hotwordDictionaries.getFavoriteByOrganizationId.mockResolvedValue(
+    [],
+  )
+})
 
 describe("readHotwords", () => {
   beforeEach(() => {
@@ -63,6 +80,52 @@ describe("readHotwords", () => {
       ).rejects.toMatchObject({ status: 400 })
     }
   })
+
+  it("forces the favorite when the upload names no dictionary", async () => {
+    setFavorite(company)
+    expect(await readHotwords({}, ORG_ID)).toEqual({
+      words: ["Linagora"],
+      dictionaries: [{ name: "Company", words: ["Linagora"] }],
+    })
+    expect(
+      mockModel.hotwordDictionaries.getFavoriteByOrganizationId,
+    ).toHaveBeenCalledWith(ORG_ID)
+  })
+
+  it("adds the favorite after the named dictionaries", async () => {
+    setFavorite(company)
+    const body = { hotwordDictionaries: JSON.stringify(["products"]) }
+    expect(await readHotwords(body, ORG_ID)).toEqual({
+      words: ["LinTO", "Linagora"],
+      dictionaries: [
+        { name: "Products", words: ["LinTO"] },
+        { name: "Company", words: ["Linagora"] },
+      ],
+    })
+  })
+
+  it("adds nothing when the favorite is one of the named dictionaries", async () => {
+    setFavorite(dictionaries.people)
+    const body = { hotwordDictionaries: JSON.stringify(["products", "people"]) }
+    expect(await readHotwords(body, ORG_ID)).toEqual({
+      words: ["LinTO", "Ada Lovelace"],
+      dictionaries: [
+        { name: "Products", words: ["LinTO"] },
+        { name: "People", words: ["linto", "Ada Lovelace"] },
+      ],
+    })
+  })
+
+  it("goes without the favorite when it cannot be read", async () => {
+    mockModel.hotwordDictionaries.getFavoriteByOrganizationId.mockResolvedValue(
+      new Error("down"),
+    )
+    const body = { hotwordDictionaries: JSON.stringify(["products"]) }
+    expect(await readHotwords(body, ORG_ID)).toEqual({
+      words: ["LinTO"],
+      dictionaries: [{ name: "Products", words: ["LinTO"] }],
+    })
+  })
 })
 
 describe("injectHotwords", () => {
@@ -108,7 +171,7 @@ describe("injectHotwords", () => {
     expect(elsewhere).toEqual(recordingTranscription(["products"]))
   })
 
-  it("changes nothing without a chosen dictionary", async () => {
+  it("changes nothing without a chosen dictionary nor a favorite", async () => {
     for (const ids of [undefined, []]) {
       const transcription = recordingTranscription(ids)
       await injectHotwords(transcription, ORG_ID)
@@ -125,5 +188,53 @@ describe("injectHotwords", () => {
     expect(transcription.hotwordDictionaries).toEqual([
       { name: "Empty", words: [] },
     ])
+  })
+
+  it("forces the favorite on a recording without chosen dictionary", async () => {
+    setFavorite(company)
+    const transcription = recordingTranscription([])
+    await injectHotwords(transcription, ORG_ID)
+    expect(transcription.transcriptionConfig).toEqual({
+      language: "fr-FR",
+      hotwords: ["Linagora"],
+    })
+    expect(transcription.hotwordDictionaries).toEqual([
+      { name: "Company", words: ["Linagora"] },
+    ])
+  })
+
+  it("adds the favorite after the chosen dictionaries, once", async () => {
+    setFavorite(company)
+    const transcription = recordingTranscription(["products"])
+    await injectHotwords(transcription, ORG_ID)
+    expect(transcription.transcriptionConfig.hotwords).toEqual([
+      "LinTO",
+      "Linagora",
+    ])
+    expect(transcription.hotwordDictionaries).toEqual([
+      { name: "Products", words: ["LinTO"] },
+      { name: "Company", words: ["Linagora"] },
+    ])
+
+    setFavorite(dictionaries.products)
+    const alreadyChosen = recordingTranscription(["products"])
+    await injectHotwords(alreadyChosen, ORG_ID)
+    expect(alreadyChosen.hotwordDictionaries).toEqual([
+      { name: "Products", words: ["LinTO"] },
+    ])
+  })
+
+  it("keeps an upload sent again as it was, favorite or not", async () => {
+    setFavorite(company)
+    const upload = () => ({
+      transcriptionConfig: { language: "fr-FR", hotwords: ["LinTO"] },
+      hotwordDictionaries: [{ name: "Products", words: ["LinTO"] }],
+    })
+    const transcription = upload()
+    await injectHotwords(transcription, ORG_ID)
+    expect(transcription).toEqual(upload())
+    expect(
+      mockModel.hotwordDictionaries.getFavoriteByOrganizationId,
+    ).not.toHaveBeenCalled()
   })
 })

@@ -240,7 +240,12 @@ const DICTIONARY_ITEMS = [
     description:
       "LinTO, Linagora, JDLL, Zapolsky, Whisper, Point collab, transcription, diarisation",
   },
-  { id: "team", name: "Équipe", description: "Ada, Grace, Linus" },
+  {
+    id: "team",
+    name: "Équipe",
+    description: "Ada, Grace, Linus",
+    locked: true,
+  },
   { id: "no-description", name: "Without description" },
 ]
 const MODEL_ITEMS = [

@@ -16,6 +16,7 @@ class HotwordDictionaryModel extends MongoModel {
         description: payload.description,
         organizationId: this.getObjectId(payload.organizationId),
         words: payload.words,
+        favorite: false,
       }
       return await this.mongoInsert(doc)
     } catch (error) {
@@ -58,6 +59,34 @@ class HotwordDictionaryModel extends MongoModel {
         name: { $regex: `^${escapeRegex(name)}$`, $options: "i" },
       }
       return await this.mongoRequest(query)
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
+  async getFavoriteByOrganizationId(organizationId) {
+    try {
+      const query = {
+        organizationId: this.getObjectId(organizationId),
+        favorite: true,
+      }
+      return await this.mongoRequest(query)
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
+  // An organization has one favorite: the others lose the mark
+  async unmarkOtherFavorites(id, organizationId) {
+    try {
+      const query = {
+        _id: { $ne: this.getObjectId(id) },
+        organizationId: this.getObjectId(organizationId),
+        favorite: true,
+      }
+      return await this.mongoUpdateMany(query, { favorite: false })
     } catch (error) {
       console.error(error)
       return error

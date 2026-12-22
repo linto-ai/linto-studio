@@ -29,6 +29,7 @@
         @cancel-creation="isCreating = false"
         @create="create"
         @rename="$emit('rename', $event)"
+        @set-favorite="$emit('set-favorite', $event)"
         @delete="$emit('delete', $event)" />
 
       <HotwordDictionary
@@ -58,9 +59,9 @@ const DRAFT_DICTIONARY = { _id: null, name: "", words: [] }
 
 // Dictionaries of hotwords, one open at a time. v-model: id of the open one,
 // the first by default. Changes nothing itself: it emits "create" (name),
-// "rename" ({ id, name }), "delete" (id), "add-words" ({ id, words }) and
-// "remove-word" ({ id, word }); the parent gives back the updated list, and
-// opens the dictionary it created.
+// "rename" ({ id, name }), "set-favorite" ({ id, favorite }), "delete" (id),
+// "add-words" ({ id, words }) and "remove-word" ({ id, word }); the parent
+// gives back the updated list, and opens the dictionary it created.
 export default {
   name: "HotwordDictionaries",
   components: {

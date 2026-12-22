@@ -5,6 +5,7 @@ const mockModel = {
     getByOrganizationId: jest.fn(),
     getByOrganizationIdAndName: jest.fn(),
     update: jest.fn(),
+    unmarkOtherFavorites: jest.fn(),
     addWords: jest.fn(),
     removeWords: jest.fn(),
     delete: jest.fn(),
@@ -58,6 +59,9 @@ describe("hotword dictionaries", () => {
     })
     mockModel.hotwordDictionaries.update.mockResolvedValue({
       modifiedCount: 1,
+    })
+    mockModel.hotwordDictionaries.unmarkOtherFavorites.mockResolvedValue({
+      modifiedCount: 0,
     })
     mockModel.hotwordDictionaries.addWords.mockResolvedValue({
       modifiedCount: 1,
@@ -187,6 +191,48 @@ describe("hotword dictionaries", () => {
       words: ["Twake"],
     })
     expect(res.status).toHaveBeenCalledWith(200)
+  })
+
+  it("makes a dictionary the favorite in place of the previous one", async () => {
+    const { unmarkOtherFavorites, update } = mockModel.hotwordDictionaries
+    const { res, next } = await run(updateHotwordDictionary, {
+      params: { dictionaryId: "dict1" },
+      body: { favorite: true },
+    })
+    expect(next).not.toHaveBeenCalled()
+    expect(unmarkOtherFavorites).toHaveBeenCalledWith(stored._id, ORG_ID)
+    expect(update).toHaveBeenCalledWith({ _id: stored._id, favorite: true })
+    expect(unmarkOtherFavorites.mock.invocationCallOrder[0]).toBeLessThan(
+      update.mock.invocationCallOrder[0],
+    )
+    expect(res.status).toHaveBeenCalledWith(200)
+  })
+
+  it("unmarks the favorite without touching the other dictionaries", async () => {
+    const { next } = await run(updateHotwordDictionary, {
+      params: { dictionaryId: "dict1" },
+      body: { favorite: false },
+    })
+    expect(next).not.toHaveBeenCalled()
+    expect(mockModel.hotwordDictionaries.update).toHaveBeenCalledWith({
+      _id: stored._id,
+      favorite: false,
+    })
+    expect(
+      mockModel.hotwordDictionaries.unmarkOtherFavorites,
+    ).not.toHaveBeenCalled()
+  })
+
+  it("refuses a favorite that is not a boolean", async () => {
+    const { next } = await run(updateHotwordDictionary, {
+      params: { dictionaryId: "dict1" },
+      body: { favorite: "true" },
+    })
+    expect(next.mock.calls[0][0].status).toBe(400)
+    expect(
+      mockModel.hotwordDictionaries.unmarkOtherFavorites,
+    ).not.toHaveBeenCalled()
+    expect(mockModel.hotwordDictionaries.update).not.toHaveBeenCalled()
   })
 
   it("hides the dictionary of another organization", async () => {

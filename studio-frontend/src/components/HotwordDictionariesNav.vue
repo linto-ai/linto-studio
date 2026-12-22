@@ -21,6 +21,9 @@
           :labelId="labelIdPrefix + dictionary._id"
           @open="open(dictionary._id)"
           @rename="startRenaming(dictionary)"
+          @set-favorite="
+            $emit('set-favorite', { id: dictionary._id, favorite: $event })
+          "
           @delete="$emit('delete', dictionary._id)" />
       </li>
       <li v-if="isCreating">
@@ -52,7 +55,8 @@ import HotwordDictionaryNameField from "@/components/HotwordDictionaryNameField.
 // The list of dictionaries, where they are opened, created, renamed and
 // deleted. v-model: id of the open one, null while one is created. Changes
 // nothing itself: it emits "create" (name), "rename" ({ id, name }), "delete"
-// (id), "start-creation" and "cancel-creation".
+// (id), "set-favorite" ({ id, favorite }), "start-creation" and
+// "cancel-creation".
 export default {
   name: "HotwordDictionariesNav",
   components: { HotwordDictionariesNavItem, HotwordDictionaryNameField },

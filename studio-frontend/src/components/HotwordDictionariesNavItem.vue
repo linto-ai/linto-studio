@@ -1,5 +1,11 @@
 <template>
   <div class="hotword-dictionaries-nav-item flex align-center">
+    <FavoriteStar
+      v-if="withActions"
+      class="hotword-dictionaries-nav-item__star"
+      :value="isFavorite"
+      :title="$t('hotword_dictionaries.favorite', { name: dictionary.name })"
+      @input="$emit('set-favorite', $event)" />
     <button
       type="button"
       class="custom hotword-dictionaries-nav-item__button flex1"
@@ -31,15 +37,17 @@
 </template>
 
 <script>
+import FavoriteStar from "@/components/atoms/FavoriteStar.vue"
 import PopoverList from "@/components/atoms/PopoverList.vue"
 
-// One dictionary in the list: opens it, and with actions, offers to rename or
-// delete it. Emits "open", "rename" and "delete".
+// One dictionary in the list: opens it, and with actions, offers to rename it,
+// delete it or make it the favorite. Emits "open", "rename", "delete" and
+// "set-favorite" (boolean).
 export default {
   name: "HotwordDictionariesNavItem",
-  components: { PopoverList },
+  components: { FavoriteStar, PopoverList },
   props: {
-    // { _id, name, words }
+    // { _id, name, words, favorite }
     dictionary: { type: Object, required: true },
     isOpen: { type: Boolean, default: false },
     withActions: { type: Boolean, default: false },
@@ -47,6 +55,10 @@ export default {
     labelId: { type: String, required: true },
   },
   computed: {
+    // Dictionaries older than the favorite have no such field
+    isFavorite() {
+      return this.dictionary.favorite === true
+    },
     actions() {
       return [
         {
@@ -91,6 +103,11 @@ export default {
     border-color: var(--neutral-20);
     background-color: var(--background-primary);
   }
+}
+
+.hotword-dictionaries-nav-item__star {
+  flex-shrink: 0;
+  margin-inline-start: var(--small-gap);
 }
 
 .hotword-dictionaries-nav-item__button {
