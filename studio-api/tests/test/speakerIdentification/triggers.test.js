@@ -1,8 +1,10 @@
 jest.mock("debug", () => () => () => {})
 
-// --- files/store mock (enums + pure helpers) -------------------------------
-const STORAGE_MODE = { AUDIO: "audio", EMBEDDINGS: "embeddings" }
-const SYNC_STATE = { SYNCED: "synced", PENDING: "pending", ERROR: "error" }
+const { STORAGE_MODE, SYNC_STATE } = require(
+  `${process.cwd()}/lib/dao/speakerIdentification/types`,
+)
+
+// --- files/store mock (pure helpers) ---------------------------------------
 const mockResolveStoragePath = jest.fn((p) => (p ? `/abs/${p}` : null))
 const mockCascadeDeleteSampleFiles = jest.fn()
 
@@ -11,9 +13,6 @@ jest.mock(
   () => ({
     resolveStoragePath: (...a) => mockResolveStoragePath(...a),
     cascadeDeleteSampleFiles: (...a) => mockCascadeDeleteSampleFiles(...a),
-    COLLECTION_TYPE: { CUSTOM: "custom", ORGANIZATION: "organization" },
-    STORAGE_MODE: { AUDIO: "audio", EMBEDDINGS: "embeddings" },
-    SYNC_STATE: { SYNCED: "synced", PENDING: "pending", ERROR: "error" },
   }),
 )
 

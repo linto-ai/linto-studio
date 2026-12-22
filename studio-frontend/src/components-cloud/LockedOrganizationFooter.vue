@@ -36,6 +36,10 @@ export default {
   name: "LockedOrganizationFooter",
   mixins: [orgaRoleMixin],
   components: { PhIcon },
+  props: {
+    // The locked organization, the one the menu shows (read by orgaRoleMixin)
+    organizationId: { type: String, required: true },
+  },
   data() {
     return {
       opening: false,
@@ -45,7 +49,9 @@ export default {
     ...mapActions("billing", ["openReactivationModal"]),
     async reactivate() {
       this.opening = true
-      const opened = await this.openReactivationModal()
+      const opened = await this.openReactivationModal({
+        organizationId: this.organizationId,
+      })
       this.opening = false
       if (opened) return
       bus.$emit("app_notif", {

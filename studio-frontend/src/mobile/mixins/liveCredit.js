@@ -1,4 +1,6 @@
 import { ORGANIZATION_ROLES } from "@/const/organizationRoles"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
+import { ensureOrganizationStore } from "@/store/org/ensureOrganizationStore.js"
 import { refreshLiveCredit } from "@/mobile/services/billing/refreshLiveCredit.js"
 import { waitForLiveCredit } from "@/mobile/services/billing/waitForLiveCredit.js"
 import { computeCheckoutReturn } from "@/tools/billing/computeCheckoutReturn"
@@ -23,27 +25,37 @@ export const liveCreditMixin = {
     }
   },
   computed: {
+    // The store module of the live's organization, which holds its billing
+    liveOrganizationStore() {
+      return createOrganizationStoreAccessor(
+        this.$store,
+        this.liveOrganizationId,
+      )
+    },
     // The prepaid live minutes, when the instance counts them (cloud, metered
     // organization); null otherwise
     meteredLive() {
-      const live = this.$store.getters["billing/live"]
+      const live = this.liveOrganizationStore.get("billing/live", null)
       return live && !live.unmetered ? live : null
     },
     // Too few minutes left to start a live, even without translation
     liveCreditExhausted() {
       return isLiveCreditBelowAdmission(this.meteredLive)
     },
-    // Only an admin pays: the server refuses a checkout to anyone else
+    // Only an admin pays: the server refuses a checkout to anyone else. The
+    // role is read in the live's organization, which may not be the
+    // workspace's (a quick session runs in its own organization).
     isOrganizationAdmin() {
       return (
-        this.$store.getters["organizations/getUserRoleInOrganization"] ===
-        ORGANIZATION_ROLES.ADMINISTRATOR
+        this.$store.getters["organizations/getRoleInOrganization"](
+          this.liveOrganizationId,
+        ) === ORGANIZATION_ROLES.ADMINISTRATOR
       )
     },
     // Live packs of the organization's plan, smallest first
     livePacks() {
       const groups = computePackGroups(
-        this.$store.getters["billing/purchasablePacks"],
+        this.liveOrganizationStore.get("billing/purchasablePacks", []),
       )
       return groups.find((group) => group.kind === "live")?.packs ?? []
     },
@@ -69,20 +81,25 @@ export const liveCreditMixin = {
         this.loadLivePacks(),
       ])
     },
-    loadLivePacks() {
+    async loadLivePacks() {
       if (IS_NATIVE_APP || !this.$store.getters["apiStatus/isSaas"]) return null
-      return this.$store.dispatch("billing/loadPackCatalog")
+      const organizationStore = await ensureOrganizationStore(
+        this.$store,
+        this.liveOrganizationId,
+      )
+      return organizationStore.dispatch("billing/loadPackCatalog")
     },
     async buyLivePack(packKey) {
       this.buyingPack = true
-      const checkoutUrl = await this.$store.dispatch(
-        "billing/startPackCheckout",
-        {
+      const checkoutUrl = await this.liveOrganizationStore
+        .dispatch("billing/startPackCheckout", {
           packKey,
-          orgId: this.liveOrganizationId,
           returnUrl: computeCheckoutReturnUrl(window.location.href),
-        },
-      )
+        })
+        .catch((error) => {
+          console.error("Pack checkout failed", error)
+          return null
+        })
       if (checkoutUrl) {
         await leavePageFor(checkoutUrl)
       } else {

@@ -17,7 +17,7 @@
         icon="translate" />
     </template>
     <template #item="{ item }">
-      <span :lang="item.value.split('-')[0]">{{ item.text }}</span>
+      <span :lang="item.id.split('-')[0]">{{ item.name }}</span>
     </template>
   </PopoverList>
 </template>
@@ -29,8 +29,8 @@ export default {
   data() {
     return {
       langList: [
-        { value: "fr-FR", text: "Français" },
-        { value: "en-US", text: "English" },
+        { id: "fr-FR", name: "Français" },
+        { id: "en-US", name: "English" },
       ],
     }
   },
@@ -55,7 +55,7 @@ export default {
       // The emitted value can be either the full item object or the locale string.
       // Accept both formats to avoid runtime errors.
       const lang =
-        typeof locale === "object" && locale !== null ? locale.value : locale
+        typeof locale === "object" && locale !== null ? locale.id : locale
       this.$i18n.locale = lang
       this.$refs.popoverList.$refs.popover.close()
     },

@@ -147,7 +147,7 @@
     <ModalDeleteTemplate
       v-if="modalDeleteTemplateIsOpen"
       :template="selectedTemplate"
-      :currentOrganizationScope="currentOrganizationScope"
+      :organizationId="organizationId"
       @on-confirm="confirmDeleteTemplate"
       @on-cancel="closeModalDeleteTemplate" />
   </div>
@@ -187,10 +187,6 @@ import { extractTranslationLangCode } from "@/tools/transcription/translationUti
 export default {
   mixins: [formsMixin, organizationSecurityLevelMixin],
   props: {
-    currentOrganizationScope: {
-      type: String,
-      required: true,
-    },
     transcriberProfiles: {
       type: Array,
       Required: true,
@@ -347,6 +343,11 @@ export default {
     },
   },
   computed: {
+    // Sessions are created in the organization the user works in; the
+    // security level (organizationSecurityLevelMixin) is read there too
+    organizationId() {
+      return this.$store.getters["organizations/activeOrganizationId"]
+    },
     // A session needs a name and at least one channel before it can be started
     // or saved as a template.
     startDisabled() {
@@ -462,30 +463,25 @@ export default {
           ? this.fieldAppointment.value[1].toISOString()
           : null
 
-        const res = await apiCreateSessionTemplate(
-          this.currentOrganizationScope,
-          {
-            name: this.name.value,
-            meta: {
-              ...Object.fromEntries(this.fieldMetadata.value),
-              securityLevel: this.securityLevel,
-            },
-            channels: this.channels.map(
-              ({ profileId, name, translations }) => ({
-                transcriberProfileId: profileId,
-                name,
-                translations: translations ?? [],
-                diarization: this.fieldDiarizationEnabled.value,
-                keepAudio: this.fieldKeepAudio.value,
-              }),
-            ),
-            scheduleOn: startDateTime,
-            endOn: endDateTime,
-            autoStart: true,
-            autoEnd: this.fieldAutoStop.value,
-            visibility: this.fieldSessionVisibility.value ?? "organization",
+        const res = await apiCreateSessionTemplate(this.organizationId, {
+          name: this.name.value,
+          meta: {
+            ...Object.fromEntries(this.fieldMetadata.value),
+            securityLevel: this.securityLevel,
           },
-        )
+          channels: this.channels.map(({ profileId, name, translations }) => ({
+            transcriberProfileId: profileId,
+            name,
+            translations: translations ?? [],
+            diarization: this.fieldDiarizationEnabled.value,
+            keepAudio: this.fieldKeepAudio.value,
+          })),
+          scheduleOn: startDateTime,
+          endOn: endDateTime,
+          autoStart: true,
+          autoEnd: this.fieldAutoStop.value,
+          visibility: this.fieldSessionVisibility.value ?? "organization",
+        })
 
         if (res.status == "success") {
           this.formState = "success"
@@ -550,7 +546,7 @@ export default {
           ? this.fieldAppointment.value[1].toISOString()
           : null
 
-        const res = await apiCreateSession(this.currentOrganizationScope, {
+        const res = await apiCreateSession(this.organizationId, {
           name: this.name.value,
           password: this.fieldPassword.value || null,
           channels: this.channels.map(({ profileId, name, translations }) => ({
@@ -592,7 +588,7 @@ export default {
             name: "sessions settings",
             params: {
               sessionId: res.data.id,
-              organizationId: this.currentOrganizationScope,
+              organizationId: this.organizationId,
             },
           })
         } else {

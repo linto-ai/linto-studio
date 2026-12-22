@@ -28,7 +28,7 @@ export default {
       type: Object,
       required: true,
     },
-    currentOrganizationScope: {
+    organizationId: {
       type: String,
       required: true,
     },
@@ -42,7 +42,7 @@ export default {
   methods: {
     async deleteTemplate() {
       const res = await apiDeleteSessionTemplate(
-        this.currentOrganizationScope,
+        this.organizationId,
         this.template.id,
       )
 

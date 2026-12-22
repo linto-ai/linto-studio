@@ -31,7 +31,6 @@
               @input="selectedOrganization = $event"
               searchable
               full-width
-              :overlay="false"
               color="neutral" />
           </template>
         </FormInput>

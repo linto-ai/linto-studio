@@ -10,11 +10,9 @@ test("a rebuilt list of the same items is the same list", (t) => {
   )
 })
 
-test("compares items by value when they have no id", (t) => {
-  t.true(
-    isSameItemList([{ value: 1 }, { value: 2 }], [{ value: 1 }, { value: 2 }]),
-  )
-  t.false(isSameItemList([{ value: 1 }], [{ value: 2 }]))
+test("a pinned entry without id matches another one", (t) => {
+  t.true(isSameItemList([{ id: null }, { id: 1 }], [{ id: null }, { id: 1 }]))
+  t.false(isSameItemList([{ id: null }], [{ id: 1 }]))
 })
 
 test("an item added or removed makes another list", (t) => {

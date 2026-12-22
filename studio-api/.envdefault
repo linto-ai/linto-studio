@@ -35,7 +35,7 @@ DB_PASS=example
 DB_NAME=conversations
 
 # Request a specific version of the database (optional)
-DB_MIGRATION_TARGET=1.9.0
+DB_MIGRATION_TARGET=1.9.1
 
 # STT Config
 GATEWAY_SERVICES=https://<domain>
@@ -43,6 +43,10 @@ GATEWAY_SERVICES=https://<domain>
 # Default segment resize for transcription results, request values take precedence
 DEFAULT_SEGMENT_CHAR_SIZE=2000
 DEFAULT_SEGMENT_WORD_SIZE=
+
+# Days a deleted media, or one whose retention is over, stays in the trash
+# before being deleted for good
+MEDIA_TRASH_RETENTION_DAYS=7
 
 # LLM Gateway V2 Config
 # HTTP API endpoint (e.g., http://localhost:8010)

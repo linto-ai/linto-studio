@@ -1,6 +1,8 @@
 <template>
   <div class="flex flex1 col gap-small">
-    <NotificationBanner variant="warning" v-if="!organizationId">
+    <NotificationBanner
+      variant="warning"
+      v-if="!transcriberProfileOrganizationId">
       {{ $t("backoffice.transcriber_profile_detail.warning_global.line_1") }}
     </NotificationBanner>
 
@@ -69,7 +71,8 @@ export default {
       required: false,
       default: () => TRANSCRIBER_PROFILES_TEMPLATES.linto,
     },
-    organizationId: {
+    // Organization the profile belongs to, none for a global profile
+    transcriberProfileOrganizationId: {
       type: String,
       required: false,
     },
@@ -85,7 +88,7 @@ export default {
       },
       l_transcriberProfile: {
         ...structuredClone(this.transcriberProfile),
-        organizationId: this.organizationId,
+        organizationId: this.transcriberProfileOrganizationId,
       },
       amazonFiles: {
         certificate: null,
@@ -123,7 +126,7 @@ export default {
         this.skipNextEmit = true
         this.l_transcriberProfile = {
           ...structuredClone(value),
-          organizationId: this.organizationId,
+          organizationId: this.transcriberProfileOrganizationId,
         }
         this.$nextTick(() => {
           this.$refs.editorPlain?.resetValue()
@@ -131,7 +134,7 @@ export default {
       },
       deep: true,
     },
-    organizationId(value) {
+    transcriberProfileOrganizationId(value) {
       this.l_transcriberProfile.organizationId = value
     },
     l_transcriberProfile: {
@@ -150,7 +153,7 @@ export default {
       await this.$nextTick()
       this.l_transcriberProfile = {
         ...structuredClone(this.transcriberProfile),
-        organizationId: this.organizationId,
+        organizationId: this.transcriberProfileOrganizationId,
       }
       this.amazonFiles = { certificate: null, privateKey: null }
       if (this.$refs.amazonConfig) {

@@ -8,7 +8,9 @@ import {
   apiDeleteQuickSession,
   apiPauseSession,
   apiResumeSession,
+  apiSwitchQuickSessionVisibility,
 } from "@/api/studio-api/session.js"
+import { SESSION_VISIBILITY } from "@/const/sessionVisibility.js"
 import { capitalizeFirstLetter } from "@/tools/capitalizeFirstLetter.js"
 
 // The session object itself lives in the sessions store, kept up to date by
@@ -116,6 +118,32 @@ const actions = {
       { root: true },
     )
     return true
+  },
+  // Shown at once, put back if the server refuses (the switch flips back).
+  // Returns whether the server accepted it.
+  async switchQuickSessionVisibility({ commit, getters }) {
+    const {
+      id,
+      organizationId,
+      visibility: previousVisibility,
+    } = getters.quickSession
+    let visibility = SESSION_VISIBILITY.QUICK_PUBLIC
+    if (previousVisibility === SESSION_VISIBILITY.QUICK_PUBLIC) {
+      visibility = SESSION_VISIBILITY.QUICK_PRIVATE
+    }
+    commit("sessions/updateOrCreateSession", { id, visibility }, { root: true })
+    const req = await apiSwitchQuickSessionVisibility(organizationId)
+    const isUpdated = req.status !== "error"
+    // The server switches from its own state, another tab may have changed it
+    commit(
+      "sessions/updateOrCreateSession",
+      {
+        id,
+        visibility: isUpdated ? req.data.visibility : previousVisibility,
+      },
+      { root: true },
+    )
+    return isUpdated
   },
   async resumeQuickSession({ commit, getters }) {
     const req = await apiResumeSession(

@@ -1,6 +1,11 @@
 import { isCoveredByCredit } from "./isCoveredByCredit.js"
 
 const STATUS_VIEWS = Object.freeze({
+  local: {
+    tone: "neutral",
+    icon: "device-mobile",
+    label: "mobile.queue.status_local",
+  },
   queued_online: {
     tone: "info",
     icon: "clock",
@@ -33,7 +38,7 @@ const STATUS_VIEWS = Object.freeze({
   },
   uploaded: {
     tone: "success",
-    icon: "check",
+    icon: "cloud-check",
     label: "mobile.queue.status_uploaded",
   },
   recording: {

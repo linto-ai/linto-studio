@@ -93,6 +93,27 @@ export async function moveToRecordings(file) {
   }
 }
 
+// Copies a file next to the kept recordings, under a name of its own (the
+// copy's id). Answers the copy, or null when it could not be made (no
+// space left, source gone): a partial copy is deleted.
+export async function copyAudioFile(file, copyId) {
+  const copy = inRecordingsFolder(`${copyId}-${nameOf(file)}`)
+  try {
+    await createRecordingsFolder()
+    await Filesystem.copy({
+      from: file.path,
+      directory: file.directory,
+      to: copy.path,
+      toDirectory: copy.directory,
+    })
+    return copy
+  } catch (error) {
+    console.error("cannot copy the recording file", error)
+    await deleteAudioFile(copy)
+    return null
+  }
+}
+
 export async function deleteAudioFile(file) {
   try {
     await Filesystem.deleteFile({ path: file.path, directory: file.directory })

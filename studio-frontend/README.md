@@ -235,6 +235,21 @@ Scripts:
   (`cap sync android`).
 - `npm run app:apk`: `app:sync`, then a debug APK (`./gradlew assembleDebug`)
   copied to `android/linto-studio-debug.apk`.
+- `npm run android:release`: `app:sync`, then a release bundle for the Play
+  Store (`android/release.sh`). Gradle builds it unsigned
+  (`./gradlew copyReleaseBundle`). With `ANDROID_KEYSTORE_FILE` set,
+  `jarsigner` signs it with the upload key and asks for the password in the
+  terminal: `android/linto-studio-release.aab`. Without it, the bundle stays
+  unsigned: `android/linto-studio-release-unsigned.aab`. The key never goes
+  in git, and its password never in the shell history. Raise `versionCode`
+  in `android/app/build.gradle` before each upload: the Play Console
+  refuses a version it already has.
+
+```bash
+ANDROID_KEYSTORE_FILE=/path/to/upload.jks npm run android:release
+```
+
+`ANDROID_KEY_ALIAS` names the key in the keystore, `upload` by default.
 
 ### How the app build differs from the web mobile build
 
@@ -301,8 +316,9 @@ gap is reported).
   recording service, are declared in
   `android/app/src/main/AndroidManifest.xml`; the notification icon is
   `android/app/src/main/res/drawable/ic_stat_recording.xml`.
-- `dist-app/` and the APKs, `android/linto-studio-debug.apk` included, are
-  not committed (`android/.gitignore`).
+- `dist-app/`, the APKs and the bundles (`android/linto-studio-debug.apk`,
+  `android/linto-studio-release*.aab`) are not committed
+  (`android/.gitignore`).
 
 ### Proof-of-concept limits
 

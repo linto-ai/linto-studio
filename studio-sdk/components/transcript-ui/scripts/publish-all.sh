@@ -3,7 +3,7 @@
 # to the SAME version (lockstep), then publishes them in dependency order —
 # leaves first, so each package's own deps are already resolvable on the
 # registry by the time it's published:
-#   i18n -> ui -> core -> the 6 plugins -> webcomponent -> root
+#   i18n -> ui -> core -> the plugins -> webcomponent -> root
 #
 # Dry-run by default (bun publish --dry-run: builds and packs everything, but
 # never actually uploads). Pass --live to really publish.
@@ -103,6 +103,7 @@ order=(
   plugin-notice
   plugin-live
   plugin-transcription-editor
+  plugin-search
   webcomponent
 )
 

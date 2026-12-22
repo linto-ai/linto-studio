@@ -20,7 +20,6 @@
     <template #content>
       <ConversationShareContent
         :selectedConversations="selectedConversations"
-        :currentOrganizationScope="currentOrganizationScope"
         @unselect="$emit('unselect', $event)" />
     </template>
   </Modal>
@@ -36,7 +35,6 @@ export default {
   components: { Modal, Button, ConversationShareContent },
   props: {
     selectedConversations: { type: [Array, Map], required: true },
-    currentOrganizationScope: { type: String, required: true },
   },
   data() {
     return { showShareList: false }

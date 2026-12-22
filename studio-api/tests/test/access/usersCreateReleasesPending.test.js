@@ -9,7 +9,7 @@ jest.mock(`${process.cwd()}/lib/mongodb/driver`, () => ({
   },
 }))
 
-const users = require(`${process.cwd()}/lib/mongodb/models/users`)
+const users = require(`${process.cwd()}/lib/mongodb/models/user/users`)
 
 test("creating an account releases that address from every pending change", async () => {
   await users.create({ email: "alice@corp.com", firstname: "A", lastname: "B" })

@@ -48,6 +48,9 @@ const { applySpeakerIdentification, parseCollectionIds } = require(
 const { openToAppend } = require(
   `${process.cwd()}/components/WebServer/controllers/conversation/partial`,
 )
+const { readHotwords } = require(
+  `${process.cwd()}/components/WebServer/controllers/hotwordDictionary/selection`,
+)
 
 async function transcribeReq(req, res, next) {
   try {
@@ -147,6 +150,10 @@ async function transcribe(isSingleFile, req, res, next) {
     // server-built config into transcriptionConfig (the client never provides
     // Qdrant collection names). Returns the security headers for the gateway.
     const speakerId = await applySpeakerIdentification(req.body, orgExists[0])
+    const hotwords = await readHotwords(req.body, req.params.organizationId)
+    if (hotwords.words.length > 0) {
+      speakerId.transcriptionConfig.hotwords = hotwords.words
+    }
     req.body.transcriptionConfig = JSON.stringify(speakerId.transcriptionConfig)
     // Keep the security headers (which may carry the shared X-Speaker-Id-Token)
     // in a local variable: never stash them on req.body, where they could ride
@@ -185,7 +192,11 @@ async function transcribe(isSingleFile, req, res, next) {
 
     let conversation
     try {
-      conversation = await createConversation(processingJob, req.body)
+      conversation = await createConversation(
+        processingJob,
+        req.body,
+        hotwords.dictionaries,
+      )
     } catch (err) {
       deleteFile(file_data.storageFilePath)
       throw err
@@ -215,7 +226,7 @@ async function transcribe(isSingleFile, req, res, next) {
   }
 }
 
-async function createConversation(processing_job, body) {
+async function createConversation(processing_job, body, hotwordDictionaries) {
   if (processing_job && processing_job.jobid) {
     let job = {
       type: "transcription",
@@ -237,6 +248,12 @@ async function createConversation(processing_job, body) {
         body.file_data,
         body.endpoint,
       )
+    }
+
+    if (hotwordDictionaries.length > 0) {
+      // Snapshot: a dictionary may change after the transcription
+      conversation.metadata.transcription.hotwordDictionaries =
+        hotwordDictionaries
     }
 
     if (body.partial) {

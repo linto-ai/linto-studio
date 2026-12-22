@@ -144,8 +144,8 @@ export default {
     organizationPinnedItems() {
       return [
         {
-          value: null,
-          text: this.$t("backoffice.dashboard.filters.all_organizations"),
+          id: null,
+          name: this.$t("backoffice.dashboard.filters.all_organizations"),
           icon: "buildings",
           iconWeight: "regular",
         },

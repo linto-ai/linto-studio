@@ -30,6 +30,10 @@ import "@/mobile/style/base.css"
 import "@/style/_utilities.scss"
 import "@/mobile/style/buttons.css"
 import "@/mobile/style/notification-banner.css"
+import "@/mobile/style/fields.css"
+import "@/mobile/style/chip.css"
+import "@/mobile/style/count-badge.css"
+import "@/mobile/style/popover-list-trigger-multiple.css"
 import "@/mobile/style/api-unreachable.css"
 
 // Global atoms (Button, PhIcon…) are what the shared live component expects.
@@ -53,7 +57,8 @@ listenForBackButton(router)
 listenForSsoReturn(router)
 stopLeftoverNativeRecording()
 watchAuthInOtherTabs(() => store.getters["auth/current"])
-// Uploads need the organization scope: wait for the first guarded navigation.
+// Uploads need the session (user, organizations): wait for the first guarded
+// navigation.
 router.onReady(() => startUploadResumption())
 
 new Vue({

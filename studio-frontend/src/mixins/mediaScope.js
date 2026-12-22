@@ -1,24 +1,34 @@
 import { mapGetters } from "vuex"
 import { apiDuplicateConversation } from "@/api/studio-api/conversation"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
+import { getStoreModuleState } from "@/tools/store/getStoreModuleState.js"
+import { computeMediaListStoreType } from "@/tools/store/computeMediaListStoreType.js"
 
 export const mediaScopeMixin = {
   computed: {
-    storeScope() {
-      return this.getStoreScope
-    },
+    // The media list shown is the active organization's. Not the host's
+    // organizationId: items and panels declare their media's organization.
     ...mapGetters("organizations", [
-      "getCurrentScope",
-      "getCurrentOrganizationScope",
-      "getCurrentFilterStatus",
-      "getStoreScope",
+      "activeOrganizationId",
+      "isOrganizationMediaList",
+      "getCurrentMediaList",
     ]),
+    // Namespace of the store module of the media list shown
+    storeScope() {
+      return computeMediaListStoreType(
+        this.activeOrganizationId,
+        this.getCurrentMediaList,
+      )
+    },
+    // State of the media list shown, undefined until its module is there
+    mediaListState() {
+      return getStoreModuleState(this.$store.state, this.storeScope)
+    },
     isSelectAll() {
-      const value =
-        this.$store.state[this.storeScope]?.autoselectMedias ?? false
-      return value
+      return this.mediaListState?.autoselectMedias ?? false
     },
     selectedTagsIds() {
-      return this.$store.state[this.storeScope]?.selectedTagIds ?? []
+      return this.mediaListState?.selectedTagIds ?? []
     },
     searchValue() {
       return this.$store.getters[`${this.storeScope}/search`]
@@ -27,11 +37,10 @@ export const mediaScopeMixin = {
       return !!this.searchValue || this.selectedTagsIds.length > 0
     },
     processingCount() {
-      return (
-        this.$store.getters[
-          `${this.getCurrentOrganizationScope}/processing/conversations/statusCount`
-        ] || 0
-      )
+      return createOrganizationStoreAccessor(
+        this.$store,
+        this.activeOrganizationId,
+      ).get("media/processing/statusCount", 0)
     },
   },
   methods: {

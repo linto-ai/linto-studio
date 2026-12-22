@@ -133,4 +133,5 @@ async function applySpeakerIdentification(body, organization) {
 module.exports = {
   applySpeakerIdentification,
   parseCollectionIds,
+  parseConfig,
 }

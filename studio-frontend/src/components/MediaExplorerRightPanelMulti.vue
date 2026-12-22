@@ -1,5 +1,7 @@
 <template>
-  <div class="media-explorer-right-panel-multi flex col flex1">
+  <!-- Medias of another organization: its store loads first -->
+  <Loading v-if="otherOrganizationLoading" block />
+  <div v-else class="media-explorer-right-panel-multi flex col flex1">
     <!-- Selected medias preview -->
     <div class="selected-medias-preview">
       <div class="preview-header">
@@ -80,6 +82,7 @@
           mode="tags"
           :tags="getTags"
           :selectedTagsIds="selectedTagsIds"
+          :find-tag="getTagById"
           @create="handleCreateAndAddTag"
           @add="handleAddTagToAll"
           @remove="handleRemoveTagFromAll"
@@ -96,23 +99,19 @@
     </div>
 
     <!-- Bulk move to folder -->
-    <div
-      class="media-section"
-      v-if="!readOnly && getCurrentScope == 'organization'">
-      <h4 class="section-title field-label">
-        {{ $t("folders.move_to_folder") }}
-      </h4>
-      <div class="actions-container">
-        <FolderSelector
-          :value="bulkFolderId"
-          :readonly="hasProcessingMedia"
-          @change="handleBulkFolderChange" />
-      </div>
+    <div class="media-section" v-if="!readOnly && isOrganizationMediaList">
+      <h4 class="section-title field-label">{{ $t("folders.folder") }}</h4>
+      <FolderPickerField
+        :organization-id="organizationId"
+        :value="commonFolderId"
+        :mixed="isInSeveralFolders"
+        :readonly="hasProcessingMedia"
+        :title="folderPickerTitle"
+        :confirm-label="computeFolderConfirmLabel"
+        @change="handleBulkFolderChange" />
     </div>
 
-    <div
-      class="media-section"
-      v-if="!readOnly && getCurrentScope == 'organization'">
+    <div class="media-section" v-if="!readOnly && isOrganizationMediaList">
       <h4 class="section-title field-label">
         {{ $t("media_explorer.panel.danger_zone") }}
       </h4>
@@ -143,18 +142,26 @@ import { mediaScopeMixin } from "@/mixins/mediaScope"
 
 import InputSelector from "@/components/atoms/InputSelector.vue"
 import Tooltip from "@/components/atoms/Tooltip.vue"
+import Loading from "@/components/atoms/Loading.vue"
 import ModalDeleteConversations from "./ModalDeleteConversations.vue"
 import { mediaExplorerRightPanelMixin } from "@/mixins/mediaExplorerRightPanel.js"
-import FolderSelector from "./FolderSelector.vue"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import FolderPickerField from "@/components/folderPicker/FolderPickerField.vue"
+import { computePluralChoice } from "@/tools/computePluralChoice.js"
 
 export default {
   name: "MediaExplorerRightPanelMulti",
-  mixins: [mediaExplorerRightPanelMixin, mediaScopeMixin],
+  mixins: [
+    mediaExplorerRightPanelMixin,
+    mediaScopeMixin,
+    organizationStoreMixin,
+  ],
   components: {
     InputSelector,
     Tooltip,
+    Loading,
     ModalDeleteConversations,
-    FolderSelector,
+    FolderPickerField,
   },
   props: {
     selectedMedias: {
@@ -171,15 +178,43 @@ export default {
       downloadLoading: false,
       bulkTitle: "",
       bulkDescription: "",
-      bulkFolderId: null,
       showDeleteModal: false,
     }
   },
   computed: {
+    // The organization of the selected medias; none when they span several
+    // (the panel is then read-only, see spansSeveralOrganizations)
+    mediaOrganizationId() {
+      if (this.spansSeveralOrganizations) return null
+      return [...this.selectedMediasOrganizationIds][0] ?? null
+    },
+    // The panel acts on the medias' organization: its tags and folders
+    organizationId() {
+      return this.mediaOrganizationId
+    },
+    selectedFolderIds() {
+      return new Set(this.selectedMedias.map((media) => media.folderId ?? null))
+    },
+    isInSeveralFolders() {
+      return this.selectedFolderIds.size > 1
+    },
+    // The folder all the selected media share; when they are spread over
+    // several folders, null: the picker then starts above every folder.
+    commonFolderId() {
+      if (this.isInSeveralFolders) return null
+      return [...this.selectedFolderIds][0] ?? null
+    },
+    folderPickerTitle() {
+      const count = this.selectedMedias.length
+      return this.$tc(
+        "folders.picker.move_title",
+        computePluralChoice(count, this.$i18n.locale),
+        { count, name: this.selectedMedias[0]?.name },
+      )
+    },
     ...mapGetters("user", { userInfo: "getUserInfos" }),
     ...mapGetters("organizations", {
-      currentOrganizationScope: "getCurrentOrganizationScope",
-      getCurrentScope: "getCurrentScope",
+      isOrganizationMediaList: "isOrganizationMediaList",
     }),
     hasProcessingMedia() {
       return this.selectedMedias.some((m) => {
@@ -206,6 +241,9 @@ export default {
     },
   },
   methods: {
+    computeFolderConfirmLabel(name) {
+      return this.$t("folders.picker.move_confirm", { name })
+    },
     clearSelection() {
       this.$emit("update:selectedMediaIds", [])
     },
@@ -368,13 +406,13 @@ export default {
     },
 
     async handleBulkFolderChange(folderId) {
-      if (this.selectedMedias.length === 0) return
+      // Media already in that folder stay out of the move.
+      const mediaIds = this.selectedMedias
+        .filter((media) => (media.folderId ?? null) !== folderId)
+        .map((media) => media._id)
+      if (mediaIds.length === 0) return
       try {
-        await this.moveMediasToFolder(
-          folderId,
-          this.selectedMedias.map((m) => m._id),
-        )
-        this.bulkFolderId = folderId
+        await this.moveMediasToFolder(folderId, mediaIds)
       } catch (error) {
         console.error("Bulk folder move error:", error)
       }

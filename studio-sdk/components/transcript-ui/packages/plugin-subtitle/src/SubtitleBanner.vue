@@ -1,51 +1,86 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue"
+import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef } from "vue"
 import { useCore } from "@linto-ai/transcript-ui-core"
-import { useSubtitleScroller } from "./useSubtitleScroller"
-import { useWatermarkCycle } from "./useWatermarkCycle"
-import SubtitleWatermark from "./SubtitleWatermark.vue"
+import { useI18n } from "@linto-ai/transcript-ui-i18n"
+import SubtitleBannerBar from "./SubtitleBannerBar.vue"
+import SubtitleStage from "./SubtitleStage.vue"
 
 const core = useCore()
-const canvasRef = useTemplateRef<HTMLCanvasElement>("canvas")
+const { t } = useI18n()
+const bannerRef = useTemplateRef<HTMLElement>("banner")
+const titleId = useId()
 
 const fontSize = computed(() => core.subtitle?.fontSize.value ?? 40)
-const lineHeight = computed(() => 1.2 * fontSize.value)
-const canvasHeight = computed(() => 2.4 * fontSize.value)
+const stageHeight = computed(() => 2.4 * fontSize.value)
+const canDetach = core.subtitle?.canDetach ?? false
+const isDetached = computed(() => !!core.subtitle?.detachedWindow.value)
 
-useSubtitleScroller({
-  canvasRef,
-  fontSize,
-  lineHeight,
-})
+const watermark = core.subtitle?.watermark
+const showWatermarkSettings = !!watermark && !watermark.readonly
+const watermarkDisplay = computed(() => watermark?.display.value ?? false)
+const watermarkPinned = computed(() => watermark?.pinned.value ?? false)
 
-const { visible: watermarkVisible } = useWatermarkCycle(
-  core.subtitle?.watermark,
-)
+function setWatermarkDisplay(display: boolean): void {
+  if (watermark) watermark.display.value = display
+}
+
+function setWatermarkPinned(pinned: boolean): void {
+  if (watermark) watermark.pinned.value = pinned
+}
 
 // The v-if in Layout mounts this component exactly when the fixed banner
-// occupies the bottom of the viewport. Notify the consumer so it can reserve
-// space (e.g. padding-bottom) and avoid content being hidden behind the banner.
-onMounted(() => {
-  core.emit("subtitle:visible", { visible: true, height: canvasHeight.value })
+// occupies the bottom of the viewport. Notify the consumer of its height so
+// it can reserve space (e.g. padding-bottom) and avoid content being hidden
+// behind the banner. Measured rather than computed: the title bar's height
+// comes from its own content.
+const resizeObserver = new ResizeObserver(() => {
+  if (!bannerRef.value) return
+  core.emit("subtitle:visible", {
+    visible: true,
+    height: bannerRef.value.offsetHeight,
+  })
 })
 
-watch(canvasHeight, (height) => {
-  core.emit("subtitle:visible", { visible: true, height })
+onMounted(() => {
+  if (bannerRef.value) resizeObserver.observe(bannerRef.value)
 })
 
 onBeforeUnmount(() => {
+  resizeObserver.disconnect()
   core.emit("subtitle:visible", { visible: false, height: 0 })
 })
 </script>
 
 <template>
-  <div class="subtitle-banner" :style="{ height: canvasHeight + 'px' }">
-    <canvas
-      ref="canvas"
-      class="subtitle-canvas"
-      :class="{ 'subtitle-canvas--shrunk': watermarkVisible }"></canvas>
-    <SubtitleWatermark :visible="watermarkVisible" />
-  </div>
+  <section ref="banner" class="subtitle-banner" :aria-labelledby="titleId">
+    <!-- detach is called synchronously from the click: the browser only
+         opens the picture-in-picture window during its user activation. -->
+    <SubtitleBannerBar
+      :title-id="titleId"
+      :font-size="fontSize"
+      :watermark-display="watermarkDisplay"
+      :watermark-pinned="watermarkPinned"
+      :show-watermark-settings="showWatermarkSettings"
+      :can-detach="canDetach"
+      :detached="isDetached"
+      @update:font-size="core.subtitle?.setFontSize($event)"
+      @update:watermark-display="setWatermarkDisplay"
+      @update:watermark-pinned="setWatermarkPinned"
+      @detach="core.subtitle?.detach()"
+      @attach="core.subtitle?.attach()"
+      @fullscreen="core.subtitle?.enterFullscreen()" />
+    <p
+      v-if="isDetached"
+      class="subtitle-banner__detached"
+      role="status"
+      :style="{ height: stageHeight + 'px' }">
+      {{ t("subtitle.detached") }}
+    </p>
+    <SubtitleStage
+      v-else
+      class="subtitle-banner__stage"
+      :style="{ height: stageHeight + 'px' }" />
+  </section>
 </template>
 
 <style scoped>
@@ -54,27 +89,23 @@ onBeforeUnmount(() => {
   bottom: 0;
   left: 0;
   right: 0;
-  flex-shrink: 0;
-  background-color: var(--color-black);
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   z-index: 1001;
 }
 
-.subtitle-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.4s ease;
-  transform-origin: top center;
+.subtitle-banner__stage {
+  flex-shrink: 0;
 }
 
-.subtitle-canvas--shrunk {
-  transform: scale(0.8) translateY(-8%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .subtitle-canvas {
-    transition: none;
-  }
+.subtitle-banner__detached {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0;
+  background-color: var(--color-black);
+  color: var(--color-white);
+  font-size: var(--font-size-sm);
 }
 </style>

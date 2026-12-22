@@ -103,6 +103,11 @@ export default {
     cursor: not-allowed;
   }
 
+  // The check of the enabled box would not show on this background
+  input:checked:disabled + label .custom-checkbox__check {
+    border-color: var(--text-secondary);
+  }
+
   &.indeterminate label {
     border-color: var(--primary-color);
     background-color: var(--primary-color);

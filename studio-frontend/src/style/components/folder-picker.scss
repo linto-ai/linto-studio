@@ -1,0 +1,356 @@
+// The classic app's look of the folder picker (components/folderPicker/).
+// Contract shared with a future mobile stylesheet:
+// - .folder-picker: __header (__title), __body, __status (visually hidden
+//   live region), __footer
+// - __body: __quick-access (__section, __section-title, __list) and
+//   __browser (__toolbar with __back and __breadcrumb, __count, __create,
+//   __placeholder (in "Médias"), __list, __empty)
+// - __breadcrumb: __crumbs › __crumb › __crumb-button | __crumb-current,
+//   __crumb-separator
+// - __row: __row-icon, __row-text (__row-name, __row-path)
+// - .folder-picker-field (FolderPickerField) › __control (a button, or a
+//   div when read-only): __icon (--loading), __name, __browse
+// Unlayered on purpose: it wins over the @layer base `button` rules.
+
+.folder-picker-field__control {
+  display: flex;
+  align-items: center;
+  gap: var(--small-gap);
+  width: 100%;
+  /* Same box as the selects next to it (forms.scss). */
+  height: 40.5px;
+  box-sizing: border-box;
+  padding: 0 var(--medium-gap) 0 var(--small-gap);
+  border: var(--border-input);
+  border-radius: var(--border-radius-sm);
+  background-color: var(--input-background);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--text-primary);
+  text-align: left;
+}
+
+button.folder-picker-field__control {
+  cursor: pointer;
+
+  &:hover:not([disabled]) {
+    transform: none;
+    box-shadow: none;
+    background-color: var(--input-background);
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    border-color: var(--primary-color);
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+  }
+}
+
+.folder-picker-field__icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--primary-color);
+}
+
+.folder-picker-field__icon--loading {
+  animation: folder-picker-spin 1s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes folder-picker-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.folder-picker-field__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Looks like a link; the whole box is the button, and hovering or
+   focusing it underlines this cue. */
+.folder-picker-field__browse {
+  flex-shrink: 0;
+  color: var(--primary-color);
+}
+
+.folder-picker-field__control:hover .folder-picker-field__browse,
+.folder-picker-field__control:focus-visible .folder-picker-field__browse {
+  text-decoration: underline;
+}
+
+/* Fixed height: browsing from one level to another must not resize it. */
+.folder-picker {
+  display: flex;
+  flex-direction: column;
+  height: min(36rem, calc(100vh - 4rem));
+  background: var(--background-primary);
+}
+
+.folder-picker__header {
+  display: flex;
+  align-items: center;
+  gap: var(--small-gap);
+  padding: var(--medium-gap);
+  border-bottom: 1px solid var(--neutral-20);
+}
+
+.folder-picker__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-picker__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.folder-picker__quick-access {
+  flex: 0 0 14rem;
+  overflow-y: auto;
+  padding: var(--small-gap);
+  background: var(--neutral-5);
+  border-right: 1px solid var(--neutral-20);
+}
+
+.folder-picker__section {
+  padding: 0;
+}
+
+.folder-picker__section + .folder-picker__section {
+  margin-top: var(--small-gap);
+  padding-top: var(--small-gap);
+  border-top: 1px solid var(--neutral-20);
+}
+
+.folder-picker__section-title {
+  width: auto;
+  margin: var(--small-gap) var(--small-gap) var(--tiny-gap);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.folder-picker__browser {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--small-gap);
+}
+
+/* Only the sub-folders scroll: the toolbar and the count stay in view. */
+.folder-picker__browser .folder-picker__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.folder-picker__toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--medium-gap);
+  padding: var(--small-gap) 0;
+  border-bottom: 1px solid var(--neutral-20);
+}
+
+/* Long names: crumbs wrap, then each one ends with an ellipsis. */
+.folder-picker__breadcrumb {
+  flex: 1;
+  min-width: 0;
+}
+
+.folder-picker__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tiny-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.folder-picker__crumb {
+  display: flex;
+  align-items: center;
+  gap: var(--tiny-gap);
+  min-width: 0;
+  margin: 0;
+}
+
+.folder-picker__crumb-button,
+.folder-picker__crumb-current {
+  display: block;
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-picker__crumb-button {
+  padding: var(--tiny-gap);
+  border: none;
+  min-height: 0;
+  font-weight: 400;
+  color: var(--text-secondary);
+
+  &:hover:not([disabled]) {
+    transform: none;
+    box-shadow: none;
+    color: var(--text-primary);
+    text-decoration: underline;
+  }
+}
+
+.folder-picker__crumb-current {
+  padding: var(--tiny-gap);
+  font-weight: 600;
+}
+
+.folder-picker__crumb-separator {
+  color: var(--text-secondary);
+}
+
+.folder-picker__count {
+  display: flex;
+  align-items: center;
+  gap: var(--small-gap);
+  margin: 0;
+  padding: var(--small-gap);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--neutral-20);
+}
+
+.folder-picker__list {
+  padding: 0;
+  list-style: none;
+
+  li {
+    margin: 0;
+  }
+}
+
+.folder-picker__row {
+  justify-content: flex-start;
+  width: 100%;
+  gap: var(--small-gap);
+  padding: var(--small-gap);
+  border: none;
+  border-radius: var(--border-radius-sm);
+  font-weight: 400;
+  text-align: left;
+  background: transparent;
+
+  &:hover:not([disabled]) {
+    transform: none;
+    box-shadow: none;
+    background: var(--primary-soft);
+  }
+}
+
+/* Drawn inside: the scrolling list would clip an outline drawn outside. */
+.folder-picker__row:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
+}
+
+.folder-picker__browser .folder-picker__row {
+  border-bottom: 1px solid var(--neutral-20);
+  border-radius: 0;
+}
+
+.folder-picker__row-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--primary-color);
+}
+
+.folder-picker__row-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.folder-picker__row-name,
+.folder-picker__row-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-picker__row-path {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.folder-picker__create {
+  display: flex;
+  align-items: center;
+  gap: var(--small-gap);
+  padding: var(--small-gap);
+  border-bottom: 1px solid var(--neutral-20);
+}
+
+/* "Médias" holds no folder: say what it is rather than show it empty. */
+.folder-picker__placeholder {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--small-gap);
+  padding: var(--medium-gap);
+  text-align: center;
+  color: var(--text-secondary);
+
+  p {
+    margin: 0;
+  }
+}
+
+.folder-picker__empty {
+  margin: 0;
+  padding: var(--medium-gap) var(--small-gap);
+  color: var(--text-secondary);
+}
+
+.folder-picker__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--small-gap);
+  padding: var(--medium-gap);
+  border-top: 1px solid var(--neutral-20);
+}
+
+/* While a folder is being created, everything but its field waits. */
+.folder-picker [inert] {
+  opacity: 0.5;
+}
+
+.folder-picker__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

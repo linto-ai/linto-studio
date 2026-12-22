@@ -5,10 +5,10 @@ const {
   deleteSampleFile,
   cascadeDeleteSampleFiles,
   parseAudioDuration,
-  VOICE_SAMPLE_TYPE,
-  STORAGE_MODE,
-  SYNC_STATE,
 } = require(`${process.cwd()}/components/WebServer/controllers/files/store`)
+const { VOICE_SAMPLE_TYPE, STORAGE_MODE, SYNC_STATE } = require(
+  `${process.cwd()}/lib/dao/speakerIdentification/types`,
+)
 
 const {
   UserVoiceSampleError,

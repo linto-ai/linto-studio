@@ -227,8 +227,6 @@
       "plan": "Offre",
       "seats": "Licences facturées",
       "live_balance": "Solde live",
-      "mode": "Mode de l'organisation",
-      "mode_hint": "SaaS : portes et facturation suivent l'offre. Offert : accès complet offert, rien de facturé. Hébergement managé : on héberge ce client, aucune porte hormis un plafond de licences si le contrat en fixe un, usage quand même mesuré.",
       "seats_max": "Licences max",
       "seats_max_none": "Sans limite",
       "seats_max_hint": "Nombre de licences du contrat d'hébergement. Au-delà, l'ajout d'un collaborateur est refusé ; personne n'est retiré si le plafond passe sous l'effectif. Vide : aucune limite.",
@@ -241,10 +239,8 @@
       "lot_minutes": "Octroyé",
       "lot_remaining": "Restant",
       "lot_expires": "Expire le",
-      "set_seats": "Forcer les licences",
       "saved": "Enregistré",
       "load_error": "Impossible de charger la facturation de cette organisation.",
-      "seats_unchanged": "Les sièges n'ont pas été modifiés ({reason}).",
       "status": "Statut",
       "renews": "Renouvellement",
       "cancel_scheduled": "résiliation programmée",
@@ -252,7 +248,128 @@
       "refund_confirm_title": "Rembourser ce lot ?",
       "refund_confirm_body": "Le paiement est remboursé chez Stripe et les {minutes} correspondantes sont retirées du solde de l'organisation. Action irréversible.",
       "refund_done": "Remboursement demandé chez Stripe.",
-      "refund_failed": "Le remboursement n'a pas abouti ({reason})."
+      "refund_failed": "Le remboursement n'a pas abouti ({reason}).",
+      "offers": {
+        "title": "Offre",
+        "label": "Offre de l'organisation",
+        "compare_button": "Comparer les offres",
+        "compare_title": "Quelle offre pour quel client ?",
+        "free": {
+          "name": "Gratuit (Free)",
+          "description": "Découverte, plan par défaut de tout compte."
+        },
+        "free_stripe": {
+          "name": "SaaS : abonnement Stripe",
+          "description": "L'organisation paie par carte. Le détail de son abonnement s'affiche sous le sélecteur."
+        },
+        "business_quote": {
+          "name": "Business sur devis",
+          "description": "Client facturé hors Stripe (devis, bon de commande, secteur public)."
+        },
+        "comp": {
+          "name": "Offert",
+          "description": "Geste commercial, rien n'est facturé."
+        },
+        "managed": {
+          "name": "Hébergement managé",
+          "description": "Client hébergé, facturé par un contrat hors Stripe."
+        },
+        "seats_hint": "2 minimum. Plafond des collaborateurs ; les quotas (transcription, IA, API) sont donnés par licence et par mois.",
+        "until": "Date de fin",
+        "until_hint": "Vide : sans échéance. À l'échéance, l'organisation repasse en Free et son organisation d'équipe est verrouillée.",
+        "open_ended": "Sans échéance",
+        "reason": "Motif",
+        "reason_hint": "Facultatif, tracé dans le journal d'activité (numéro de devis, contrat…).",
+        "stripe_blocks_change": "Cette organisation paie un abonnement Stripe, le changement d'offre n'est pas possible via l'interface.",
+        "failed": "Le changement d'offre n'a pas abouti ({reason}).",
+        "compare": {
+          "purpose": {
+            "label": "Pour quoi",
+            "free": "Découverte, plan par défaut de tout compte",
+            "business_quote": "Client facturé hors Stripe (devis, bon de commande, secteur public)",
+            "comp": "Geste commercial, rien n'est facturé",
+            "managed": "Client hébergé, facturé par un contrat hors Stripe"
+          },
+          "setting": {
+            "label": "À renseigner",
+            "free": "Rien",
+            "business_quote": "Licences et date de fin",
+            "comp": "Rien",
+            "managed": "Licences max, facultatif"
+          },
+          "plan": {
+            "label": "Plan",
+            "free": "Free, appliqué d'office à toute organisation sans abonnement",
+            "business_quote": "Business, N licences (2 minimum), avec une date de fin",
+            "comp": "L'organisation passe en Business ; à la sortie, elle revient à son plan d'avant",
+            "managed": "Le plan ne compte pas, tout est ouvert avant même de le lire"
+          },
+          "team": {
+            "label": "Organisation d'équipe",
+            "free": "Verrouillée, solo uniquement",
+            "business_quote": "Oui",
+            "comp": "Oui",
+            "managed": "Oui"
+          },
+          "transcription": {
+            "label": "Transcription",
+            "free": "2 h par mois, pack 5 h achetable (10 € HT)",
+            "business_quote": "200 h par licence et par mois, partagées par toute l'organisation",
+            "comp": "Illimitée",
+            "managed": "Illimitée, mais mesurée"
+          },
+          "ai": {
+            "label": "IA",
+            "free": "20 crédits par mois",
+            "business_quote": "2 000 crédits par licence et par mois",
+            "comp": "Illimitée",
+            "managed": "Illimitée, mais mesurée"
+          },
+          "api": {
+            "label": "API",
+            "free": "100 appels par mois",
+            "business_quote": "20 000 appels par licence et par mois",
+            "comp": "Illimitée",
+            "managed": "Illimitée, mais mesurée"
+          },
+          "features": {
+            "label": "Fonctions",
+            "free": "Ni collaboration, ni modèles personnalisés, ni export DOCX (PDF verrouillé), ni Sessions, ni SSO",
+            "business_quote": "Toutes celles de Business, y compris le mode Sessions (flux SRT/RTMP)",
+            "comp": "Celles de Business, y compris le mode Sessions",
+            "managed": "Toutes, y compris celles d'aucun plan"
+          },
+          "live": {
+            "label": "Direct et bots",
+            "free": "Minutes prépayées, aucune offerte, packs achetables",
+            "business_quote": "Minutes prépayées, 16 offertes, packs achetables",
+            "comp": "Gratuits",
+            "managed": "Gratuits"
+          },
+          "seats": {
+            "label": "Licences (Collaborateur et plus)",
+            "free": "1",
+            "business_quote": "Plafond = licences achetées",
+            "comp": "Aucun plafond",
+            "managed": "Plafond optionnel (« Licences max »)"
+          },
+          "email": {
+            "label": "E-mail non validé",
+            "free": "Bloqué",
+            "business_quote": "Bloqué",
+            "comp": "Bloqué",
+            "managed": "Pas vérifié"
+          },
+          "end_date": {
+            "label": "Date de fin",
+            "free": "Aucune",
+            "business_quote": "Oui : à l'échéance, retour au Free et organisation d'équipe verrouillée",
+            "comp": "Aucune",
+            "managed": "Aucune"
+          }
+        }
+      },
+      "stripe_ends": "Fin"
     },
     "refusal": {
       "live_credit": "Crédit « Microphone et visioconférence » insuffisant pour démarrer.",
@@ -405,7 +522,8 @@
       "private": "Privé",
       "organization": "Organisation",
       "public": "Public",
-      "user": "Utilisateur"
+      "user": "Utilisateur",
+      "user-public": "Utilisateur (partagée par lien)"
     },
     "remove_session_button": "Supprimer la session | Supprimer {count} sessions"
   },
@@ -516,6 +634,7 @@
     "email_not_verified": "Votre adresse e-mail n'est pas vérifiée. Veuillez la vérifier pour accéder à l'ensemble des fonctionnalités.",
     "pending_email": "Une confirmation a été envoyée à {email}. Cette adresse remplacera l'actuelle une fois validée.",
     "speaker_identification": "Identification des locuteurs",
+    "hotword_dictionaries": "Dictionnaires",
     "sso": "Connexion SSO",
     "session_notice": "Informations des sessions",
     "speaker_recognition": "Ma signature vocale"
@@ -697,9 +816,9 @@
     "transcription": "Transcription",
     "transcriberProfiles": "Profils de transcription",
     "users": "Utilisateurs",
-    "userSettings": "Paramètres utilisateur",
     "createorganization": "Créer une organisation",
-    "processing": "En traitement"
+    "processing": "En traitement",
+    "trash": "Corbeille"
   },
   "conversation": {
     "acoustic": {
@@ -731,8 +850,13 @@
     "creation_success_message": "Le média a été importé avec succès",
     "delete_modal_multiple": {
       "button": "Supprimer le média | Supprimer les {count} médias",
-      "content": "Êtes-vous sûr de vouloir supprimer le média ? | Êtes-vous sûr de vouloir supprimer les {count} médias sélectionnés ?",
+      "content": "Le média sera déplacé dans la corbeille, où il pourra être restauré avant sa suppression définitive. | Les {count} médias sélectionnés seront déplacés dans la corbeille, où ils pourront être restaurés avant leur suppression définitive.",
       "title": "Supprimer un média | Supprimer {count} médias"
+    },
+    "delete_modal_trash": {
+      "button": "Supprimer définitivement",
+      "content": "Le média sera supprimé définitivement et ne pourra plus être restauré. | Les {count} médias sélectionnés seront supprimés définitivement et ne pourront plus être restaurés.",
+      "title": "Supprimer définitivement un média | Supprimer définitivement {count} médias"
     },
     "delete_modal_multiple_empty": {
       "button": "ok",
@@ -958,6 +1082,8 @@
       "speaker_separation": "Séparation des locuteurs",
       "speaker_count": "Nombre de locuteurs",
       "speaker_identification": "Identification des locuteurs",
+      "hotword_dictionaries": "Dictionnaires",
+      "no_dictionary": "Aucun dictionnaire",
       "sharing": "Partage",
       "folder": "Dossier",
       "visio_subtitles": "Sous-titres dans la visio",
@@ -967,7 +1093,6 @@
     },
     "language": {
       "detection": "Détection automatique",
-      "selected_count": "Aucune langue sélectionnée | 1 langue sélectionnée | {count} langues sélectionnées",
       "search": "Rechercher...",
       "group_suggested": "Suggestions",
       "group_all": "Toutes les langues"
@@ -979,7 +1104,8 @@
       "post_recording_exhausted": "Plus de minutes de transcription après l'enregistrement : seule la transcription en direct est disponible.",
       "live_exhausted": "Plus de minutes de transcription en direct : seule la transcription après l'enregistrement est disponible.",
       "both_exhausted": "Plus de minutes de transcription, ni en direct ni après l'enregistrement.",
-      "live_unavailable": "Seule la transcription après l'enregistrement est disponible dans votre organisation."
+      "live_unavailable": "Seule la transcription après l'enregistrement est disponible dans votre organisation.",
+      "offline_unavailable": "Seule la transcription en direct est disponible dans votre organisation."
     },
     "warnings": {
       "live_detects_only": "En direct, détecte seulement : {languages}",
@@ -1001,7 +1127,6 @@
       "count_auto": "Auto",
       "count_fixed": "Fixe",
       "no_identification": "Aucune identification",
-      "selected_count": "Aucune collection sélectionnée | 1 collection sélectionnée | {count} collections sélectionnées",
       "notices": {
         "after_recording_only": "Seulement après l'enregistrement.",
         "during_recording_only": "Seulement pendant l'enregistrement.",
@@ -1239,7 +1364,6 @@
   },
   "folders": {
     "uncategorized": "Médias",
-    "select_this_folder": "Choisir « {name} »",
     "create": "Nouveau dossier",
     "create_placeholder": "Nom du dossier...",
     "name_required": "Le nom du dossier est requis",
@@ -1256,7 +1380,6 @@
     "move_success": "Conversations déplacées",
     "move_error": "Erreur lors du déplacement des conversations",
     "folder": "Dossier",
-    "move_to_folder": "Déplacer vers un dossier",
     "manage_access": "Gérer l'accès",
     "visibility_label": "Visibilité",
     "visibility_public": "Public",
@@ -1279,7 +1402,26 @@
     "uncategorize_success": "Conversations retirées du dossier",
     "uncategorize_error": "Erreur lors du retrait des conversations du dossier",
     "right_label": "Droit",
-    "members_propagate_to_parents": "Les nouveaux membres seront aussi ajoutés aux dossiers parents avec un accès en lecture seule pour permettre la navigation."
+    "members_propagate_to_parents": "Les nouveaux membres seront aussi ajoutés aux dossiers parents avec un accès en lecture seule pour permettre la navigation.",
+    "picker": {
+      "quick_access": "Accès rapide",
+      "recent": "Récemment utilisés",
+      "breadcrumb": "Emplacement",
+      "back": "Dossier parent",
+      "media_count": "{count} média | {count} médias",
+      "no_subfolder": "Aucun sous-dossier",
+      "save_title": "Enregistrer « {name} » dans… | Enregistrer {count} fichiers dans…",
+      "save_confirm": "Enregistrer dans « {name} »",
+      "move_title": "Déplacer « {name} » vers… | Déplacer {count} médias vers…",
+      "move_confirm": "Déplacer dans « {name} »",
+      "load_error": "Impossible de charger les dossiers",
+      "all_folders": "Dossiers",
+      "choose_hint": "Choisissez un dossier",
+      "media_placeholder": "Les médias qui ne sont rangés dans aucun dossier",
+      "unknown_folder": "Dossier introuvable",
+      "several_folders": "Plusieurs dossiers",
+      "browse": "Parcourir…"
+    }
   },
   "manage_tags": {
     "title": "Thématiques",
@@ -1321,6 +1463,20 @@
     "back_to_medias": "Retour aux médias",
     "error_fetching": "Erreur lors de la récupération des médias",
     "error_deleting": "Erreur lors de la suppression des médias",
+    "trash": {
+      "hint": "Les médias de la corbeille peuvent être restaurés jusqu'à leur suppression définitive.",
+      "empty": "La corbeille est vide",
+      "deleted_on": "Suppression définitive le {date}",
+      "restore": "Restaurer",
+      "restored": "Média restauré | {count} médias restaurés",
+      "error_restoring": "Erreur lors de la restauration des médias",
+      "delete": "Supprimer définitivement",
+      "deleted": "Média supprimé définitivement | {count} médias supprimés définitivement",
+      "empty_button": "Vider la corbeille",
+      "empty_warning": "Tous les médias de la corbeille seront supprimés définitivement et ne pourront plus être restaurés.",
+      "emptied": "Corbeille vidée",
+      "error_emptying": "Tous les médias de la corbeille n'ont pas pu être supprimés"
+    },
     "source": {
       "media": "Source : fichier audio",
       "live": "Source : transcription en direct"
@@ -1355,12 +1511,12 @@
       "description": "Description",
       "description_updated": "Description mise à jour",
       "expiration": {
-        "label": "Suppression automatique à cette date",
+        "label": "Mise à la corbeille automatique à cette date",
         "never": "Jamais",
         "hint_none": "Sans date, le média est conservé indéfiniment.",
-        "remove": "Retirer la date de suppression",
-        "updated": "Date de suppression mise à jour",
-        "removed": "Le média ne sera plus supprimé automatiquement"
+        "remove": "Retirer la date de mise à la corbeille",
+        "updated": "Date de mise à la corbeille mise à jour",
+        "removed": "Le média ne sera plus mis à la corbeille automatiquement"
       },
       "duration": "Durée",
       "created": "Créé le",
@@ -1369,6 +1525,8 @@
       "template_label": "Template de la session",
       "use_template_button": "Utiliser ce modèle",
       "show_template_button": "Voir",
+      "show_dictionaries_button": "Voir les mots",
+      "dictionaries_modal_title": "Dictionnaires de la transcription",
       "default_title": "Sans titre",
       "default_description": "Aucune description",
       "selected_count": "{count} médias sélectionnés",
@@ -1485,7 +1643,8 @@
       "shared": "Partages reçus",
       "tags": "Thématiques",
       "folders": "Dossiers",
-      "processing": "En traitement"
+      "processing": "En traitement",
+      "trash": "Corbeille"
     },
     "sections": {
       "organization": "Organisation",
@@ -1654,10 +1813,10 @@
     },
     "media_retention": {
       "title": "Conservation des médias",
-      "subtitle": "S'applique aux nouveaux médias. Les médias déjà créés gardent leur date de suppression.",
-      "enabled_label": "Supprimer automatiquement",
-      "duration_label": "Supprimer après",
-      "deletion_date": "Comptée à partir de la création : un média créé aujourd'hui sera supprimé le {date}.",
+      "subtitle": "S'applique aux nouveaux médias. Les médias déjà créés gardent leur date. Un média dont la date est passée va dans la corbeille, avant d'être supprimé définitivement.",
+      "enabled_label": "Mettre à la corbeille automatiquement",
+      "duration_label": "Mettre à la corbeille après",
+      "deletion_date": "Comptée à partir de la création : un média créé aujourd'hui sera mis à la corbeille le {date}.",
       "value_error": "Saisissez un nombre entier entre 1 et {max}"
     },
     "personal_space_name": "Mon espace : {name}",
@@ -2329,7 +2488,17 @@
         "subtitle": "Vous ne pouvez enregistrer qu'une seule visioconférence à la fois. Affichez la transcription ou terminez l'enregistrement en cours pour en démarrer un nouveau.",
         "continue_button": "Afficher la transcription"
       }
-    }
+    },
+    "share": {
+      "button": "Partager",
+      "button_active": "Partage actif",
+      "modal_title": "Partager la session",
+      "public_access_label": "Accès public",
+      "public_access_description": "Toute personne qui a le lien peut suivre cette page en direct, sans se connecter.",
+      "link_label": "Lien à partager",
+      "update_error": "Impossible de modifier l'accès à la session"
+    },
+    "display_name": "Enregistrement"
   },
   "share_menu": {
     "invite_new_user": "Inviter un nouvel utilisateur",
@@ -2340,6 +2509,7 @@
     "cannot_share_single": "Vous n'avez pas le droit de partager ce média.",
     "cannot_share_all": "Vous n'avez pas le droit de partager ces médias.",
     "cannot_share_some": "{count} média de la sélection ne peut pas être partagé : vous n'avez pas le droit de partage dessus. Retirez-le de la sélection pour partager les autres. | {count} médias de la sélection ne peuvent pas être partagés : vous n'avez pas le droit de partage dessus. Retirez-les de la sélection pour partager les autres.",
+    "cannot_share_several_organizations": "Ces médias appartiennent à plusieurs organisations et ne peuvent pas être partagés ensemble. Sélectionnez des médias d'une seule organisation.",
     "unselect_unshareable": "Retirer de la sélection",
     "external_members": "Utilisateurs externes",
     "inscription_disabled": "Les inscriptions et les invitations sont désactivées sur la plateforme",
@@ -2562,8 +2732,9 @@
     "search_placeholder": "Rechercher...",
     "no_results": "Aucun résultat",
     "select_all": "Tout sélectionner",
-    "selected_count": "Aucun élément sélectionné | 1 élément sélectionné | {count} éléments sélectionnés",
-    "clear_selection": "Tout décocher"
+    "remove_all": "Tout retirer",
+    "locked": "Toujours inclus",
+    "placeholder": "Sélectionner..."
   },
   "duration_input": {
     "s": "Seconde | Secondes",
@@ -2592,6 +2763,37 @@
         "upgrade": "Passer au plan supérieur"
       }
     }
+  },
+  "hotword_dictionaries": {
+    "title": "Dictionnaires",
+    "description": "Regroupez dans un dictionnaire les mots que la transcription doit reconnaître : noms propres, noms de produits, jargon. Un dictionnaire se choisit au lancement d'une transcription.",
+    "empty": "Aucun dictionnaire pour l'instant",
+    "empty_help": "Un dictionnaire par sujet fonctionne bien : noms des clients, produits, jargon de l'équipe.",
+    "first_name": "Nom du premier dictionnaire",
+    "create": "Créer",
+    "empty_read_only": "Aucun dictionnaire.",
+    "create_title": "Nouveau dictionnaire",
+    "delete_title": "Supprimer le dictionnaire",
+    "delete_confirm": "Supprimer le dictionnaire « {name} » ?",
+    "name": "Nom du dictionnaire",
+    "new_name": "Nom du nouveau dictionnaire",
+    "rename": "Renommer",
+    "actions": "Actions sur « {name} »",
+    "favorite": "Toujours inclure « {name} » dans les transcriptions",
+    "name_placeholder": "ex. Noms de produits",
+    "too_long": "« {word} » dépasse {max} caractères.",
+    "load_error": "Les dictionnaires n'ont pas pu être chargés",
+    "save_success": "Dictionnaire enregistré",
+    "save_error": "Le dictionnaire n'a pas pu être enregistré",
+    "name_taken": "Un dictionnaire porte déjà ce nom",
+    "delete_success": "Dictionnaire supprimé",
+    "delete_error": "Le dictionnaire n'a pas pu être supprimé",
+    "add_or_search": "Ajouter ou rechercher un mot",
+    "word_placeholder": "ex. LinTO Studio",
+    "words_added": "« {word} » ajouté | {n} mots ajoutés",
+    "add_words": "Ajouter",
+    "remove_word": "Retirer « {word} »",
+    "unnamed": "Donnez un nom au dictionnaire pour y ajouter des mots."
   },
   "speaker_diarization": {
     "title": "Identification des locuteurs",

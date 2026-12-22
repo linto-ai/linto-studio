@@ -10,6 +10,7 @@ const { computeCorsOptions } = require(`${process.cwd()}/lib/corsOrigin`)
 
 const model = require(`${process.cwd()}/lib/mongodb/models`)
 const SOCKET_EVENTS = require(`${process.cwd()}/lib/dao/log/socketEvent`)
+const VISIBILITIES = require(`${process.cwd()}/lib/dao/session/visibilities`)
 
 const { diffSessions, groupSessionsByOrg, stripStreamSecrets } = require(
   `${process.cwd()}/components/IoHandler/controllers/SessionHandling`,
@@ -70,13 +71,13 @@ async function checkSocketAccess(socket, roomId) {
     // Determine session access
     let allowed = false
 
-    if (session.visibility === "public" && !hasPassword) {
+    if (VISIBILITIES.isPublicLink(session.visibility) && !hasPassword) {
       allowed = true
     } else if (!isAuth) {
       denySocket(socket)
       return { allowed: false, userId: undefined }
     } else if (
-      session.visibility === "public" &&
+      VISIBILITIES.isPublicLink(session.visibility) &&
       sessionId === session.id &&
       hasPassword
     ) {
@@ -569,8 +570,16 @@ class IoHandler extends Component {
     }
   }
 
+  // Every folder event names its organization, so a client can route it
+  // without relying on the room it came through
   notify_folder_action(action, orgaId, folder) {
-    this.io.to(orgaId).emit(`folder_${action}`, folder)
+    this.io
+      .to(orgaId)
+      .emit(`folder_${action}`, { ...folder, organizationId: orgaId })
+  }
+
+  notify_folders_refresh(orgaId) {
+    this.io.to(orgaId).emit("folders_refresh", { organizationId: orgaId })
   }
 
   notify_session_cleared(orgaId, sessionId) {

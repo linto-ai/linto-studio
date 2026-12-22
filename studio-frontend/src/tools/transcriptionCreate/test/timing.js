@@ -1,7 +1,8 @@
 import test from "ava"
 import { isLiveRequested } from "../isLiveRequested.js"
 import { isOfflineRequested } from "../isOfflineRequested.js"
-import { computeTimingOptions } from "../computeTimingOptions.js"
+import { computeDefaultTiming } from "../computeDefaultTiming.js"
+import { computeTimingAvailability } from "../computeTimingAvailability.js"
 import { catalog } from "./helpers/fixtures.js"
 
 test("a file is only transcribed at the end, whatever the timing says", (t) => {
@@ -20,28 +21,25 @@ test("a recording follows its timing", (t) => {
   t.true(isOfflineRequested(recording("both")))
 })
 
-function disabledTimings(securityLevel, availableCatalog) {
-  return computeTimingOptions(securityLevel, availableCatalog)
-    .filter((option) => option.disabled)
-    .map((option) => option.name)
-}
-
-test("everything is offered with profiles and services", (t) => {
-  t.deepEqual(disabledTimings(0, catalog), [])
+test("profiles and services: both timings are available", (t) => {
+  t.deepEqual(computeTimingAvailability(0, catalog), {
+    live: true,
+    offline: true,
+  })
 })
 
-test("no profile: only the end version is offered", (t) => {
-  t.deepEqual(disabledTimings(0, { ...catalog, profiles: [] }), [
-    "live",
-    "both",
-  ])
+test("no profile: no live", (t) => {
+  t.deepEqual(computeTimingAvailability(0, { ...catalog, profiles: [] }), {
+    live: false,
+    offline: true,
+  })
 })
 
-test("no service: only live is offered", (t) => {
-  t.deepEqual(disabledTimings(0, { ...catalog, services: [] }), [
-    "offline",
-    "both",
-  ])
+test("no service: only live", (t) => {
+  t.deepEqual(computeTimingAvailability(0, { ...catalog, services: [] }), {
+    live: true,
+    offline: false,
+  })
 })
 
 test("engines under the security level don't count", (t) => {
@@ -49,5 +47,12 @@ test("engines under the security level don't count", (t) => {
     ...catalog,
     profiles: [{ meta: { securityLevel: 0 }, config: {} }],
   }
-  t.deepEqual(disabledTimings(2, lowLevelCatalog), ["live", "both"])
+  t.false(computeTimingAvailability(2, lowLevelCatalog).live)
+})
+
+test("the default timing is both when possible, else what is available", (t) => {
+  t.is(computeDefaultTiming({ live: true, offline: true }), "both")
+  t.is(computeDefaultTiming({ live: false, offline: true }), "offline")
+  t.is(computeDefaultTiming({ live: true, offline: false }), "live")
+  t.is(computeDefaultTiming({ live: false, offline: false }), "both")
 })

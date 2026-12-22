@@ -5,7 +5,6 @@
       <SessionCreateContent
         :sessionTemplates="sessionTemplates"
         :transcriberProfiles="transcriberProfiles"
-        :currentOrganizationScope="currentOrganizationScope"
         :preloadTemplateId="preloadTemplateId" />
     </div>
   </LayoutV2>
@@ -13,6 +12,7 @@
 <script>
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
 
 import {
   apiGetSessionTemplates,
@@ -23,13 +23,7 @@ import LayoutV2 from "@/layouts/v2-layout.vue"
 import SessionCreateContent from "@/components/SessionCreateContent.vue"
 
 export default {
-  mixins: [orgaRoleMixin, organizationPermissionsMixin],
-  props: {
-    currentOrganizationScope: {
-      type: String,
-      required: true,
-    },
-  },
+  mixins: [orgaRoleMixin, organizationPermissionsMixin, organizationStoreMixin],
   data() {
     return {
       loading: true,
@@ -41,10 +35,11 @@ export default {
     // In SaaS the session permission depends on the org's plan: know it before
     // deciding whether the page is accessible.
     if (this.$store.getters["apiStatus/isSaas"]) {
-      await this.$store.dispatch(
-        "billing/fetchUsage",
-        this.currentOrganizationScope,
-      )
+      await this.org
+        .dispatch("billing/fetchUsage")
+        .catch((error) =>
+          console.error("Organization usage load failed", error),
+        )
     }
     if (!this.canCreateSession) {
       this.$router.push({ name: "not_found" })
@@ -52,18 +47,20 @@ export default {
     }
     // The form reads its templates at creation: render it once they are loaded.
     const [transcriberProfiles, sessionTemplates] = await Promise.all([
-      apiGetTranscriberProfilesByOrganization(this.currentOrganizationScope),
-      apiGetSessionTemplates(this.currentOrganizationScope),
+      apiGetTranscriberProfilesByOrganization(this.organizationId),
+      apiGetSessionTemplates(this.organizationId),
     ])
     this.transcriberProfiles = transcriberProfiles
     this.sessionTemplates = sessionTemplates
     this.loading = false
   },
   computed: {
+    // Sessions are created in the organization the user works in
+    organizationId() {
+      return this.$store.getters["organizations/activeOrganizationId"]
+    },
     canCreateSession() {
-      return (
-        this.isAtLeastMeetingManager && this.canSessionInCurrentOrganization
-      )
+      return this.isAtLeastMeetingManager && this.canSessionInOrganization
     },
     preloadTemplateId() {
       return this.$route.query.template ?? null

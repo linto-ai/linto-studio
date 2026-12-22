@@ -40,17 +40,6 @@
       "count": 1
     }
   },
-  "src/components-mobile/MediaExplorerItem.vue": {
-    "no-unused-vars": {
-      "count": 2
-    },
-    "vue/no-reserved-component-names": {
-      "count": 1
-    },
-    "vue/no-unused-vars": {
-      "count": 1
-    }
-  },
   "src/components-mobile/SessionDropdownChannelSelector.vue": {
     "no-unused-vars": {
       "count": 1
@@ -105,11 +94,6 @@
       "count": 1
     }
   },
-  "src/components/FolderSelector.vue": {
-    "vue/no-reserved-component-names": {
-      "count": 1
-    }
-  },
   "src/components/FolderTreeNode.vue": {
     "vue/no-unused-vars": {
       "count": 1
@@ -117,11 +101,6 @@
   },
   "src/components/KpiExportDropdown.vue": {
     "vue/no-reserved-component-names": {
-      "count": 1
-    }
-  },
-  "src/components/MainContent.vue": {
-    "vue/no-unused-components": {
       "count": 1
     }
   },
@@ -427,14 +406,6 @@
       "count": 1
     }
   },
-  "src/components/SessionLiveToolbar.vue": {
-    "no-dupe-keys": {
-      "count": 1
-    },
-    "vue/no-dupe-keys": {
-      "count": 1
-    }
-  },
   "src/components/SessionNotStarted.vue": {
     "no-unused-vars": {
       "count": 1
@@ -566,38 +537,9 @@
       "count": 1
     }
   },
-  "src/components/UpdateOrganizationForm.vue": {
-    "vue/no-unused-components": {
-      "count": 2
-    }
-  },
-  "src/components/UpdateOrganizationPermissions.vue": {
-    "vue/no-unused-components": {
-      "count": 1
-    }
-  },
-  "src/components/UpdateOrganizationSecurityLevel.vue": {
-    "vue/no-reserved-component-names": {
-      "count": 1
-    }
-  },
   "src/components/UserInvite.vue": {
     "no-unused-vars": {
       "count": 3
-    },
-    "vue/no-unused-components": {
-      "count": 1
-    }
-  },
-  "src/components/UserSettingsNotifications.vue": {
-    "no-undef": {
-      "count": 1
-    },
-    "no-unused-vars": {
-      "count": 1
-    },
-    "no-useless-assignment": {
-      "count": 1
     },
     "vue/no-unused-components": {
       "count": 1
@@ -608,37 +550,8 @@
       "count": 1
     }
   },
-  "src/components/UserSettingsPassword.vue": {
-    "no-useless-assignment": {
-      "count": 1
-    },
-    "vue/no-unused-components": {
-      "count": 1
-    }
-  },
-  "src/components/UserSettingsPersonal.vue": {
-    "no-useless-assignment": {
-      "count": 1
-    }
-  },
   "src/components/UserSettingsPreferences.vue": {
     "no-unused-vars": {
-      "count": 1
-    }
-  },
-  "src/components/UserSettingsRights.vue": {
-    "vue/no-unused-components": {
-      "count": 2
-    }
-  },
-  "src/components/UserSettingsVisibility.vue": {
-    "no-undef": {
-      "count": 1
-    },
-    "no-unused-vars": {
-      "count": 2
-    },
-    "no-useless-assignment": {
       "count": 1
     }
   },
@@ -944,11 +857,6 @@
       "count": 1
     }
   },
-  "src/mixins/orgaRole.js": {
-    "no-unused-vars": {
-      "count": 1
-    }
-  },
   "src/mixins/platformRole.js": {
     "no-unused-vars": {
       "count": 1
@@ -989,27 +897,22 @@
   },
   "src/routers/app-router.js": {
     "no-unused-vars": {
-      "count": 3
+      "count": 2
     }
   },
   "src/services/websocket/ApiEventWebSocket.js": {
     "no-unused-vars": {
-      "count": 2
-    }
-  },
-  "src/store/folders/index.js": {
-    "no-unused-vars": {
-      "count": 2
+      "count": 1
     }
   },
   "src/store/modules/mediaModuleFactory.js": {
     "no-unused-vars": {
-      "count": 3
+      "count": 1
     }
   },
   "src/store/organizations/actions.js": {
     "no-unused-vars": {
-      "count": 5
+      "count": 2
     }
   },
   "src/store/quickSession/index.js": {
@@ -1027,14 +930,9 @@
       "count": 1
     }
   },
-  "src/store/tags/index.js": {
-    "no-unused-vars": {
-      "count": 12
-    }
-  },
   "src/store/user/actions.js": {
     "no-unused-vars": {
-      "count": 6
+      "count": 5
     }
   },
   "src/store/user/getters.js": {
@@ -1202,11 +1100,6 @@
       "count": 2
     },
     "vue/no-unused-components": {
-      "count": 1
-    }
-  },
-  "src/views/UserSettings.vue": {
-    "no-unused-vars": {
       "count": 1
     }
   },

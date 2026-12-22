@@ -4,6 +4,7 @@ const ms = require("ms")
 const debug = require("debug")(
   "linto:components:WebServer:routecontrollers:users:users",
 )
+const logger = require(`${process.cwd()}/lib/logger/logger`)
 const model = require(`${process.cwd()}/lib/mongodb/models`)
 
 const TokenGenerator = require(
@@ -382,9 +383,14 @@ async function recoveryAuth(req, res, next) {
     requireParam(req.body.email, UserUnsupportedMediaType)
     const user = await model.users.getByEmail(req.body.email, true)
     if (user.length !== 1) {
-      debug(
-        `Forgotten password request for an unknown or invalid email address: ${req.body.email}`,
-      )
+      if (user.length > 1)
+        logger.warn(
+          `Forgotten password request ignored, ${req.body.email} is shared by accounts ${user.map((u) => u._id).join(", ")}`,
+        )
+      else
+        debug(
+          `Forgotten password request for an unknown or invalid email address: ${req.body.email}`,
+        )
       res.status(200).send({
         message: "An email with an authentication link has been sent to you.",
       })

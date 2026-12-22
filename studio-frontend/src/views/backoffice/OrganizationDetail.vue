@@ -4,7 +4,7 @@
       <div class="flex1 flex align-center gap-small">
         <h1 v-if="organization" class="flex1">{{ organization.name }}</h1>
         <Button
-          @click="viewAsOrganization(organizationId)"
+          @click="viewAsOrganization(shownOrganizationId)"
           variant="tertiary"
           icon="eye"
           style="white-space: nowrap"
@@ -12,7 +12,7 @@
         <Button
           :to="{
             name: 'backoffice-activityList',
-            query: { tab: 'sessions_kpi', org: organizationId },
+            query: { tab: 'sessions_kpi', org: shownOrganizationId },
           }"
           variant="tertiary"
           icon="chart-pie"
@@ -21,21 +21,34 @@
       </div>
     </template>
     <SettingsPage v-if="organization">
-      <UpdateOrganizationForm :currentOrganization="organization" />
-      <UpdateOrganizationMediaRetention :currentOrganization="organization" />
-      <UpdateOrganizationMatchingUsers :currentOrganization="organization" />
-      <UpdateOrganizationPermissions :currentOrganization="organization" />
+      <UpdateOrganizationForm :organization="organization" />
+      <UpdateOrganizationMediaRetention :organization="organization" />
+      <UpdateOrganizationMatchingUsers :organization="organization" />
+      <UpdateOrganizationPermissions :organization="organization" />
       <UpdateOrganizationSecurityLevel
         v-if="enableSecurityLevel"
-        :currentOrganization="organization" />
+        :organization="organization" />
       <UpdateOrganizationUsers
-        :currentOrganization="organization"
+        :organization="organization"
         :userInfo="userInfo" />
-      <UpdateOrganizationTranscriberProfiles :organizationId="organizationId" />
+      <UpdateOrganizationTranscriberProfiles
+        :organizationId="shownOrganizationId" />
       <IsCloud>
-        <BackofficeOrgBilling :organizationId="organizationId" />
+        <BackofficeOrgOffer
+          v-if="billing"
+          :organizationId="shownOrganizationId"
+          :billing="billing"
+          @updated="fetchBilling" />
+        <BackofficeOrgBilling
+          :billing="billing"
+          :loadFailed="billingLoadFailed" />
+        <BackofficeOrgLiveCredits
+          v-if="billing"
+          :organizationId="shownOrganizationId"
+          :lots="billing.lots || []"
+          @updated="fetchBilling" />
       </IsCloud>
-      <ApiTokenSettings :organizationId="organizationId" />
+      <ApiTokenSettings :organizationId="shownOrganizationId" />
       <SettingsSection
         variant="danger"
         :title="$t('organisation.danger_zone')"
@@ -53,17 +66,19 @@
     </SettingsPage>
     <ModalDeleteOrganization
       v-if="displayDeleteModal"
-      :currentOrganization="organization"
-      :currentOrganizationScope="organizationId"
+      :organization="organization"
+      :organizationId="shownOrganizationId"
       @on-confirm="confirmDeletion"
       @on-cancel="closeDeleteModal" />
   </MainContentBackoffice>
 </template>
 <script>
+import { mapGetters } from "vuex"
 import { bus } from "@/main.js"
 import { getEnv } from "@/tools/getEnv"
 
 import { apiGetOrganizationById } from "@/api/studio-api/organisation.js"
+import { apiAdminGetOrgBilling } from "@/api/studio-api/cloud.js"
 import { platformRoleMixin } from "@/mixins/platformRole.js"
 import { impersonationMixin } from "@/mixins/impersonation.js"
 
@@ -80,6 +95,8 @@ import ApiTokenSettings from "@/components/ApiTokenSettings.vue"
 import Button from "@/components/atoms/Button.vue"
 import IsCloud from "@/components/atoms/IsCloud.vue"
 import BackofficeOrgBilling from "@/components-cloud/BackofficeOrgBilling.vue"
+import BackofficeOrgOffer from "@/components-cloud/BackofficeOrgOffer.vue"
+import BackofficeOrgLiveCredits from "@/components-cloud/BackofficeOrgLiveCredits.vue"
 import SettingsPage from "@/components/molecules/SettingsPage.vue"
 import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
@@ -94,8 +111,11 @@ export default {
   data() {
     return {
       loading: true,
-      organizationId: this.$route.params.organizationId,
+      shownOrganizationId: this.$route.params.shownOrganizationId,
       organization: null,
+      // GET /cloud/admin/orgs/:id, shared by the cloud sections
+      billing: null,
+      billingLoadFailed: false,
       displayDeleteModal: false,
     }
   },
@@ -105,11 +125,13 @@ export default {
     }
     bus.$on("user_orga_update", this.fetchOrganization)
     this.fetchOrganization()
+    if (this.isSaas) this.fetchBilling()
   },
   beforeDestroy() {
     bus.$off("user_orga_update", this.fetchOrganization)
   },
   computed: {
+    ...mapGetters("apiStatus", ["isSaas"]),
     enableSecurityLevel() {
       return getEnv("VUE_APP_ENABLE_SECURITY_LEVEL") === "true"
     },
@@ -119,8 +141,15 @@ export default {
     // would reset every block and send the scroll back to the top.
     async fetchOrganization() {
       this.loading = this.organization === null
-      this.organization = await apiGetOrganizationById(this.organizationId)
+      this.organization = await apiGetOrganizationById(this.shownOrganizationId)
       this.loading = false
+    },
+    // sendRequest answers undefined on failure and raises nothing without a
+    // notif: the billing section says it, instead of vanishing unexplained.
+    async fetchBilling() {
+      const billing = await apiAdminGetOrgBilling(this.shownOrganizationId)
+      this.billingLoadFailed = !billing
+      if (billing) this.billing = billing
     },
     closeDeleteModal() {
       this.displayDeleteModal = false
@@ -146,6 +175,8 @@ export default {
     Button,
     IsCloud,
     BackofficeOrgBilling,
+    BackofficeOrgOffer,
+    BackofficeOrgLiveCredits,
     SettingsPage,
     SettingsSection,
   },

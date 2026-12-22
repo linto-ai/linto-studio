@@ -1,8 +1,8 @@
 import store from "@/mobile/store.js"
-import { pickDefaultOrganization } from "@/mobile/tools/pickDefaultOrganization.js"
 import { isUnreachableResult } from "@/tools/request/isUnreachableResult.js"
 
-// Loads the user, its organizations and the current organization scope once.
+// Loads the user and its organizations once, then restores the active
+// workspace (mobileWorkspace/restore ensures its organization module).
 // Returns false when the cookie is stale (the caller sends the user to login)
 // or when the API did not answer: then the user stays signed in and apiStatus
 // is told (the caller shows the "API unreachable" page).
@@ -17,7 +17,7 @@ export async function ensureSession() {
   if (!hasOrganization) {
     return false
   }
-  await selectOrganizationScope()
+  await store.dispatch("mobileWorkspace/restore")
   return true
 }
 
@@ -46,23 +46,4 @@ async function loadOrganizations() {
   if (isUnreachableResult(result)) {
     store.dispatch("apiStatus/markUnreachable", result)
   }
-}
-
-async function selectOrganizationScope() {
-  // The scope getter falls back to the cookie before anything is loaded;
-  // the organization object itself is the sign the scope was applied.
-  if (store.getters["organizations/getCurrentOrganization"]) {
-    return
-  }
-  // Not the classic default (last organization used): the favorite one,
-  // otherwise the personal space.
-  const organizationId = pickDefaultOrganization(
-    store.getters["organizations/getOrganizationsAsArray"],
-    store.getters["user/getUserId"],
-    store.getters["user/getFavoriteOrganizationId"],
-  )
-  await store.dispatch(
-    "organizations/setCurrentOrganizationScope",
-    organizationId,
-  )
 }

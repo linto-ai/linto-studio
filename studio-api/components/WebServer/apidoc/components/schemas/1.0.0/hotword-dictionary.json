@@ -1,0 +1,18 @@
+{
+  "HotwordDictionary": {
+    "type": "object",
+    "properties": {
+      "_id": { "type": "string" },
+      "created": { "type": "string", "format": "date-time" },
+      "last_update": { "type": "string", "format": "date-time" },
+      "name": { "type": "string" },
+      "description": { "type": "string" },
+      "organizationId": { "type": "string" },
+      "words": { "type": "array", "items": { "type": "string" } },
+      "favorite": {
+        "type": "boolean",
+        "description": "The favorite dictionary of the organization is sent with every transcription. One at most."
+      }
+    }
+  }
+}

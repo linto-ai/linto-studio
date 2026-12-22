@@ -53,6 +53,54 @@ export async function deleteRecordingAudio(recording) {
   }
 }
 
+// Saves the row of a copy with its own copy of the source's audio (a file
+// next to the others, or chunks), so deleting one never deletes the
+// other's. Answers the saved row, null when the audio could not be copied
+// or the row saved: nothing is left behind.
+export async function saveRecordingCopy(copy, source) {
+  const { storage } = source.audio
+  switch (storage.kind) {
+    case "file":
+      return saveFileCopy(copy, storage.file)
+    default:
+      return saveChunksCopy(copy, source.id)
+  }
+}
+
+async function saveFileCopy(copy, sourceFile) {
+  const files = await importNativeAudioFiles()
+  const file =
+    sourceFile && files && (await files.copyAudioFile(sourceFile, copy.id))
+  switch (true) {
+    case !file:
+      return null
+    default:
+      return saveCopyRow(
+        { ...copy, audio: { ...copy.audio, storage: { kind: "file", file } } },
+        () => files.deleteAudioFile(file),
+      )
+  }
+}
+
+async function saveCopyRow(copy, deleteCopiedFile) {
+  try {
+    return await queue.createRecording(copy)
+  } catch (error) {
+    console.error("cannot save the copy of the recording", error)
+    await deleteCopiedFile()
+    return null
+  }
+}
+
+async function saveChunksCopy(copy, sourceId) {
+  try {
+    return await queue.createRecordingCopy(copy, sourceId)
+  } catch (error) {
+    console.error("cannot save the copy of the recording", error)
+    return null
+  }
+}
+
 async function openChunks(recordingId, mimeType) {
   const chunks = await queue.getRecordingChunks(recordingId)
   const url =

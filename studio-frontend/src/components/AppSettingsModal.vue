@@ -3,7 +3,8 @@
     v-model="isModalOpen"
     :with-actions="false"
     :title="$t('app_settings_modal.title')"
-    :size="computedSize">
+    :size="computedSize"
+    customModalClass="app-settings-modal">
     <div class="app-settings-verify-email" v-if="verifyEmailMessage">
       <p>{{ verifyEmailMessage }}</p>
 
@@ -17,7 +18,7 @@
 
     <div class="app-settings flex1">
       <aside>
-        <div class="flex1">
+        <div class="app-settings__menu flex1">
           <h4 class="section-caption">
             {{ $t("app_settings_modal.account_title") }}
           </h4>
@@ -55,7 +56,7 @@
               </a>
             </li> -->
           </ul>
-          <template v-if="!isImpersonatingCurrentOrganization">
+          <template v-if="!isImpersonating">
             <h4 class="section-caption">{{ orgaName }}</h4>
 
             <ul>
@@ -99,6 +100,16 @@
                   <ph-icon name="microphone" weight="bold"></ph-icon>
                   <span>{{
                     $t("app_settings_modal.speaker_identification")
+                  }}</span>
+                </a>
+              </li>
+              <li
+                v-if="isAtLeastMaintainer"
+                :class="{ active: selectedTab === 'hotwordDictionaries' }">
+                <a href="#" @click="selectTab('hotwordDictionaries')">
+                  <ph-icon name="book-open" weight="bold"></ph-icon>
+                  <span>{{
+                    $t("app_settings_modal.hotword_dictionaries")
                   }}</span>
                 </a>
               </li>
@@ -163,29 +174,30 @@
         <UserSettingsPreferences />
       </div>
 
-      <template v-if="!isImpersonatingCurrentOrganization">
+      <!-- The organization's detail may still be loading (an organization
+           whose module was just registered) -->
+      <template v-if="!isImpersonating && organization">
         <div v-if="selectedTab === 'tags'" class="app-settings__section">
-          <TagManagement />
+          <TagManagement :organizationId="organizationId" />
         </div>
         <div
           v-if="selectedTab === 'organization-information'"
           class="app-settings__section">
           <SettingsPage>
-            <UpdateOrganizationForm
-              :currentOrganization="currentOrganization" />
+            <UpdateOrganizationForm :organization="organization" />
             <UpdateOrganizationMediaRetention
               v-if="isAdmin"
-              :currentOrganization="currentOrganization" />
-            <!-- <DevSubscribeButtons :currentOrganization="currentOrganization" /> -->
+              :organization="organization" />
+            <!-- <DevSubscribeButtons :organization="organization" /> -->
             <UpdateOrganizationDeletion
               v-if="isAdmin"
-              :currentOrganization="currentOrganization" />
+              :organization="organization" />
           </SettingsPage>
         </div>
         <div v-if="selectedTab === 'members'" class="app-settings__section">
           <SettingsPage>
             <UpdateOrganizationUsers
-              :currentOrganization="currentOrganization"
+              :organization="organization"
               :userInfo="user" />
           </SettingsPage>
         </div>
@@ -197,18 +209,27 @@
             @quit="leaveSpeakerIdentification" />
         </div>
         <div
+          v-if="selectedTab === 'hotwordDictionaries' && isAtLeastMaintainer"
+          class="app-settings__section">
+          <HotwordDictionarySettings
+            :key="organizationId"
+            :organizationId="organizationId" />
+        </div>
+        <div
           v-if="selectedTab === 'sso' && isAdmin"
           class="app-settings__section flex col">
-          <HasEntitlement capability="sso.custom" lockedPlaceholder>
-            <UpdateOrganizationSso :currentOrganization="currentOrganization" />
+          <HasEntitlement
+            capability="sso.custom"
+            :organizationId="organizationId"
+            lockedPlaceholder>
+            <UpdateOrganizationSso :organization="organization" />
           </HasEntitlement>
         </div>
         <div
           v-if="selectedTab === 'sessionNotice' && canManageSessionNotice"
           class="app-settings__section">
           <SettingsPage>
-            <UpdateOrganizationSessionNotice
-              :currentOrganization="currentOrganization" />
+            <UpdateOrganizationSessionNotice :organization="organization" />
           </SettingsPage>
         </div>
       </template>
@@ -217,9 +238,11 @@
            it, who gets an explanation instead of an empty pane. -->
       <is-cloud>
         <div v-if="selectedTab === 'billing'" class="app-settings__section">
-          <OrganizationSettingsBilling
-            v-if="canSeeBilling"
-            :currentOrganization="currentOrganization" />
+          <template v-if="canSeeBilling">
+            <OrganizationSettingsBilling
+              v-if="organization"
+              :organization="organization" />
+          </template>
           <p v-else class="app-settings__notice">
             {{ $t("billing.settings.admin_only") }}
           </p>
@@ -240,6 +263,8 @@ import { apiSendVerificationLink } from "@/api/studio-api/user.js"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { platformRoleMixin } from "@/mixins/platformRole.js"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 
 import UserSettingsPersonal from "@/components/UserSettingsPersonal.vue"
 import UserSettingsPassword from "@/components/UserSettingsPassword.vue"
@@ -261,12 +286,18 @@ import Modal from "@/components/molecules/Modal.vue"
 import SettingsPage from "@/components/molecules/SettingsPage.vue"
 import ApiTokenSettings from "@/components/ApiTokenSettings.vue"
 import SpeakerIdentificationSettings from "@/components/SpeakerIdentificationSettings.vue"
+import HotwordDictionarySettings from "@/components/HotwordDictionarySettings.vue"
 import UserSettingsVoiceOptIn from "@/components/UserSettingsVoiceOptIn.vue"
 import OrganizationSettingsBilling from "@/components-cloud/OrganizationSettingsBilling.vue"
 
 export default {
   name: "AppSettingsModal",
-  mixins: [orgaRoleMixin, platformRoleMixin, organizationPermissionsMixin],
+  mixins: [
+    orgaRoleMixin,
+    platformRoleMixin,
+    organizationPermissionsMixin,
+    organizationStoreMixin,
+  ],
   components: {
     UserSettingsPersonal,
     UserSettingsPassword,
@@ -288,6 +319,7 @@ export default {
     Modal,
     ApiTokenSettings,
     SpeakerIdentificationSettings,
+    HotwordDictionarySettings,
     UserSettingsVoiceOptIn,
     OrganizationSettingsBilling,
   },
@@ -313,18 +345,25 @@ export default {
       user: "user/getUserInfos",
       isAuthenticated: "user/isAuthenticated",
     }),
-    ...mapGetters("organizations", {
-      currentOrganization: "getCurrentOrganization",
-      organizationId: "getCurrentOrganizationScope",
-      orgaName: "getCurrentOrganizationDisplayName",
+    // Outside the router view and opened from org-less pages too: the
+    // settings are always the active organization's. The router ensures
+    // its module on every route.
+    organizationId() {
+      return this.$store.getters["organizations/activeOrganizationId"]
+    },
+    ...mapOrgGetters({
+      organization: { name: "organization", fallback: null },
+      orgaName: { name: "displayName", fallback: "" },
     }),
     ...mapGetters("system", ["isMobile"]),
-    ...mapGetters("organizations", ["isImpersonatingCurrentOrganization"]),
+    // The router stops impersonating on leaving the impersonated
+    // organization (another organization, the backoffice)
+    ...mapGetters("organizations", ["isImpersonating"]),
     ...mapGetters("apiStatus", ["hasSession", "hasSpeakerIdentification"]),
     // Billing is the org's Stripe account: its admins only, and not while
     // impersonating (the whole org block is hidden then).
     canSeeBilling() {
-      return this.isAdmin && !this.isImpersonatingCurrentOrganization
+      return this.isAdmin && !this.isImpersonating
     },
     // Same rule as the API: a maintainer or an admin of an organization with
     // the session permission. Not gated by the SaaS plan: a compliance text,
@@ -458,8 +497,8 @@ export default {
         border-top-right-radius: 0;
         border-bottom-right-radius: 0;
         border: 1px solid transparent;
+        // Drawn over the border of the section, which the open tab covers
         position: relative;
-        left: 1px;
 
         &.active {
           background-color: var(--background-primary);
@@ -481,6 +520,15 @@ export default {
     }
   }
 
+  // Scrolls when the tabs are higher than the modal. Reaches over the left
+  // border of the section, for the open tab to cover it
+  &__menu {
+    overflow-x: hidden;
+    overflow-y: auto;
+    margin-right: -1px;
+    scrollbar-width: thin;
+  }
+
   &__notice {
     margin: 0;
     color: var(--text-secondary);
@@ -494,9 +542,8 @@ export default {
     box-sizing: border-box;
     padding: 1em;
     //display: none;
+    // Takes the height of the modal, the same for every tab
     overflow-y: auto;
-    align-self: stretch;
-    height: min(800px, calc(100vh - 14rem));
 
     // &.active {
     //   display: block;
@@ -559,9 +606,16 @@ export default {
 }
 
 @media (max-width: 1100px) {
+  // One above the other: the modal scrolls as a whole
   .app-settings {
     flex-direction: column;
+    flex-shrink: 0;
     gap: 1rem;
+
+    &__menu {
+      overflow: visible;
+      margin-right: 0;
+    }
 
     aside {
       flex-direction: column;
@@ -687,5 +741,12 @@ export default {
       }
     }
   }
+}
+</style>
+
+<style lang="scss">
+// The settings keep one height whatever the tab, given to the open tab
+.app-settings-modal.xl {
+  height: min(60rem, calc(100% - 4rem));
 }
 </style>

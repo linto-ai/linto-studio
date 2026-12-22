@@ -1,4 +1,4 @@
-import { COLLECTION_TYPE } from "@/tools/voiceprint/voiceprintConstants.js"
+import { COLLECTION_TYPE } from "./voiceprintConstants.js"
 
 // Resolve a voiceprint collection to its display name. Organization collections
 // are auto-managed and their stored name is not meaningful to users, so surface

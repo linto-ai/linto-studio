@@ -35,10 +35,10 @@
   </SettingsSection>
 </template>
 <script>
-import { mapGetters } from "vuex"
 import { bus } from "@/main.js"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
 
-import { organizationPermissionsMixin } from "@/mixins/organizationPermissions"
+import { permissionFlagsMixin } from "@/mixins/permissionFlags.js"
 import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { platformRoleMixin } from "@/mixins/platformRole.js"
 
@@ -50,9 +50,9 @@ import FormCheckbox from "@/components/molecules/FormCheckbox.vue"
 import SettingsSection from "@/components/molecules/SettingsSection.vue"
 
 export default {
-  mixins: [organizationPermissionsMixin, orgaRoleMixin, platformRoleMixin],
+  mixins: [permissionFlagsMixin, orgaRoleMixin, platformRoleMixin],
   props: {
-    currentOrganization: {
+    organization: {
       type: Object,
       required: true,
     },
@@ -109,9 +109,11 @@ export default {
     this.resetFields()
   },
   computed: {
-    ...mapGetters("organizations", {
-      currentOrganizationScopeId: "getCurrentOrganizationScope",
-    }),
+    // The organization of the prop, for orgaRoleMixin: the settings modal's,
+    // or one inspected in the backoffice, not necessarily the active one
+    organizationId() {
+      return this.organization._id
+    },
     speakerIdentificationEnabled() {
       return this.$store.getters["apiStatus/hasSpeakerIdentification"]
     },
@@ -122,7 +124,7 @@ export default {
     },
     // Permissions of the organization as saved, that the boxes start from
     savedValues() {
-      const permissions = this.currentOrganization.permissions
+      const permissions = this.organization.permissions
       return {
         upload: this.hasUploadPermission(permissions),
         summary: this.hasSummaryPermission(permissions),
@@ -145,7 +147,7 @@ export default {
     // Once saved, or changed from elsewhere. The organization is also
     // refreshed by the other sections: watching the permissions number only
     // resets the boxes being checked when the permissions did change.
-    "currentOrganization.permissions"() {
+    "organization.permissions"() {
       this.resetFields()
     },
   },
@@ -169,7 +171,7 @@ export default {
 
       this.saving = true
       const req = await apiAdminUpdateOrganisation(
-        this.currentOrganization._id,
+        this.organization._id,
         payload,
         { timeout: 3000, redirect: false },
       )
@@ -180,8 +182,14 @@ export default {
     // The saved permissions come back through the refreshed organization
     dispatchOrganization() {
       bus.$emit("user_orga_update")
-      if (this.currentOrganization._id === this.currentOrganizationScopeId)
-        this.$store.dispatch("organizations/refreshCurrentOrganization")
+      // Its module, when it has one (one inspected in the backoffice may
+      // not): the app reads the saved values from there
+      const organizationStore = createOrganizationStoreAccessor(
+        this.$store,
+        this.organization._id,
+      )
+      if (organizationStore.isRegistered())
+        organizationStore.dispatch("refresh")
     },
   },
   components: { FormCheckbox, SettingsSection },

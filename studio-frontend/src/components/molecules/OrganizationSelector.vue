@@ -6,7 +6,6 @@
     :pinnedItems="pinnedItems"
     :searchPlaceholder="searchPlaceholder"
     selection
-    :overlay="false"
     class="organization-selector"
     @input="$emit('input', $event)" />
 </template>
@@ -27,7 +26,7 @@ export default {
     },
     /**
      * Items pinned at the top of the list (e.g. a "platform global" entry with
-     * value: null). Same shape as PopoverList items.
+     * id: null). Same shape as PopoverList items.
      */
     pinnedItems: {
       type: Array,
@@ -53,7 +52,7 @@ export default {
      * resolved by PopoverList itself.
      */
     selectedItems() {
-      return this.knownItems.filter((item) => item.value === this.value)
+      return this.knownItems.filter((item) => item.id === this.value)
     },
   },
   watch: {
@@ -62,8 +61,8 @@ export default {
       handler(value) {
         if (value == null) return
         const known =
-          this.pinnedItems.some((item) => item.value === value) ||
-          this.knownItems.some((item) => item.value === value)
+          this.pinnedItems.some((item) => item.id === value) ||
+          this.knownItems.some((item) => item.id === value)
         if (!known) this.hydrate(value)
       },
     },
@@ -71,15 +70,15 @@ export default {
   methods: {
     formatOrganization(organization) {
       return {
-        value: organization._id,
-        text: organization.name,
+        id: organization._id,
+        name: organization.name,
         icon: "buildings",
         iconWeight: "regular",
       }
     },
     cacheItems(items) {
       for (const item of items) {
-        if (!this.knownItems.some((known) => known.value === item.value)) {
+        if (!this.knownItems.some((known) => known.id === item.id)) {
           this.knownItems.push(item)
         }
       }

@@ -11,10 +11,12 @@ jest.mock(`${process.cwd()}/lib/mongodb/driver`, () => ({
 }))
 
 const conversations = require(
-  `${process.cwd()}/lib/mongodb/models/conversations`,
+  `${process.cwd()}/lib/mongodb/models/conversation/conversations`,
 )
-const folders = require(`${process.cwd()}/lib/mongodb/models/folders`)
-const tags = require(`${process.cwd()}/lib/mongodb/models/tags`)
+const folders = require(
+  `${process.cwd()}/lib/mongodb/models/organization/folders`,
+)
+const tags = require(`${process.cwd()}/lib/mongodb/models/taxonomy/tags`)
 const ROLES = require(`${process.cwd()}/lib/dao/organization/roles`)
 const RIGHTS = require(`${process.cwd()}/lib/dao/conversation/rights`)
 

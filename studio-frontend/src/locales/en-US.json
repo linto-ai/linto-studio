@@ -227,8 +227,6 @@
       "plan": "Plan",
       "seats": "Billable seats",
       "live_balance": "Live balance",
-      "mode": "Organization mode",
-      "mode_hint": "SaaS: gates and billing follow the plan. Complimentary: full access offered, nothing billed. Managed hosting: we host this customer, no gate but a seat cap when the contract sets one, usage still measured.",
       "seats_max": "Max seats",
       "seats_max_none": "No limit",
       "seats_max_hint": "Seats of the hosting contract. Beyond it, adding a collaborator is refused; nobody is removed when the cap goes under the headcount. Empty: no limit.",
@@ -241,10 +239,8 @@
       "lot_minutes": "Granted",
       "lot_remaining": "Remaining",
       "lot_expires": "Expires",
-      "set_seats": "Override seats",
       "saved": "Saved",
       "load_error": "Could not load this organization's billing.",
-      "seats_unchanged": "Seats were not changed ({reason}).",
       "status": "Status",
       "renews": "Renews",
       "cancel_scheduled": "cancellation scheduled",
@@ -252,7 +248,128 @@
       "refund_confirm_title": "Refund this lot?",
       "refund_confirm_body": "The payment is refunded at Stripe and the matching {minutes} are taken back from the organization's balance. This cannot be undone.",
       "refund_done": "Refund requested at Stripe.",
-      "refund_failed": "The refund did not go through ({reason})."
+      "refund_failed": "The refund did not go through ({reason}).",
+      "offers": {
+        "title": "Offer",
+        "label": "Organization offer",
+        "compare_button": "Compare offers",
+        "compare_title": "Which offer for which customer?",
+        "free": {
+          "name": "Free",
+          "description": "Discovery, the default plan of every account."
+        },
+        "free_stripe": {
+          "name": "SaaS: Stripe subscription",
+          "description": "The organization pays by card. Its subscription is detailed under the selector."
+        },
+        "business_quote": {
+          "name": "Business on quote",
+          "description": "Customer billed outside Stripe (quote, purchase order, public sector)."
+        },
+        "comp": {
+          "name": "Complimentary",
+          "description": "Commercial gesture, nothing is billed."
+        },
+        "managed": {
+          "name": "Managed hosting",
+          "description": "Hosted customer, billed through a contract outside Stripe."
+        },
+        "seats_hint": "2 minimum. Caps the collaborators; the quotas (transcription, AI, API) are given per seat and per month.",
+        "until": "End date",
+        "until_hint": "Empty: open-ended. On that date, the organization goes back to Free and its team organization is locked.",
+        "open_ended": "Open-ended",
+        "reason": "Reason",
+        "reason_hint": "Optional, traced in the activity log (quote number, contract…).",
+        "stripe_blocks_change": "This organization pays a Stripe subscription, its offer cannot be changed through the interface.",
+        "failed": "The offer change did not go through ({reason}).",
+        "compare": {
+          "purpose": {
+            "label": "What for",
+            "free": "Discovery, the default plan of every account",
+            "business_quote": "Customer billed outside Stripe (quote, purchase order, public sector)",
+            "comp": "Commercial gesture, nothing is billed",
+            "managed": "Hosted customer, billed through a contract outside Stripe"
+          },
+          "setting": {
+            "label": "To fill in",
+            "free": "Nothing",
+            "business_quote": "Seats and end date",
+            "comp": "Nothing",
+            "managed": "Max seats, optional"
+          },
+          "plan": {
+            "label": "Plan",
+            "free": "Free, applied to every organization without a subscription",
+            "business_quote": "Business, N seats (2 minimum), with an end date",
+            "comp": "The organization moves to Business; when it leaves, it gets its previous plan back",
+            "managed": "The plan does not count, everything is open before it is even read"
+          },
+          "team": {
+            "label": "Team organization",
+            "free": "Locked, solo only",
+            "business_quote": "Yes",
+            "comp": "Yes",
+            "managed": "Yes"
+          },
+          "transcription": {
+            "label": "Transcription",
+            "free": "2 h per month, 5 h pack for sale (€10 excl. VAT)",
+            "business_quote": "200 h per seat and per month, shared by the whole organization",
+            "comp": "Unlimited",
+            "managed": "Unlimited, but measured"
+          },
+          "ai": {
+            "label": "AI",
+            "free": "20 credits per month",
+            "business_quote": "2,000 credits per seat and per month",
+            "comp": "Unlimited",
+            "managed": "Unlimited, but measured"
+          },
+          "api": {
+            "label": "API",
+            "free": "100 calls per month",
+            "business_quote": "20,000 calls per seat and per month",
+            "comp": "Unlimited",
+            "managed": "Unlimited, but measured"
+          },
+          "features": {
+            "label": "Features",
+            "free": "No collaboration, custom templates, DOCX export (PDF locked), Sessions or SSO",
+            "business_quote": "All of Business, Sessions mode included (SRT/RTMP streams)",
+            "comp": "Those of Business, Sessions mode included",
+            "managed": "All, including those of no plan"
+          },
+          "live": {
+            "label": "Live and bots",
+            "free": "Prepaid minutes, none offered, packs for sale",
+            "business_quote": "Prepaid minutes, 16 offered, packs for sale",
+            "comp": "Free",
+            "managed": "Free"
+          },
+          "seats": {
+            "label": "Seats (Collaborator and above)",
+            "free": "1",
+            "business_quote": "Cap = seats bought",
+            "comp": "No cap",
+            "managed": "Optional cap (“Max seats”)"
+          },
+          "email": {
+            "label": "Unverified email",
+            "free": "Blocked",
+            "business_quote": "Blocked",
+            "comp": "Blocked",
+            "managed": "Not checked"
+          },
+          "end_date": {
+            "label": "End date",
+            "free": "None",
+            "business_quote": "Yes: on that date, back to Free and team organization locked",
+            "comp": "None",
+            "managed": "None"
+          }
+        }
+      },
+      "stripe_ends": "Ends"
     },
     "refusal": {
       "live_credit": "Not enough “Microphone and video conferencing” credit to start.",
@@ -404,7 +521,8 @@
       "private": "Private",
       "organization": "Organisation",
       "public": "Public",
-      "user": "User"
+      "user": "User",
+      "user-public": "User (shared by link)"
     },
     "remove_session_button": "Delete session | Delete {count} sessions"
   },
@@ -515,6 +633,7 @@
     "email_not_verified": "Your email is not verified. Please verify your email to access all features.",
     "pending_email": "A confirmation was sent to {email}. This address will replace the current one once validated.",
     "speaker_identification": "Speaker identification",
+    "hotword_dictionaries": "Dictionaries",
     "sso": "SSO",
     "session_notice": "Session disclaimer",
     "speaker_recognition": "My voice signature"
@@ -697,8 +816,8 @@
     "transcription": "Transcription",
     "transcriberProfiles": "Transcriber Profiles",
     "users": "Users",
-    "userSettings": "Profile settings",
-    "processing": "Processing"
+    "processing": "Processing",
+    "trash": "Trash"
   },
   "conversation": {
     "acoustic": {
@@ -730,8 +849,13 @@
     "creation_success_message": "Media successfully imported",
     "delete_modal_multiple": {
       "button": "Delete one media | Delete {count} media",
-      "content": "Are you sure you want to delete permanently one media | Are you sure you want to delete permanently {count} media ?",
+      "content": "The media will be moved to the trash, where it can be restored until it is deleted for good. | The {count} selected media will be moved to the trash, where they can be restored until they are deleted for good.",
       "title": "Delete one media | Delete {count} media"
+    },
+    "delete_modal_trash": {
+      "button": "Delete for good",
+      "content": "The media will be deleted for good and can no longer be restored. | The {count} selected media will be deleted for good and can no longer be restored.",
+      "title": "Delete a media for good | Delete {count} media for good"
     },
     "delete_modal_multiple_empty": {
       "button": "ok",
@@ -957,6 +1081,8 @@
       "speaker_separation": "Speaker separation",
       "speaker_count": "Number of speakers",
       "speaker_identification": "Speaker identification",
+      "hotword_dictionaries": "Dictionaries",
+      "no_dictionary": "No dictionary",
       "sharing": "Sharing",
       "folder": "Folder",
       "visio_subtitles": "Subtitles in the videoconference",
@@ -966,7 +1092,6 @@
     },
     "language": {
       "detection": "Automatic detection",
-      "selected_count": "No language selected | 1 language selected | {count} languages selected",
       "search": "Search...",
       "group_suggested": "Suggestions",
       "group_all": "All languages"
@@ -978,7 +1103,8 @@
       "post_recording_exhausted": "No transcription minutes left after recording: only live transcription is available.",
       "live_exhausted": "No live transcription minutes left: only transcription after recording is available.",
       "both_exhausted": "No transcription minutes left, neither live nor after recording.",
-      "live_unavailable": "Only transcription after recording is available in your organization."
+      "live_unavailable": "Only transcription after recording is available in your organization.",
+      "offline_unavailable": "Only live transcription is available in your organization."
     },
     "warnings": {
       "live_detects_only": "Live, only detects: {languages}",
@@ -1000,7 +1126,6 @@
       "count_auto": "Auto",
       "count_fixed": "Fixed",
       "no_identification": "No identification",
-      "selected_count": "No collection selected | 1 collection selected | {count} collections selected",
       "notices": {
         "after_recording_only": "Only after the recording.",
         "during_recording_only": "Only during the recording.",
@@ -1247,8 +1372,7 @@
     "list_label": "Select language"
   },
   "folders": {
-    "uncategorized": "Inbox",
-    "select_this_folder": "Choose “{name}”",
+    "uncategorized": "Media",
     "create": "New folder",
     "create_placeholder": "Folder name...",
     "name_required": "Folder name is required",
@@ -1265,7 +1389,6 @@
     "move_success": "Conversations moved",
     "move_error": "Error moving conversations",
     "folder": "Folder",
-    "move_to_folder": "Move to folder",
     "manage_access": "Manage access",
     "visibility_label": "Visibility",
     "visibility_public": "Public",
@@ -1288,7 +1411,26 @@
     "uncategorize_success": "Conversations removed from folder",
     "uncategorize_error": "Error removing conversations from folder",
     "right_label": "Right",
-    "members_propagate_to_parents": "New members will also be added to parent folders with read-only access to allow navigation."
+    "members_propagate_to_parents": "New members will also be added to parent folders with read-only access to allow navigation.",
+    "picker": {
+      "quick_access": "Quick access",
+      "recent": "Recently used",
+      "breadcrumb": "Location",
+      "back": "Parent folder",
+      "media_count": "{count} media | {count} media",
+      "no_subfolder": "No subfolder",
+      "save_title": "Save “{name}” to… | Save {count} files to…",
+      "save_confirm": "Save to “{name}”",
+      "move_title": "Move “{name}” to… | Move {count} media to…",
+      "move_confirm": "Move to “{name}”",
+      "load_error": "Could not load the folders",
+      "all_folders": "Folders",
+      "choose_hint": "Choose a folder",
+      "media_placeholder": "Media that are not filed in any folder",
+      "unknown_folder": "Folder not found",
+      "several_folders": "Several folders",
+      "browse": "Browse…"
+    }
   },
   "manage_tags": {
     "title": "Topics",
@@ -1330,6 +1472,20 @@
     "back_to_medias": "Back to media",
     "error_fetching": "Error fetching media",
     "error_deleting": "Error deleting media",
+    "trash": {
+      "hint": "The media of the trash can be restored until they are deleted for good.",
+      "empty": "The trash is empty",
+      "deleted_on": "Deleted for good on {date}",
+      "restore": "Restore",
+      "restored": "Media restored | {count} media restored",
+      "error_restoring": "Error restoring media",
+      "delete": "Delete for good",
+      "deleted": "Media deleted for good | {count} media deleted for good",
+      "empty_button": "Empty the trash",
+      "empty_warning": "Every media of the trash will be deleted for good and can no longer be restored.",
+      "emptied": "Trash emptied",
+      "error_emptying": "Some media of the trash could not be deleted"
+    },
     "source": {
       "media": "Source: audio file",
       "live": "Source: live"
@@ -1364,12 +1520,12 @@
       "description": "Description",
       "description_updated": "Description updated",
       "expiration": {
-        "label": "Automatic deletion on this date",
+        "label": "Moved to the trash automatically on this date",
         "never": "Never",
         "hint_none": "Without a date, the media is kept indefinitely.",
-        "remove": "Remove the deletion date",
-        "updated": "Deletion date updated",
-        "removed": "The media will no longer be deleted automatically"
+        "remove": "Remove the date",
+        "updated": "Date updated",
+        "removed": "The media will no longer be moved to the trash automatically"
       },
       "duration": "Duration",
       "created": "Created",
@@ -1378,6 +1534,8 @@
       "template_label": "Session template",
       "use_template_button": "Use this template",
       "show_template_button": "Show",
+      "show_dictionaries_button": "Show the words",
+      "dictionaries_modal_title": "Dictionaries of the transcription",
       "default_title": "No title",
       "default_description": "No description",
       "selected_count": "{count} media selected",
@@ -1508,7 +1666,8 @@
       "shared": "Shared with me",
       "tags": "Topics",
       "folders": "Folders",
-      "processing": "Processing"
+      "processing": "Processing",
+      "trash": "Trash"
     }
   },
   "no_orga": {
@@ -1663,10 +1822,10 @@
     },
     "media_retention": {
       "title": "Media retention",
-      "subtitle": "Applies to new media. The media already created keep their deletion date.",
-      "enabled_label": "Delete automatically",
-      "duration_label": "Delete after",
-      "deletion_date": "Counted from the creation: a media created today will be deleted on {date}.",
+      "subtitle": "Applies to new media. The media already created keep their date. A media whose date is over goes to the trash, before being deleted for good.",
+      "enabled_label": "Move to the trash automatically",
+      "duration_label": "Move to the trash after",
+      "deletion_date": "Counted from the creation: a media created today will be moved to the trash on {date}.",
       "value_error": "Enter a whole number from 1 to {max}"
     },
     "personal_space_name": "My space: {name}",
@@ -2338,7 +2497,17 @@
         "subtitle": "You can only record one videoconference at a time. Show the transcript or end the current recording to start a new one.",
         "continue_button": "Show transcript"
       }
-    }
+    },
+    "share": {
+      "button": "Share",
+      "button_active": "Sharing on",
+      "modal_title": "Share the session",
+      "public_access_label": "Public access",
+      "public_access_description": "Anyone with the link can follow this page live, without signing in.",
+      "link_label": "Link to share",
+      "update_error": "Could not change the access to the session"
+    },
+    "display_name": "Recording"
   },
   "share_menu": {
     "invite_new_user": "Invite a new user",
@@ -2349,6 +2518,7 @@
     "cannot_share_single": "You don't have the right to share this media.",
     "cannot_share_all": "You don't have the right to share these media.",
     "cannot_share_some": "{count} selected media cannot be shared: you don't have the share right on it. Remove it from the selection to share the others. | {count} selected media cannot be shared: you don't have the share right on them. Remove them from the selection to share the others.",
+    "cannot_share_several_organizations": "These media belong to several organizations and cannot be shared together. Select media from a single organization.",
     "unselect_unshareable": "Remove from selection",
     "external_members": "External users",
     "inscription_disabled": "Registration and invitations are deactivated on the platform",
@@ -2571,8 +2741,9 @@
     "search_placeholder": "Search...",
     "no_results": "No results",
     "select_all": "Select all",
-    "selected_count": "No item selected | 1 item selected | {count} items selected",
-    "clear_selection": "Uncheck all"
+    "remove_all": "Remove all",
+    "locked": "Always included",
+    "placeholder": "Select..."
   },
   "actions": "Actions",
   "chat": {
@@ -2592,6 +2763,37 @@
         "upgrade": "Upgrade your plan"
       }
     }
+  },
+  "hotword_dictionaries": {
+    "title": "Dictionaries",
+    "description": "Group in a dictionary the words the transcription must recognize: proper nouns, product names, jargon. A dictionary is chosen when a transcription is started.",
+    "empty": "No dictionary yet",
+    "empty_help": "One dictionary per topic works well: customer names, products, team jargon.",
+    "first_name": "Name of the first dictionary",
+    "create": "Create",
+    "empty_read_only": "No dictionary.",
+    "create_title": "New dictionary",
+    "delete_title": "Delete the dictionary",
+    "delete_confirm": "Delete the dictionary \"{name}\"?",
+    "name": "Name of the dictionary",
+    "new_name": "Name of the new dictionary",
+    "rename": "Rename",
+    "actions": "Actions on \"{name}\"",
+    "favorite": "Always include \"{name}\" in transcriptions",
+    "name_placeholder": "e.g. Product names",
+    "too_long": "\"{word}\" is longer than {max} characters.",
+    "load_error": "The dictionaries could not be loaded",
+    "save_success": "Dictionary saved",
+    "save_error": "The dictionary could not be saved",
+    "name_taken": "A dictionary already has this name",
+    "delete_success": "Dictionary deleted",
+    "delete_error": "The dictionary could not be deleted",
+    "add_or_search": "Add or search a word",
+    "word_placeholder": "e.g. LinTO Studio",
+    "words_added": "\"{word}\" added | {n} words added",
+    "add_words": "Add",
+    "remove_word": "Remove \"{word}\"",
+    "unnamed": "Name the dictionary to add words to it."
   },
   "speaker_diarization": {
     "title": "Speaker identification",

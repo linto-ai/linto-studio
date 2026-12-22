@@ -5,7 +5,6 @@
     :selectedItems="formattedSelectedUsers"
     @input="onSelect"
     selection
-    :overlay="false"
     returnObjects
     :searchPlaceholder="$t('user_selector.search_placeholder')"
     :full-width="block"
@@ -60,7 +59,7 @@ export default {
       if (query.trim().length < USER_SEARCH_MIN_LENGTH) return []
       const response = await apiSearchUser(query)
       const users = response.data ?? []
-      // Format for PopoverList: each item needs id/value for selection
+      // Format for PopoverList: each item needs an id for selection
       return users.map((user) => ({
         ...user,
         id: user._id,

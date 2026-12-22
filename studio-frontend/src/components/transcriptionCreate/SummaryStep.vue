@@ -141,14 +141,31 @@
           multiple
           fullWidth
           :selectAll="false"
-          :closeOnClick="false"
           :items="collectionItems"
           :value="draft.speakers.collectionIds"
           :ariaLabel="$t('transcription_create.summary.speaker_identification')"
           :placeholder="$t('transcription_create.speakers.no_identification')"
-          selectionCountKey="transcription_create.speakers.selected_count"
           :disabled="sending"
           @input="changeSpeakers({ collectionIds: $event })" />
+      </SummaryRow>
+
+      <SummaryRow
+        v-if="isOffline && dictionaryItems.length > 0"
+        icon="book-open"
+        :label="$t('transcription_create.summary.hotword_dictionaries')">
+        <PopoverList
+          selection
+          multiple
+          fullWidth
+          width="ref"
+          cropDescriptions
+          :selectAll="false"
+          :items="dictionaryItems"
+          :value="draft.hotwordDictionaryIds"
+          :ariaLabel="$t('transcription_create.summary.hotword_dictionaries')"
+          :placeholder="$t('transcription_create.summary.no_dictionary')"
+          :disabled="sending"
+          @input="$emit('change', { hotwordDictionaryIds: $event })" />
       </SummaryRow>
 
       <SummaryRow
@@ -166,10 +183,12 @@
         v-if="draft.source === 'file'"
         icon="folder"
         :label="$t('transcription_create.summary.folder')">
-        <FolderSelector
-          size="md"
+        <FolderPickerField
+          :organization-id="organizationId"
           :value="draft.folderId"
           :readonly="sending"
+          :title="folderPickerTitle"
+          :confirm-label="computeFolderConfirmLabel"
           @input="$emit('change', { folderId: $event })" />
       </SummaryRow>
 
@@ -225,9 +244,6 @@ import SECURITY_LEVELS_LIST from "@/const/securityLevelsList"
 import { AUTO_LANGUAGE } from "@/const/transcriptionCreate.js"
 import formatLanguage from "@/tools/formatLanguage"
 import { getEnv } from "@/tools/getEnv"
-import resolveDiarizationCollectionName from "@/tools/voiceprint/resolveDiarizationCollectionName.js"
-import { sortCollectionsOrganizationFirst } from "@/tools/voiceprint/sortCollectionsOrganizationFirst.js"
-import { COLLECTION_TYPE } from "@/tools/voiceprint/voiceprintConstants.js"
 import { computeOfferedLanguageCodes } from "@/tools/transcriptionCreate/computeOfferedLanguageCodes.js"
 import { computeTranslationOptions } from "@/tools/transcriptionCreate/computeTranslationOptions.js"
 import { formatLanguageList } from "@/tools/transcriptionCreate/formatLanguageList.js"
@@ -235,7 +251,10 @@ import { isDraftComplete } from "@/tools/transcriptionCreate/isDraftComplete.js"
 import { isLiveRequested } from "@/tools/transcriptionCreate/isLiveRequested.js"
 import { isOfflineRequested } from "@/tools/transcriptionCreate/isOfflineRequested.js"
 
-import FolderSelector from "@/components/FolderSelector.vue"
+import FolderPickerField from "@/components/folderPicker/FolderPickerField.vue"
+import { computePluralChoice } from "@/tools/computePluralChoice.js"
+import { computeDictionaryItems } from "@/tools/hotwords/computeDictionaryItems.js"
+import { computeVoiceCollectionItems } from "@/tools/voiceprint/computeVoiceCollectionItems.js"
 import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
 import PopoverList from "@/components/atoms/PopoverList.vue"
 import SwitchInput from "@/components/atoms/SwitchInput.vue"
@@ -252,7 +271,7 @@ const NO_SUBTITLES = "none"
 export default {
   name: "SummaryStep",
   components: {
-    FolderSelector,
+    FolderPickerField,
     NotificationBanner,
     PopoverList,
     SwitchInput,
@@ -270,6 +289,8 @@ export default {
     // Seconds by file id. null when unknown or not read yet.
     fileDurations: { type: Object, required: true },
     catalog: { type: Object, required: true },
+    // The organization's ones, offered for a file
+    hotwordDictionaries: { type: Array, required: true },
     // { profile, service }, see computeDraftEngines
     engines: { type: Object, required: true },
     // See reconcileDraft
@@ -282,12 +303,22 @@ export default {
     sourceIcon: { type: String, required: true },
     offlineEngineLabel: { type: String, required: true },
     isFolderPrivate: { type: Boolean, default: false },
+    // Where the media is created: its folders are offered
+    organizationId: { type: String, required: true },
     sending: { type: Boolean, default: false },
     // { index, total, percent } while files are being sent
     uploadProgress: { type: Object, default: null },
     error: { type: String, default: null },
   },
   computed: {
+    folderPickerTitle() {
+      const count = this.files.length
+      return this.$tc(
+        "folders.picker.save_title",
+        computePluralChoice(count, this.$i18n.locale),
+        { count, name: this.files[0]?.value },
+      )
+    },
     isLive() {
       return isLiveRequested(this.draft)
     },
@@ -351,23 +382,16 @@ export default {
     // The organization collection is auto-managed: its stored name and
     // description mean nothing to users.
     collectionItems() {
-      const collections = sortCollectionsOrganizationFirst(
-        this.catalog.collections,
+      return computeVoiceCollectionItems(this.catalog.collections, (key) =>
+        this.$t(key),
       )
-      return collections.map((collection) => ({
-        id: collection._id,
-        name: resolveDiarizationCollectionName(collection, (key) =>
-          this.$t(key),
-        ),
-        description:
-          collection.type === COLLECTION_TYPE.ORGANIZATION
-            ? this.$t("speaker_diarization.organization_collection_description")
-            : collection.description,
-      }))
+    },
+    dictionaryItems() {
+      return computeDictionaryItems(this.hotwordDictionaries)
     },
     rightItems() {
       return RIGHTS_LIST(this.$t.bind(this)).map(({ value, txt }) => ({
-        value,
+        id: value,
         name: txt,
       }))
     },
@@ -395,6 +419,9 @@ export default {
     },
   },
   methods: {
+    computeFolderConfirmLabel(name) {
+      return this.$t("folders.picker.save_confirm", { name })
+    },
     changeSpeakers(change) {
       this.$emit("change", {
         speakers: { ...this.draft.speakers, ...change },

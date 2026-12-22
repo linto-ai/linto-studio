@@ -12,8 +12,11 @@ const {
 const { verifyOwnership, sanitizeName } = require(
   `${process.cwd()}/components/WebServer/routecontrollers/organizations/speaker/voiceprintCollection`,
 )
-const { cascadeDeleteSampleFiles, STORAGE_MODE } = require(
+const { cascadeDeleteSampleFiles } = require(
   `${process.cwd()}/components/WebServer/controllers/files/store`,
+)
+const { STORAGE_MODE } = require(
+  `${process.cwd()}/lib/dao/speakerIdentification/types`,
 )
 const triggers = require(
   `${process.cwd()}/components/WebServer/controllers/speakerIdentification/triggers`,

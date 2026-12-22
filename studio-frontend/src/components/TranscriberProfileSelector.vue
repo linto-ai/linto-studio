@@ -48,7 +48,6 @@
           selection
           multiple
           searchable
-          :close-on-click="false"
           :value="getTranslations(element)"
           @input="onTranslationsInput(element, $event)"
           :items="translationOptionsFor(element)">
@@ -214,8 +213,8 @@ export default {
         type: "language",
       })
       return translations
-        .map((t) => ({ id: t, text: languageNames.of(t) }))
-        .sort((a, b) => a.text.localeCompare(b.text))
+        .map((t) => ({ id: t, name: languageNames.of(t) }))
+        .sort((a, b) => a.name.localeCompare(b.name))
     },
     getTranslations(profile) {
       if (this.translationState[profile.id]) {

@@ -18,6 +18,8 @@ const {
 const {
   forceQueryParams,
   createQuickMeeting,
+  switchQuickMeetingVisibility,
+  formatQuickMeetingVisibility,
   forwardSessionAlias,
   forwardSessionAliasPublic,
   checkTranscriberProfileAccess,
@@ -234,6 +236,12 @@ module.exports = (webServer) => {
             forwardParams: proxyForwardParams,
             executeBeforeResult: storeQuickMeetingFromStop.bind(webServer),
             executeAfterResult: [settleStopWithoutConversation],
+          },
+          {
+            path: "/organizations/:organizationId/quickMeeting/visibility",
+            method: ["patch"],
+            executeBeforeResult: switchQuickMeetingVisibility,
+            executeAfterResult: [formatQuickMeetingVisibility],
           },
         ],
         requireAuth: true,

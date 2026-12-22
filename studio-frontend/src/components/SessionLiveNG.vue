@@ -136,7 +136,6 @@ export default {
     initialChannelId: { type: [String, Number], default: null },
     websocketInstance: { type: Object, required: true },
     isFromPublicLink: { type: Boolean, default: false },
-    currentOrganizationScope: { type: String, required: false, default: null },
     displaySubtitles: { type: Boolean, default: false },
     // Forwarded to the status banner; "idle" when the host has no microphone.
     microphoneStatus: { type: String, default: "idle" },
@@ -172,6 +171,11 @@ export default {
     }
   },
   computed: {
+    // The session's organization, whose live credit runs (it may differ from
+    // the active one: a quick session runs in its own organization)
+    organizationId() {
+      return this.sessionOrganizationId
+    },
     // The editor only knows bare languages: "en", not the app's "en-US".
     editorLocale() {
       return computeLanguageCode(this.$i18n.locale)
@@ -585,7 +589,7 @@ export default {
         duration: settings.duration,
       }
       const req = await apiPatchSession(
-        this.currentOrganizationScope,
+        this.sessionOrganizationId,
         this.session.id,
         {
           meta: { ...this.session.meta, "@watermark": next },

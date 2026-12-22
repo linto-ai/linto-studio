@@ -20,6 +20,12 @@ jest.mock(`${process.cwd()}/lib/mongodb/models`, () => ({
     }),
   },
   categories: { createDefaultCategories: jest.fn(async () => {}) },
+  hotwordDictionaries: {
+    getByIdInOrganization: jest.fn(async () => [
+      { _id: "dict-1", name: "Products", words: ["LinTO", "Twake"] },
+    ]),
+    getFavoriteByOrganizationId: jest.fn(async () => []),
+  },
 }))
 jest.mock(`${process.cwd()}/lib/logger/manager`, () => ({
   logTranscriptionEvent: jest.fn(),
@@ -234,6 +240,64 @@ describe("create, partial or not", () => {
     expect(next.mock.calls[0][0]).toMatchObject({ status: 400 })
     expect(deleteFile).toHaveBeenCalledWith("/storage/audios/first.mp3")
     expect(upload.recordUpload).not.toHaveBeenCalled()
+  })
+})
+
+describe("create with hotword dictionaries", () => {
+  const dictionaries = { hotwordDictionaries: '["dict-1"]' }
+
+  function sentConfig() {
+    return JSON.parse(
+      upload.dispatchUpload.mock.calls[0][0].transcriptionConfig,
+    )
+  }
+
+  test("sends their words as the hotwords of the transcription", async () => {
+    const { next } = await create(request(dictionaries))
+
+    expect(next).not.toHaveBeenCalled()
+    expect(
+      model.hotwordDictionaries.getByIdInOrganization,
+    ).toHaveBeenCalledWith("dict-1", "org-1")
+    expect(sentConfig().hotwords).toEqual(["LinTO", "Twake"])
+    expect(mockCreated.metadata.transcription.hotwordDictionaries).toEqual([
+      { name: "Products", words: ["LinTO", "Twake"] },
+    ])
+  })
+
+  test("sends no hotwords without dictionary", async () => {
+    await create(request())
+
+    expect(sentConfig().hotwords).toBeUndefined()
+    expect(
+      mockCreated.metadata.transcription.hotwordDictionaries,
+    ).toBeUndefined()
+  })
+
+  test("sends the favorite of the organization, named or not", async () => {
+    const favorite = { _id: "dict-2", name: "Company", words: ["Linagora"] }
+    model.hotwordDictionaries.getFavoriteByOrganizationId
+      .mockResolvedValueOnce([favorite])
+      .mockResolvedValueOnce([favorite])
+
+    await create(request())
+    expect(sentConfig().hotwords).toEqual(["Linagora"])
+    expect(mockCreated.metadata.transcription.hotwordDictionaries).toEqual([
+      { name: "Company", words: ["Linagora"] },
+    ])
+
+    upload.dispatchUpload.mockClear()
+    await create(request(dictionaries))
+    expect(sentConfig().hotwords).toEqual(["LinTO", "Twake", "Linagora"])
+  })
+
+  test("refuses the dictionary of another organization", async () => {
+    model.hotwordDictionaries.getByIdInOrganization.mockResolvedValueOnce([])
+
+    const { next } = await create(request(dictionaries))
+
+    expect(next.mock.calls[0][0]).toMatchObject({ status: 403 })
+    expect(upload.dispatchUpload).not.toHaveBeenCalled()
   })
 })
 

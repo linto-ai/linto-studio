@@ -5,10 +5,7 @@
     </p>
     <div v-else-if="ready" class="transcription-editor-wrapper">
       <!-- no-theme-toggle: this view's chrome has no dark values. -->
-      <linto-transcript-ui
-        ref="editor"
-        :locale="editorLocale"
-        no-theme-toggle>
+      <linto-transcript-ui ref="editor" :locale="editorLocale" no-theme-toggle>
         <!-- noHeader drops the app header and its menu button: the editor's
              header hosts it instead. The slot attribute sits on a native
              element: Vue 2 consumes it on a component (Button). -->
@@ -32,7 +29,7 @@
       :jobId="publicationModal.jobId"
       :serviceId="publicationModal.serviceId"
       :conversationId="publicationModal.conversationId"
-      :organizationId="organizationId"
+      :organizationId="conversationOrganizationId"
       :conversationName="conversationName" />
   </LayoutV2>
 </template>
@@ -44,6 +41,7 @@ import { apiGetConversationWithRight } from "@/api/studio-api/conversation.d/api
 import { TranscriptionController } from "@/services/transcriptUi/TranscriptionController/index.js"
 import { SummaryController } from "@/services/transcriptUi/SummaryController/index.js"
 import { ChatController } from "@/services/transcriptUi/ChatController/index.js"
+import { createSearchPlugin } from "@linto-ai/transcript-ui-webcomponent"
 import { convRoleMixin } from "@/mixins/convRole.js"
 import { mapGetters } from "vuex"
 import { ORGANIZATION_ROLES } from "@/const/organizationRoles"
@@ -61,7 +59,7 @@ export default {
     return {
       ready: false,
       failed: false,
-      organizationId: null,
+      conversationOrganizationId: null,
       conversationName: "",
       publicationModal: {
         open: false,
@@ -88,7 +86,7 @@ export default {
       this.failed = true
       return
     }
-    this.organizationId = loaded.conversation.organizationId
+    this.conversationOrganizationId = loaded.conversation.organizationId
     this.conversationName = loaded.conversation.name
     this.ready = true
     await this.$nextTick()
@@ -134,6 +132,15 @@ export default {
         isOrganizationAdmin: this.isOrganizationAdmin,
         openUpgradeModal: this.openUpgradeModal,
       })
+      // Search in the text: desktop only, the phone page does not install it
+      core.use(createSearchPlugin({ query: this.computeInitialSearch() }))
+    },
+    // ?search=... opens the transcription with this search already typed.
+    // vue-router gives an array for ?search=a&search=b and null for a bare
+    // ?search: only a plain string is a query.
+    computeInitialSearch() {
+      const search = this.$route.query.search
+      return typeof search === "string" ? search : ""
     },
     translate(key, params) {
       return this.$t(key, params)
@@ -141,15 +148,22 @@ export default {
     notify(type, message) {
       this.$store.dispatch("system/addNotification", { type, message })
     },
+    // The role in the conversation's own organization, not the current one:
+    // a conversation shared from another organization gives no admin rights.
     isOrganizationAdmin() {
       return (
-        this.$store.getters["organizations/getUserRoleInOrganization"] ===
-        ORGANIZATION_ROLES.ADMINISTRATOR
+        this.$store.getters["organizations/getRoleInOrganization"](
+          this.conversationOrganizationId,
+        ) === ORGANIZATION_ROLES.ADMINISTRATOR
       )
     },
-    // A SaaS refusal (quota, plan) offers to upgrade
+    // A SaaS refusal (quota, plan) offers to upgrade the conversation's own
+    // organization, the one whose admin rights allowed the offer
     openUpgradeModal(refusal) {
-      this.$store.dispatch("billing/openUpgradeModal", refusal)
+      this.$store.dispatch("billing/openUpgradeModal", {
+        organizationId: this.conversationOrganizationId,
+        reason: refusal,
+      })
     },
     // "Download" on a report
     openPublication(request) {

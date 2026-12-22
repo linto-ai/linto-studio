@@ -20,7 +20,7 @@
           <div class="header-selector">
             <!-- <ph-icon name="buildings" size="sm" /> -->
             <OrganizationSelector
-              v-model="selectedOrganizationId"
+              v-model="transcriberProfileOrganizationId"
               :pinnedItems="organizationPinnedItems" />
           </div>
         </Tooltip>
@@ -51,7 +51,7 @@
         ref="editor"
         @input="updateTranscriberProfile"
         @files-changed="onFilesChanged"
-        :organizationId="selectedOrganizationId"
+        :transcriberProfileOrganizationId="transcriberProfileOrganizationId"
         :transcriberProfile="transcriberProfile" />
     </div>
   </Modal>
@@ -98,31 +98,31 @@ export default {
   data() {
     return {
       loading: false,
-      selectedOrganizationId: this.organizationId,
+      transcriberProfileOrganizationId: this.organizationId,
       typeItems: [
         {
-          value: "linto",
-          text: "LinTO",
+          id: "linto",
+          name: "LinTO",
           avatar: transriberImageFromtype("linto"),
         },
         {
-          value: "microsoft",
-          text: "Microsoft",
+          id: "microsoft",
+          name: "Microsoft",
           avatar: transriberImageFromtype("microsoft"),
         },
         {
-          value: "amazon",
-          text: "Amazon",
+          id: "amazon",
+          name: "Amazon",
           avatar: transriberImageFromtype("amazon"),
         },
         {
-          value: "voxstral",
-          text: "Voxstral",
+          id: "voxstral",
+          name: "Voxstral",
           avatar: transriberImageFromtype("voxstral"),
         },
         {
-          value: "google",
-          text: "Google",
+          id: "google",
+          name: "Google",
           avatar: transriberImageFromtype("google"),
         },
       ],
@@ -154,8 +154,8 @@ export default {
     organizationPinnedItems() {
       return [
         {
-          value: null,
-          text: this.$t("modal_transcriber_profile.platform_global"),
+          id: null,
+          name: this.$t("modal_transcriber_profile.platform_global"),
           icon: "globe-hemisphere-west",
         },
       ]
@@ -176,8 +176,8 @@ export default {
     },
     securityLevelItems() {
       return SECURITY_LEVELS_LIST((key) => this.$t(key)).map((level) => ({
-        value: level.value,
-        text: level.txt,
+        id: level.value,
+        name: level.txt,
         icon: SECURITY_LEVEL_ICONS[level.value],
         iconWeight: "regular",
       }))
@@ -225,7 +225,7 @@ export default {
         delete req.data.id
         this.transcriberProfile = req.data
         this.transcriberProfileOriginal = structuredClone(req.data)
-        this.selectedOrganizationId = req.data.organizationId || null
+        this.transcriberProfileOrganizationId = req.data.organizationId || null
       } else {
         bus.$emit("app_notif", {
           status: "error",
@@ -246,7 +246,7 @@ export default {
 
       const payload = {
         ...this.transcriberProfile,
-        organizationId: this.selectedOrganizationId,
+        organizationId: this.transcriberProfileOrganizationId,
       }
 
       if (this.isEditMode) {

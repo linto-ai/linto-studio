@@ -152,6 +152,12 @@
         :can-buy-live-pack="banner.canBuyLivePack" />
     </div>
 
+    <h3>ShareButton - private / public</h3>
+    <div class="flex gap-medium">
+      <ShareButton :isPublic="false" />
+      <ShareButton :isPublic="true" />
+    </div>
+
     <h3>Headings - h1 to h5</h3>
     <div class="flex col gap-tiny">
       <h1>Heading 1</h1>
@@ -303,25 +309,20 @@
       multiple
       searchable
       :closeOnItemClick="false"
-      class="relative">
-      <template #trigger="{ open }">
-        <Button :iconRight="open ? 'caret-up' : 'caret-down'">
-          {{ popoverMultiValue.length }} fruits sélectionnés
-        </Button>
-      </template>
-    </PopoverList>
+      class="relative" />
+    <PopoverList
+      :items="popoverLockedItems"
+      v-model="popoverLockedValue"
+      selection
+      multiple
+      class="relative" />
     <PopoverList
       :items="popoverItems"
       v-model="popoverSearchValue"
       searchable
       aria-label="Rechercher un fruit"
-      class="relative">
-      <template #trigger="{ open }">
-        <Button :iconRight="open ? 'caret-up' : 'caret-down'">
-          Avec recherche: {{ popoverSearchValue || "Aucun" }}
-        </Button>
-      </template>
-    </PopoverList>
+      placeholder="Avec recherche"
+      class="relative" />
     <div class="flex col gap-tiny">
       <span>LanguagePicker - value: {{ pickerLanguages }}</span>
       <LanguagePicker
@@ -330,6 +331,102 @@
         :options="pickerLanguageOptions"
         @input="changePickerLanguages" />
     </div>
+    <h3>FolderPicker - demo folders</h3>
+    <div class="flex col gap-tiny">
+      <span>value: {{ demoFolderId }}</span>
+      <BareModal
+        v-model="isDemoFolderPickerOpen"
+        aria-label="FolderPicker demo"
+        size="lg"
+        cancel-on-escape>
+        <template #trigger="{ open }">
+          <Button
+            variant="secondary"
+            icon="folder"
+            label="Open the demo picker"
+            @click="open" />
+        </template>
+        <template #content>
+          <FolderPicker
+            :folders="demoFolders"
+            :folder-id="demoFolderId"
+            title="Enregistrer « reunion-equipe-03-12.m4a » dans…"
+            :confirm-label="(name) => `Enregistrer dans « ${name} »`"
+            :recent-folder-ids="demoRecentFolderIds"
+            :can-create-folder-in="() => true"
+            :create-folder="createDemoFolder"
+            @select="selectDemoFolder"
+            @cancel="isDemoFolderPickerOpen = false" />
+        </template>
+      </BareModal>
+    </div>
+    <h3>HotwordDictionaries - editable / readOnly</h3>
+    <div class="flex wrap gap-small">
+      <Modal title="HotwordDictionaries" size="lg" :withActions="false">
+        <template #trigger="{ open }">
+          <Button
+            variant="secondary"
+            icon="book-open"
+            label="Open the dictionaries"
+            @click="open" />
+        </template>
+        <template #content>
+          <div class="components-dictionaries">
+            <HotwordDictionaries
+              v-model="demoDictionaryId"
+              :dictionaries="demoDictionaries"
+              :nameError.sync="demoDictionaryNameError"
+              @create="createDemoDictionary"
+              @rename="renameDemoDictionary"
+              @set-favorite="setDemoFavoriteDictionary"
+              @delete="deleteDemoDictionary"
+              @add-words="addDemoWords"
+              @remove-word="removeDemoWord" />
+          </div>
+        </template>
+      </Modal>
+      <Modal
+        title="HotwordDictionaries readOnly"
+        size="lg"
+        :withActions="false">
+        <template #trigger="{ open }">
+          <Button
+            variant="secondary"
+            icon="eye"
+            label="Open the read-only dictionaries"
+            @click="open" />
+        </template>
+        <template #content>
+          <div class="components-dictionaries">
+            <HotwordDictionaries
+              v-model="demoDictionaryId"
+              :dictionaries="demoDictionaries"
+              readOnly />
+          </div>
+        </template>
+      </Modal>
+    </div>
+    <h3>FolderPickerField - store folders</h3>
+    <div class="flex col gap-tiny">
+      <span>value: {{ storeFolderId }}</span>
+      <FolderPickerField
+        :organization-id="demoOrganizationId"
+        v-model="storeFolderId"
+        title="Enregistrer « demo.m4a » dans…"
+        :confirm-label="(name) => `Enregistrer dans « ${name} »`" />
+      <FolderPickerField
+        :organization-id="demoOrganizationId"
+        :value="null"
+        mixed
+        title="Déplacer 3 médias vers…"
+        :confirm-label="(name) => `Déplacer dans « ${name} »`" />
+      <FolderPickerField
+        :organization-id="demoOrganizationId"
+        :value="storeFolderId"
+        readonly
+        title="Lecture seule"
+        :confirm-label="(name) => name" />
+    </div>
     <OrgaRoleSelector v-model="role" />
     <OrgaRoleSelector v-model="role" readonly />
     <div class="flex col gap-tiny">
@@ -337,9 +434,9 @@
       <SegmentedControl v-model="segmentedValue" :options="segmentedOptions" />
     </div>
     <div class="flex col gap-tiny">
-      <span>OrganizationSelector - value: {{ organizationId }}</span>
+      <span>OrganizationSelector - value: {{ pickedOrganizationId }}</span>
       <OrganizationSelector
-        v-model="organizationId"
+        v-model="pickedOrganizationId"
         :pinnedItems="organizationPinnedItems"
         searchPlaceholder="Rechercher une organisation" />
     </div>
@@ -372,18 +469,110 @@ import PackLot from "@/components-cloud/PackLot.vue"
 import PackOffer from "@/components-cloud/PackOffer.vue"
 import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
 import SessionStatusBanner from "@/components/molecules/SessionStatusBanner.vue"
+import ShareButton from "@/components/molecules/ShareButton.vue"
 import { computePackGroups } from "@/tools/billing/pack/computePackGroups"
 import { computePackLots } from "@/tools/billing/pack/computePackLots"
 import LanguagePicker from "@/components/transcriptionCreate/LanguagePicker.vue"
+import { parseHotwords } from "@/tools/parseHotwords.js"
 import { AUTO_LANGUAGE } from "@/const/transcriptionCreate.js"
 import { MICROSOFT_LANGUAGES } from "@/const/microsoftLanguages.js"
 import { computeLanguageSelection } from "@/tools/transcriptionCreate/computeLanguageSelection.js"
+import BareModal from "@/components/molecules/BareModal.vue"
+import Modal from "@/components/molecules/Modal.vue"
+import HotwordDictionaries from "@/components/HotwordDictionaries.vue"
+import { generateId } from "@/tools/generateId.js"
+import FolderPicker from "@/components/folderPicker/FolderPicker.vue"
+import FolderPickerField from "@/components/folderPicker/FolderPickerField.vue"
 
 // Every language of the longest provider list, as the summary step gets them:
 // detection first, then bare codes.
 const DEMO_LANGUAGE_CODES = [
   AUTO_LANGUAGE,
   ...new Set(MICROSOFT_LANGUAGES.map((code) => code.split("-")[0])),
+]
+
+// API-shaped folders (flat list with parentId and own count), for the picker
+const DEMO_FOLDERS = [
+  { _id: "meetings", name: "Réunions", parentId: null, conversationCount: 12 },
+  {
+    _id: "weekly",
+    name: "Hebdo équipe",
+    parentId: "meetings",
+    conversationCount: 8,
+  },
+  {
+    _id: "product",
+    name: "Comité produit",
+    parentId: "meetings",
+    conversationCount: 3,
+  },
+  { _id: "tests", name: "Tests", parentId: null, conversationCount: 0 },
+  {
+    _id: "bench",
+    name: "Benchmarks 2026",
+    parentId: "tests",
+    conversationCount: 4,
+  },
+  { _id: "english", name: "Anglais", parentId: "bench", conversationCount: 6 },
+  {
+    _id: "noise",
+    name: "Bruit de fond",
+    parentId: "bench",
+    conversationCount: 2,
+  },
+  { _id: "french", name: "Français", parentId: "bench", conversationCount: 9 },
+  {
+    _id: "multi",
+    name: "Multilingue",
+    parentId: "bench",
+    conversationCount: 1,
+  },
+  { _id: "visio", name: "Visio", parentId: null, conversationCount: 5 },
+  {
+    _id: "live",
+    name: "Événements Live",
+    parentId: null,
+    conversationCount: 7,
+  },
+  {
+    _id: "long",
+    name: "Un dossier au nom vraiment très long pour vérifier la troncature",
+    parentId: "weekly",
+    conversationCount: 1,
+  },
+]
+const DEMO_SAVE_DELAY = 3000
+// A new folder of that name fails, to try the field staying open
+const DEMO_FAILING_FOLDER_NAME = "erreur"
+const DEMO_RECENT_FOLDER_IDS = ["weekly", "french", "visio", "live", "product"]
+
+// API-shaped hotword dictionaries
+const DEMO_DICTIONARIES = [
+  {
+    _id: "technical",
+    name: "Technique",
+    words: parseHotwords(
+      `Ansible, API Gateway, backlog, Ceph, CI/CD, diarisation, Docker,
+      Elasticsearch, FastAPI, GitLab, Grafana, Helm, Jenkins, Kafka, Keycloak,
+      Kubernetes, LinTO, LLM, MongoDB, MQTT, NATS, Nginx, OAuth, OpenID,
+      PostgreSQL, Prometheus, RabbitMQ, Redis, SAML, speech-to-text,
+      sprint review, Terraform, timecode, Traefik, Vault, Vue.js, WebSocket,
+      Yjs, 3D`,
+    ),
+  },
+  {
+    _id: "customers",
+    name: "Clients et partenaires",
+    words: parseHotwords(
+      `Airbus, Banque de France, CNRS, Dassault, EDF, Inria, La Poste, Orange,
+      Renault, SNCF, Thales, Université de Toulouse`,
+    ),
+  },
+  {
+    _id: "team",
+    name: "Équipe",
+    words: parseHotwords("Amélie, Damien, Élodie, Houda, Ilyes, Romain, Zoé"),
+  },
 ]
 
 // Catalog-shaped packs and API-shaped lots, for the pack cards below
@@ -459,6 +648,14 @@ export default {
   data() {
     return {
       buttonVariants: BUTTON_VARIANTS,
+      demoFolders: DEMO_FOLDERS,
+      demoRecentFolderIds: DEMO_RECENT_FOLDER_IDS,
+      demoFolderId: "bench",
+      isDemoFolderPickerOpen: false,
+      demoDictionaries: DEMO_DICTIONARIES,
+      demoDictionaryId: "technical",
+      demoDictionaryNameError: null,
+      storeFolderId: null,
       buttonSizes: BUTTON_SIZES,
       notificationBanners: NOTIFICATION_BANNERS,
       liveCreditBanners: LIVE_CREDIT_BANNERS,
@@ -536,52 +733,58 @@ export default {
       },
       popoverItems: [
         {
-          value: "select-value-1",
-          text: "Pineapple",
+          id: "select-value-1",
+          name: "Pineapple",
           description: "Sweet and tangy tropical fruit",
         },
         {
-          value: "select-value-2",
-          text: "Orange",
+          id: "select-value-2",
+          name: "Orange",
           description: "Citrusy and refreshing",
         },
         {
-          value: "select-value-3",
-          text: "Apple",
+          id: "select-value-3",
+          name: "Apple",
           description: "Crisp and juicy fruit",
           icon: "apple-logo",
         },
         {
-          value: "select-value-4",
-          text: "Banana",
+          id: "select-value-4",
+          name: "Banana",
           description: "Yellow and soft fruit",
         },
       ],
       popoverSingleItems: [
         {
-          value: "select-value-1",
-          text: "Pineapple",
+          id: "select-value-1",
+          name: "Pineapple",
           description: "Sweet and tangy tropical fruit",
         },
       ],
       popoverSingleValue: null,
       popoverSingleItemsWithoutDescription: [
         {
-          value: "select-value-1",
-          text: "Pineapple",
+          id: "select-value-1",
+          name: "Pineapple",
         },
       ],
       popoverSingleWithoutDescriptionValue: null,
       popoverValue: "select-value-1",
       popoverMultiValue: ["select-value-1", "select-value-3"],
       popoverSearchValue: null,
+      popoverLockedItems: [
+        { id: "company", name: "Company (locked)", locked: true },
+        { id: "products", name: "Products" },
+        { id: "team", name: "Team" },
+      ],
+      popoverLockedValue: [],
       pickerLanguages: [AUTO_LANGUAGE],
       pickerLanguageOptions: DEMO_LANGUAGE_CODES.map((code) => ({ code })),
-      organizationId: null,
+      pickedOrganizationId: null,
       organizationPinnedItems: [
         {
-          value: null,
-          text: "Plateforme globale",
+          id: null,
+          name: "Plateforme globale",
           icon: "globe-hemisphere-west",
         },
       ],
@@ -611,8 +814,81 @@ export default {
       ],
     }
   },
+  computed: {
+    // A page without an organization in its URL: the one the user works in
+    demoOrganizationId() {
+      return this.$store.getters["organizations/activeOrganizationId"]
+    },
+  },
   mounted() {},
   methods: {
+    selectDemoFolder(folderId) {
+      this.demoFolderId = folderId
+      this.isDemoFolderPickerOpen = false
+    },
+    // Slow on purpose: shows the field waiting, then its spinner.
+    async createDemoFolder({ name, parentId }) {
+      await new Promise((resolve) => setTimeout(resolve, DEMO_SAVE_DELAY))
+      if (name === DEMO_FAILING_FOLDER_NAME) return null
+      const folder = {
+        _id: `demo-${this.demoFolders.length}`,
+        name,
+        parentId,
+        conversationCount: 0,
+      }
+      this.demoFolders = [...this.demoFolders, folder]
+      return folder
+    },
+    createDemoDictionary(name) {
+      if (!this.checkDemoDictionaryName(name)) return
+      const dictionary = { _id: generateId(), name, words: [] }
+      this.demoDictionaries = [...this.demoDictionaries, dictionary]
+      this.demoDictionaryId = dictionary._id
+    },
+    renameDemoDictionary({ id, name }) {
+      if (!this.checkDemoDictionaryName(name, id)) return
+      this.changeDemoDictionary(id, () => ({ name }))
+    },
+    setDemoFavoriteDictionary({ id, favorite }) {
+      this.demoDictionaries = this.demoDictionaries.map((dictionary) => ({
+        ...dictionary,
+        favorite: favorite && dictionary._id === id,
+      }))
+    },
+    deleteDemoDictionary(id) {
+      this.demoDictionaries = this.demoDictionaries.filter(
+        ({ _id }) => _id !== id,
+      )
+    },
+    addDemoWords({ id, words }) {
+      this.changeDemoDictionary(id, (dictionary) => ({
+        words: [...dictionary.words, ...words],
+      }))
+    },
+    removeDemoWord({ id, word }) {
+      this.changeDemoDictionary(id, (dictionary) => ({
+        words: dictionary.words.filter((item) => item !== word),
+      }))
+    },
+    changeDemoDictionary(id, computeChanges) {
+      this.demoDictionaries = this.demoDictionaries.map((dictionary) =>
+        dictionary._id === id
+          ? { ...dictionary, ...computeChanges(dictionary) }
+          : dictionary,
+      )
+    },
+    // As the API does: a name is unique, whatever the case
+    checkDemoDictionaryName(name, exceptId = null) {
+      const isTaken = this.demoDictionaries.some(
+        (dictionary) =>
+          dictionary._id !== exceptId &&
+          dictionary.name.toLowerCase() === name.toLowerCase(),
+      )
+      this.demoDictionaryNameError = isTaken
+        ? this.$t("hotword_dictionaries.name_taken")
+        : null
+      return !isTaken
+    },
     changePickerLanguages(next) {
       this.pickerLanguages = computeLanguageSelection(
         this.pickerLanguages,
@@ -632,7 +908,13 @@ export default {
     PackOffer,
     NotificationBanner,
     SessionStatusBanner,
+    ShareButton,
     LanguagePicker,
+    BareModal,
+    Modal,
+    HotwordDictionaries,
+    FolderPicker,
+    FolderPickerField,
   },
 }
 </script>
@@ -653,6 +935,11 @@ export default {
   margin: 0;
   padding: var(--tiny-gap);
   border: none;
+}
+
+// The dictionaries fill it: the modal keeps one height whatever they hold
+.components-dictionaries {
+  height: min(40rem, calc(100vh - 12rem));
 }
 
 .components-narrow {

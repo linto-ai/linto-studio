@@ -1,7 +1,7 @@
 // Every route is private unless it carries meta.public. Routes carrying
-// meta.upload or meta.live also need those rights in the current
-// organization. The guard (authGuard.js) reads these flags; views never check
-// access themselves.
+// meta.upload or meta.live also need those rights in the active workspace
+// (record-send: in the organization of its query when given). The guard
+// (authGuard.js) reads these flags; views never check access themselves.
 export const MOBILE_ROUTES = [
   {
     path: "/",
@@ -26,6 +26,15 @@ export const MOBILE_ROUTES = [
     name: "record",
     meta: { upload: true },
     component: () => import("@/mobile/views/Record.vue"),
+  },
+  {
+    // Query, optional: organization (id) and right (members right), from
+    // the stop sheet or a recording's sheet in the library; without them,
+    // the active organization and its remembered right.
+    path: "/record/:recordingId/send",
+    name: "record-send",
+    meta: { upload: true },
+    component: () => import("@/mobile/views/RecordSend.vue"),
   },
   {
     path: "/media/:folderId?",

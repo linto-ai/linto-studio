@@ -13,7 +13,7 @@
           :label="$t('media_explorer.panel.show_template_button')"
           @click="showTemplateInfo = true" />
         <Button
-          v-if="canSessionInCurrentOrganization"
+          v-if="canSessionInOrganization"
           variant="secondary"
           icon="plus"
           size="sm"
@@ -24,6 +24,14 @@
             query: { template: templateDisplay.id },
           }" />
       </template>
+      <template v-if="shownDictionaries" #actions-hotwordDictionaries>
+        <Button
+          variant="secondary"
+          icon="eye"
+          size="sm"
+          :label="$t('media_explorer.panel.show_dictionaries_button')"
+          @click="showDictionaries = true" />
+      </template>
     </InfoList>
 
     <MediaSessionInfo v-if="medias.length === 1" :media="medias[0]" />
@@ -33,18 +41,24 @@
       v-model="showTemplateInfo"
       :templateId="templateDisplay.id"
       :organizationId="templateDisplay.organizationId" />
+
+    <ModalTranscriptionDictionaries
+      v-if="shownDictionaries"
+      v-model="showDictionaries"
+      :dictionaries="shownDictionaries" />
   </div>
 </template>
 
 <script>
-import { mapGetters } from "vuex"
-
 import Button from "@/components/atoms/Button.vue"
 import InfoList from "@/components/molecules/InfoList.vue"
 import MediaSessionInfo from "./MediaSessionInfo.vue"
+import ModalTranscriptionDictionaries from "./ModalTranscriptionDictionaries.vue"
 import ModalSessionTemplateInfo from "./ModalSessionTemplateInfo.vue"
 import { organizationPermissionsMixin } from "@/mixins/organizationPermissions.js"
 import { formatLanguageMixin } from "@/mixins/formatLanguage"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 import resolveDiarizationCollectionName from "@/tools/voiceprint/resolveDiarizationCollectionName.js"
 
 // Models that punctuate inline: punctuation is always applied regardless of
@@ -62,8 +76,18 @@ function valuesEqual(a, b) {
 
 export default {
   name: "MediaTranscriptionInfo",
-  mixins: [organizationPermissionsMixin, formatLanguageMixin],
-  components: { Button, InfoList, MediaSessionInfo, ModalSessionTemplateInfo },
+  mixins: [
+    organizationPermissionsMixin,
+    formatLanguageMixin,
+    organizationStoreMixin,
+  ],
+  components: {
+    Button,
+    InfoList,
+    MediaSessionInfo,
+    ModalSessionTemplateInfo,
+    ModalTranscriptionDictionaries,
+  },
   props: {
     // One or more medias. Single media renders its values; multiple medias
     // collapse each field to a common value or the "multiple values" sentinel.
@@ -75,12 +99,26 @@ export default {
   data() {
     return {
       showTemplateInfo: false,
+      showDictionaries: false,
     }
   },
   computed: {
-    ...mapGetters("organizations", {
-      currentOrganizationScope: "getCurrentOrganizationScope",
-      voiceprintCollections: "getVoiceprintCollections",
+    // The first media's organization, as for its template; the active one
+    // for a media without it
+    mediaOrganizationId() {
+      return (
+        this.medias[0]?.organization?.organizationId ??
+        this.$store.getters["organizations/activeOrganizationId"]
+      )
+    },
+    organizationId() {
+      return this.mediaOrganizationId
+    },
+    ...mapOrgGetters({
+      voiceprintCollections: {
+        name: "voiceprints/collections",
+        fallback: [],
+      },
     }),
     // Each field knows its icon, label and how to read one media. Rows reduce
     // these across the selection.
@@ -128,6 +166,14 @@ export default {
           get: (m) => this.formatIdentification(m),
         },
       ]
+      if (this.medias.some((m) => this.hotwordDictionaries(m))) {
+        defs.push({
+          id: "hotwordDictionaries",
+          icon: "book-open",
+          label: this.$t("transcription_create.summary.hotword_dictionaries"),
+          get: (m) => this.dictionaryNames(m),
+        })
+      }
       // Session media show the language in MediaSessionInfo.
       if (this.isSessionMedia) {
         return defs.filter((def) => def.id !== "language")
@@ -192,11 +238,14 @@ export default {
       return {
         name: first,
         id: firstMedia?.metadata?.template?.id ?? null,
-        organizationId:
-          firstMedia?.organization?.organizationId ??
-          this.currentOrganizationScope,
+        organizationId: this.organizationId,
         multiple: false,
       }
+    },
+    // Their words are shown for one media: they may differ under a same name
+    shownDictionaries() {
+      if (this.medias.length !== 1) return null
+      return this.hotwordDictionaries(this.medias[0])
     },
     isSessionMedia() {
       return (
@@ -267,6 +316,15 @@ export default {
       }
       // An array renders one collection per line (see InfoRow).
       return names
+    },
+    // The dictionaries as they were when the transcription was started
+    hotwordDictionaries(media) {
+      return media?.metadata?.transcription?.hotwordDictionaries ?? null
+    },
+    dictionaryNames(media) {
+      const dictionaries = this.hotwordDictionaries(media)
+      if (!dictionaries) return null
+      return dictionaries.map((dictionary) => dictionary.name)
     },
     // The config references collections by their `qdrantCollectionName`; resolve
     // it to the human collection name from the org store.

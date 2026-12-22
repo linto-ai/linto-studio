@@ -23,6 +23,20 @@ test("buildTranscriptionSettings() maps language and diarization", (t) => {
   t.true(settings.diarization)
 })
 
+test("buildTranscriptionSettings() passes the expected number of speakers", (t) => {
+  const counted = buildTranscriptionSettings(whisper, {
+    language: "fr-FR",
+    diarization: true,
+    speakerCount: 3,
+  })
+  t.is(counted.config.diarizationConfig.numberOfSpeaker, 3)
+  const automatic = buildTranscriptionSettings(whisper, {
+    language: "fr-FR",
+    diarization: true,
+  })
+  t.is(automatic.config.diarizationConfig.numberOfSpeaker, null)
+})
+
 test("buildTranscriptionSettings() disables diarization when the service has none", (t) => {
   const settings = buildTranscriptionSettings(
     { ...whisper, sub_services: {} },

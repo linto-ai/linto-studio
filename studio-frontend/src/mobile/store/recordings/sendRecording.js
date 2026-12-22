@@ -12,9 +12,10 @@ import { readRecordingFile } from "@/mobile/store/recordings/recordingAudio.js"
 // Nothing here throws.
 
 /**
- * The settings a recording was made without (the services were not known
- * when it started and stopped): built from the organization's remembered
- * choices, like the Record page does. A remembered folder is not trusted
+ * The settings a row queued by an older version of the app was made
+ * without (the services were not known when it started and stopped):
+ * built from the organization's remembered choices, like the Record page
+ * does. A remembered folder is not trusted
  * (it may have been deleted since): such a recording lands in the inbox.
  * The transcription is null when no service can be reached.
  * @param {import("@/mobile/types/localRecording.ts").LocalRecording} recording
@@ -22,7 +23,9 @@ import { readRecordingFile } from "@/mobile/store/recordings/recordingAudio.js"
  */
 export async function resolveSettings(recording) {
   const services = await loadServices()
-  const remembered = readTranscriptionPreferences(recording.organizationId)
+  const remembered = readTranscriptionPreferences(
+    recording.conversation.organizationId,
+  )
   const choices = computeTranscriptionChoices(
     services,
     remembered,
@@ -68,7 +71,7 @@ async function createConversation(
   signal,
 ) {
   const result = await apiCreateConversation(
-    recording.organizationId,
+    recording.conversation.organizationId,
     buildRecordingRequest(recording, settings, file),
     null,
     (event) => reportProgress(event, onProgress),

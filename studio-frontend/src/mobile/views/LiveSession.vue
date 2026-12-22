@@ -49,7 +49,6 @@
         ref="sessionLiveNG"
         :session="session"
         :websocket-instance="socket"
-        :current-organization-scope="organizationId"
         :microphone-status="displayedMicrophoneStatus"
         no-theme-toggle
         @retry-microphone="retryAudioConnection"

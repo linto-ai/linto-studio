@@ -2,8 +2,11 @@
   <BottomSheet
     :value="value"
     :title="$t('mobile.record.finished')"
-    @input="$emit('input', $event)">
-    <p class="m-muted">{{ summary }}</p>
+    @input="onInput">
+    <p class="m-muted m-stop__summary">
+      <PhIcon name="device-mobile" size="xs" />
+      {{ summary }}
+    </p>
     <RecordingPlayer v-if="value" :open-audio="openAudio" />
     <NotificationBanner
       v-if="quiet"
@@ -16,16 +19,16 @@
     <NotificationBanner
       v-if="!online"
       variant="warning"
-      icon="warning"
+      icon="wifi-slash"
       align="start"
       role="status">
       {{ $t("mobile.record.offline_send") }}
     </NotificationBanner>
-    <!-- The recording is sent by itself once the sheet closes, unless it is
-         deleted: here the user names it and says whether the audio stays
-         on the phone. Enter in the name field sends too, so the keyboard
+    <!-- Nothing leaves the phone from here: "Send" leads to the
+         transcription options, closing the sheet keeps the recording on
+         the phone. Enter in the name field goes on too, so the keyboard
          covering the button does not block anything. -->
-    <form class="m-stop" @submit.prevent="finish">
+    <form class="m-stop" @submit.prevent="send">
       <label class="m-stop__field">
         <span>{{ $t("mobile.record.name") }}</span>
         <input
@@ -33,22 +36,42 @@
           type="text"
           required
           maxlength="200"
-          enterkeyhint="send" />
+          enterkeyhint="next" />
       </label>
-      <ToggleRow
-        v-model="keepAudio"
-        :label="$t('mobile.library.keep_audio')"
-        :hint="$t('mobile.library.keep_audio_hint')" />
-      <p v-if="sharingSummary" class="m-muted m-stop__sharing">
-        {{ sharingSummary }}
-      </p>
+      <section v-if="organization" class="m-stop__target">
+        <h3 class="m-stop__label">{{ $t("mobile.send.send_to") }}</h3>
+        <OrganizationTarget
+          :name="organization.name"
+          :personal="organization.personal"
+          :member-count="organization.memberCount"
+          :changeable="changeable"
+          @change="$emit('change-organization')">
+          <MembersRightField
+            :value="membersRight"
+            @input="$emit('update:members-right', $event)" />
+        </OrganizationTarget>
+      </section>
       <Button
         type="submit"
         variant="primary"
         size="lg"
         block
-        icon="upload-simple"
-        :label="$t('mobile.record.finish')" />
+        icon-right="caret-right"
+        :disabled="!canSend"
+        :label="
+          organization
+            ? $t('mobile.send.send_to_organization', {
+                name: organization.name,
+              })
+            : $t('mobile.record.finish')
+        " />
+      <Button
+        variant="secondary"
+        size="lg"
+        block
+        icon="device-mobile"
+        :label="$t('mobile.send.keep_on_phone')"
+        @click="keep" />
     </form>
     <div v-if="confirmingDiscard" class="m-stop__discard">
       <Button
@@ -61,71 +84,103 @@
       <Button
         variant="transparent"
         :label="$t('mobile.common.cancel')"
-        @click="confirmingDiscard = false" />
+        @click="cancelDiscard" />
     </div>
     <div v-else class="m-stop__discard">
       <Button
-        variant="transparent"
+        variant="text"
         intent="destructive"
         icon="trash"
-        :label="$t('mobile.record.discard')"
+        :label="$t('mobile.send.delete_recording')"
         @click="askDiscard" />
     </div>
   </BottomSheet>
 </template>
 
 <script>
-import BottomSheet from "@/mobile/components/BottomSheet.vue"
+import PhIcon from "@/components/atoms/PhIcon.vue"
 import NotificationBanner from "@/components/atoms/NotificationBanner.vue"
-import ToggleRow from "@/mobile/components/ToggleRow.vue"
+import BottomSheet from "@/mobile/components/BottomSheet.vue"
 import RecordingPlayer from "@/mobile/components/record/RecordingPlayer.vue"
+import OrganizationTarget from "@/mobile/components/record/send/OrganizationTarget.vue"
+import MembersRightField from "@/mobile/components/record/send/MembersRightField.vue"
 
+// The end of a recording: listen, name it, then send it to an organization
+// ("send", which leads to the transcription options), keep it on the phone
+// ("keep", also when the sheet is dismissed) or delete it ("discard").
 export default {
   name: "StopRecordingSheet",
-  components: { BottomSheet, NotificationBanner, ToggleRow, RecordingPlayer },
+  components: {
+    PhIcon,
+    NotificationBanner,
+    BottomSheet,
+    RecordingPlayer,
+    OrganizationTarget,
+    MembersRightField,
+  },
   props: {
     value: { type: Boolean, default: false },
     defaultName: { type: String, required: true },
-    defaultKeepAudio: { type: Boolean, default: true },
     summary: { type: String, default: "" },
     online: { type: Boolean, default: true },
     // Opens the recording's audio for the player (see RecordingPlayer).
     openAudio: { type: Function, required: true },
     quiet: { type: Boolean, default: false },
-    sharingSummary: { type: String, default: "" },
+    // Where it would be sent: { name, personal, memberCount }, null when
+    // the user can send nowhere.
+    organization: { type: Object, default: null },
+    // Whether the user has another organization to choose.
+    changeable: { type: Boolean, default: false },
+    membersRight: { type: Number, required: true },
+    canSend: { type: Boolean, default: false },
   },
   data() {
     return {
       name: this.defaultName,
-      keepAudio: this.defaultKeepAudio,
       confirmingDiscard: false,
     }
   },
+  // The sheet stays mounted from one recording to the next: each opening
+  // starts again from the recording's own name.
   watch: {
     value(open) {
-      if (open) this.confirmingDiscard = false
-    },
-    defaultName(value) {
-      this.name = value
-    },
-    defaultKeepAudio(value) {
-      this.keepAudio = value
+      if (!open) return
+      this.confirmingDiscard = false
+      this.name = this.defaultName
     },
   },
   methods: {
-    finish() {
-      this.$emit("finish", { name: this.name, keepAudio: this.keepAudio })
+    send() {
+      if (!this.canSend) return
+      this.$emit("send", { name: this.name })
+    },
+    keep() {
+      this.$emit("keep", { name: this.name })
+    },
+    // Dismissed: kept with the name typed so far.
+    onInput(open) {
+      if (!open) this.keep()
     },
     async askDiscard() {
       this.confirmingDiscard = true
       await this.$nextTick()
       this.$refs.confirmDiscard.$el.focus()
     },
+    cancelDiscard() {
+      this.confirmingDiscard = false
+    },
   },
 }
 </script>
 
 <style scoped>
+.m-stop__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--m-space-1);
+  margin: 0;
+}
+
 .m-stop {
   display: flex;
   flex-direction: column;
@@ -151,9 +206,16 @@ export default {
   background: var(--m-surface);
 }
 
-.m-stop__sharing {
+.m-stop__target {
+  display: flex;
+  flex-direction: column;
+  gap: var(--m-space-1);
+}
+
+.m-stop__label {
   margin: 0;
   font-size: var(--m-font-size-sm);
+  font-weight: 600;
 }
 
 .m-stop__discard {

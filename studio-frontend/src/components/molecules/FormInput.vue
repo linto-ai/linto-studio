@@ -39,6 +39,8 @@
         :aria-describedby="hintId"
         :autocomplete="autocomplete"
         :placeholder="placeholder"
+        :readonly="isSaving"
+        :aria-busy="isSaving || null"
         ref="input"
         v-model="editValue"
         @input="onInput"
@@ -62,6 +64,8 @@
           :aria-describedby="hintId"
           :autocomplete="autocomplete"
           :placeholder="placeholder"
+          :readonly="isSaving"
+          :aria-busy="isSaving || null"
           ref="input"
           v-model="editValue"
           @input="onInput"
@@ -75,6 +79,8 @@
         :disabled="disabled"
         :id="id"
         :aria-describedby="hintId"
+        :readonly="isSaving"
+        :aria-busy="isSaving || null"
         ref="input"
         v-model="editValue"
         @change="onChange"
@@ -88,6 +94,7 @@
           icon="x"
           variant="secondary"
           size="sm"
+          :disabled="isSaving"
           class="form-field__cancel-btn" />
         <Button
           type="button"
@@ -96,6 +103,8 @@
           icon="check"
           variant="primary"
           size="sm"
+          :disabled="isSaving"
+          :loading="isSavingFeedbackShown"
           class="form-field__apply-btn" />
       </div>
       <div
@@ -124,6 +133,10 @@ import Button from "@/components/atoms/Button.vue"
 import InputItem from "@/components/atoms/InputItem.vue"
 import PhIcon from "@/components/atoms/PhIcon.vue"
 import { generateId } from "@/tools/generateId.js"
+
+// A save shorter than this shows no spinner: it would only flicker.
+const SAVING_FEEDBACK_DELAY = 1000
+
 export default {
   props: {
     field: {
@@ -195,6 +208,15 @@ export default {
       type: String,
       default: null,
     },
+    // With confirmation: async (value) => boolean, run when the value is
+    // confirmed. The field waits for it (read-only, buttons and keys off,
+    // a spinner after a second) and only confirms the value on true; on
+    // false it stays open, the function telling why through field.error.
+    // It must not throw. "saving" is emitted with true, then false.
+    save: {
+      type: Function,
+      default: null,
+    },
   },
   data() {
     const initialValue = this.modelValue ?? this.value ?? this.field.value ?? ""
@@ -202,6 +224,8 @@ export default {
       id: this.inputId || generateId(),
       editValue: initialValue,
       originalValue: initialValue,
+      isSaving: false,
+      isSavingFeedbackShown: false,
     }
   },
   computed: {
@@ -236,6 +260,7 @@ export default {
         "form-field--with-confirmation": this.withConfirmation,
         "form-field--confirm-without-change": this.confirmWithoutChange,
         "form-field--auto-width": this.autoWidth,
+        "form-field--saving": this.isSaving,
       }
     },
     inputClasses() {
@@ -309,17 +334,65 @@ export default {
     },
     apply(e) {
       e && e.stopPropagation()
+      if (this.isSaving) return
+      if (this.save) {
+        this.saveThenConfirm(e)
+        return
+      }
+      this.confirm(e)
+    },
+    confirm(e) {
       this.originalValue = this.editValue
       this.$emit("update:modelValue", this.editValue)
       this.$emit("input", this.editValue)
       this.$emit("on-confirm", e)
     },
+    async saveThenConfirm(e) {
+      this.startSaving()
+      const isSaved = await this.runSave()
+      // Destroyed meanwhile: beforeDestroy already stopped the saving.
+      if (!this.isSaving) return
+      this.stopSaving()
+      if (isSaved) this.confirm(e)
+    },
+    async runSave() {
+      try {
+        return await this.save(this.editValue)
+      } catch (error) {
+        console.error("FormInput save failed", error)
+        return false
+      }
+    },
+    startSaving() {
+      // The check button may hold the focus, and it gets disabled: the
+      // browser would drop the focus on the page. The input, read-only
+      // while saving, keeps it, so Escape and Tab stay in the field.
+      if (document.activeElement !== this.$refs.input) this.$refs.input?.focus()
+      this.isSaving = true
+      this.$emit("saving", true)
+      this.savingFeedbackTimer = setTimeout(() => {
+        this.isSavingFeedbackShown = true
+      }, SAVING_FEEDBACK_DELAY)
+    },
+    stopSaving() {
+      clearTimeout(this.savingFeedbackTimer)
+      this.isSavingFeedbackShown = false
+      this.isSaving = false
+      this.$emit("saving", false)
+    },
     cancel(e) {
       e && e.stopPropagation()
+      if (this.isSaving) return
       this.editValue = this.originalValue
       this.$emit("on-cancel", e)
     },
     keydown(e) {
+      // While saving, Enter and Escape would confirm or cancel again.
+      if (this.isSaving && (e.key === "Enter" || e.key === "Escape")) {
+        e.preventDefault()
+        e.stopPropagation()
+        return
+      }
       if (
         e.key == "Enter" &&
         this.shouldShowConfirmationButtons &&
@@ -336,6 +409,10 @@ export default {
         }
       }
     },
+  },
+  // Destroyed while saving: the parent must not stay waiting.
+  beforeDestroy() {
+    if (this.isSaving) this.stopSaving()
   },
   components: { Fragment, LabeledValue, Button, InputItem, PhIcon },
 }

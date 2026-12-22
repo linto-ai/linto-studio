@@ -58,6 +58,7 @@
       <ShareSearchResults
         v-if="searchValue.trim().length > 0"
         :searchValue="searchValue"
+        :organizationUsers="orgUsers"
         :sharedUsers="sharedUsers"
         :ownerId="ownerId"
         :defaultRight="defaultRight"
@@ -104,8 +105,11 @@ import { getUserRightFromConversation } from "@/tools/rights/getUserRightFromCon
 import { indexConversationRightByUsers } from "@/tools/rights/indexConversationRightByUsers.js"
 import { computeCommonOwnerId } from "@/tools/computeCommonOwnerId.js"
 
-import { orgaRoleMixin } from "@/mixins/orgaRole.js"
 import { convRoleMixin } from "@/mixins/convRole.js"
+import { organizationStoreMixin } from "@/mixins/organizationStore.js"
+import { ensureOrganizationStore } from "@/store/org/ensureOrganizationStore.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
+import { computeMediaListStoreType } from "@/tools/store/computeMediaListStoreType.js"
 import { ORGANIZATION_ROLES } from "@/const/organizationRoles.js"
 
 import Loading from "@/components/atoms/Loading.vue"
@@ -131,10 +135,9 @@ export default {
     ShareExternalSection,
     ShareSearchResults,
   },
-  mixins: [orgaRoleMixin, convRoleMixin],
+  mixins: [convRoleMixin, organizationStoreMixin],
   props: {
     selectedConversations: { type: [Array, Map], required: true },
-    currentOrganizationScope: { type: String, required: true },
   },
   data() {
     return {
@@ -147,10 +150,40 @@ export default {
   },
   computed: {
     ...mapGetters("user", { userId: "getUserId" }),
-    ...mapGetters("organizations", {
-      orgUsers: "getCurrentOrganizationUsers",
-      storeScope: "getStoreScope",
-    }),
+    ...mapGetters("organizations", ["activeOrganizationId"]),
+    // Organizations of the selected conversations; one without it belongs
+    // to the list shown, the active organization's
+    conversationsOrganizationIds() {
+      return new Set(
+        this.normalizedConversations.map(
+          (conversation) =>
+            conversation.organization?.organizationId ??
+            this.activeOrganizationId,
+        ),
+      )
+    },
+    // Favorites and shared lists mix organizations: such a selection is
+    // shared by nobody, as for a member without the share right
+    spansSeveralOrganizations() {
+      return this.conversationsOrganizationIds.size > 1
+    },
+    // The organization the conversations are shared in: its members, and
+    // the one an invitation joins
+    conversationOrganizationId() {
+      if (this.spansSeveralOrganizations) return null
+      return [...this.conversationsOrganizationIds][0] ?? null
+    },
+    organizationId() {
+      return this.conversationOrganizationId
+    },
+    // Module of the media list the conversations are picked from
+    storeScope() {
+      return computeMediaListStoreType(
+        this.activeOrganizationId,
+        this.$store.getters["organizations/getCurrentMediaList"],
+      )
+    },
+    ...mapOrgGetters({ orgUsers: { name: "members/users", fallback: [] } }),
     orgUserRoleById() {
       return new Map(this.orgUsers.map((u) => [u._id, u.role]))
     },
@@ -169,6 +202,9 @@ export default {
       )
     },
     errorMessage() {
+      if (this.spansSeveralOrganizations) {
+        return this.$t("share_menu.cannot_share_several_organizations")
+      }
       if (this.normalizedConversations.length === 1) {
         return this.$t("share_menu.cannot_share_single")
       }
@@ -255,21 +291,46 @@ export default {
           this.normalizedConversations.length > 0 &&
           this.conversationsInError.length === 0
         ) {
+          await this.ensureConversationOrganizationStore()
           await this.loadUsersRights()
         }
+      } catch (error) {
+        console.error("Share users load failed", error)
       } finally {
         this.loading = false
       }
     },
+    // Its members (their roles) come with its store, not loaded yet for
+    // another organization than the active one. None to load for an
+    // organization the user is not in.
+    async ensureConversationOrganizationStore() {
+      const isMember = this.$store.getters["organizations/isInOrganization"](
+        this.conversationOrganizationId,
+      )
+      if (!isMember) return
+      await ensureOrganizationStore(
+        this.$store,
+        this.conversationOrganizationId,
+      )
+    },
     verifyConversationsList() {
+      if (this.spansSeveralOrganizations) {
+        this.conversationsInError = [...this.normalizedConversations]
+        return
+      }
       this.conversationsInError = this.normalizedConversations.filter(
         (c) => !this.conversationCanBeShared(c),
       )
     },
+    // A maintainer of the conversation's own organization shares it whatever
+    // its rights: favorites and shared lists mix organizations
     conversationCanBeShared(conversation) {
+      const role = this.$store.getters["organizations/getRoleInOrganization"](
+        conversation.organization?.organizationId ?? this.activeOrganizationId,
+      )
       return (
         this.hasShareRight(this.selfRight(conversation)) ||
-        this.isAtLeastMaintainer
+        role >= ORGANIZATION_ROLES.MAINTAINER
       )
     },
     selfRight(conversation) {
@@ -333,7 +394,7 @@ export default {
       const res = await apiUpdateMultipleUsersInMultipleConversations(
         convIds,
         [{ email, right: READ_RIGHT }],
-        this.currentOrganizationScope,
+        this.conversationOrganizationId,
         { message: this.$t("share_menu.user_has_been_invited") },
       )
       if (res?.status !== "error") {
@@ -348,7 +409,7 @@ export default {
       const res = await apiUpdateMultipleUsersInMultipleConversations(
         convIds,
         [{ id: user._id, right: newRight }],
-        this.currentOrganizationScope,
+        this.conversationOrganizationId,
         null,
       )
       if (res?.status === "success") {

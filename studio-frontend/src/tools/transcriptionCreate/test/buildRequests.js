@@ -90,6 +90,15 @@ test("conversation request: a file goes as a track", (t) => {
   t.is(JSON.parse(request.transcriptionConfig).language, "*")
 })
 
+test("conversation request: carries the chosen dictionaries", (t) => {
+  const request = buildConversationRequest(
+    microphoneDraft({ hotwordDictionaryIds: ["products"] }),
+    whisperService,
+    { value: "meeting", file: "binary" },
+  )
+  t.deepEqual(request.hotwordDictionaries, ["products"])
+})
+
 test("quick session, both: live profile, chosen translations, end service", (t) => {
   const { channels, meta } = buildQuickSessionRequest(
     microphoneDraft({ translations: ["es"] }),
@@ -148,6 +157,15 @@ test("quick session: recognition stays plain diarization in live", (t) => {
   t.true(channels[0].diarization)
   const service = channels[0].meta.transcriptionService
   t.deepEqual(service.speakerIdentificationCollections, ["team"])
+})
+
+test("quick session: the chosen dictionaries go with the end service", (t) => {
+  const { channels } = buildQuickSessionRequest(
+    microphoneDraft({ timing: "offline", hotwordDictionaryIds: ["products"] }),
+    engines,
+  )
+  const service = channels[0].meta.transcriptionService
+  t.deepEqual(service.hotwordDictionaryIds, ["products"])
 })
 
 function visioDraft(choices) {

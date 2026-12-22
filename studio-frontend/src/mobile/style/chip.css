@@ -1,0 +1,30 @@
+/* The mobile look of the shared Chip component
+   (components/atoms/Chip.vue documents the class contract). Only the
+   variants the mobile app shows: plain and soft. Class selectors only. */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  padding: var(--m-space-1) var(--m-space-3);
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius-round);
+  background: var(--m-surface);
+  color: var(--m-text-muted);
+  font-size: var(--m-font-size-sm);
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+/* Mixed with the text colour: the primary colour alone isn't readable on
+   its soft background. */
+.chip[soft] {
+  border-color: color-mix(in srgb, var(--m-primary) 30%, var(--m-primary-soft));
+  background: var(--m-primary-soft);
+  color: color-mix(in srgb, var(--m-primary) 50%, var(--m-text));
+}
+
+.chip__value {
+  min-width: 0;
+}

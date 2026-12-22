@@ -121,9 +121,7 @@ export default {
     popoverItems() {
       return this.hiddenTabs.map((tab) => ({
         id: tab.name,
-        value: tab.name,
         name: tab.label,
-        text: tab.label,
         icon: this.value === tab.name ? "check" : tab.icon || "file-text",
         disabled: tab.disabled,
       }))
@@ -141,7 +139,7 @@ export default {
   methods: {
     handleHiddenTabSelect(item) {
       if (!this.disabled && !item.disabled) {
-        this.$emit("input", item.value || item.id)
+        this.$emit("input", item.id)
       }
     },
   },

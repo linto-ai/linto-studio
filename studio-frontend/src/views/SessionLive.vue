@@ -1,5 +1,5 @@
 <template>
-  <LayoutV2 :fullscreen="isMobile && !isAuthenticated" noBreadcrumb>
+  <LayoutV2 :fullscreen="isFullscreen" noBreadcrumb>
     <template v-slot:breadcrumb-actions>
       <SessionHeader
         :sessionListRoute="sessionListRoute"
@@ -83,7 +83,6 @@
         ref="sessionLiveNG"
         :session="session"
         :initialChannelId="selectedChannel.id"
-        :currentOrganizationScope="currentOrganizationScope"
         :websocketInstance="websocketInstance"
         :displaySubtitles="displaySubtitles"
         :isFromPublicLink="isFromPublicLink"
@@ -94,7 +93,11 @@
         @viewport-change="editorIsMobile = $event"
         @sidebar-open="editorSidebarOpen = $event" />
 
-      <PackPurchaseModal v-model="isLivePackPurchaseOpen" kind="live" />
+      <PackPurchaseModal
+        v-if="sessionLoaded"
+        v-model="isLivePackPurchaseOpen"
+        :organizationId="sessionOrganizationId"
+        kind="live" />
 
       <Modal
         v-if="!isTerminated"
@@ -243,9 +246,18 @@ export default {
     },
   },
   computed: {
+    // The role (orgaRoleMixin) is read in the session's own organization;
+    // unknown until the session is loaded.
+    organizationId() {
+      return this.sessionOrganizationId
+    },
     // Mirrors the template condition that mounts SessionLiveNG.
     liveViewMounted() {
       return this.sessionLoaded && !!this.selectedChannel && !this.isTerminated
+    },
+    // A public view page (shared link) never shows the app around the live
+    isFullscreen() {
+      return (this.isMobile && !this.isAuthenticated) || this.isPublicViewPage
     },
     // An organization without a disclaimer has no button.
     hasOrganizationNotice() {

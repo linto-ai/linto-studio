@@ -162,7 +162,10 @@ async function getUserRightFromConversation(userId, conversation) {
       (user) => user.userId === userId,
     )[0]
 
+    // organizationId: the front shows a conversation under its organization
+    // when the user is a member of it
     let access = {
+      organizationId: orgaId,
       role: orgaRole ? orgaRole.role : 0,
       right: conversation.organization.membersRight,
     }

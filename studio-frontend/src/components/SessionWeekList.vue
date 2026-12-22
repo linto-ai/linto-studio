@@ -46,7 +46,7 @@ import { genericSessionList } from "../mixins/genericSessionList"
 export default {
   mixins: [genericSessionList],
   props: {
-    currentOrganizationScope: {
+    organizationId: {
       type: String,
       required: true,
     },
@@ -63,7 +63,7 @@ export default {
     async fetchSessions() {
       try {
         const response = await apiGetSessionsBetweenDates(
-          this.currentOrganizationScope,
+          this.organizationId,
           this.mondayDate,
           this.sundayDate,
         )

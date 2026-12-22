@@ -1,3 +1,42 @@
+# 1.9.1
+
+_2026_12_22_
+
+- Hotword dictionaries
+  - Organizations keep dictionaries of words to recognize (names, jargon), edited in the organization settings
+  - Dictionaries are chosen when creating a transcription, on the web and on mobile; their words are sent to the transcription service with the job, 200 at most per transcription
+  - One dictionary can be marked as the organization favorite: it goes with every transcription, on top of the chosen ones
+  - A dictionary name is unique in its organization, whatever the case
+- Media trash
+  - A deleted media, or one whose retention is over, goes to the organization trash, where it can be restored or deleted for good
+  - Media stay `MEDIA_TRASH_RETENTION_DAYS` days in the trash (7 by default), then studio-tasks deletes them for good
+- Sessions
+  - The owner of a running quick meeting can share it with a public link, and stop sharing it
+  - Subtitles: picture-in-picture window, title bar on the banner, fullscreen button in the subtitle sidebar; the font size stays available when the banner is off
+  - A quick meeting ended by the Scheduler or by the SaaS quota guard is stored before its session is deleted
+- Transcription editor
+  - Search in the transcript; a search from the media list opens the transcript on the match
+- Media
+  - New folder picker, with the recent folders
+  - Transcription dialog: the warning about exhausted minutes follows the chosen timing, and the default timing is one with minutes left
+- Mobile
+  - After a recording, the organization and then the service are chosen in two steps
+  - A local recording can be uploaded again
+  - Clearer media entries per organization
+- Backoffice
+  - The offer of an organization (free, business on quote, comp, managed) is set from a comparison table; its live credits have their own section
+- Configuration
+  - `MEDIA_TRASH_RETENTION_DAYS`: days a media stays in the trash
+- Infrastructure
+  - Database migration `1.9.1` (`DB_MIGRATION_TARGET`): unique index on the dictionary names, cleanup of the verified addresses copied between accounts
+  - Requires studio-plugins 1.6.1, deployed first: the Session-API must know the `user-public` visibility and the multi-value visibility filter
+- Bugfix
+  - Fix password reset sending no mail: without SMTP, each new account got the verified addresses of the previous ones (cleaned by migration `1.9.1`). The page goes back to login once the link is sent
+  - Fix the steps of finished transcription jobs left as running
+  - Fix the mobile live page opening the microphone on a videoconference quick meeting
+  - Fix the bot of a quick meeting left in the meeting when the session is stopped from the mobile app
+  - Fix stopping a quick meeting and its bot with the organization of the current page instead of the meeting's
+
 # 1.9.0
 
 _2026_12_01_

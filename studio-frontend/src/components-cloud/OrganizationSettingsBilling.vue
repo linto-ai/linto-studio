@@ -8,7 +8,7 @@
             variant="primary"
             size="sm"
             icon="sparkle"
-            @click="openUpgradeModal()">
+            @click="openUpgradeModal({ organizationId })">
             {{ $t("billing.settings.upgrade_premium") }}
           </Button>
           <Button
@@ -206,6 +206,7 @@
 
     <PackPurchaseModal
       v-model="isPackPurchaseOpen"
+      :organizationId="organizationId"
       :kind="packPurchaseKind"
       :returnUrl="packPurchaseReturnUrl" />
   </div>
@@ -220,6 +221,8 @@ import {
   apiGetCredits,
 } from "@/api/studio-api/cloud"
 import { SETTINGS_QUERY_PARAM } from "@/const/settingsQueryParam"
+import { createOrganizationStoreAccessor } from "@/store/org/createOrganizationStoreAccessor.js"
+import { mapOrgGetters } from "@/tools/store/mapOrgGetters.js"
 import { computeAvailableBalances } from "@/tools/billing/computeAvailableBalances"
 import { computeBillingReturnUrl } from "@/tools/billing/computeBillingReturnUrl"
 import { computeOrganizationBillingView } from "@/tools/billing/computeOrganizationBillingView"
@@ -273,7 +276,7 @@ export default {
     UpcomingInvoiceSummary,
   },
   props: {
-    currentOrganization: { type: Object, required: true },
+    organization: { type: Object, required: true },
   },
   data() {
     return {
@@ -292,19 +295,23 @@ export default {
     }
   },
   computed: {
-    ...mapGetters("billing", [
-      "usage",
-      "subscription",
-      "plans",
-      "packs",
-      "purchasablePacks",
-    ]),
+    ...mapGetters("billing", ["plans"]),
     organizationId() {
-      return this.currentOrganization._id
+      return this.organization._id
     },
+    // The organization of the prop, the one whose settings are shown
+    org() {
+      return createOrganizationStoreAccessor(this.$store, this.organizationId)
+    },
+    ...mapOrgGetters({
+      usage: { name: "billing/usage", fallback: null },
+      subscription: { name: "billing/subscription", fallback: null },
+      packs: { name: "billing/packs", fallback: [] },
+      purchasablePacks: { name: "billing/purchasablePacks", fallback: [] },
+    }),
     view() {
       return computeOrganizationBillingView({
-        organization: this.currentOrganization,
+        organization: this.organization,
         usage: this.usage,
         subscription: this.subscription,
         plans: this.plans,
@@ -467,22 +474,23 @@ export default {
     this.loadBilling()
   },
   methods: {
-    ...mapActions("billing", [
-      "fetchUsage",
-      "fetchSubscriptions",
-      "fetchPacks",
-      "openUpgradeModal",
-      "openReactivationModal",
-    ]),
+    ...mapActions("billing", ["openUpgradeModal", "openReactivationModal"]),
+    // Resolves to null when the organization has no module (a failure too)
+    loadOrganizationBilling(name) {
+      return this.org.dispatch(name).catch((error) => {
+        console.error(`Billing ${name} failed`, error)
+        return null
+      })
+    },
     formatFullDate,
     async loadBilling() {
       this.loading = true
       const [usage, subscriptions, overview, packs, hasLots] =
         await Promise.all([
-          this.fetchUsage(this.organizationId),
-          this.fetchSubscriptions(this.organizationId),
+          this.loadOrganizationBilling("billing/fetchUsage"),
+          this.loadOrganizationBilling("billing/fetchSubscriptions"),
           apiGetBillingOverview(this.organizationId),
-          this.fetchPacks(),
+          this.loadOrganizationBilling("billing/fetchPacks"),
           this.loadCreditLots(),
         ])
       // Without the subscription or the pack catalog the plan buttons would
@@ -536,7 +544,9 @@ export default {
     // The tab is admin-only: its reader may buy the lost plan back
     async reactivate() {
       this.pendingRedirect = "reactivation"
-      const opened = await this.openReactivationModal()
+      const opened = await this.openReactivationModal({
+        organizationId: this.organizationId,
+      })
       this.pendingRedirect = null
       if (!opened) {
         this.notify("error", this.$t("billing.locked.reactivation_unavailable"))

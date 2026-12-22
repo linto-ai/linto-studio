@@ -19,7 +19,7 @@ export default {
   props: {
     // Label of the row
     label: { type: String, required: true },
-    // [{ id or value, name, description? }]
+    // [{ id, name, description? }]
     items: { type: Array, required: true },
     value: { type: [String, Number], default: null },
     disabled: { type: Boolean, default: false },
@@ -27,9 +27,7 @@ export default {
   computed: {
     // The button shows the value alone: the label is the one of the row.
     triggerLabel() {
-      const selected = this.items.find(
-        (item) => (item.id ?? item.value) === this.value,
-      )
+      const selected = this.items.find((item) => item.id === this.value)
       return selected ? `${this.label} : ${selected.name}` : this.label
     },
   },
