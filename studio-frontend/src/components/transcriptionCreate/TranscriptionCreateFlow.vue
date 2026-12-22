@@ -330,9 +330,11 @@ export default {
     organizationStore
       .dispatch("folders/fetchFolders")
       .catch((error) => console.error("cannot load the folders", error))
-    // The dictionaries offered by the summary's hotword field
+    // The dictionaries offered by the summary's hotword field. Never the cached
+    // list alone: someone else may have changed the favorite, shown as always
+    // included.
     organizationStore
-      .dispatch("hotwords/load")
+      .dispatch("hotwords/reload")
       .catch((error) =>
         console.error("cannot load the hotword dictionaries", error),
       )
