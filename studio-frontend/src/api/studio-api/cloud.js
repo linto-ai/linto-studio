@@ -268,6 +268,23 @@ export async function apiAdminSetManualPlan(
   return res?.data ?? res?.error?.response?.data
 }
 
+// Runs the requests of an offer change in order (computeOrgOfferSteps) and
+// stops at the first refusal -> { applied: true } or { applied: false, reason }.
+// Taking a manual plan off an org without one answers "already_free": done.
+export async function apiAdminApplyOrgOffer(organizationId, steps) {
+  for (const { route, payload } of steps) {
+    if (route === "mode") {
+      const res = await apiAdminSetOrgMode(organizationId, payload)
+      if (!res) return { applied: false, reason: "mode_refused" }
+    } else {
+      const res = await apiAdminSetManualPlan(organizationId, payload)
+      if (!res?.updated && res?.reason !== "already_free")
+        return { applied: false, reason: res?.reason || "unknown" }
+    }
+  }
+  return { applied: true }
+}
+
 // POST /cloud/admin/orgs/:orgId/credits { minutes, reason } -> { granted, balance }
 export async function apiAdminGrantCredits(
   organizationId,
@@ -278,17 +295,6 @@ export async function apiAdminGrantCredits(
     adminUrl(`/orgs/${organizationId}/credits`),
     { method: "post" },
     { minutes, reason },
-    notif,
-  )
-  return res?.data
-}
-
-// POST /cloud/admin/orgs/:orgId/seats { seats } -> { updated, seats }
-export async function apiAdminSetSeats(organizationId, seats, notif = null) {
-  const res = await sendRequest(
-    adminUrl(`/orgs/${organizationId}/seats`),
-    { method: "post" },
-    { seats },
     notif,
   )
   return res?.data

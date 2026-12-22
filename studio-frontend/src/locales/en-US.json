@@ -227,8 +227,6 @@
       "plan": "Plan",
       "seats": "Billable seats",
       "live_balance": "Live balance",
-      "mode": "Organization mode",
-      "mode_hint": "SaaS: gates and billing follow the plan. Complimentary: full access offered, nothing billed. Managed hosting: we host this customer, no gate but a seat cap when the contract sets one, usage still measured.",
       "seats_max": "Max seats",
       "seats_max_none": "No limit",
       "seats_max_hint": "Seats of the hosting contract. Beyond it, adding a collaborator is refused; nobody is removed when the cap goes under the headcount. Empty: no limit.",
@@ -241,10 +239,8 @@
       "lot_minutes": "Granted",
       "lot_remaining": "Remaining",
       "lot_expires": "Expires",
-      "set_seats": "Override seats",
       "saved": "Saved",
       "load_error": "Could not load this organization's billing.",
-      "seats_unchanged": "Seats were not changed ({reason}).",
       "status": "Status",
       "renews": "Renews",
       "cancel_scheduled": "cancellation scheduled",
@@ -252,7 +248,128 @@
       "refund_confirm_title": "Refund this lot?",
       "refund_confirm_body": "The payment is refunded at Stripe and the matching {minutes} are taken back from the organization's balance. This cannot be undone.",
       "refund_done": "Refund requested at Stripe.",
-      "refund_failed": "The refund did not go through ({reason})."
+      "refund_failed": "The refund did not go through ({reason}).",
+      "offers": {
+        "title": "Offer",
+        "label": "Organization offer",
+        "compare_button": "Compare offers",
+        "compare_title": "Which offer for which customer?",
+        "free": {
+          "name": "Free",
+          "description": "Discovery, the default plan of every account."
+        },
+        "free_stripe": {
+          "name": "SaaS: Stripe subscription",
+          "description": "The organization pays by card. Its subscription is detailed under the selector."
+        },
+        "business_quote": {
+          "name": "Business on quote",
+          "description": "Customer billed outside Stripe (quote, purchase order, public sector)."
+        },
+        "comp": {
+          "name": "Complimentary",
+          "description": "Commercial gesture, nothing is billed."
+        },
+        "managed": {
+          "name": "Managed hosting",
+          "description": "Hosted customer, billed through a contract outside Stripe."
+        },
+        "seats_hint": "2 minimum. Caps the collaborators; the quotas (transcription, AI, API) are given per seat and per month.",
+        "until": "End date",
+        "until_hint": "Empty: open-ended. On that date, the organization goes back to Free and its team organization is locked.",
+        "open_ended": "Open-ended",
+        "reason": "Reason",
+        "reason_hint": "Optional, traced in the activity log (quote number, contract…).",
+        "stripe_blocks_change": "This organization pays a Stripe subscription, its offer cannot be changed through the interface.",
+        "failed": "The offer change did not go through ({reason}).",
+        "compare": {
+          "purpose": {
+            "label": "What for",
+            "free": "Discovery, the default plan of every account",
+            "business_quote": "Customer billed outside Stripe (quote, purchase order, public sector)",
+            "comp": "Commercial gesture, nothing is billed",
+            "managed": "Hosted customer, billed through a contract outside Stripe"
+          },
+          "setting": {
+            "label": "To fill in",
+            "free": "Nothing",
+            "business_quote": "Seats and end date",
+            "comp": "Nothing",
+            "managed": "Max seats, optional"
+          },
+          "plan": {
+            "label": "Plan",
+            "free": "Free, applied to every organization without a subscription",
+            "business_quote": "Business, N seats (2 minimum), with an end date",
+            "comp": "The organization moves to Business; when it leaves, it gets its previous plan back",
+            "managed": "The plan does not count, everything is open before it is even read"
+          },
+          "team": {
+            "label": "Team organization",
+            "free": "Locked, solo only",
+            "business_quote": "Yes",
+            "comp": "Yes",
+            "managed": "Yes"
+          },
+          "transcription": {
+            "label": "Transcription",
+            "free": "2 h per month, 5 h pack for sale (€10 excl. VAT)",
+            "business_quote": "200 h per seat and per month, shared by the whole organization",
+            "comp": "Unlimited",
+            "managed": "Unlimited, but measured"
+          },
+          "ai": {
+            "label": "AI",
+            "free": "20 credits per month",
+            "business_quote": "2,000 credits per seat and per month",
+            "comp": "Unlimited",
+            "managed": "Unlimited, but measured"
+          },
+          "api": {
+            "label": "API",
+            "free": "100 calls per month",
+            "business_quote": "20,000 calls per seat and per month",
+            "comp": "Unlimited",
+            "managed": "Unlimited, but measured"
+          },
+          "features": {
+            "label": "Features",
+            "free": "No collaboration, custom templates, DOCX export (PDF locked), Sessions or SSO",
+            "business_quote": "All of Business, Sessions mode included (SRT/RTMP streams)",
+            "comp": "Those of Business, Sessions mode included",
+            "managed": "All, including those of no plan"
+          },
+          "live": {
+            "label": "Live and bots",
+            "free": "Prepaid minutes, none offered, packs for sale",
+            "business_quote": "Prepaid minutes, 16 offered, packs for sale",
+            "comp": "Free",
+            "managed": "Free"
+          },
+          "seats": {
+            "label": "Seats (Collaborator and above)",
+            "free": "1",
+            "business_quote": "Cap = seats bought",
+            "comp": "No cap",
+            "managed": "Optional cap (“Max seats”)"
+          },
+          "email": {
+            "label": "Unverified email",
+            "free": "Blocked",
+            "business_quote": "Blocked",
+            "comp": "Blocked",
+            "managed": "Not checked"
+          },
+          "end_date": {
+            "label": "End date",
+            "free": "None",
+            "business_quote": "Yes: on that date, back to Free and team organization locked",
+            "comp": "None",
+            "managed": "None"
+          }
+        }
+      },
+      "stripe_ends": "Ends"
     },
     "refusal": {
       "live_credit": "Not enough “Microphone and video conferencing” credit to start.",

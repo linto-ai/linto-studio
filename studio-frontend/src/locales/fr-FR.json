@@ -227,8 +227,6 @@
       "plan": "Offre",
       "seats": "Licences facturées",
       "live_balance": "Solde live",
-      "mode": "Mode de l'organisation",
-      "mode_hint": "SaaS : portes et facturation suivent l'offre. Offert : accès complet offert, rien de facturé. Hébergement managé : on héberge ce client, aucune porte hormis un plafond de licences si le contrat en fixe un, usage quand même mesuré.",
       "seats_max": "Licences max",
       "seats_max_none": "Sans limite",
       "seats_max_hint": "Nombre de licences du contrat d'hébergement. Au-delà, l'ajout d'un collaborateur est refusé ; personne n'est retiré si le plafond passe sous l'effectif. Vide : aucune limite.",
@@ -241,10 +239,8 @@
       "lot_minutes": "Octroyé",
       "lot_remaining": "Restant",
       "lot_expires": "Expire le",
-      "set_seats": "Forcer les licences",
       "saved": "Enregistré",
       "load_error": "Impossible de charger la facturation de cette organisation.",
-      "seats_unchanged": "Les sièges n'ont pas été modifiés ({reason}).",
       "status": "Statut",
       "renews": "Renouvellement",
       "cancel_scheduled": "résiliation programmée",
@@ -252,7 +248,128 @@
       "refund_confirm_title": "Rembourser ce lot ?",
       "refund_confirm_body": "Le paiement est remboursé chez Stripe et les {minutes} correspondantes sont retirées du solde de l'organisation. Action irréversible.",
       "refund_done": "Remboursement demandé chez Stripe.",
-      "refund_failed": "Le remboursement n'a pas abouti ({reason})."
+      "refund_failed": "Le remboursement n'a pas abouti ({reason}).",
+      "offers": {
+        "title": "Offre",
+        "label": "Offre de l'organisation",
+        "compare_button": "Comparer les offres",
+        "compare_title": "Quelle offre pour quel client ?",
+        "free": {
+          "name": "Gratuit (Free)",
+          "description": "Découverte, plan par défaut de tout compte."
+        },
+        "free_stripe": {
+          "name": "SaaS : abonnement Stripe",
+          "description": "L'organisation paie par carte. Le détail de son abonnement s'affiche sous le sélecteur."
+        },
+        "business_quote": {
+          "name": "Business sur devis",
+          "description": "Client facturé hors Stripe (devis, bon de commande, secteur public)."
+        },
+        "comp": {
+          "name": "Offert",
+          "description": "Geste commercial, rien n'est facturé."
+        },
+        "managed": {
+          "name": "Hébergement managé",
+          "description": "Client hébergé, facturé par un contrat hors Stripe."
+        },
+        "seats_hint": "2 minimum. Plafond des collaborateurs ; les quotas (transcription, IA, API) sont donnés par licence et par mois.",
+        "until": "Date de fin",
+        "until_hint": "Vide : sans échéance. À l'échéance, l'organisation repasse en Free et son organisation d'équipe est verrouillée.",
+        "open_ended": "Sans échéance",
+        "reason": "Motif",
+        "reason_hint": "Facultatif, tracé dans le journal d'activité (numéro de devis, contrat…).",
+        "stripe_blocks_change": "Cette organisation paie un abonnement Stripe, le changement d'offre n'est pas possible via l'interface.",
+        "failed": "Le changement d'offre n'a pas abouti ({reason}).",
+        "compare": {
+          "purpose": {
+            "label": "Pour quoi",
+            "free": "Découverte, plan par défaut de tout compte",
+            "business_quote": "Client facturé hors Stripe (devis, bon de commande, secteur public)",
+            "comp": "Geste commercial, rien n'est facturé",
+            "managed": "Client hébergé, facturé par un contrat hors Stripe"
+          },
+          "setting": {
+            "label": "À renseigner",
+            "free": "Rien",
+            "business_quote": "Licences et date de fin",
+            "comp": "Rien",
+            "managed": "Licences max, facultatif"
+          },
+          "plan": {
+            "label": "Plan",
+            "free": "Free, appliqué d'office à toute organisation sans abonnement",
+            "business_quote": "Business, N licences (2 minimum), avec une date de fin",
+            "comp": "L'organisation passe en Business ; à la sortie, elle revient à son plan d'avant",
+            "managed": "Le plan ne compte pas, tout est ouvert avant même de le lire"
+          },
+          "team": {
+            "label": "Organisation d'équipe",
+            "free": "Verrouillée, solo uniquement",
+            "business_quote": "Oui",
+            "comp": "Oui",
+            "managed": "Oui"
+          },
+          "transcription": {
+            "label": "Transcription",
+            "free": "2 h par mois, pack 5 h achetable (10 € HT)",
+            "business_quote": "200 h par licence et par mois, partagées par toute l'organisation",
+            "comp": "Illimitée",
+            "managed": "Illimitée, mais mesurée"
+          },
+          "ai": {
+            "label": "IA",
+            "free": "20 crédits par mois",
+            "business_quote": "2 000 crédits par licence et par mois",
+            "comp": "Illimitée",
+            "managed": "Illimitée, mais mesurée"
+          },
+          "api": {
+            "label": "API",
+            "free": "100 appels par mois",
+            "business_quote": "20 000 appels par licence et par mois",
+            "comp": "Illimitée",
+            "managed": "Illimitée, mais mesurée"
+          },
+          "features": {
+            "label": "Fonctions",
+            "free": "Ni collaboration, ni modèles personnalisés, ni export DOCX (PDF verrouillé), ni Sessions, ni SSO",
+            "business_quote": "Toutes celles de Business, y compris le mode Sessions (flux SRT/RTMP)",
+            "comp": "Celles de Business, y compris le mode Sessions",
+            "managed": "Toutes, y compris celles d'aucun plan"
+          },
+          "live": {
+            "label": "Direct et bots",
+            "free": "Minutes prépayées, aucune offerte, packs achetables",
+            "business_quote": "Minutes prépayées, 16 offertes, packs achetables",
+            "comp": "Gratuits",
+            "managed": "Gratuits"
+          },
+          "seats": {
+            "label": "Licences (Collaborateur et plus)",
+            "free": "1",
+            "business_quote": "Plafond = licences achetées",
+            "comp": "Aucun plafond",
+            "managed": "Plafond optionnel (« Licences max »)"
+          },
+          "email": {
+            "label": "E-mail non validé",
+            "free": "Bloqué",
+            "business_quote": "Bloqué",
+            "comp": "Bloqué",
+            "managed": "Pas vérifié"
+          },
+          "end_date": {
+            "label": "Date de fin",
+            "free": "Aucune",
+            "business_quote": "Oui : à l'échéance, retour au Free et organisation d'équipe verrouillée",
+            "comp": "Aucune",
+            "managed": "Aucune"
+          }
+        }
+      },
+      "stripe_ends": "Fin"
     },
     "refusal": {
       "live_credit": "Crédit « Microphone et visioconférence » insuffisant pour démarrer.",
