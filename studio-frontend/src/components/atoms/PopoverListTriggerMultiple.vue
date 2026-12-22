@@ -27,7 +27,7 @@
           :key="item.id"
           class="popover-list-trigger-multiple__chip"
           soft
-          :removable="removable"
+          :removable="removable && !item.locked"
           :value="item.name"
           :title="item.name"
           :removeLabel="$t('popover_list.remove_item', { name: item.name })"
@@ -95,9 +95,10 @@ export default {
     removable: { type: Boolean, default: true },
   },
   computed: {
-    // The same items as the chips: an exclusive one can't be removed.
+    // The same items as the chips: an exclusive or locked one can't be
+    // removed.
     hasRemovableItems() {
-      return this.items.some((item) => !item.exclusive)
+      return this.items.some((item) => !item.exclusive && !item.locked)
     },
   },
   methods: {

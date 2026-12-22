@@ -311,6 +311,12 @@
       :closeOnItemClick="false"
       class="relative" />
     <PopoverList
+      :items="popoverLockedItems"
+      v-model="popoverLockedValue"
+      selection
+      multiple
+      class="relative" />
+    <PopoverList
       :items="popoverItems"
       v-model="popoverSearchValue"
       searchable
@@ -372,6 +378,7 @@
               :nameError.sync="demoDictionaryNameError"
               @create="createDemoDictionary"
               @rename="renameDemoDictionary"
+              @set-favorite="setDemoFavoriteDictionary"
               @delete="deleteDemoDictionary"
               @add-words="addDemoWords"
               @remove-word="removeDemoWord" />
@@ -765,6 +772,12 @@ export default {
       popoverValue: "select-value-1",
       popoverMultiValue: ["select-value-1", "select-value-3"],
       popoverSearchValue: null,
+      popoverLockedItems: [
+        { id: "company", name: "Company (locked)", locked: true },
+        { id: "products", name: "Products" },
+        { id: "team", name: "Team" },
+      ],
+      popoverLockedValue: [],
       pickerLanguages: [AUTO_LANGUAGE],
       pickerLanguageOptions: DEMO_LANGUAGE_CODES.map((code) => ({ code })),
       pickedOrganizationId: null,
@@ -835,6 +848,12 @@ export default {
     renameDemoDictionary({ id, name }) {
       if (!this.checkDemoDictionaryName(name, id)) return
       this.changeDemoDictionary(id, () => ({ name }))
+    },
+    setDemoFavoriteDictionary({ id, favorite }) {
+      this.demoDictionaries = this.demoDictionaries.map((dictionary) => ({
+        ...dictionary,
+        favorite: favorite && dictionary._id === id,
+      }))
     },
     deleteDemoDictionary(id) {
       this.demoDictionaries = this.demoDictionaries.filter(

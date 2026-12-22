@@ -2733,6 +2733,7 @@
     "no_results": "Aucun résultat",
     "select_all": "Tout sélectionner",
     "remove_all": "Tout retirer",
+    "locked": "Toujours inclus",
     "placeholder": "Sélectionner..."
   },
   "duration_input": {
@@ -2778,6 +2779,7 @@
     "new_name": "Nom du nouveau dictionnaire",
     "rename": "Renommer",
     "actions": "Actions sur « {name} »",
+    "favorite": "Toujours inclure « {name} » dans les transcriptions",
     "name_placeholder": "ex. Noms de produits",
     "too_long": "« {word} » dépasse {max} caractères.",
     "load_error": "Les dictionnaires n'ont pas pu être chargés",

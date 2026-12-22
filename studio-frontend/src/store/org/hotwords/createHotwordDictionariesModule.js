@@ -54,6 +54,13 @@ export function createHotwordDictionariesModule(organizationId) {
           dictionary._id === id ? change(dictionary) : dictionary,
         )
       },
+      // One favorite at most: a new one takes the place of the previous one
+      setFavorite(state, { id, favorite }) {
+        state.dictionaries = state.dictionaries.map((dictionary) => {
+          if (dictionary._id === id) return { ...dictionary, favorite }
+          return favorite ? { ...dictionary, favorite: false } : dictionary
+        })
+      },
       removeDictionary(state, id) {
         state.dictionaries = state.dictionaries.filter(({ _id }) => _id !== id)
       },
@@ -88,6 +95,14 @@ export function createHotwordDictionariesModule(organizationId) {
             change: (dictionary) => ({ ...dictionary, name: res.data.name }),
           })
         }
+        return res
+      },
+      // The server unmarks the previous favorite by itself
+      async setFavorite({ commit }, { id, favorite }) {
+        const res = await apiUpdateHotwordDictionary(organizationId, id, {
+          favorite,
+        })
+        if (res.status === "success") commit("setFavorite", { id, favorite })
         return res
       },
       async remove({ commit }, id) {

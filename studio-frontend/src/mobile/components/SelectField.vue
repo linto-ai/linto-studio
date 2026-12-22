@@ -24,8 +24,9 @@
             <input
               :type="multiple ? 'checkbox' : 'radio'"
               :name="multiple ? null : inputName"
-              :checked="isChosen(item.id)"
-              :autofocus="!multiple && isChosen(item.id)"
+              :checked="isChosen(item)"
+              :disabled="isLocked(item)"
+              :autofocus="!multiple && isChosen(item)"
               @change="choose(item.id)" />
             <span class="m-select-field__text">
               <span class="m-select-field__name">{{ item.name }}</span>
@@ -35,6 +36,9 @@
                 :class="{ 'text-cut': cropDescriptions }">
                 {{ item.description }}
               </span>
+            </span>
+            <span v-if="isLocked(item)" class="m-muted m-select-field__locked">
+              {{ $t("popover_list.locked") }}
             </span>
           </label>
         </li>
@@ -68,7 +72,7 @@ export default {
   props: {
     // Shown above the field, and as the title of the sheet
     label: { type: String, required: true },
-    // { id, name, description? }, see PopoverList
+    // { id, name, description?, locked? }, see PopoverList
     items: { type: Array, required: true },
     // Array with multiple, otherwise an id or null
     value: { type: [Array, String], default: null },
@@ -85,7 +89,7 @@ export default {
   computed: {
     // A single choice is shown as text: the trigger's exclusive item
     shownItems() {
-      const chosen = this.items.filter((item) => this.isChosen(item.id))
+      const chosen = this.items.filter(this.isChosen)
       return this.multiple
         ? chosen
         : chosen.map((item) => ({ ...item, exclusive: true }))
@@ -103,8 +107,15 @@ export default {
     },
   },
   methods: {
-    isChosen(id) {
-      return this.multiple ? this.value.includes(id) : this.value === id
+    // Always chosen, whatever the v-model
+    isLocked(item) {
+      return this.multiple && item.locked === true
+    },
+    isChosen(item) {
+      if (this.isLocked(item)) return true
+      return this.multiple
+        ? this.value.includes(item.id)
+        : this.value === item.id
     },
     openSheet() {
       if (!this.disabled) this.isOpen = true
@@ -168,6 +179,7 @@ export default {
 }
 
 .m-select-field__text {
+  flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -178,6 +190,11 @@ export default {
 }
 
 .m-select-field__description {
+  font-size: var(--m-font-size-sm);
+}
+
+.m-select-field__locked {
+  flex-shrink: 0;
   font-size: var(--m-font-size-sm);
 }
 </style>
