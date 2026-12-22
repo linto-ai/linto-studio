@@ -77,6 +77,21 @@ describe("users model: what an account looks like at creation", () => {
   })
 
   describe("without SMTP", () => {
+    it("each account only holds its own address", async () => {
+      await users.createUser({ email: "first@acme.org", password: "secret" })
+      await users.createUser({ email: "second@acme.org", password: "secret" })
+      await users.createSuperAdmin({ email: "root@acme.org", password: "s" })
+
+      const verified = users.mongoInsert.mock.calls.map(
+        ([user]) => user.verifiedEmail,
+      )
+      expect(verified).toEqual([
+        ["first@acme.org"],
+        ["second@acme.org"],
+        ["root@acme.org"],
+      ])
+    })
+
     it("signup: usable right away", async () => {
       await users.createUser({ email: EMAIL, password: "secret" })
 
