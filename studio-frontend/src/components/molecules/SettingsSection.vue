@@ -27,7 +27,7 @@
         type="submit"
         variant="primary"
         size="md"
-        :disabled="!dirty"
+        :disabled="!dirty || invalid"
         :loading="saving"
         :label="$t('settings_section.save_button')" />
       <Button
@@ -66,6 +66,9 @@ export default {
     dirty: { type: Boolean, default: false },
     // Form only: the values are being saved
     saving: { type: Boolean, default: false },
+    // Form only: the values cannot be saved as they are. Save stays
+    // disabled, Cancel still shows once they changed.
+    invalid: { type: Boolean, default: false },
   },
   computed: {
     titleId() {
