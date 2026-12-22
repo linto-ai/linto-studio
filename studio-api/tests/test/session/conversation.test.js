@@ -277,4 +277,23 @@ describe("initCaptionsForConversation offline recording", () => {
       "products",
     ])
   })
+
+  test("a recording without chosen dictionary keeps an empty list, for the favorite", async () => {
+    const session = buildDualRecognizerSession()
+    session.channels[0].compressAudio = false
+    session.channels[0].keepAudio = true
+    session.channels[0].meta = {
+      transcriptionService: {
+        serviceName: "whisper",
+        endpoint: "whisper",
+        lang: "fr-FR",
+        config: {},
+      },
+    }
+    const captions = await initCaptionsForConversation(session)
+    const offline = captions.find(
+      (c) => c.jobs.transcription.state === "waiting",
+    )
+    expect(offline.metadata.transcription.hotwordDictionaryIds).toEqual([])
+  })
 })
