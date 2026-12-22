@@ -40,6 +40,25 @@ class ChatMessageModel extends MongoModel {
     }
   }
 
+  // One row at most: messages and tokens counted over the sessions
+  async countUsageBySessions(sessionIds) {
+    try {
+      return await this.mongoAggregate([
+        { $match: { sessionId: { $in: sessionIds } } },
+        {
+          $group: {
+            _id: null,
+            messages: { $sum: 1 },
+            tokens: { $sum: "$tokenCount" },
+          },
+        },
+      ])
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
   async deleteBySession(sessionId) {
     try {
       return await this.mongoDeleteMany({

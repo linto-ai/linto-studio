@@ -1,6 +1,5 @@
 jest.mock(`${process.cwd()}/lib/mongodb/models`, () => ({
   organizations: { getById: jest.fn() },
-  conversations: { listConvFromOwner: jest.fn() },
 }))
 
 jest.mock(
@@ -37,8 +36,6 @@ let next
 beforeEach(() => {
   next = jest.fn()
   model.organizations.getById.mockReset()
-  model.conversations.listConvFromOwner.mockReset()
-  model.conversations.listConvFromOwner.mockResolvedValue([])
   model.organizations.getById.mockResolvedValue([
     {
       _id: ORG_ID,
@@ -51,10 +48,7 @@ beforeEach(() => {
 })
 
 describe("organization access middleware", () => {
-  test("the owner of the conversations passes without the required role", async () => {
-    model.conversations.listConvFromOwner.mockResolvedValue([
-      { _id: "conv-owned-by-member" },
-    ])
+  test("owning the conversations does not replace the required role", async () => {
     const req = buildReq({
       userId: "member",
       body: { conversationsId: "conv-owned-by-member" },
@@ -62,18 +56,12 @@ describe("organization access middleware", () => {
 
     await access.asMaintainerAccess(req, {}, next)
 
-    expect(model.conversations.listConvFromOwner).toHaveBeenCalledWith(
-      "conv-owned-by-member",
-      "member",
-    )
-    expect(next).toHaveBeenCalledWith()
+    expect(next).toHaveBeenCalledTimes(1)
+    expect(next.mock.calls[0][0]).toBeInstanceOf(OrganizationForbidden)
   })
 
-  test("a user owning none of the conversations is refused", async () => {
-    const req = buildReq({
-      userId: "outsider",
-      body: { conversationsId: "conv-owned-by-someone-else" },
-    })
+  test("a user outside the organization is refused", async () => {
+    const req = buildReq({ userId: "outsider" })
 
     await access.asAdminAccess(req, {}, next)
 

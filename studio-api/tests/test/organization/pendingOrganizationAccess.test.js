@@ -2,7 +2,6 @@ jest.mock("debug", () => () => () => {})
 
 const mockModel = {
   organizations: { getById: jest.fn() },
-  conversations: { listConvFromOwner: jest.fn() },
 }
 jest.mock(`${process.cwd()}/lib/mongodb/models`, () => mockModel)
 

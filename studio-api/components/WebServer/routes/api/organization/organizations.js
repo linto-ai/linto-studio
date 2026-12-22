@@ -28,6 +28,10 @@ const {
   `${process.cwd()}/components/WebServer/routecontrollers/organizations/maintainer.js`,
 )
 
+const { getConversationMetrics } = require(
+  `${process.cwd()}/components/WebServer/routecontrollers/organizations/conversationMetrics.js`,
+)
+
 const { updateOrganization, deleteOrganization } = require(
   `${process.cwd()}/components/WebServer/routecontrollers/organizations/admin.js`,
 )
@@ -210,6 +214,14 @@ module.exports = (webserver) => {
       requireAuth: true,
       requireOrganizationMaintainerAccess: true,
       controller: updateConversationOwner,
+    },
+    {
+      path: "/:organizationId/conversations/:conversationId/metrics",
+      method: "get",
+      requireAuth: true,
+      requireConversationReadAccess: true,
+      requireOrganizationMaintainerAccess: true,
+      controller: getConversationMetrics,
     },
 
     /* Maintainer right: notice shown to the viewers of the organization's

@@ -44,6 +44,16 @@ class ChatSessionModel extends MongoModel {
     }
   }
 
+  // The sessions of every user on the conversation, ids only
+  async getByConversation(conversationId) {
+    try {
+      return await this.mongoRequest({ conversationId }, { _id: 1 })
+    } catch (error) {
+      console.error(error)
+      return error
+    }
+  }
+
   async getById(sessionId) {
     try {
       return await this.mongoRequest({

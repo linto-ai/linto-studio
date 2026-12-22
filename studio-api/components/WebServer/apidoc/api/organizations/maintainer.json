@@ -298,5 +298,136 @@
         }
       }
     }
+  },
+  "/api/organizations/{organizationId}/conversations/{conversationId}/metrics": {
+    "get": {
+      "tags": ["organizations maintainers"],
+      "summary": "Get the usage of a conversation: audio duration, live session, generations and chats",
+      "description": "Gathers what is already stored about the conversation and the conversations hanging on it. The duration of a session audio is read from its file the first time it is asked.",
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OrganizationId"
+        },
+        {
+          "$ref": "#/components/parameters/ConversationId"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "conversationId": { "type": "string" },
+                  "name": { "type": "string" },
+                  "type": {
+                    "type": "string",
+                    "enum": ["canonical", "child", "translation"]
+                  },
+                  "locale": {
+                    "description": "Language of the transcription, a list for a session channel"
+                  },
+                  "audioDuration": {
+                    "type": "number",
+                    "nullable": true,
+                    "description": "Seconds, null when the conversation has no audio"
+                  },
+                  "generations": {
+                    "type": "array",
+                    "description": "Generations asked on this conversation, newest first",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "generationId": { "type": "string" },
+                        "serviceId": { "type": "string" },
+                        "serviceName": { "type": "string" },
+                        "jobId": { "type": "string" },
+                        "status": { "type": "string" },
+                        "isCurrent": { "type": "boolean" },
+                        "createdAt": { "type": "string" },
+                        "tokenMetrics": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "Token usage stored with the job, null when none is stored"
+                        }
+                      }
+                    }
+                  },
+                  "chat": {
+                    "type": "object",
+                    "description": "Chats of every user on this conversation",
+                    "properties": {
+                      "sessions": { "type": "integer" },
+                      "messages": { "type": "integer" },
+                      "tokens": { "type": "integer" }
+                    }
+                  },
+                  "children": {
+                    "type": "array",
+                    "description": "Same fields for each channel and translation hanging on this conversation",
+                    "items": { "type": "object" }
+                  },
+                  "live": {
+                    "type": "object",
+                    "nullable": true,
+                    "description": "Session the conversation comes from, null for an uploaded media",
+                    "properties": {
+                      "sessionId": { "type": "string" },
+                      "startTime": { "type": "string", "nullable": true },
+                      "endTime": { "type": "string", "nullable": true },
+                      "channels": {
+                        "type": "array",
+                        "description": "Read from the activity log, kept one year: empty once the activity of the session is gone",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "channelId": { "type": "integer" },
+                            "languages": {
+                              "type": "array",
+                              "items": { "type": "string" }
+                            },
+                            "translations": {
+                              "type": "array",
+                              "items": { "type": "string" }
+                            },
+                            "mountedAt": {
+                              "type": "array",
+                              "items": { "type": "string" }
+                            },
+                            "unmountedAt": {
+                              "type": "array",
+                              "items": { "type": "string" }
+                            },
+                            "activeDuration": {
+                              "type": "integer",
+                              "description": "Seconds streamed on the channel"
+                            }
+                          }
+                        }
+                      },
+                      "totalStreamingTime": {
+                        "type": "integer",
+                        "description": "Seconds, sum of the channels"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "#/components/responses/Forbidden"
+        },
+        "404": {
+          "$ref": "#/components/responses/NotFound"
+        }
+      }
+    }
   }
 }
