@@ -66,6 +66,8 @@ async function fetchJob(conv_id, conv_job) {
 
           if (job_info.state === "done" && job_info.result_id) {
             await fetchResult(conv_id, { ...job, ...job_info })
+            // The final job info carries no steps, close the last ones we got
+            current_job.steps = completeSteps(conv_job[job.type]?.steps)
           }
 
           current_job = {
@@ -227,6 +229,15 @@ async function closePartial(conversation) {
   if (closed.matchedCount === 1) job.state = state
 }
 
+function completeSteps(steps = {}) {
+  return Object.fromEntries(
+    Object.entries(steps).map(([name, step]) => [
+      name,
+      step?.required ? { ...step, status: "done", progress: 1 } : step,
+    ]),
+  )
+}
+
 async function fetchResult(conv_id, job) {
   try {
     const conversation = await model.conversations.getById(conv_id)
@@ -274,4 +285,4 @@ async function updateJobConversation(conv_id, conv_job, job_queue) {
   await model.conversations.updateJob(conv_id, conv_job)
 }
 
-module.exports = { fetchJob }
+module.exports = { fetchJob, completeSteps }

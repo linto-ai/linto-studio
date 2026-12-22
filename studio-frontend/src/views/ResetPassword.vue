@@ -86,8 +86,8 @@ export default {
                 type: "success",
                 timeout: 5000,
               })
-              this.email = { ...EMPTY_FIELD }
               this.$options.filters.setCookie("forgot_pwd", true, 7)
+              this.$router.push({ name: "login" })
             }
             this.sending = false
           }
